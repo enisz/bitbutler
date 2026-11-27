@@ -70,6 +70,9 @@ test('rejects off-template issues', () => {
 test('ignores attribution examples inside code blocks', () => {
   const example = '\n```\nCo-Authored-By: Claude <noreply@anthropic.com>\n```';
   assert.deepEqual(codes({ ...pr, body: pr.body + example }), []);
+  // An unclosed fence is not a code block, so it cannot hide anything.
+  const unclosed = '\n```\nCo-Authored-By: Claude <noreply@anthropic.com>\n## Test plan';
+  assert.deepEqual(codes({ ...pr, body: pr.body + unclosed }), ['attribution', 'heading']);
 });
 
 test('an edit is checked only for the fields it passes', () => {

@@ -3,11 +3,11 @@
 // talks about Claude or about these lines is not matched.
 const PATTERNS = [
   ['session-link', /https?:\/\/claude\.ai\/(?:code\/session_|chat\/|share\/)/i],
-  // The footer itself: optional emoji or symbols in front, then a link or the end of the line.
-  // A quoted or bulleted line that describes the footer does not match.
+  // The footer itself: optional emoji or symbols in front, then a markdown link, or the name with
+  // at most a URL after it. A quoted or bulleted line that describes the footer does not match.
   [
     'generated-with',
-    /^[ \t\p{Extended_Pictographic}️>*_~]*generated with (?:\[claude code\]|claude code[ \t.]*$)/imu,
+    /^[ \t\p{Extended_Pictographic}️>*_~]*generated with (?:\[claude code\]|claude code[ \t.:-]*(?:[(<]?https?:\/\/\S+?[)>]?)?[ \t.]*$)/imu,
   ],
   ['co-author', /^[ \t]*co-authored-by:.*(?:\bclaude\b|@anthropic\.com)/im],
   ['session-trailer', /^[ \t]*claude-session:/im],

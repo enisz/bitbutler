@@ -3,17 +3,24 @@
 import { findAttribution } from './attribution.mjs';
 
 // Drops fenced code blocks: a "# comment" or "- [ ]" inside one is not markdown structure.
+// A fence that is never closed hides nothing, so its lines are kept.
 function withoutCodeBlocks(body) {
+  const kept = [];
   let fence = null;
-  return body.split(/\r?\n/).filter((line) => {
+  let pending = [];
+  for (const line of body.split(/\r?\n/)) {
     const marker = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
     if (fence) {
-      if (marker && marker[0] === fence[0] && marker.length >= fence.length) fence = null;
-      return false;
-    }
-    if (marker) fence = marker;
-    return !marker;
-  });
+      if (marker && marker[0] === fence[0] && marker.length >= fence.length) {
+        fence = null;
+        pending = [];
+      } else pending.push(line);
+    } else if (marker) {
+      fence = marker;
+      pending = [];
+    } else kept.push(line);
+  }
+  return kept.concat(pending);
 }
 
 const headingsOf = (lines) =>

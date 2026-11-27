@@ -40,7 +40,14 @@ test('accepts lines that only describe the footer', () => {
   ]) {
     assert.deepEqual(findAttribution(text), [], text);
   }
-  assert.deepEqual(findAttribution('Generated with Claude Code'), ['generated-with']);
+  for (const text of [
+    'Generated with Claude Code',
+    'Body\r\n\r\nGenerated with Claude Code\r\n',
+    'Generated with Claude Code - https://claude.com/claude-code',
+    'Generated with Claude Code (https://claude.com/claude-code)',
+  ]) {
+    assert.deepEqual(findAttribution(text), ['generated-with'], text);
+  }
 });
 
 test('commit message CLI', () => {
