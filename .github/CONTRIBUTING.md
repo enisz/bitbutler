@@ -10,7 +10,9 @@ Every change must be tracked by an issue. This ensures we can discuss features a
 
 - **🪲 Bug Report:** Use for fixing broken functionality.
 - **🚀 Feature Request:** Use for proposing new ideas.
+- **📈 Enhancement:** Use for improving an existing feature.
 - **🧰 Maintenance:** For refactoring, updating dependencies, or cleaning up technical debt.
+- **🤔 Something Else:** For anything that doesn't fit the above.
 
 Issue titles should be clean descriptions - the template's label already conveys the type, so there's no need for a `[BUG]:`/`[FEATURE]:`/etc. prefix.
 
@@ -29,7 +31,7 @@ The `commit-msg` hook also rejects Claude attribution lines in commit messages. 
 Our **BitButler PR Verification** workflow ensures the build never breaks. When opening a PR, follow these steps to trigger the automation:
 
 1. **The Description:** You must include a reference to the issue using the "Fixes" keyword (e.g., `Fixes #123`). This ensures the issue closes automatically when merged.
-2. **The Title:** Unlike commit messages, PR titles are flexible! Make them descriptive (e.g., `Refactor grid sorting logic`).
+2. **The Title:** Unlike commit messages, PR titles are a clean description without the issue ID. Make them descriptive (e.g., `Refactor grid sorting logic`).
 
 Use the sections of the pull request template and nothing else.
 

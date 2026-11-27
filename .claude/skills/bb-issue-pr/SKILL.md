@@ -46,7 +46,8 @@ gh issue create --title "Share the attribution patterns" --label maintenance --b
 
 ## Commit
 
-- Format: `#<issue-id>: short description`, for example `#22: add file tree checkboxes`.
+- Format for commits on a feature branch: `#<issue-id>: short description`, for example
+  `#22: add file tree checkboxes`. Merge commits and `Release v*` commits are exempt.
 - Commit or push only when the user asks.
 
 ## Pull request
