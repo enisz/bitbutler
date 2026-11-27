@@ -1,5 +1,7 @@
 #!/usr/bin/env sh
 
+node .claude/hooks/check-commit-message.mjs "$1" || exit 1
+
 commit_msg=$(cat "$1")
 
 case "$commit_msg" in

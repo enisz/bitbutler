@@ -43,7 +43,8 @@
     "test:watch": "npm run test:watch --workspace=packages/app",
     "test:coverage:app": "npm run test --workspace=packages/app -- --coverage",
     "test:coverage:electron": "npm run test --workspace=packages/electron -- --coverage",
-    "test:coverage": "npm run test:coverage:app && npm run test:coverage:electron"
+    "test:coverage": "npm run test:coverage:app && npm run test:coverage:electron",
+    "test:hooks": "node --test \".claude/hooks/**/*.test.mjs\""
   },
   "lint-staged": {
     "packages/app/src/**/*.{ts,html}": [
