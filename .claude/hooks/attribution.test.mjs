@@ -32,6 +32,17 @@ test('accepts text that only talks about Claude', () => {
   for (const text of accepted) assert.deepEqual(findAttribution(text), [], text);
 });
 
+test('accepts lines that only describe the footer', () => {
+  for (const text of [
+    '- "Generated with Claude Code" footers are rejected',
+    '- `Generated with Claude Code` footers are rejected',
+    'Generated with Claude Code footers are blocked by the hook.',
+  ]) {
+    assert.deepEqual(findAttribution(text), [], text);
+  }
+  assert.deepEqual(findAttribution('Generated with Claude Code'), ['generated-with']);
+});
+
 test('commit message CLI', () => {
   const dir = mkdtempSync(join(tmpdir(), 'bb-msg-'));
   const status = (message) => {

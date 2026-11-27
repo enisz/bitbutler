@@ -38,7 +38,10 @@ export function checkRequest(request, { prHeadings, issueTemplates }) {
   const { kind, action, title, body, labels } = request;
   const isPr = kind === 'pr';
 
-  const attribution = findAttribution(`${title ?? ''}\n${body ?? ''}`);
+  const lines = body === undefined ? [] : withoutCodeBlocks(body);
+
+  // An example inside a code block is not attribution, so only the text outside is checked.
+  const attribution = findAttribution(`${title ?? ''}\n${lines.join('\n')}`);
   if (attribution.length > 0) {
     add('attribution', `Remove the Claude attribution (${attribution.join(', ')}).`);
   }
@@ -62,7 +65,6 @@ export function checkRequest(request, { prHeadings, issueTemplates }) {
     );
   }
 
-  const lines = body === undefined ? [] : withoutCodeBlocks(body);
   const headings = headingsOf(lines);
   const templates = isPr ? [] : candidateTemplates(request, headings, issueTemplates);
 

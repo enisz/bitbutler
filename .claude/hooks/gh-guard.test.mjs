@@ -44,6 +44,11 @@ test('allows compliant and unrelated commands', () => {
   assert.equal(run("$text = @'\ngh pr create --fill\n'@\nWrite-Output $text", 'PowerShell'), true);
 });
 
+test('reads a body file that starts with a BOM', () => {
+  writeFileSync(join(tmp, 'bom.md'), '﻿### Technical Goal\r\n\r\nTidy.\r\n');
+  assert.equal(run(ok.replace('"ok body.md"', 'bom.md')), true);
+});
+
 test('rejects what it cannot verify', () => {
   for (const command of [
     'gh issue create --title Tidy --label maintenance --body "x"',
@@ -108,5 +113,6 @@ test('CLI exit codes', () => {
   assert.notEqual(denied.stderr.trim(), '');
   const broken = (input) => spawnSync(process.execPath, [cli], { input }).status;
   assert.equal(broken('not json: gh pr create'), 2);
+  assert.equal(broken('{"tool_input":{"command":"cd x\\ngh pr create --fill"'), 2);
   assert.equal(broken('not json: npm test'), 0);
 });

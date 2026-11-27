@@ -29,7 +29,8 @@ function readBody(request, cwd) {
   const directory = request.cwdChanges.reduce(toPath, cwd);
   const path = toPath(directory, request.bodyFile);
   try {
-    return readFileSync(path, 'utf8');
+    // PowerShell 5.1 writes UTF-8 with a BOM, which would hide the first heading.
+    return readFileSync(path, 'utf8').replace(/^﻿/, '');
   } catch {
     throw new Error(
       `Cannot read the body file ${path}. Create it in a separate call first, ` +
@@ -79,7 +80,9 @@ function main() {
     result = evaluate(JSON.parse(input), repoRoot);
   } catch (error) {
     // Fail closed only for what this hook is meant to check, so it cannot block other work.
-    if (!/\bgh\b/.test(input) || !/\b(?:pr|issue)\b/.test(input)) return;
+    // Raw JSON escapes a newline as "\n", which would hide a "gh" at the start of a line.
+    const text = input.replace(/\\[nrt]/g, ' ');
+    if (!/\bgh\b/.test(text) || !/\b(?:pr|issue)\b/.test(text)) return;
     result = { allow: false, reasons: [`The convention check failed: ${error.message}`] };
   }
   if (result.allow) return;

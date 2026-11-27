@@ -67,6 +67,11 @@ test('rejects off-template issues', () => {
   ]);
 });
 
+test('ignores attribution examples inside code blocks', () => {
+  const example = '\n```\nCo-Authored-By: Claude <noreply@anthropic.com>\n```';
+  assert.deepEqual(codes({ ...pr, body: pr.body + example }), []);
+});
+
 test('an edit is checked only for the fields it passes', () => {
   const edit = { action: 'edit', labels: [] };
   assert.deepEqual(codes({ ...edit, kind: 'pr', title: 'New title' }), []);
