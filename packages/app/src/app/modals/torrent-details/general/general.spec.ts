@@ -343,4 +343,57 @@ describe('General', () => {
       expect(sectionValueFor('created-on')).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
     });
   });
+
+  describe('limits', () => {
+    function cellValueFor(headerFragment: string): string {
+      const cells = Array.from(fixture.nativeElement.querySelectorAll('.bb-cell')) as HTMLElement[];
+      const cell = cells.find((el) =>
+        el.querySelector('.bb-cell__label')?.textContent?.includes(headerFragment),
+      );
+      return (cell?.querySelector('.bb-cell__value')?.textContent ?? '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function peersSub(): string {
+      const kpis = Array.from(
+        fixture.nativeElement.querySelectorAll('.bb-hero-kpi'),
+      ) as HTMLElement[];
+      const kpi = kpis.find((el) =>
+        el.querySelector('.bb-hero-kpi__label')?.textContent?.includes('general.peers'),
+      );
+      return (kpi?.querySelector('.bb-hero-kpi__sub')?.textContent ?? '').trim();
+    }
+
+    function render(torrent: Partial<Torrent>, properties: Partial<QbTorrentProperties>): void {
+      mockDataService.torrent.set({
+        data: makeTorrent(torrent),
+        properties: makeProperties(properties),
+      });
+      fixture.detectChanges();
+    }
+
+    it('shows No Limit instead of -1 for an unlimited connection limit', () => {
+      render({}, { nb_connections: 17, nb_connections_limit: -1 });
+
+      expect(cellValueFor('general.connections')).toBe('17 (general.limit.no-limit)');
+      expect(peersSub()).toBe('components.modals.torrent-details.general.connections-sub-no-limit');
+    });
+
+    it('shows the connection limit when one is set', () => {
+      render({}, { nb_connections: 17, nb_connections_limit: 50 });
+
+      expect(cellValueFor('general.connections')).toBe(
+        '17 (50 components.modals.torrent-details.general.max)',
+      );
+      expect(peersSub()).toBe('components.modals.torrent-details.general.connections-sub');
+    });
+
+    it('shows No Limit for unlimited download and upload speed limits', () => {
+      render({ dl_limit: 0, up_limit: -1 }, {});
+
+      expect(cellValueFor('general.download-limit')).toBe('general.limit.no-limit');
+      expect(cellValueFor('general.upload-limit')).toBe('general.limit.no-limit');
+    });
+  });
 });

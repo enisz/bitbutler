@@ -79,10 +79,7 @@
               | translate
                 : {
                     amount: torrent()!.data.downloaded | fileSize,
-                    limit:
-                      torrent()!.data.dl_limit > 0
-                        ? (torrent()!.data.dl_limit | speedLimit)
-                        : ('general.limit.no-limit' | translate),
+                    limit: torrent()!.data.dl_limit | speedLimit,
                   }
           }}</span>
         </div>
@@ -97,10 +94,7 @@
               | translate
                 : {
                     amount: torrent()!.data.uploaded | fileSize,
-                    limit:
-                      torrent()!.data.up_limit > 0
-                        ? (torrent()!.data.up_limit | speedLimit)
-                        : ('general.limit.no-limit' | translate),
+                    limit: torrent()!.data.up_limit | speedLimit,
                   }
           }}</span>
         </div>
@@ -111,14 +105,27 @@
           <span class="bb-hero-kpi__value"
             >{{ torrent()!.data.num_seeds }}/{{ torrent()!.data.num_leechs }}</span
           >
-          <span class="bb-hero-kpi__sub">{{
-            'components.modals.torrent-details.general.connections-sub'
-              | translate
-                : {
-                    count: torrent()!.properties.nb_connections,
-                    max: torrent()!.properties.nb_connections_limit,
-                  }
-          }}</span>
+          <span class="bb-hero-kpi__sub">
+            @if (torrent()!.properties.nb_connections_limit > 0) {
+              {{
+                'components.modals.torrent-details.general.connections-sub'
+                  | translate
+                    : {
+                        count: torrent()!.properties.nb_connections,
+                        max: torrent()!.properties.nb_connections_limit,
+                      }
+              }}
+            } @else {
+              {{
+                'components.modals.torrent-details.general.connections-sub-no-limit'
+                  | translate
+                    : {
+                        count: torrent()!.properties.nb_connections,
+                        limit: 'general.limit.no-limit' | translate,
+                      }
+              }}
+            }
+          </span>
         </div>
         <div class="bb-hero-kpi">
           <span class="bb-hero-kpi__label">{{
@@ -448,11 +455,14 @@
             ></bb-popover>
           </span>
           <span class="bb-cell__value"
-            >{{ torrent()!.properties.nb_connections }} ({{
-              torrent()!.properties.nb_connections_limit
-            }}
-            {{ 'components.modals.torrent-details.general.max' | translate }})</span
-          >
+            >{{ torrent()!.properties.nb_connections }}
+            @if (torrent()!.properties.nb_connections_limit > 0) {
+              ({{ torrent()!.properties.nb_connections_limit }}
+              {{ 'components.modals.torrent-details.general.max' | translate }})
+            } @else {
+              ({{ 'general.limit.no-limit' | translate }})
+            }
+          </span>
         </div>
         <div class="bb-cell">
           <span class="bb-cell__label">

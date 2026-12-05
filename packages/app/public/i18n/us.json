@@ -440,6 +440,7 @@
           "eta": "ETA",
           "connections": "Connections",
           "connections-sub": "{{ count }} of {{ max }} connections",
+          "connections-sub-no-limit": "{{ count }} connections · {{ limit }}",
           "max": "max",
           "downloaded": "Downloaded",
           "downloaded-sub": "{{ amount }} downloaded · {{ limit }}",

@@ -440,6 +440,7 @@
           "eta": "Várható hátralévő idő",
           "connections": "Kapcsolatok",
           "connections-sub": "{{ count }} / {{ max }} kapcsolat",
+          "connections-sub-no-limit": "{{ count }} kapcsolat · {{ limit }}",
           "max": "max",
           "downloaded": "Letöltve",
           "downloaded-sub": "{{ amount }} letöltve · {{ limit }}",
