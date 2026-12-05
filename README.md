@@ -29,9 +29,9 @@ It’s fast, it’s modern, and it works where you do.
 
 ## Compatibility
 
-**Important note**: currently the app supports the qBittorrent v4.1.0 - v4.6.x releases. Support for the latest API 5.x is coming soon.
+BitButler supports **qBittorrent v4.1.0 - v5.1.4**. Version 5.1.4 has been tested against a real server.
 
-Using with newer versions of the API may be possible, but can be buggy as there were some breaking changes.
+Newer releases may work too, but they have not been tested.
 
 ## Table of Contents
 
@@ -64,16 +64,22 @@ I built BitButler to fill that gap: to give qBittorrent-nox users a fast, native
 - **Always Ready:** As a standalone app, it’s always just an `Alt+Tab` away.
 - **Safe & Private:** Your server credentials and data stay on your machine. BitButler talks directly to your server and keeps things secure.
 - **Multi-language Support:** Use the app in your native tongue (currently supporting English and Hungarian).
+- **Multiple Servers:** Save several qBittorrent-nox servers and switch between them.
+- **Full Torrent Control:** Pick files and priorities when adding a torrent, manage tags, categories, share limits and transfer limits, and inspect trackers and peers.
+- **Server Settings:** Change qBittorrent's bandwidth, queue, seeding and storage preferences from the app.
+- **Export & Import:** Move torrents between servers, or back up and restore the app configuration.
+- **Make It Yours:** A range of color themes with light and dark modes, and a configurable torrent grid and status bar.
+- **Desktop Integration:** Open `.torrent` files directly, use the tray icon and get notifications. Some builds can also update themselves.
 
 ## Tech Stack
 
-| Tool           | Purpose            | Badge                                                                                                                  |
-| :------------- | :----------------- | :--------------------------------------------------------------------------------------------------------------------- |
-| **Angular**    | Frontend Framework | ![Angular](https://img.shields.io/badge/Angular-v22.1.3-DD0031?style=flat-square&logo=angular&logoColor=white)         |
-| **Electron**   | Desktop Shell      | ![Electron](https://img.shields.io/badge/Electron-v43.4.1-47848F?style=flat-square&logo=electron&logoColor=white)      |
-| **SQLite**     | Local Database     | ![SQLite](https://img.shields.io/badge/SQLite-v13.0.3-003B57?style=flat-square&logo=sqlite&logoColor=white)            |
-| **ag-Grid**    | Data Management    | ![ag-Grid](https://img.shields.io/badge/ag--Grid-v36.1.0-2185d0?style=flat-square&logo=google-sheets&logoColor=white)  |
-| **TypeScript** | Logic & Types      | ![TypeScript](https://img.shields.io/badge/TypeScript-v6.0.3-3178C6?style=flat-square&logo=typescript&logoColor=white) |
+| Tool               | Purpose                 | Badge                                                                                                                        |
+| :----------------- | :---------------------- | :--------------------------------------------------------------------------------------------------------------------------- |
+| **Angular**        | Frontend Framework      | ![Angular](https://img.shields.io/badge/Angular-v22.1.3-DD0031?style=flat-square&logo=angular&logoColor=white)               |
+| **Electron**       | Desktop Shell           | ![Electron](https://img.shields.io/badge/Electron-v43.4.1-47848F?style=flat-square&logo=electron&logoColor=white)            |
+| **better-sqlite3** | Local Database (SQLite) | ![better-sqlite3](https://img.shields.io/badge/better--sqlite3-v13.0.3-003B57?style=flat-square&logo=sqlite&logoColor=white) |
+| **ag-Grid**        | Data Management         | ![ag-Grid](https://img.shields.io/badge/ag--Grid-v36.1.0-2185d0?style=flat-square&logo=google-sheets&logoColor=white)        |
+| **TypeScript**     | Logic & Types           | ![TypeScript](https://img.shields.io/badge/TypeScript-v6.0.3-3178C6?style=flat-square&logo=typescript&logoColor=white)       |
 
 ## Localization
 
@@ -84,7 +90,7 @@ BitButler speaks multiple languages! Currently:
 
 ### Help the Butler Learn!
 
-Want to see BitButler in your language? We make it easy to contribute. Language files are located in `packages/app/public/i18n/`. You can simply copy `us.json` to a new file and translate the values.
+Want to see BitButler in your language? We make it easy to contribute. Language files are located in `packages/app/public/i18n/`. Start by copying `us.json` to a new file and translating the values; a few code changes register the new language.
 
 Check our [Contributing Guide](.github/CONTRIBUTING.md) for more details on how to submit a new language.
 
@@ -104,7 +110,7 @@ If you're a developer and want to play with the code or build a custom version:
 
 ### Prerequisites
 
-- **Node.js** (v20 or higher)
+- **Node.js** 22.22.3+, 24.15.0+ or 26+ (the versions the Angular CLI supports). Version 24, set in `.nvmrc`, is recommended.
 - **npm**
 - _(Linux Only)_: `rpm` tools installed (`sudo apt-get install rpm`) to build the `.rpm` package.
 - _(Windows Only)_: a working native build toolchain for `better-sqlite3`, which compiles from source via `node-gyp` when no prebuilt binary matches your Node.js version. Without it, `npm ci`/`npm install` fails with an error like `missing any VC++ toolset`. Install:

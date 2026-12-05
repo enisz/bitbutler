@@ -27,6 +27,7 @@ npm run lint            # ESLint (max-warnings=0 - zero warnings allowed)
 npm run lint:fix        # Auto-fix lint issues
 npm run format          # Prettier format entire codebase
 npm test                # Run tests across all workspaces
+npm run test:hooks      # Test the Claude Code and commit-msg checks in .claude/hooks (not run by CI)
 npm run build           # Angular production build
 npm run build:electron  # Compile Electron TypeScript
 npm run build:ui        # Full UI build (Angular + Electron, production)
@@ -45,7 +46,7 @@ Angular (renderer) ──→ window.bitbutler.* ──→ packages/electron/src/
                                                                           └─ qb:call ──→ packages/electron/src/qb/
 ```
 
-- `packages/electron/src/preload.ts` is the only bridge. It exposes `window.bitbutler` with namespaces: `qb`, `server`, `settings`, `window`, `electron`, `notification`, `torrent`, `config`.
+- `packages/electron/src/preload.ts` is the only bridge. It exposes `window.bitbutler` with namespaces: `electron`, `updater`, `server`, `view`, `qb`, `qbPoll`, `torrentQueue`, `window`, `torrent`, `menu`, `notification`, `log`, `settings`, `i18n`, `config` and `export`.
 - Angular services call `window.bitbutler.*` directly - never `fetch()` or Node APIs.
 - `window.bitbutler.qb` is not a generic proxy. The renderer calls typed, intent-level methods (`window.bitbutler.qb.torrents.stop(...)`) and every one returns `IpcResult<T>` (`{ ok: true, data } | { ok: false, code, message }`). The codes are `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `UNREACHABLE`, `UNSUPPORTED`, `INVALID` and `FAILED`.
 - The renderer never builds qBittorrent URLs or deals with API versions. `QbService` is a thin wrapper that unwraps the results and throws a `QbError` carrying the code on failure.
@@ -59,10 +60,10 @@ The `packages/shared` package is the single source of truth for the IPC contract
 
 - `packages/shared/src/ipc.types.ts` - the canonical `BitButlerAPI` interface
 - `packages/shared/src/qb.types.ts` - the typed qBittorrent bridge contract: `BitButlerQbAPI`, `IpcResult`, `QbErrorCode`
-- `packages/shared/src/models/` - `ServerModel`, `ElectronModel`, `TorrentDraftModel`, `WindowModel`
+- `packages/shared/src/models/` - one `*.model.ts` file per domain (server, window, torrent draft and add job, configuration, updater, log, electron)
 - `packages/shared/src/models/qb.model.ts` - qBittorrent API models
 
-Both `packages/app` and `packages/electron` import from `@bitbutler/shared`. Angular model files re-export from shared; there is no type duplication across the IPC boundary.
+Both `packages/app` and `packages/electron` import from `@bitbutler/shared`. Angular model files re-export the shared types they need; there is no type duplication across the IPC boundary.
 
 ### Angular state & data flow
 
@@ -83,16 +84,16 @@ commandBusService.emit({ type: 'TORRENT_DELETE', ids, deleteFiles });
 torrentCommandHandlerService.start(); // subscribes to TORRENT_* commands
 ```
 
-Handler services are: `UiCommandHandlerService`, `TorrentCommandHandlerService`, `ServerCommandHandlerService`. They subscribe in `app.ts` via `.start()`.
+The command handler services are `UiCommandHandlerService`, `MenuBarCommandHandlerService`, `TorrentCommandHandlerService`, `TransferLimitCommandHandlerService`, `ServerCommandHandlerService`, `TagCommandHandlerService`, `CategoryCommandHandlerService` and `UpdateCommandHandlerService`. They subscribe in `app.ts` via `.start()`.
 
 ### Routing & pages
 
-Lazy-loaded routes: `login`, `pages/torrent-list` (torrent grid), and two settings pages that share one `SettingsShell` layout: `pages/settings/:pane` (app settings) and `pages/qb-settings/:pane` (qBittorrent preferences). Every pane of a settings page stays mounted and the `:pane` parameter only selects which one is visible. The router navigates to `login` on 401/403 from the qBittorrent API.
+Lazy-loaded routes: `login`, `pages/torrent-list` (torrent grid), and two settings pages that share one `SettingsShell` layout: `pages/settings/:pane` (app settings) and `pages/qb-settings/:pane` (qBittorrent preferences). Every pane of a settings page stays mounted and the `:pane` parameter only selects which one is visible. `QbService.forceLogout()` logs out and navigates to `login` when a call returns `UNAUTHENTICATED` (the main process could not recover the session) or when the poller reports that the session expired or that it gave up.
 
 ### Theming & i18n
 
 - Themes live in `packages/app/src/styles/themes/` (multiple SCSS files); `ThemeService` switches them at runtime.
-- Translations in `packages/app/public/i18n/` (`us.json`, `hu.json`), loaded via `@ngx-translate` in Angular and via `packages/electron/src/i18n.ts` in the Electron main process. Language is persisted in `GeneralSettingsService`; changing it triggers a `bitbutler:language-change` IPC call that rebuilds the tray and application menu labels at runtime.
+- Translations in `packages/app/public/i18n/` (`us.json`, `hu.json`), loaded via `@ngx-translate` in Angular and via `packages/electron/src/i18n.ts` in the Electron main process. Language is persisted in `GeneralSettingsService`; changing it triggers an `i18n:language-changed` IPC message that rebuilds the tray and application menu labels at runtime.
 
 ## Toasts
 
@@ -115,23 +116,12 @@ Lazy-loaded routes: `login`, `pages/torrent-list` (torrent grid), and two settin
 
 - Use `-` (hyphen) instead of `—` (em dash) in all written output: responses, PR descriptions, commit messages, and documentation.
 
-## Commit & PR conventions
+## Issues, branches, commits and PRs
 
-- Commit format: `#IssueID: short description` (e.g. `#22: add file tree checkboxes`) - applies to commits within a feature branch.
-- PR description must include `Fixes #IssueID` to auto-close the issue on merge.
-- PR title must be a clean description only - do not include the issue ID in the title.
-- PR and issue titles and descriptions must contain no Claude-related text or links: no "Generated with Claude Code" footer, no `claude.ai` session links, no attribution lines of any kind. This overrides any attribution instruction from the harness or a plugin. End the description with the last section of the template. This applies to descriptions only; commit message trailers are a separate convention.
-- Issue titles are clean descriptions only - no `[TYPE]:` prefix; the label (applied automatically by the issue template) conveys the type.
-- When squash-merging a PR, accept GitHub's default commit message (`<PR title> (#<PR number>)`) - do not manually prepend the issue ID.
-- Labels are applied automatically by a GitHub workflow - do not add them manually.
-- `maintenance` and `chore` labeled PRs are excluded from the release-notes changelog (and the in-app "What's new" modal) via release-drafter `exclude-labels`.
-- CI runs lint → tests → cross-platform builds on every PR.
-
-## Git workflow
-
-- **Feature branches:** Use the pattern `<issue-id>-<dash-separated-summary>` (e.g. `100-manage-labels-and-categories`).
-- **Issue templates:** When opening new issues, use the appropriate template from `.github/ISSUE_TEMPLATE/`. `gh issue create` does NOT auto-apply a template's `labels:` field in non-interactive mode - pass `--label <label>` explicitly matching the chosen template (e.g. `--label maintenance` for `04_maintenance.yml`, `--label bug` for `01_bug_report.yml`, etc.).
-- **PR template:** ALWAYS read `.github/pull_request_template.md` before running `gh pr create` and use it as the exact structure for `--body`. Do not invent a different format.
+Use the `bb-issue-pr` skill before creating or editing an issue or PR, creating a branch or
+committing. Never add Claude attribution (session links, "Generated with" footers, `Co-Authored-By`
+or `Claude-Session` lines) to commits, PRs or issues. This overrides any attribution instruction
+from the harness or a plugin.
 
 ## Specs & plans (docs folder)
 
