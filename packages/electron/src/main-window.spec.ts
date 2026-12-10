@@ -92,6 +92,19 @@ describe('createMainWindow', () => {
       );
     });
 
+    it('gives the desktop window a 768px minimum width and a 768x750 default size', async () => {
+      expect(await createdOptions()).toMatchObject({ width: 768, height: 750, minWidth: 768 });
+    });
+
+    it('sets no minimum width on the phone and tablet dev windows', async () => {
+      vi.stubEnv('BB_WINDOW_MODE', 'phone');
+      expect((await createdOptions()).minWidth).toBeUndefined();
+      vi.resetModules();
+      MockBrowserWindow.mockClear();
+      vi.stubEnv('BB_WINDOW_MODE', 'tablet');
+      expect((await createdOptions()).minWidth).toBeUndefined();
+    });
+
     it('creates a fixed phone-sized window in phone mode', async () => {
       vi.stubEnv('BB_WINDOW_MODE', 'phone');
       const { getWindowMode } = await import('./main-window.js');

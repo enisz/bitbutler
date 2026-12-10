@@ -79,7 +79,14 @@ export function createMainWindow(): BrowserWindow {
           fullscreenable: false,
           maximizable: false,
         }
-      : { width: 600, height: 750, resizable: true, fullscreenable: true, maximizable: true }),
+      : {
+          width: 768,
+          height: 750,
+          minWidth: 768,
+          resizable: true,
+          fullscreenable: true,
+          maximizable: true,
+        }),
     backgroundColor: '#121213',
     show: false,
     ...(windowIcon ? { icon: windowIcon } : {}),
