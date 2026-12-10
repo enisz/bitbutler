@@ -1,5 +1,5 @@
 import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, DeferBlockState, TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import { QbPollingService } from '../../services/qb-polling.service';
 import { ServerStoreService } from '../../services/server-store.service';
@@ -109,9 +109,17 @@ describe('Main', () => {
       expect(el.querySelector('app-phone-main')).toBeNull();
     });
 
+    it('does not render the phone shell on desktop', async () => {
+      await createComponent();
+      expect(await fixture.getDeferBlocks()).toHaveLength(0);
+      expect((fixture.nativeElement as HTMLElement).querySelector('app-phone-main')).toBeNull();
+    });
+
     it('renders only the phone shell on phone screens', async () => {
       viewportMock.isPhone.set(true);
       await createComponent();
+      const [block] = await fixture.getDeferBlocks();
+      await block.render(DeferBlockState.Complete);
       const el = fixture.nativeElement as HTMLElement;
       expect(el.querySelector('app-phone-main')).not.toBeNull();
       expect(el.querySelector('app-grid')).toBeNull();

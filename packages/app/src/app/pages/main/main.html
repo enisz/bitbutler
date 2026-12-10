@@ -1,5 +1,7 @@
 @if (isPhone()) {
-  <app-phone-main></app-phone-main>
+  @defer (when isPhone()) {
+    <app-phone-main></app-phone-main>
+  }
 } @else {
   <div class="d-flex flex-row vw-100 vh-100">
     <aside

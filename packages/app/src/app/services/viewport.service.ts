@@ -3,7 +3,6 @@ import { PlatformService } from './platform.service';
 
 export type Layout = 'phone' | 'tablet' | 'desktop';
 
-export const PHONE_MAX_WIDTH = 767.98;
 export const TABLET_MAX_WIDTH = 1199.98;
 
 @Injectable({ providedIn: 'root' })
@@ -11,13 +10,12 @@ export class ViewportService {
   private readonly destroyRef = inject(DestroyRef);
   private readonly platform = inject(PlatformService);
 
-  private readonly phone = this.watch(`(max-width: ${PHONE_MAX_WIDTH}px)`);
-  private readonly tablet = this.watch(`(min-width: 768px) and (max-width: ${TABLET_MAX_WIDTH}px)`);
+  private readonly belowDesktop = this.watch(`(max-width: ${TABLET_MAX_WIDTH}px)`);
 
   public readonly isTouch = this.watch('(pointer: coarse)');
 
   public readonly layout = computed<Layout>(() =>
-    this.platform.isMobile || this.phone() ? 'phone' : this.tablet() ? 'tablet' : 'desktop',
+    this.platform.isMobile ? 'phone' : this.belowDesktop() ? 'tablet' : 'desktop',
   );
   public readonly isPhone = computed(() => this.layout() === 'phone');
   public readonly isTablet = computed(() => this.layout() === 'tablet');

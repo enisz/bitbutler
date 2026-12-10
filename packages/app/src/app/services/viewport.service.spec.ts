@@ -31,7 +31,7 @@ describe('ViewportService', () => {
       name === 'phone'
         ? k === '(max-width: 767.98px)'
         : name === 'tablet'
-          ? k.includes('min-width: 768px')
+          ? k === '(max-width: 1199.98px)'
           : k.includes('pointer: coarse'),
     );
     return queries.get(key as string) as FakeMediaQuery;
@@ -56,13 +56,6 @@ describe('ViewportService', () => {
     expect(service.isTouch()).toBe(false);
   });
 
-  it('is phone when only the phone query matches', () => {
-    const service = TestBed.inject(ViewportService);
-    query('phone').set(true);
-    expect(service.layout()).toBe('phone');
-    expect(service.isPhone()).toBe(true);
-  });
-
   it('is tablet when only the tablet query matches', () => {
     const service = TestBed.inject(ViewportService);
     query('tablet').set(true);
@@ -79,9 +72,9 @@ describe('ViewportService', () => {
 
   it('updates the layout when a query changes', () => {
     const service = TestBed.inject(ViewportService);
-    query('phone').set(true);
-    expect(service.layout()).toBe('phone');
-    query('phone').set(false);
+    query('tablet').set(true);
+    expect(service.layout()).toBe('tablet');
+    query('tablet').set(false);
     expect(service.layout()).toBe('desktop');
   });
 
@@ -111,14 +104,29 @@ describe('ViewportService', () => {
       expect(service.isDesktop()).toBe(false);
     });
 
-    it('desktop platform keeps width-based layout', () => {
+    it('is phone on mobile platform at any width', () => {
+      const service = withPlatform(true);
+      query('tablet').set(true);
+      expect(service.layout()).toBe('phone');
+    });
+
+    it('is never phone on desktop platform, even when a phone-width query matches', () => {
+      queries.set('(max-width: 767.98px)', Object.assign(new FakeMediaQuery(), { matches: true }));
       const service = withPlatform(false);
-      expect(service.layout()).toBe('desktop');
+      expect(service.layout()).not.toBe('phone');
       query('tablet').set(true);
       expect(service.layout()).toBe('tablet');
-      query('tablet').set(false);
-      query('phone').set(true);
-      expect(service.layout()).toBe('phone');
+    });
+
+    it('is tablet on desktop between 768 and 1199.98px', () => {
+      const service = withPlatform(false);
+      query('tablet').set(true);
+      expect(service.layout()).toBe('tablet');
+    });
+
+    it('is desktop on desktop at 1200px and wider', () => {
+      const service = withPlatform(false);
+      expect(service.layout()).toBe('desktop');
     });
   });
 
