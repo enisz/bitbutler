@@ -1566,6 +1566,7 @@
         }
       },
       "phone": {
+        "free-space": "{{size}} free",
         "list": {
           "loading": "Loading torrents...",
           "empty": "No torrents yet.",

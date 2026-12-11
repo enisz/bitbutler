@@ -9,6 +9,8 @@ import {
 import { Router } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import {
+  faArrowDown,
+  faArrowUp,
   faBars,
   faCheck,
   faGear,
@@ -18,10 +20,12 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BbLogo } from '../../../../components/bb-logo/bb-logo';
+import { formatBytes, formatBytesPerSec } from '../../../../pipes/format-bytes';
 import { CommandBusService } from '../../../../services/command-bus.service';
 import { FilterService } from '../../../../services/filter.service';
 import { PlatformService } from '../../../../services/platform.service';
 import { SelectionStoreService } from '../../../../services/selection-store.service';
+import { ServerStateStoreService } from '../../../../services/server-state-store.service';
 import { ServerStoreService } from '../../../../services/server-store.service';
 import { Status } from '../../status/status';
 import { PhoneActionBar } from '../phone-action-bar/phone-action-bar';
@@ -40,11 +44,14 @@ export class PhoneMain implements OnDestroy {
   private readonly selectionStore = inject(SelectionStoreService);
   private readonly commandBus = inject(CommandBusService);
   private readonly serverStore = inject(ServerStoreService);
+  private readonly serverState = inject(ServerStateStoreService);
   private readonly listState = inject(PhoneListStateService);
   private readonly router = inject(Router);
   private readonly platform = inject(PlatformService);
 
   public readonly icons = {
+    faArrowDown,
+    faArrowUp,
     faBars,
     faCheck,
     faGear,
@@ -55,6 +62,21 @@ export class PhoneMain implements OnDestroy {
 
   public readonly search = computed(() => this.filterService.external().search);
   public readonly serverName = computed(() => this.serverStore.currentServer()?.name ?? '');
+
+  // Absent until the first full update, so no line is better than a misleading "0 B free".
+  public readonly freeSpace = computed(() => {
+    const free = this.serverState.state()?.free_space_on_disk;
+    return free === undefined || free === null ? null : formatBytes(free);
+  });
+
+  public readonly speeds = computed(() => {
+    const state = this.serverState.state();
+    if (!state) return null;
+    return {
+      down: formatBytesPerSec(state.dl_info_speed),
+      up: formatBytesPerSec(state.up_info_speed),
+    };
+  });
 
   public readonly selectionMode = computed(() => this.selectionStore.selected().length > 0);
   public readonly selectedCount = computed(() => this.selectionStore.selected().length);

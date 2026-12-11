@@ -23,16 +23,35 @@
       </button>
     </header>
   } @else {
-    <header class="bb-phone__bar">
-      <button
-        type="button"
-        class="bb-icon-btn"
-        data-testid="phone-menu"
-        [attr.aria-label]="'pages.main.phone.menu' | translate"
-        (click)="drawerOpen.set(true)"
-      >
-        <fa-icon [icon]="icons.faBars"></fa-icon>
-      </button>
+    <header class="bb-phone__head">
+      <div class="bb-phone__bar">
+        <button
+          type="button"
+          class="bb-icon-btn"
+          data-testid="phone-menu"
+          [attr.aria-label]="'pages.main.phone.menu' | translate"
+          (click)="drawerOpen.set(true)"
+        >
+          <fa-icon [icon]="icons.faBars"></fa-icon>
+        </button>
+        <div class="bb-phone__title">
+          <div class="bb-phone__server" data-testid="phone-server-name">{{ serverName() }}</div>
+          @if (freeSpace(); as size) {
+            <small class="bb-phone__free" data-testid="phone-free-space">
+              {{ 'pages.main.phone.free-space' | translate: { size } }}
+            </small>
+          }
+        </div>
+        <button
+          type="button"
+          class="bb-icon-btn"
+          data-testid="phone-settings"
+          [attr.aria-label]="'pages.main.phone.settings' | translate"
+          (click)="openSettings()"
+        >
+          <fa-icon [icon]="icons.faGear"></fa-icon>
+        </button>
+      </div>
       <label class="bb-phone__search">
         <fa-icon [icon]="icons.faMagnifyingGlass"></fa-icon>
         <input
@@ -44,16 +63,14 @@
           (input)="onSearch($any($event.target).value)"
         />
       </label>
-      <button
-        type="button"
-        class="bb-icon-btn"
-        data-testid="phone-settings"
-        [attr.aria-label]="'pages.main.phone.settings' | translate"
-        (click)="openSettings()"
-      >
-        <fa-icon [icon]="icons.faGear"></fa-icon>
-      </button>
     </header>
+  }
+
+  @if (speeds(); as s) {
+    <div class="bb-phone__speeds" data-testid="phone-speeds">
+      <span><fa-icon [icon]="icons.faArrowDown"></fa-icon> {{ s.down }}</span>
+      <span><fa-icon [icon]="icons.faArrowUp"></fa-icon> {{ s.up }}</span>
+    </div>
   }
 
   <div class="bb-phone__list">

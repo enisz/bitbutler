@@ -8,11 +8,13 @@ import {
   MobileListSettings,
 } from '../../../../models/mobile-list-settings.model';
 import { Torrent } from '../../../../models/torrent.model';
+import { formatBytes, formatBytesPerSec } from '../../../../pipes/format-bytes';
 import { CommandBusService } from '../../../../services/command-bus.service';
 import { FilterService } from '../../../../services/filter.service';
 import { MobileListSettingsService } from '../../../../services/mobile-list-settings.service';
 import { PlatformService } from '../../../../services/platform.service';
 import { SelectionStoreService } from '../../../../services/selection-store.service';
+import { ServerStateStoreService } from '../../../../services/server-state-store.service';
 import { ServerStoreService } from '../../../../services/server-store.service';
 import { TorrentStoreService } from '../../../../services/torrent-store.service';
 import { PhoneMain } from './phone-main';
@@ -205,5 +207,53 @@ describe('PhoneMain', () => {
     second.detectChanges();
     expect(filter.external().search).toBe('x');
     expect(selection.selectedHashes()).toEqual(['a']);
+  });
+
+  describe('server context', () => {
+    let serverState: ServerStateStoreService;
+    beforeEach(() => {
+      serverState = TestBed.inject(ServerStateStoreService);
+    });
+
+    it('shows the server name and free space in the header', () => {
+      serverState.state.set({ free_space_on_disk: 189_000_000_000 } as never);
+      fixture.detectChanges();
+      expect(q('phone-server-name')?.textContent).toContain('My server');
+      expect(component.freeSpace()).toBe(formatBytes(189_000_000_000));
+      expect(q('phone-free-space')?.textContent).toContain('pages.main.phone.free-space');
+    });
+
+    it('hides the free space line until the server reports it', () => {
+      serverState.state.set({ dl_info_speed: 1 } as never);
+      fixture.detectChanges();
+      expect(q('phone-free-space')).toBeNull();
+      expect(component.freeSpace()).toBeNull();
+    });
+
+    it('shows global download and upload speed above the list', () => {
+      serverState.state.set({
+        dl_info_speed: 2048,
+        up_info_speed: 1024,
+        dl_info_data: 5000,
+        up_info_data: 3000,
+      } as never);
+      fixture.detectChanges();
+      const text = q('phone-speeds')?.textContent ?? '';
+      expect(text).toContain(formatBytesPerSec(2048));
+      expect(text).toContain(formatBytesPerSec(1024));
+    });
+
+    it('hides the speed line when there is no server state', () => {
+      expect(q('phone-speeds')).toBeNull();
+      expect(component.speeds()).toBeNull();
+    });
+
+    it('keeps the search usable', () => {
+      const setSearch = vi.spyOn(filter, 'setSearch');
+      const input = q<HTMLInputElement>('phone-search') as HTMLInputElement;
+      input.value = 'abc';
+      input.dispatchEvent(new Event('input'));
+      expect(setSearch).toHaveBeenCalledWith('abc');
+    });
   });
 });

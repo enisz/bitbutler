@@ -21,6 +21,51 @@
   border-bottom: 1px solid var(--bs-border-color);
 }
 
+.bb-phone__head {
+  flex: 0 0 auto;
+  background-color: var(--bs-body-bg);
+  border-bottom: 1px solid var(--bs-border-color);
+
+  .bb-phone__bar {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .bb-phone__search {
+    margin: 6px 8px 8px;
+  }
+}
+
+.bb-phone__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.bb-phone__server {
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bb-phone__free {
+  color: var(--bb-control-placeholder);
+}
+
+.bb-phone__speeds {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 16px;
+  padding: 4px 12px;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--bb-control-placeholder);
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
 .bb-icon-btn {
   flex: 0 0 auto;
   width: 40px;

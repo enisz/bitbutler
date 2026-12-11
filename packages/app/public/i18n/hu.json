@@ -1566,6 +1566,7 @@
         }
       },
       "phone": {
+        "free-space": "{{size}} szabad",
         "list": {
           "loading": "Torrentek betöltése...",
           "empty": "Még nincs torrent.",
