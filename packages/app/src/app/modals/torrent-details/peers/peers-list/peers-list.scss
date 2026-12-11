@@ -98,3 +98,25 @@
   letter-spacing: 0.05em;
   overflow-wrap: anywhere;
 }
+
+.bb-flags-tip {
+  text-align: left;
+}
+
+.bb-flags-tip__entry + .bb-flags-tip__entry {
+  margin-top: 6px;
+}
+
+.bb-flags-tip__flag {
+  margin-right: 6px;
+  font-weight: 700;
+}
+
+.bb-flags-tip__name {
+  font-weight: 600;
+}
+
+.bb-flags-tip__desc {
+  font-size: 0.85em;
+  opacity: 0.85;
+}

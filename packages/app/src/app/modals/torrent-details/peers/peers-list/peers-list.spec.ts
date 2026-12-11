@@ -76,7 +76,21 @@ describe('PeersList', () => {
     const some = create([peer({ flags: 'D P', flags_desc: 'Downloading' })]);
     const el = cards(some)[0].querySelector('[data-testid="peer-flags"]') as HTMLElement;
     expect(el.textContent?.trim()).toBe('D P');
-    expect(el.getAttribute('title')).toBe('Downloading');
+    expect(el.getAttribute('title')).toBeNull();
+  });
+
+  it('describes each known flag in a tooltip, one entry per line', () => {
+    const fixture = create([peer({ flags: 'D U ?' })]);
+    const el = cards(fixture)[0].querySelector('[data-testid="peer-flags"]') as HTMLElement;
+    el.dispatchEvent(new MouseEvent('mouseenter'));
+    fixture.detectChanges();
+    const entries = document.querySelectorAll(
+      '[data-testid="peer-flags-tip"] .bb-flags-tip__entry',
+    );
+    expect([...entries].map((e) => e.querySelector('.bb-flags-tip__flag')?.textContent)).toEqual([
+      'D',
+      'U',
+    ]);
   });
 
   it('shows the country flag before the address when a country code is present', () => {
@@ -84,7 +98,7 @@ describe('PeersList', () => {
     const flag = cards(withCode)[0].querySelector('[data-testid="peer-country"]');
     expect(flag?.classList).toContain('fi');
     expect(flag?.classList).toContain('fi-hu');
-    expect(flag?.getAttribute('title')).toBe('Hungary');
+    expect(flag?.getAttribute('title')).toBeNull();
     expect(flag?.nextElementSibling?.classList).toContain('bb-peer-card__addr');
     const without = create([peer({ country_code: undefined })]);
     expect(cards(without)[0].querySelector('[data-testid="peer-country"]')).toBeNull();

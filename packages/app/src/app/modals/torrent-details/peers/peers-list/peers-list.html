@@ -16,7 +16,8 @@
           <span
             class="fi fi-{{ peer.country_code.toLowerCase() }} bb-peer-card__flag"
             data-testid="peer-country"
-            [attr.title]="peer.country || null"
+            [bbTooltip]="peer.country ?? ''"
+            [disableTooltip]="!peer.country"
           ></span>
         }
         <div class="bb-peer-card__addr">{{ address(peer) }}</div>
@@ -34,9 +35,25 @@
         }
       </div>
       @if (peer.flags) {
-        <div class="bb-peer-card__flags" data-testid="peer-flags" [title]="peer.flags_desc">
+        <div
+          class="bb-peer-card__flags"
+          data-testid="peer-flags"
+          [bbTooltip]="flagsTip"
+          [disableTooltip]="activeFlags(peer).length === 0"
+        >
           {{ peer.flags }}
         </div>
+        <ng-template #flagsTip>
+          <div class="bb-flags-tip" data-testid="peer-flags-tip">
+            @for (flag of activeFlags(peer); track flag.flag) {
+              <div class="bb-flags-tip__entry">
+                <span class="bb-flags-tip__flag">{{ flag.flag }}</span>
+                <span class="bb-flags-tip__name">{{ flag.label | translate }}</span>
+                <div class="bb-flags-tip__desc">{{ flag.description | translate }}</div>
+              </div>
+            }
+          </div>
+        </ng-template>
       }
     </div>
   }

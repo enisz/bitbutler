@@ -2,12 +2,14 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faArrowDown, faArrowUp, faPercent, faPlug } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
+import { BbTooltip } from '../../../../directives/bb-tooltip';
 import { QbTorrentPeer } from '../../../../models/torrent.model';
 import { formatBytesPerSec } from '../../../../pipes/format-bytes';
+import { PEER_FLAG_DEFINITIONS, PeerFlagDefinition } from '../flags-tooltip/flags-tooltip.const';
 
 @Component({
   selector: 'app-peers-list',
-  imports: [TranslatePipe, FaIconComponent],
+  imports: [TranslatePipe, FaIconComponent, BbTooltip],
   templateUrl: './peers-list.html',
   styleUrl: './peers-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -52,5 +54,11 @@ export class PeersList {
 
   protected trackById(_index: number, peer: QbTorrentPeer): string {
     return `${peer.ip}:${peer.port}`;
+  }
+
+  /** The known flag definitions among the peer's flags; their label and description are translation keys. */
+  protected activeFlags(peer: QbTorrentPeer): PeerFlagDefinition[] {
+    const active = new Set((peer.flags ?? '').split(' ').filter(Boolean));
+    return PEER_FLAG_DEFINITIONS.filter((d) => active.has(d.flag));
   }
 }
