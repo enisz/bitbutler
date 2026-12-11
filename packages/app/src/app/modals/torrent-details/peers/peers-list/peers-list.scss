@@ -93,6 +93,9 @@
 }
 
 .bb-peer-card__flags {
+  // shrink to the text so the tooltip centres on the flags, not on the full card width
+  width: fit-content;
+  max-width: 100%;
   margin-top: 8px;
   font-size: 0.78rem;
   letter-spacing: 0.05em;
