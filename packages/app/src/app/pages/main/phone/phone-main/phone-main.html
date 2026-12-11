@@ -68,8 +68,12 @@
 
   @if (speeds(); as s) {
     <div class="bb-phone__speeds" data-testid="phone-speeds">
-      <span><fa-icon [icon]="icons.faArrowDown"></fa-icon> {{ s.down }}</span>
-      <span><fa-icon [icon]="icons.faArrowUp"></fa-icon> {{ s.up }}</span>
+      <span [attr.aria-label]="'pages.main.phone.speed.download' | translate"
+        ><fa-icon [icon]="icons.faArrowDown"></fa-icon> {{ s.down }}</span
+      >
+      <span [attr.aria-label]="'pages.main.phone.speed.upload' | translate"
+        ><fa-icon [icon]="icons.faArrowUp"></fa-icon> {{ s.up }}</span
+      >
     </div>
   }
 

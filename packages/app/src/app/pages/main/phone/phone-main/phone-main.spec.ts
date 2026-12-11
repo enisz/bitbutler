@@ -292,6 +292,9 @@ describe('PhoneMain', () => {
       const text = q('phone-speeds')?.textContent ?? '';
       expect(text).toContain(formatBytesPerSec(2048));
       expect(text).toContain(formatBytesPerSec(1024));
+      const spans = q('phone-speeds')!.querySelectorAll('span');
+      expect(spans[0].getAttribute('aria-label')).toBe('pages.main.phone.speed.download');
+      expect(spans[1].getAttribute('aria-label')).toBe('pages.main.phone.speed.upload');
     });
 
     it('hides the speed line when there is no server state', () => {

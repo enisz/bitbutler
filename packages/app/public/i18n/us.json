@@ -1589,6 +1589,10 @@
           "more": "More"
         },
         "menu": "Filters",
+        "speed": {
+          "download": "Download speed",
+          "upload": "Upload speed"
+        },
         "search": "Search torrents",
         "add": "Add torrent",
         "settings": "Settings",

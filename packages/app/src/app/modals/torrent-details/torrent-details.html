@@ -92,6 +92,8 @@
       type="button"
       class="btn btn-secondary btn-sm btn-split"
       data-testid="details-actions-button"
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="actionsSheetOpen()"
       (click)="actionsSheetOpen.set(true)"
     >
       <bb-btn-content

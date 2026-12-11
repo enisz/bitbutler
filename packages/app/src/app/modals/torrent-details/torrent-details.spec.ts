@@ -247,8 +247,17 @@ describe('TorrentDetails', () => {
   describe('footer groups', () => {
     const el = () => fixture.nativeElement as HTMLElement;
 
+    let original: typeof Element.prototype.scrollIntoView | undefined;
+
     beforeEach(() => {
-      Element.prototype.scrollIntoView ??= () => {};
+      // jsdom does not implement scrollIntoView
+      original = Element.prototype.scrollIntoView;
+      Element.prototype.scrollIntoView = () => {};
+    });
+
+    afterEach(() => {
+      if (original) Element.prototype.scrollIntoView = original;
+      else delete (Element.prototype as Partial<Element>).scrollIntoView;
     });
 
     it('renders the desktop dropdowns from the shared groups', () => {
@@ -264,6 +273,17 @@ describe('TorrentDetails', () => {
       expect(el().querySelector('.modal-footer .ms-auto')).toBeNull();
       expect(el().querySelector('[data-testid="details-actions-button"]')).not.toBeNull();
       expect(el().querySelector('.modal-footer .btn-danger')).not.toBeNull();
+    });
+
+    it('exposes the Actions button as a dialog trigger with its expanded state', () => {
+      isPhone.set(true);
+      fixture.detectChanges();
+      const btn = el().querySelector<HTMLElement>('[data-testid="details-actions-button"]')!;
+      expect(btn.getAttribute('aria-haspopup')).toBe('dialog');
+      expect(btn.getAttribute('aria-expanded')).toBe('false');
+      btn.click();
+      fixture.detectChanges();
+      expect(btn.getAttribute('aria-expanded')).toBe('true');
     });
 
     it('opens the Actions sheet with every group as a section on phone', () => {

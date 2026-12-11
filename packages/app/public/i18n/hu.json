@@ -1589,6 +1589,10 @@
           "more": "Továbbiak"
         },
         "menu": "Szűrők",
+        "speed": {
+          "download": "Letöltési sebesség",
+          "upload": "Feltöltési sebesség"
+        },
         "search": "Torrentek keresése",
         "add": "Torrent hozzáadása",
         "settings": "Beállítások",
