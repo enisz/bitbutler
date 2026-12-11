@@ -1,4 +1,6 @@
 :host {
+  container-type: inline-size;
+  container-name: bb-peers;
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -19,22 +21,12 @@
 }
 
 .bb-peer-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--bs-border-color);
-}
-
-.bb-peer-card__addr {
-  overflow-wrap: anywhere;
-  font-weight: 600;
-}
-
-.bb-peer-card__sub {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  margin-top: 2px;
-  font-size: 0.78rem;
-  color: var(--bb-control-placeholder);
 }
 
 .bb-peer-card__flag {
@@ -42,9 +34,29 @@
   align-self: center;
 }
 
-.bb-peer-card__client {
+.bb-peer-card__addr {
   min-width: 0;
   overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+// narrow: the client drops onto its own row under the address
+.bb-peer-card__client {
+  flex: 1 0 100%;
+  min-width: 0;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+  font-size: 0.78rem;
+  color: var(--bb-control-placeholder);
+}
+
+// wide (tablet and up): the client shares the row, right-aligned
+@container bb-peers (min-width: 520px) {
+  .bb-peer-card__client {
+    flex: 1 1 0;
+    margin-top: 0;
+    text-align: right;
+  }
 }
 
 .bb-peer-card__stats {

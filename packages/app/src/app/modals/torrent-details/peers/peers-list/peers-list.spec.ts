@@ -79,13 +79,13 @@ describe('PeersList', () => {
     expect(el.getAttribute('title')).toBe('Downloading');
   });
 
-  it('shows the country flag before the client when a country code is present', () => {
+  it('shows the country flag before the address when a country code is present', () => {
     const withCode = create([peer({ country_code: 'HU', country: 'Hungary' })]);
     const flag = cards(withCode)[0].querySelector('[data-testid="peer-country"]');
     expect(flag?.classList).toContain('fi');
     expect(flag?.classList).toContain('fi-hu');
     expect(flag?.getAttribute('title')).toBe('Hungary');
-    expect(flag?.nextElementSibling?.classList).toContain('bb-peer-card__client');
+    expect(flag?.nextElementSibling?.classList).toContain('bb-peer-card__addr');
     const without = create([peer({ country_code: undefined })]);
     expect(cards(without)[0].querySelector('[data-testid="peer-country"]')).toBeNull();
   });

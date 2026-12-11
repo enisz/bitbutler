@@ -12,17 +12,15 @@
   @for (peer of peers(); track trackById($index, peer)) {
     <div class="bb-peer-card" data-testid="peer-card">
       <div class="bb-peer-card__header">
+        @if (peer.country_code) {
+          <span
+            class="fi fi-{{ peer.country_code.toLowerCase() }} bb-peer-card__flag"
+            data-testid="peer-country"
+            [attr.title]="peer.country || null"
+          ></span>
+        }
         <div class="bb-peer-card__addr">{{ address(peer) }}</div>
-        <div class="bb-peer-card__sub">
-          @if (peer.country_code) {
-            <span
-              class="fi fi-{{ peer.country_code.toLowerCase() }} bb-peer-card__flag"
-              data-testid="peer-country"
-              [attr.title]="peer.country || null"
-            ></span>
-          }
-          <span class="bb-peer-card__client">{{ peer.client }}</span>
-        </div>
+        <div class="bb-peer-card__client">{{ peer.client }}</div>
       </div>
       <div class="bb-peer-card__stats">
         @for (stat of stats; track stat.field) {
