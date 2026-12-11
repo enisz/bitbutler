@@ -31,29 +31,66 @@ describe('PeersList', () => {
     return fixture;
   };
 
-  const rows = (fixture: ReturnType<typeof create>): HTMLElement[] =>
-    [...fixture.nativeElement.querySelectorAll('[data-testid="peer-row"]')] as HTMLElement[];
+  const cards = (fixture: ReturnType<typeof create>): HTMLElement[] =>
+    [...fixture.nativeElement.querySelectorAll('[data-testid="peer-card"]')] as HTMLElement[];
 
-  it('renders one row per peer with address, client and progress', () => {
-    const fixture = create([peer(), peer({ ip: '10.0.0.2', port: 51413, client: 'Transmission' })]);
-    const items = rows(fixture);
+  const KEY = 'components.modals.torrent-details.peers.col-def.';
+
+  const statValues = (card: HTMLElement) =>
+    [...card.querySelectorAll('[data-testid="peer-stat"] .bb-stat__value')].map((v) =>
+      v.textContent?.trim(),
+    );
+
+  it('renders one card per peer with address and client', () => {
+    const fixture = create([
+      peer({ ip: '39.40.28.47', port: 52471, client: 'libtorrent/1.2.2.0' }),
+      peer({ ip: '10.0.0.2', port: 51413 }),
+    ]);
+    const items = cards(fixture);
     expect(items).toHaveLength(2);
-    expect(items[0].textContent).toContain('10.0.0.1:6881');
-    expect(items[0].textContent).toContain('qBittorrent/5.0');
-    expect(items[0].textContent).toContain('50');
-    expect(items[1].textContent).toContain('10.0.0.2:51413');
+    expect(items[0].textContent).toContain('39.40.28.47:52471');
+    expect(items[0].textContent).toContain('libtorrent/1.2.2.0');
   });
 
-  it('shows the speeds only when they are not zero', () => {
-    const fixture = create([peer({ dl_speed: 2048, up_speed: 0 })]);
-    const text = rows(fixture)[0].textContent ?? '';
-    expect(text).toContain('2 KB/s');
-    expect(text).not.toContain('↑');
+  it('shows progress, download, upload and connection', () => {
+    const fixture = create([
+      peer({ progress: 0.96, dl_speed: 0, up_speed: 2693, connection: 'BT' }),
+    ]);
+    const card = cards(fixture)[0];
+    expect(statValues(card)).toEqual(['96%', '0 B/s', '2.63 KB/s', 'BT']);
+    expect([...card.querySelectorAll('.bb-stat__label')].map((l) => l.textContent?.trim())).toEqual(
+      [KEY + 'progress', KEY + 'dl_speed', KEY + 'up_speed', KEY + 'connection'],
+    );
   });
 
-  it('wraps IPv6 addresses in brackets', () => {
+  it('shows 0 B/s speeds instead of hiding them', () => {
+    const fixture = create([peer({ dl_speed: 0, up_speed: 0 })]);
+    const values = statValues(cards(fixture)[0]);
+    expect(values[1]).toBe('0 B/s');
+    expect(values[2]).toBe('0 B/s');
+  });
+
+  it('shows the flags row only when flags are present', () => {
+    const none = create([peer({ flags: '' })]);
+    expect(cards(none)[0].querySelector('[data-testid="peer-flags"]')).toBeNull();
+    const some = create([peer({ flags: 'D P', flags_desc: 'Downloading' })]);
+    const el = cards(some)[0].querySelector('[data-testid="peer-flags"]') as HTMLElement;
+    expect(el.textContent?.trim()).toBe('D P');
+    expect(el.getAttribute('title')).toBe('Downloading');
+  });
+
+  it('shows the country code badge when present', () => {
+    const withCode = create([peer({ country_code: 'hu' })]);
+    const badge = cards(withCode)[0].querySelector('[data-testid="peer-country"]');
+    expect(badge?.textContent?.trim()).toBe('HU');
+    const without = create([peer({ country_code: undefined })]);
+    expect(cards(without)[0].querySelector('[data-testid="peer-country"]')).toBeNull();
+  });
+
+  it('wraps IPv6 addresses in brackets and allows them to wrap', () => {
     const fixture = create([peer({ ip: '2001:db8::1', port: 6881 })]);
-    expect(rows(fixture)[0].textContent).toContain('[2001:db8::1]:6881');
+    const addr = cards(fixture)[0].querySelector('.bb-peer-card__addr') as HTMLElement;
+    expect(addr.textContent).toContain('[2001:db8::1]:6881');
   });
 
   it('shows the loading message while loading with no peers', () => {

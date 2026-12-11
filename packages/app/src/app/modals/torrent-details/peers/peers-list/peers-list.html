@@ -10,22 +10,34 @@
   }
 } @else {
   @for (peer of peers(); track trackById($index, peer)) {
-    <div class="bb-peer" data-testid="peer-row">
-      <div class="bb-peer__top">
-        <span class="bb-peer__addr">{{ address(peer) }}</span>
-        <span class="bb-peer__pct">{{ percent(peer) }}</span>
-      </div>
-      <div class="bb-peer__meta">
-        <span class="bb-peer__client">{{ peer.client }}</span>
-        <span>
-          @if (peer.dl_speed > 0) {
-            &#8595; {{ speed(peer.dl_speed) }}
+    <div class="bb-peer-card" data-testid="peer-card">
+      <div class="bb-peer-card__header">
+        <div class="bb-peer-card__addr">{{ address(peer) }}</div>
+        <div class="bb-peer-card__sub">
+          @if (peer.country_code) {
+            <span class="bb-peer-card__country" data-testid="peer-country">{{
+              peer.country_code.toUpperCase()
+            }}</span>
           }
-          @if (peer.up_speed > 0) {
-            &#8593; {{ speed(peer.up_speed) }}
-          }
-        </span>
+          <span class="bb-peer-card__client">{{ peer.client }}</span>
+        </div>
       </div>
+      <div class="bb-peer-card__stats">
+        @for (stat of stats; track stat.field) {
+          <div class="bb-stat" data-testid="peer-stat">
+            <fa-icon class="bb-stat__icon" [icon]="stat.icon" />
+            <span class="bb-stat__value">{{ statValue(peer, stat.field) }}</span>
+            <span class="bb-stat__label">{{
+              'components.modals.torrent-details.peers.col-def.' + stat.field | translate
+            }}</span>
+          </div>
+        }
+      </div>
+      @if (peer.flags) {
+        <div class="bb-peer-card__flags" data-testid="peer-flags" [title]="peer.flags_desc">
+          {{ peer.flags }}
+        </div>
+      }
     </div>
   }
 }

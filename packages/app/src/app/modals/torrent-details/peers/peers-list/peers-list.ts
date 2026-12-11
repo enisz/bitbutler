@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faArrowDown, faArrowUp, faPercent, faPlug } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { QbTorrentPeer } from '../../../../models/torrent.model';
 import { formatBytesPerSec } from '../../../../pipes/format-bytes';
 
 @Component({
   selector: 'app-peers-list',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, FaIconComponent],
   templateUrl: './peers-list.html',
   styleUrl: './peers-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -13,6 +15,28 @@ import { formatBytesPerSec } from '../../../../pipes/format-bytes';
 export class PeersList {
   public readonly peers = input<QbTorrentPeer[]>([]);
   public readonly loading = input(false);
+
+  protected readonly stats = [
+    { field: 'progress', icon: faPercent },
+    { field: 'dl_speed', icon: faArrowDown },
+    { field: 'up_speed', icon: faArrowUp },
+    { field: 'connection', icon: faPlug },
+  ] as const;
+
+  protected statValue(
+    peer: QbTorrentPeer,
+    field: 'progress' | 'dl_speed' | 'up_speed' | 'connection',
+  ): string {
+    switch (field) {
+      case 'progress':
+        return this.percent(peer);
+      case 'dl_speed':
+      case 'up_speed':
+        return this.speed(peer[field]);
+      default:
+        return peer.connection;
+    }
+  }
 
   protected address(peer: QbTorrentPeer): string {
     return peer.ip.includes(':') ? `[${peer.ip}]:${peer.port}` : `${peer.ip}:${peer.port}`;
