@@ -31,6 +31,9 @@
 
 .bb-peer-card__flag {
   flex: none;
+  // the box centres on the line, but digits sit above it: shrink a little and lift 1px
+  font-size: 0.9em;
+  transform: translateY(-1px);
 }
 
 .bb-peer-card__addr {
