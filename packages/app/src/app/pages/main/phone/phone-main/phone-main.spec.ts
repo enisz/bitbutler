@@ -295,6 +295,8 @@ describe('PhoneMain', () => {
       const spans = q('phone-speeds')!.querySelectorAll('span');
       expect(spans[0].getAttribute('aria-label')).toBe('pages.main.phone.speed.download');
       expect(spans[1].getAttribute('aria-label')).toBe('pages.main.phone.speed.upload');
+      expect(spans[0].classList).toContain('bb-phone__speed--dl');
+      expect(spans[1].classList).toContain('bb-phone__speed--ul');
     });
 
     it('hides the speed line when there is no server state', () => {
