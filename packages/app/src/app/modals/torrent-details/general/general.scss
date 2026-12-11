@@ -356,13 +356,13 @@ app-bb-section-card {
   min-width: 0;
 }
 
-@container bb-card (max-width: 640px) {
+@container bb-card (max-width: 720px) {
   .bb-hero-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@container bb-card (max-width: 300px) {
+@container bb-card (max-width: 400px) {
   .bb-hero-kpis {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -384,12 +384,12 @@ app-bb-section-card {
   }
 }
 
-@container bb-card (max-width: 640px) {
+@container bb-card (max-width: 720px) {
   .bb-hero-kpi__sub {
     overflow: visible;
     text-overflow: clip;
     white-space: normal;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 }
 
@@ -405,7 +405,7 @@ app-bb-section-card {
   }
 }
 
-@container bb-card (max-width: 560px) {
+@container bb-card (max-width: 680px) {
   .bb-cells {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -420,7 +420,7 @@ app-bb-section-card {
   }
 }
 
-@container bb-card (max-width: 340px) {
+@container bb-card (max-width: 420px) {
   .bb-cells {
     grid-template-columns: minmax(0, 1fr);
   }
