@@ -15,9 +15,11 @@
         <div class="bb-peer-card__addr">{{ address(peer) }}</div>
         <div class="bb-peer-card__sub">
           @if (peer.country_code) {
-            <span class="bb-peer-card__country" data-testid="peer-country">{{
-              peer.country_code.toUpperCase()
-            }}</span>
+            <span
+              class="fi fi-{{ peer.country_code.toLowerCase() }} bb-peer-card__flag"
+              data-testid="peer-country"
+              [attr.title]="peer.country || null"
+            ></span>
           }
           <span class="bb-peer-card__client">{{ peer.client }}</span>
         </div>
