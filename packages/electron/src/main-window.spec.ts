@@ -93,7 +93,12 @@ describe('createMainWindow', () => {
     });
 
     it('gives the desktop window a 768px minimum width and a 768x750 default size', async () => {
-      expect(await createdOptions()).toMatchObject({ width: 768, height: 750, minWidth: 768 });
+      expect(await createdOptions()).toMatchObject({
+        width: 768,
+        height: 750,
+        minWidth: 768,
+        useContentSize: true,
+      });
     });
 
     it('sets no minimum width on the phone and tablet dev windows', async () => {

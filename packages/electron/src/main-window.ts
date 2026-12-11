@@ -83,6 +83,7 @@ export function createMainWindow(): BrowserWindow {
           width: 768,
           height: 750,
           minWidth: 768,
+          useContentSize: true,
           resizable: true,
           fullscreenable: true,
           maximizable: true,
