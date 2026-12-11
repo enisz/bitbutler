@@ -25,7 +25,7 @@
       <div class="bb-tracker__stats">
         @for (stat of stats; track stat.field) {
           <div class="bb-stat" data-testid="tracker-stat">
-            <i class="fa-solid bb-stat__icon" [class]="stat.icon" aria-hidden="true"></i>
+            <fa-icon class="bb-stat__icon" [icon]="stat.icon" />
             <span class="bb-stat__value">{{ count(tracker[stat.field]) }}</span>
             <span class="bb-stat__label">{{
               'components.modals.torrent-details.trackers.col-def.' + stat.field | translate

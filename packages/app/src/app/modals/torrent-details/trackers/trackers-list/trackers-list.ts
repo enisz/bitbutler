@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faArrowDown, faArrowUp, faCircleCheck, faUsers } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { QbTorrentTracker, QbTrackerStatus } from '../../../../models/qbittorrent.model';
 
@@ -12,7 +14,7 @@ const STATUS_KEYS: Record<number, string> = {
 
 @Component({
   selector: 'app-trackers-list',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, FaIconComponent],
   templateUrl: './trackers-list.html',
   styleUrl: './trackers-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -22,10 +24,10 @@ export class TrackersList {
   public readonly loading = input(false);
 
   protected readonly stats = [
-    { field: 'num_seeds', icon: 'fa-arrow-up' },
-    { field: 'num_leeches', icon: 'fa-arrow-down' },
-    { field: 'num_peers', icon: 'fa-users' },
-    { field: 'num_downloaded', icon: 'fa-circle-check' },
+    { field: 'num_seeds', icon: faArrowUp },
+    { field: 'num_leeches', icon: faArrowDown },
+    { field: 'num_peers', icon: faUsers },
+    { field: 'num_downloaded', icon: faCircleCheck },
   ] as const;
 
   public count(value: number): string {
