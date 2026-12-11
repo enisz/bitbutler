@@ -26,13 +26,9 @@ describe('ViewportService', () => {
   const queries = new Map<string, FakeMediaQuery>();
   const originalMatchMedia = window.matchMedia;
 
-  const query = (name: 'phone' | 'tablet' | 'touch'): FakeMediaQuery => {
+  const query = (name: 'tablet' | 'touch'): FakeMediaQuery => {
     const key = [...queries.keys()].find((k) =>
-      name === 'phone'
-        ? k === '(max-width: 767.98px)'
-        : name === 'tablet'
-          ? k === '(max-width: 1199.98px)'
-          : k.includes('pointer: coarse'),
+      name === 'tablet' ? k === '(max-width: 1199.98px)' : k.includes('pointer: coarse'),
     );
     return queries.get(key as string) as FakeMediaQuery;
   };
@@ -110,12 +106,11 @@ describe('ViewportService', () => {
       expect(service.layout()).toBe('phone');
     });
 
-    it('is never phone on desktop platform, even when a phone-width query matches', () => {
-      queries.set('(max-width: 767.98px)', Object.assign(new FakeMediaQuery(), { matches: true }));
+    it('is never phone on desktop platform, even at narrow widths', () => {
       const service = withPlatform(false);
-      expect(service.layout()).not.toBe('phone');
       query('tablet').set(true);
       expect(service.layout()).toBe('tablet');
+      expect(service.isPhone()).toBe(false);
     });
 
     it('is tablet on desktop between 768 and 1199.98px', () => {

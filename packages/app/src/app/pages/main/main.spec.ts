@@ -126,7 +126,7 @@ describe('Main', () => {
       expect(el.querySelector('app-button-bar')).toBeNull();
     });
 
-    it('swaps back to the grid when the window grows again', async () => {
+    it('swaps back to the grid when the platform is no longer phone', async () => {
       viewportMock.isPhone.set(true);
       await createComponent();
       viewportMock.isPhone.set(false);
