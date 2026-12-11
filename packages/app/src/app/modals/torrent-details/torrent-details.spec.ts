@@ -9,6 +9,7 @@ import { ConfirmService } from '../../services/confirm.service';
 import { ModalGuardService } from '../../services/modal-guard.service';
 import { ToastService } from '../../services/toast.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
+import { ViewportService } from '../../services/viewport.service';
 import { TorrentDetails } from './torrent-details';
 import { TorrentDetailsActionsService } from './torrent-details-actions.service';
 import { TorrentDetailsDataService } from './torrent-details-data.service';
@@ -38,8 +39,12 @@ describe('TorrentDetails', () => {
     context: ReturnType<typeof vi.fn>;
   };
   let mockActionsService: Record<string, ReturnType<typeof vi.fn>>;
+  let torrentsMap: ReturnType<typeof signal<Map<string, any>>>;
+  let isPhone: ReturnType<typeof signal<boolean>>;
 
   beforeEach(async () => {
+    isPhone = signal(false);
+    torrentsMap = signal(new Map<string, any>());
     mockActiveModal = { close: vi.fn(), dismiss: vi.fn() };
     commands$ = new Subject();
     const activeTabIdSignal = signal<any>('general');
@@ -84,7 +89,8 @@ describe('TorrentDetails', () => {
       imports: [TorrentDetails],
       providers: [
         { provide: NgbActiveModal, useValue: mockActiveModal },
-        { provide: TorrentStoreService, useValue: { torrentsMap: signal(new Map()) } },
+        { provide: ViewportService, useValue: { isPhone } },
+        { provide: TorrentStoreService, useValue: { torrentsMap } },
         {
           provide: CommandBusService,
           useValue: { commands$: commands$.asObservable(), emit: vi.fn() },
@@ -150,6 +156,82 @@ describe('TorrentDetails', () => {
       fixture.componentRef.setInput('tabToOpen', 'content');
       await component.ngOnInit();
       expect(mockDataService.selectTab).toHaveBeenCalledWith('content');
+    });
+  });
+
+  describe('phone layout', () => {
+    const el = () => fixture.nativeElement as HTMLElement;
+
+    beforeEach(() => {
+      // jsdom does not implement scrollIntoView
+      Element.prototype.scrollIntoView = () => {};
+    });
+
+    it('shows only the name and close button in the header on phone', () => {
+      isPhone.set(true);
+      fixture.detectChanges();
+      expect(el().querySelector('.bb-header-status-dot')).toBeNull();
+      expect(el().querySelector('.bb-hash-chip')).toBeNull();
+      expect(el().querySelector('.bb-header-meta')).toBeNull();
+      expect(el().querySelector('h5.modal-title')).not.toBeNull();
+      expect(el().querySelector('.btn-close')).not.toBeNull();
+    });
+
+    it('keeps the full header on desktop', () => {
+      expect(el().querySelector('.bb-header-status-dot')).not.toBeNull();
+      expect(el().querySelector('.bb-hash-chip')).not.toBeNull();
+      expect(el().querySelector('.bb-header-meta')).not.toBeNull();
+    });
+
+    it('keeps the close button visible next to a very long name on phone', () => {
+      isPhone.set(true);
+      torrentsMap.set(new Map([['h', { hash: 'h', name: 'x'.repeat(300), state: 'pausedUP' }]]));
+      fixture.componentRef.setInput('hash', 'h');
+      fixture.detectChanges();
+      const title = el().querySelector('h5.modal-title')!;
+      expect(title.classList.contains('bb-title-clamp')).toBe(true);
+      const close = el().querySelector('.btn-close');
+      expect(close).not.toBeNull();
+      expect(title.contains(close)).toBe(false);
+    });
+
+    it('marks the tab bar scrollable on phone', () => {
+      isPhone.set(true);
+      fixture.detectChanges();
+      expect(el().querySelector('ul.bb-modal-tabs')!.classList).toContain('bb-modal-tabs--scroll');
+    });
+
+    it('does not mark the tab bar scrollable on desktop', () => {
+      expect(el().querySelector('ul.bb-modal-tabs')!.classList).not.toContain(
+        'bb-modal-tabs--scroll',
+      );
+    });
+
+    it('scrolls the initially requested tab into view on phone', async () => {
+      const spy = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
+      isPhone.set(true);
+      mockDataService.activeTabId.set('content');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const links = el().querySelectorAll('ul.bb-modal-tabs .nav-link');
+      const idx = spy.mock.contexts.indexOf(links[3]);
+      expect(idx).toBeGreaterThanOrEqual(0);
+      expect(spy.mock.calls[idx][0]).toEqual({ inline: 'nearest', block: 'nearest' });
+      spy.mockRestore();
+    });
+
+    it('scrolls the selected tab into view when a tab is clicked on phone', async () => {
+      const spy = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
+      isPhone.set(true);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      spy.mockClear();
+      const links = el().querySelectorAll<HTMLElement>('ul.bb-modal-tabs .nav-link');
+      links[1].click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(spy.mock.contexts).toContain(links[1]);
+      spy.mockRestore();
     });
   });
 

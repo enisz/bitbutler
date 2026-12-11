@@ -84,3 +84,25 @@
       visibility 0s linear 0s;
   }
 }
+
+.bb-modal-tabs--scroll {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-item {
+    flex: 0 0 auto;
+  }
+
+  .nav-link {
+    white-space: nowrap;
+  }
+}
+
+.bb-modal-header .btn-close {
+  flex-shrink: 0;
+}

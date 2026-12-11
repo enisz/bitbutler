@@ -164,7 +164,7 @@ export class UiCommandHandlerService {
           if (this.isModalOpen(TorrentDetails)) break;
 
           const torrentDetailsModalRef = this.modalService.open(TorrentDetails, {
-            fullscreen: 'md',
+            fullscreen: this.platformService.isMobile ? true : 'md',
             size: 'xl',
             scrollable: true,
             centered: false,
@@ -405,7 +405,7 @@ export class UiCommandHandlerService {
           if (this.isModalOpen(TorrentDetails)) break;
 
           const contentModalRef = this.modalService.open(TorrentDetails, {
-            fullscreen: 'md',
+            fullscreen: this.platformService.isMobile ? true : 'md',
             size: 'xl',
             scrollable: true,
             centered: false,

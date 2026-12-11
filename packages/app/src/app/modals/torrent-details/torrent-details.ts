@@ -3,12 +3,15 @@ import { CommonModule, NgComponentOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   OnInit,
   Type,
+  afterRenderEffect,
   computed,
   inject,
   input,
   signal,
+  viewChildren,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -49,6 +52,7 @@ import { ConfirmService } from '../../services/confirm.service';
 import { ModalGuardService } from '../../services/modal-guard.service';
 import { ToastService } from '../../services/toast.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
+import { ViewportService } from '../../services/viewport.service';
 import { TorrentDetailsActionsService } from './torrent-details-actions.service';
 import { TorrentDetailsContext, TorrentDetailsDataService } from './torrent-details-data.service';
 import { Tab, TorrentDetailTabComponent, TorrentDetailTabId } from './torrent-details.interface';
@@ -110,6 +114,9 @@ export class TorrentDetails implements OnInit, GuardableModal {
     faXmark,
   };
 
+  public readonly isPhone = inject(ViewportService).isPhone;
+  private readonly tabLinks = viewChildren<ElementRef<HTMLElement>>('tabLink');
+
   public readonly activeTabId = this.dataService.activeTabId;
   public loadedComponents = signal<Map<TorrentDetailTabId, Type<TorrentDetailTabComponent>>>(
     new Map(),
@@ -149,6 +156,12 @@ export class TorrentDetails implements OnInit, GuardableModal {
   ];
 
   constructor() {
+    afterRenderEffect(() => {
+      if (!this.isPhone()) return;
+      const index = this.tabs.findIndex((t) => t.id === this.activeTabId());
+      this.tabLinks()[index]?.nativeElement.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+    });
+
     this.commandBusService.commands$
       .pipe(
         filter(

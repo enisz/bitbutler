@@ -1,11 +1,13 @@
 <div class="modal-header bb-modal-header">
   <div class="bb-modal-header__text">
     <div class="d-flex align-items-center gap-3 min-w-0">
-      <span
-        class="bb-header-status-dot bg-{{ stateVariant() }}"
-        [bbTooltip]="'torrent.state.' + $safeNavigationMigration(torrent()?.state) | translate"
-        placement="bottom"
-      ></span>
+      @if (!isPhone()) {
+        <span
+          class="bb-header-status-dot bg-{{ stateVariant() }}"
+          [bbTooltip]="'torrent.state.' + $safeNavigationMigration(torrent()?.state) | translate"
+          placement="bottom"
+        ></span>
+      }
       <h5
         class="modal-title bb-title-clamp"
         [bbTooltip]="$safeNavigationMigration(torrent()?.name)"
@@ -17,27 +19,30 @@
       </h5>
     </div>
 
-    <div class="bb-header-meta small text-body-secondary mt-1">
-      <span class="bb-header-meta__hash">
-        <button type="button" class="bb-hash-chip" (click)="copyHash()">
-          {{ torrent()?.hash }}
-        </button>
-      </span>
-      <span>·</span>
-      <span>{{ $safeNavigationMigration(torrent()?.size) | fileSize }}</span>
-      @if ((torrent()?.added_on ?? 0) > 0) {
+    @if (!isPhone()) {
+      <div class="bb-header-meta small text-body-secondary mt-1">
+        <span class="bb-header-meta__hash">
+          <button type="button" class="bb-hash-chip" (click)="copyHash()">
+            {{ torrent()?.hash }}
+          </button>
+        </span>
         <span>·</span>
-        <span
-          >{{ 'components.modals.torrent-details.added' | translate }}
-          {{ torrent()!.added_on * 1000 | timeago }}</span
-        >
-      }
-    </div>
+        <span>{{ $safeNavigationMigration(torrent()?.size) | fileSize }}</span>
+        @if ((torrent()?.added_on ?? 0) > 0) {
+          <span>·</span>
+          <span
+            >{{ 'components.modals.torrent-details.added' | translate }}
+            {{ torrent()!.added_on * 1000 | timeago }}</span
+          >
+        }
+      </div>
+    }
 
-    <ul class="nav nav-tabs bb-modal-tabs">
+    <ul class="nav nav-tabs bb-modal-tabs" [class.bb-modal-tabs--scroll]="isPhone()">
       @for (tab of tabs; track tab.id) {
         <li class="nav-item">
           <button
+            #tabLink
             class="nav-link"
             [class.active]="activeTabId() === tab.id"
             (click)="selectTab(tab.id)"

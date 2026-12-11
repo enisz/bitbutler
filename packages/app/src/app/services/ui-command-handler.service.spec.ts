@@ -571,6 +571,35 @@ describe('UiCommandHandlerService', () => {
     expect(mockModalService.open).toHaveBeenCalled();
   });
 
+  describe('TorrentDetails full screen', () => {
+    const openers = [
+      { type: 'UI_OPEN_TORRENT_DETAILS', hash: 'abc123' },
+      { type: 'UI_RENAME_FILES', hash: 'abc123' },
+    ];
+
+    for (const command of openers) {
+      it(`opens torrent details full screen at every width on mobile platform (${command.type})`, async () => {
+        (TestBed.inject(PlatformService) as { isMobile: boolean }).isMobile = true;
+        commands$.next(command);
+        await flushPromises();
+        expect(mockModalService.open).toHaveBeenCalledWith(
+          expect.anything(),
+          expect.objectContaining({ fullscreen: true }),
+        );
+      });
+
+      it(`keeps md full screen for torrent details on desktop platform (${command.type})`, async () => {
+        (TestBed.inject(PlatformService) as { isMobile: boolean }).isMobile = false;
+        commands$.next(command);
+        await flushPromises();
+        expect(mockModalService.open).toHaveBeenCalledWith(
+          expect.anything(),
+          expect.objectContaining({ fullscreen: 'md' }),
+        );
+      });
+    }
+  });
+
   it('should open TorrentExists modal for UI_TORRENT_EXISTS', async () => {
     commands$.next({ type: 'UI_TORRENT_EXISTS', hash: 'abc123', originalPath: '/tmp/a.torrent' });
     await flushPromises();
