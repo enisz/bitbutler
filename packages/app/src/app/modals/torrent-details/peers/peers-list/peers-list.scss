@@ -23,7 +23,7 @@
 .bb-peer-card__header {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   column-gap: 8px;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--bs-border-color);
@@ -31,7 +31,6 @@
 
 .bb-peer-card__flag {
   flex: none;
-  align-self: center;
 }
 
 .bb-peer-card__addr {
