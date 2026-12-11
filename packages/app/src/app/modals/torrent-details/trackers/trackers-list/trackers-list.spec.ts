@@ -24,38 +24,66 @@ describe('TrackersList', () => {
     return fixture;
   };
 
-  const rows = (fixture: ReturnType<typeof create>): HTMLElement[] =>
-    [...fixture.nativeElement.querySelectorAll('[data-testid="tracker-row"]')] as HTMLElement[];
+  const cards = (fixture: ReturnType<typeof create>): HTMLElement[] =>
+    [...fixture.nativeElement.querySelectorAll('[data-testid="tracker-card"]')] as HTMLElement[];
 
-  it('renders one row per tracker with the url and counts', () => {
-    const fixture = create([tracker(), tracker({ url: 'https://other.example/announce' })]);
-    const items = rows(fixture);
+  const KEY = 'components.modals.torrent-details.trackers.col-def.';
+
+  it('renders one card per tracker with url and status', () => {
+    const fixture = create([
+      tracker(),
+      tracker({ url: 'https://other.example/announce', status: 4 }),
+    ]);
+    const items = cards(fixture);
     expect(items).toHaveLength(2);
     expect(items[0].textContent).toContain('udp://tracker.example.org:6969/announce');
-    expect(items[0].textContent).toContain('5');
-    expect(items[0].textContent).toContain('3');
-    expect(items[1].textContent).toContain('https://other.example/announce');
+    const status = items[0].querySelector('[data-testid="tracker-status"]') as HTMLElement;
+    expect(status.textContent).toContain('trackers.status.working');
+    expect(status.classList).toContain('text-success');
+    const bad = items[1].querySelector('[data-testid="tracker-status"]') as HTMLElement;
+    expect(bad.classList).toContain('text-danger');
   });
 
-  it('shows the status label key for a working tracker', () => {
-    const fixture = create([tracker({ status: 2 })]);
-    expect(rows(fixture)[0].textContent).toContain(
-      'components.modals.torrent-details.trackers.status.working',
+  it('shows seeds, leeches, peers and downloaded with their labels', () => {
+    const fixture = create([
+      tracker({ num_seeds: 1270, num_leeches: 52, num_peers: 1, num_downloaded: 3410 }),
+    ]);
+    const stats = [...cards(fixture)[0].querySelectorAll('[data-testid="tracker-stat"]')];
+    expect(stats.map((s) => s.querySelector('.bb-stat__value')?.textContent?.trim())).toEqual([
+      '1270',
+      '52',
+      '1',
+      '3410',
+    ]);
+    expect(stats.map((s) => s.querySelector('.bb-stat__label')?.textContent?.trim())).toEqual([
+      KEY + 'num_seeds',
+      KEY + 'num_leeches',
+      KEY + 'num_peers',
+      KEY + 'num_downloaded',
+    ]);
+  });
+
+  it('shows - for -1 values', () => {
+    const fixture = create([tracker({ num_peers: -1 })]);
+    const values = [...cards(fixture)[0].querySelectorAll('.bb-stat__value')].map((v) =>
+      v.textContent?.trim(),
     );
+    expect(values[2]).toBe('-');
   });
 
-  it('shows the tracker message when there is one', () => {
-    const fixture = create([tracker({ msg: 'unregistered torrent' })]);
-    expect(rows(fixture)[0].textContent).toContain('unregistered torrent');
+  it('shows the tracker message only when present', () => {
+    const fixture = create([tracker({ msg: 'unregistered torrent' }), tracker({ url: 'b' })]);
+    const items = cards(fixture);
+    expect(items[0].textContent).toContain('unregistered torrent');
+    expect(items[1].querySelector('[data-testid="tracker-message"]')).toBeNull();
   });
 
-  it('shows the loading message while loading with no trackers', () => {
-    const fixture = create([], true);
-    expect(fixture.nativeElement.querySelector('[data-testid="trackers-loading"]')).not.toBeNull();
-  });
-
-  it('shows the empty message when there are no trackers', () => {
-    const fixture = create([], false);
-    expect(fixture.nativeElement.querySelector('[data-testid="trackers-empty"]')).not.toBeNull();
+  it('keeps the loading and empty messages', () => {
+    expect(
+      create([], true).nativeElement.querySelector('[data-testid="trackers-loading"]'),
+    ).not.toBeNull();
+    expect(
+      create([], false).nativeElement.querySelector('[data-testid="trackers-empty"]'),
+    ).not.toBeNull();
   });
 });

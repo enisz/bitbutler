@@ -21,6 +21,17 @@ export class TrackersList {
   public readonly trackers = input<QbTorrentTracker[]>([]);
   public readonly loading = input(false);
 
+  protected readonly stats = [
+    { field: 'num_seeds', icon: 'fa-arrow-up' },
+    { field: 'num_leeches', icon: 'fa-arrow-down' },
+    { field: 'num_peers', icon: 'fa-users' },
+    { field: 'num_downloaded', icon: 'fa-circle-check' },
+  ] as const;
+
+  public count(value: number): string {
+    return Number.isFinite(value) && value >= 0 ? String(value) : '-';
+  }
+
   protected statusKey(tracker: QbTorrentTracker): string {
     return STATUS_KEYS[tracker.status] ?? String(tracker.status);
   }
