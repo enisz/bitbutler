@@ -196,3 +196,48 @@
   flex-direction: column;
   min-width: 0;
 }
+
+.bb-drawer__servers {
+  flex: 0 0 auto;
+  max-height: 40%;
+  overflow: auto;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.bb-drawer__section {
+  padding: 4px 16px;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: var(--bb-control-placeholder);
+}
+
+.bb-drawer__server {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  border-left: 3px solid transparent;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+
+  &--active {
+    border-left-color: var(--bs-primary);
+    background-color: var(--bs-tertiary-bg);
+    font-weight: 650;
+  }
+}
+
+.bb-drawer__server-name,
+.bb-drawer__server-url {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bb-drawer__server-url {
+  color: var(--bb-control-placeholder);
+}

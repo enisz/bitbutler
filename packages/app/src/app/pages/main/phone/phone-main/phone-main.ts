@@ -83,6 +83,22 @@ export class PhoneMain implements OnDestroy {
 
   public readonly drawerOpen = signal(false);
 
+  public readonly servers = computed(() =>
+    this.serverStore.servers().map((server) => {
+      const url = `${server.protocol}://${server.host}:${server.port}`;
+      return { id: server.id, name: server.name || url, url };
+    }),
+  );
+  public readonly currentServerId = this.serverStore.currentServerId;
+
+  // Re-selecting the active server must not emit: the switch handler reconnects.
+  public switchServer(id: string): void {
+    if (id !== this.serverStore.currentServerId()) {
+      this.commandBus.emit({ type: 'UI_SERVER_SWITCH', id });
+    }
+    this.drawerOpen.set(false);
+  }
+
   public onSearch(value: string): void {
     this.filterService.setSearch(value);
   }

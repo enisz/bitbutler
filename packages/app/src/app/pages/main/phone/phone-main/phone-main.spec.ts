@@ -69,7 +69,14 @@ describe('PhoneMain', () => {
         },
         {
           provide: ServerStoreService,
-          useValue: { currentServer: signal({ name: 'My server' }) },
+          useValue: {
+            currentServer: signal({ name: 'My server' }),
+            servers: signal([
+              { id: 'a', name: 'My server', protocol: 'http', host: 'one.lan', port: 8080 },
+              { id: 'b', name: '', protocol: 'https', host: 'two.lan', port: 443 },
+            ]),
+            currentServerId: signal('a'),
+          },
         },
       ],
     })
@@ -161,6 +168,50 @@ describe('PhoneMain', () => {
     q('phone-menu')?.click();
     fixture.detectChanges();
     expect(q('phone-drawer')?.querySelector('app-bb-logo')).not.toBeNull();
+  });
+
+  describe('drawer server switcher', () => {
+    const items = (): HTMLElement[] =>
+      Array.from(fixture.nativeElement.querySelectorAll('[data-testid="drawer-server"]'));
+    beforeEach(() => {
+      q('phone-menu')?.click();
+      fixture.detectChanges();
+    });
+
+    it('lists every configured server above the status', () => {
+      expect(items().length).toBe(2);
+      const status = q('phone-drawer')?.querySelector('app-status') as Node;
+      expect(items()[0].compareDocumentPosition(status) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+    });
+
+    it('highlights the active server', () => {
+      expect(items()[0].classList.contains('bb-drawer__server--active')).toBe(true);
+      expect(items()[1].classList.contains('bb-drawer__server--active')).toBe(false);
+    });
+
+    it('shows the server url under its name, falling back to the url for an unnamed server', () => {
+      expect(items()[0].textContent).toContain('My server');
+      expect(items()[0].textContent).toContain('http://one.lan:8080');
+      expect(items()[1].textContent).toContain('https://two.lan:443');
+    });
+
+    it('switches server and closes the drawer when another server is tapped', () => {
+      const emit = vi.spyOn(commandBus, 'emit');
+      items()[1].click();
+      fixture.detectChanges();
+      expect(emit).toHaveBeenCalledWith({ type: 'UI_SERVER_SWITCH', id: 'b' });
+      expect(component.drawerOpen()).toBe(false);
+    });
+
+    it('only closes the drawer when the active server is tapped', () => {
+      const emit = vi.spyOn(commandBus, 'emit');
+      items()[0].click();
+      fixture.detectChanges();
+      expect(emit).not.toHaveBeenCalled();
+      expect(component.drawerOpen()).toBe(false);
+    });
   });
 
   it('emits UI_ADD_TORRENT from the add button', () => {

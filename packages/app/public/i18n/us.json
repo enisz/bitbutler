@@ -1597,7 +1597,10 @@
           "count": "{{count}} selected",
           "select-all": "Select all"
         },
-        "close": "Close"
+        "close": "Close",
+        "drawer": {
+          "servers": "Servers"
+        }
       }
     },
     "settings": {

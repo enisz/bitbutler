@@ -117,6 +117,22 @@
           <fa-icon [icon]="icons.faXmark"></fa-icon>
         </button>
       </div>
+      <div class="bb-drawer__servers">
+        <div class="bb-drawer__section">{{ 'pages.main.phone.drawer.servers' | translate }}</div>
+        @for (server of servers(); track server.id) {
+          <button
+            type="button"
+            class="bb-drawer__server"
+            data-testid="drawer-server"
+            [class.bb-drawer__server--active]="server.id === currentServerId()"
+            [attr.aria-current]="server.id === currentServerId() ? 'true' : null"
+            (click)="switchServer(server.id)"
+          >
+            <span class="bb-drawer__server-name">{{ server.name }}</span>
+            <small class="bb-drawer__server-url">{{ server.url }}</small>
+          </button>
+        }
+      </div>
       <div class="bb-drawer__body">
         <app-status></app-status>
       </div>

@@ -1597,7 +1597,10 @@
           "count": "{{count}} kijelölve",
           "select-all": "Összes kijelölése"
         },
-        "close": "Bezárás"
+        "close": "Bezárás",
+        "drawer": {
+          "servers": "Szerverek"
+        }
       }
     },
     "settings": {
