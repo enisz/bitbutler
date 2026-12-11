@@ -162,9 +162,17 @@ describe('TorrentDetails', () => {
   describe('phone layout', () => {
     const el = () => fixture.nativeElement as HTMLElement;
 
+    let original: typeof Element.prototype.scrollIntoView | undefined;
+
     beforeEach(() => {
       // jsdom does not implement scrollIntoView
+      original = Element.prototype.scrollIntoView;
       Element.prototype.scrollIntoView = () => {};
+    });
+
+    afterEach(() => {
+      if (original) Element.prototype.scrollIntoView = original;
+      else delete (Element.prototype as Partial<Element>).scrollIntoView;
     });
 
     it('shows only the name and close button in the header on phone', () => {
@@ -214,7 +222,8 @@ describe('TorrentDetails', () => {
       fixture.detectChanges();
       await fixture.whenStable();
       const links = el().querySelectorAll('ul.bb-modal-tabs .nav-link');
-      const idx = spy.mock.contexts.indexOf(links[3]);
+      const contentIndex = component.tabs.findIndex((t) => t.id === 'content');
+      const idx = spy.mock.contexts.indexOf(links[contentIndex]);
       expect(idx).toBeGreaterThanOrEqual(0);
       expect(spy.mock.calls[idx][0]).toEqual({ inline: 'nearest', block: 'nearest' });
       spy.mockRestore();
@@ -232,6 +241,62 @@ describe('TorrentDetails', () => {
       await fixture.whenStable();
       expect(spy.mock.contexts).toContain(links[1]);
       spy.mockRestore();
+    });
+  });
+
+  describe('footer groups', () => {
+    const el = () => fixture.nativeElement as HTMLElement;
+
+    beforeEach(() => {
+      Element.prototype.scrollIntoView ??= () => {};
+    });
+
+    it('renders the desktop dropdowns from the shared groups', () => {
+      expect(el().querySelectorAll('.modal-footer [ngbDropdown]')).toHaveLength(5);
+      expect(el().querySelectorAll('.modal-footer [ngbDropdownItem]')).toHaveLength(14);
+      expect(el().querySelector('.modal-footer .ms-auto')).not.toBeNull();
+    });
+
+    it('shows one Actions button and Delete on phone, no dropdowns and no Close', () => {
+      isPhone.set(true);
+      fixture.detectChanges();
+      expect(el().querySelectorAll('.modal-footer [ngbDropdown]')).toHaveLength(0);
+      expect(el().querySelector('.modal-footer .ms-auto')).toBeNull();
+      expect(el().querySelector('[data-testid="details-actions-button"]')).not.toBeNull();
+      expect(el().querySelector('.modal-footer .btn-danger')).not.toBeNull();
+    });
+
+    it('opens the Actions sheet with every group as a section on phone', () => {
+      isPhone.set(true);
+      fixture.detectChanges();
+      expect(el().querySelector('app-bb-bottom-sheet .bb-sheet')).toBeNull();
+      el().querySelector<HTMLElement>('[data-testid="details-actions-button"]')!.click();
+      fixture.detectChanges();
+      expect(el().querySelector('app-bb-bottom-sheet .bb-sheet')).not.toBeNull();
+      expect(el().querySelectorAll('.bb-more__label')).toHaveLength(5);
+      expect(el().querySelectorAll('.bb-more__item')).toHaveLength(14);
+    });
+
+    it('runs the action and closes the sheet when an action is tapped', () => {
+      isPhone.set(true);
+      fixture.detectChanges();
+      el().querySelector<HTMLElement>('[data-testid="details-actions-button"]')!.click();
+      fixture.detectChanges();
+      el().querySelector<HTMLElement>('[data-testid="details-action-pause"]')!.click();
+      fixture.detectChanges();
+      expect(mockActionsService['pause']).toHaveBeenCalled();
+      expect(el().querySelector('app-bb-bottom-sheet .bb-sheet')).toBeNull();
+    });
+
+    it('does not run a disabled action on phone', () => {
+      isPhone.set(true);
+      fixture.detectChanges();
+      el().querySelector<HTMLElement>('[data-testid="details-actions-button"]')!.click();
+      fixture.detectChanges();
+      const open = el().querySelector<HTMLButtonElement>(
+        '[data-testid="details-action-open-path"]',
+      )!;
+      expect(open.disabled).toBe(true);
     });
   });
 

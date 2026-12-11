@@ -106,3 +106,33 @@
 .bb-modal-header .btn-close {
   flex-shrink: 0;
 }
+
+.bb-more__label {
+  padding: 10px 12px 4px;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--bb-control-placeholder);
+}
+
+.bb-more__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--bs-body-color);
+  text-align: left;
+
+  &:active {
+    background-color: var(--bb-control-hover-bg);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}

@@ -1,0 +1,119 @@
+import {
+  IconDefinition,
+  faArrowDown,
+  faArrowDownUpAcrossLine,
+  faBullhorn,
+  faChevronUp,
+  faFolder,
+  faFolderOpen,
+  faFolderTree,
+  faForwardFast,
+  faPause,
+  faPenToSquare,
+  faPlay,
+  faRotate,
+  faShare,
+  faTags,
+} from '@fortawesome/free-solid-svg-icons';
+import { TorrentDetailsActionsService } from './torrent-details-actions.service';
+
+export interface DetailsFooterAction {
+  id: string;
+  labelKey: string;
+  icon: IconDefinition;
+  disabled: boolean;
+  run: () => void;
+}
+
+export interface DetailsFooterGroup {
+  id: 'control' | 'files' | 'manage' | 'transfer' | 'maintenance';
+  labelKey: string;
+  icon: IconDefinition;
+  actions: DetailsFooterAction[];
+}
+
+const G = 'components.modals.torrent-details.general.';
+
+export function buildDetailsFooterGroups(
+  actions: TorrentDetailsActionsService,
+  hasLocalPath: boolean,
+  singleFile = false,
+): DetailsFooterGroup[] {
+  const action = (
+    id: string,
+    labelKey: string,
+    icon: IconDefinition,
+    run: () => void,
+    disabled = false,
+  ): DetailsFooterAction => ({ id, labelKey, icon, disabled, run });
+
+  return [
+    {
+      id: 'control',
+      labelKey: `${G}footer.control`,
+      icon: faChevronUp,
+      actions: [
+        action('resume', `${G}resume`, faPlay, () => actions.resume()),
+        action('pause', `${G}pause`, faPause, () => actions.pause()),
+        action('force-resume', `${G}force-resume`, faForwardFast, () => actions.forceResume()),
+      ],
+    },
+    {
+      id: 'files',
+      labelKey: `${G}footer.files`,
+      icon: faChevronUp,
+      actions: [
+        action(
+          'open-path',
+          singleFile ? `${G}show-file` : `${G}open-destination`,
+          faFolderOpen,
+          () => actions.openPath(),
+          !hasLocalPath,
+        ),
+        action('set-save-path', `${G}set-save-path`, faFolder, () => actions.setSavePath()),
+        action('set-download-path', `${G}set-download-path`, faFolder, () =>
+          actions.setDownloadPath(),
+        ),
+        action('export-torrent-file', `${G}footer.export-torrent-file`, faArrowDown, () =>
+          actions.exportTorrentFile(),
+        ),
+      ],
+    },
+    {
+      id: 'manage',
+      labelKey: 'general.button.manage',
+      icon: faChevronUp,
+      actions: [
+        action('rename', `${G}rename`, faPenToSquare, () => actions.rename()),
+        action('change-category', `${G}change-category`, faFolderTree, () =>
+          actions.changeCategory(),
+        ),
+        action('change-tags', `${G}change-tags`, faTags, () => actions.changeTags()),
+      ],
+    },
+    {
+      id: 'transfer',
+      labelKey: `${G}footer.transfer`,
+      icon: faChevronUp,
+      actions: [
+        action('transfer-limits', `${G}footer.transfer-limits`, faArrowDownUpAcrossLine, () =>
+          actions.openTransferLimitsModal(),
+        ),
+        action('share-limits', `${G}edit-share-limits`, faShare, () =>
+          actions.openShareLimitsModal(),
+        ),
+      ],
+    },
+    {
+      id: 'maintenance',
+      labelKey: `${G}footer.maintenance`,
+      icon: faChevronUp,
+      actions: [
+        action('force-recheck', `${G}footer.force-recheck`, faRotate, () => actions.forceRecheck()),
+        action('force-reannounce', `${G}force-reannounce`, faBullhorn, () =>
+          actions.forceReannounce(),
+        ),
+      ],
+    },
+  ];
+}

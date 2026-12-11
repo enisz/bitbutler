@@ -766,7 +766,10 @@
           }
         },
         "hash": "Hash",
-        "added": "Hozzáadva"
+        "added": "Hozzáadva",
+        "footer": {
+          "actions": "Műveletek"
+        }
       },
       "torrent-exists": {
         "title": "A torrent már létezik",

@@ -15,29 +15,12 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import {
-  faArrowDown,
-  faArrowDownUpAcrossLine,
-  faAsterisk,
-  faBullhorn,
-  faChevronUp,
-  faFolder,
-  faFolderOpen,
-  faFolderTree,
-  faForwardFast,
-  faPause,
-  faPenToSquare,
-  faPlay,
-  faRotate,
-  faShare,
-  faTags,
-  faTrashCan,
-  faXmark,
-} from '@fortawesome/free-solid-svg-icons';
+import { faAsterisk, faChevronUp, faTrashCan, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbActiveModal, NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { TimeagoPipe } from 'ngx-timeago';
 import { filter } from 'rxjs';
+import { BbBottomSheet } from '../../components/bb-bottom-sheet/bb-bottom-sheet';
 import { BbBtnContent } from '../../components/bb-btn-content/bb-btn-content';
 import { variantForTorrentState } from '../../components/bb-progress/torrent-state-variant';
 import { BbSpinner } from '../../components/bb-spinner/bb-spinner';
@@ -55,6 +38,7 @@ import { TorrentStoreService } from '../../services/torrent-store.service';
 import { ViewportService } from '../../services/viewport.service';
 import { TorrentDetailsActionsService } from './torrent-details-actions.service';
 import { TorrentDetailsContext, TorrentDetailsDataService } from './torrent-details-data.service';
+import { DetailsFooterAction, buildDetailsFooterGroups } from './torrent-details-footer.model';
 import { Tab, TorrentDetailTabComponent, TorrentDetailTabId } from './torrent-details.interface';
 
 @Component({
@@ -70,6 +54,7 @@ import { Tab, TorrentDetailTabComponent, TorrentDetailTabId } from './torrent-de
     TranslatePipe,
     FontAwesomeModule,
     BbBtnContent,
+    BbBottomSheet,
     FilesizePipe,
     TimeagoPipe,
   ],
@@ -95,26 +80,21 @@ export class TorrentDetails implements OnInit, GuardableModal {
   private readonly translateService = inject(TranslateService);
 
   public readonly icon = {
-    faArrowDownUpAcrossLine,
-    faArrowDown,
     faAsterisk,
-    faBullhorn,
     faChevronUp,
-    faFolder,
-    faFolderOpen,
-    faFolderTree,
-    faForwardFast,
-    faPause,
-    faPenToSquare,
-    faPlay,
-    faRotate,
-    faShare,
-    faTags,
     faTrashCan,
     faXmark,
   };
 
   public readonly isPhone = inject(ViewportService).isPhone;
+  public readonly actionsSheetOpen = signal(false);
+  public readonly footerGroups = computed(() =>
+    buildDetailsFooterGroups(
+      this.actionsService,
+      !!this.dataService.localPath(),
+      this.dataService.singleFile(),
+    ),
+  );
   private readonly tabLinks = viewChildren<ElementRef<HTMLElement>>('tabLink');
 
   public readonly activeTabId = this.dataService.activeTabId;
@@ -194,6 +174,12 @@ export class TorrentDetails implements OnInit, GuardableModal {
 
   public selectTab(tabId: TorrentDetailTabId): void {
     this.dataService.selectTab(tabId);
+  }
+
+  public runFooterAction(action: DetailsFooterAction): void {
+    if (action.disabled) return;
+    action.run();
+    this.actionsSheetOpen.set(false);
   }
 
   public copyHash(): void {

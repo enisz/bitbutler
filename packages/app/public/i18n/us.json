@@ -766,7 +766,10 @@
           }
         },
         "hash": "Hash",
-        "added": "Added"
+        "added": "Added",
+        "footer": {
+          "actions": "Actions"
+        }
       },
       "torrent-exists": {
         "title": "Torrent Exists",

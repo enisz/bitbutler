@@ -87,167 +87,64 @@
 </div>
 
 <div class="modal-footer">
-  <div ngbDropdown container="body" placement="top-start">
-    <button type="button" class="btn btn-secondary btn-sm btn-split" ngbDropdownToggle>
+  @if (isPhone()) {
+    <button
+      type="button"
+      class="btn btn-secondary btn-sm btn-split"
+      data-testid="details-actions-button"
+      (click)="actionsSheetOpen.set(true)"
+    >
       <bb-btn-content
         [icon]="icon.faChevronUp"
-        [text]="'components.modals.torrent-details.general.footer.control' | translate"
+        [text]="'components.modals.torrent-details.footer.actions' | translate"
         position="end"
       ></bb-btn-content>
     </button>
-    <div ngbDropdownMenu class="bb-toolbar-dropdown">
-      <button ngbDropdownItem type="button" (click)="actionsService.resume()">
-        <span class="bb-dropdown-icon" aria-hidden="true"
-          ><fa-icon [icon]="icon.faPlay"></fa-icon
-        ></span>
-        {{ 'components.modals.torrent-details.general.resume' | translate }}
-      </button>
-      <button ngbDropdownItem type="button" (click)="actionsService.pause()">
-        <span class="bb-dropdown-icon" aria-hidden="true"
-          ><fa-icon [icon]="icon.faPause"></fa-icon
-        ></span>
-        {{ 'components.modals.torrent-details.general.pause' | translate }}
-      </button>
-      <button ngbDropdownItem type="button" (click)="actionsService.forceResume()">
-        <span class="bb-dropdown-icon" aria-hidden="true"
-          ><fa-icon [icon]="icon.faForwardFast"></fa-icon
-        ></span>
-        {{ 'components.modals.torrent-details.general.force-resume' | translate }}
-      </button>
-    </div>
-  </div>
-
-  <div ngbDropdown container="body" placement="top-start">
-    <button type="button" class="btn btn-secondary btn-sm btn-split" ngbDropdownToggle>
-      <bb-btn-content
-        [icon]="icon.faChevronUp"
-        [text]="'components.modals.torrent-details.general.footer.files' | translate"
-        position="end"
-      ></bb-btn-content>
-    </button>
-    <div ngbDropdownMenu class="bb-toolbar-dropdown">
-      <button
-        ngbDropdownItem
-        type="button"
-        [class.bb-dropdown-item--disabled]="!dataService.localPath()"
-        [attr.aria-disabled]="!dataService.localPath() ? 'true' : null"
-        [bbTooltip]="
-          'components.modals.torrent-details.general.tooltip.open-destination-unresolved'
-            | translate
-        "
-        [disableTooltip]="!!dataService.localPath()"
-        placement="right"
-        container="body"
-        (click)="dataService.localPath() && actionsService.openPath()"
-      >
-        <span class="bb-dropdown-icon" aria-hidden="true"
-          ><fa-icon [icon]="icon.faFolderOpen"></fa-icon
-        ></span>
-        {{
-          (dataService.singleFile()
-            ? 'components.modals.torrent-details.general.show-file'
-            : 'components.modals.torrent-details.general.open-destination'
-          ) | translate
-        }}
-      </button>
-      <button ngbDropdownItem type="button" (click)="actionsService.setSavePath()">
-        <span class="bb-dropdown-icon" aria-hidden="true"
-          ><fa-icon [icon]="icon.faFolder"></fa-icon
-        ></span>
-        {{ 'components.modals.torrent-details.general.set-save-path' | translate }}
-      </button>
-      <button ngbDropdownItem type="button" (click)="actionsService.setDownloadPath()">
-        <span class="bb-dropdown-icon" aria-hidden="true"
-          ><fa-icon [icon]="icon.faFolder"></fa-icon
-        ></span>
-        {{ 'components.modals.torrent-details.general.set-download-path' | translate }}
-      </button>
-      <button ngbDropdownItem type="button" (click)="actionsService.exportTorrentFile()">
-        <span class="bb-dropdown-icon" aria-hidden="true"
-          ><fa-icon [icon]="icon.faArrowDown"></fa-icon
-        ></span>
-        {{ 'components.modals.torrent-details.general.footer.export-torrent-file' | translate }}
-      </button>
-    </div>
-  </div>
-
-  <div ngbDropdown container="body" placement="top-start">
-    <button type="button" class="btn btn-secondary btn-sm btn-split" ngbDropdownToggle>
-      <bb-btn-content
-        [icon]="icon.faChevronUp"
-        [text]="'general.button.manage' | translate"
-        position="end"
-      ></bb-btn-content>
-    </button>
-    <div ngbDropdownMenu class="bb-toolbar-dropdown">
-      <button ngbDropdownItem type="button" (click)="actionsService.rename()">
-        <span class="bb-dropdown-icon" aria-hidden="true"
-          ><fa-icon [icon]="icon.faPenToSquare"></fa-icon
-        ></span>
-        {{ 'components.modals.torrent-details.general.rename' | translate }}
-      </button>
-      <button ngbDropdownItem type="button" (click)="actionsService.changeCategory()">
-        <span class="bb-dropdown-icon" aria-hidden="true"
-          ><fa-icon [icon]="icon.faFolderTree"></fa-icon
-        ></span>
-        {{ 'components.modals.torrent-details.general.change-category' | translate }}
-      </button>
-      <button ngbDropdownItem type="button" (click)="actionsService.changeTags()">
-        <span class="bb-dropdown-icon" aria-hidden="true"
-          ><fa-icon [icon]="icon.faTags"></fa-icon
-        ></span>
-        {{ 'components.modals.torrent-details.general.change-tags' | translate }}
-      </button>
-    </div>
-  </div>
-
-  <div ngbDropdown container="body" placement="top-start">
-    <button type="button" class="btn btn-secondary btn-sm btn-split" ngbDropdownToggle>
-      <bb-btn-content
-        [icon]="icon.faChevronUp"
-        [text]="'components.modals.torrent-details.general.footer.transfer' | translate"
-        position="end"
-      ></bb-btn-content>
-    </button>
-    <div ngbDropdownMenu class="bb-toolbar-dropdown">
-      <button ngbDropdownItem type="button" (click)="actionsService.openTransferLimitsModal()">
-        <span class="bb-dropdown-icon" aria-hidden="true"
-          ><fa-icon [icon]="icon.faArrowDownUpAcrossLine"></fa-icon
-        ></span>
-        {{ 'components.modals.torrent-details.general.footer.transfer-limits' | translate }}
-      </button>
-      <button ngbDropdownItem type="button" (click)="actionsService.openShareLimitsModal()">
-        <span class="bb-dropdown-icon" aria-hidden="true"
-          ><fa-icon [icon]="icon.faShare"></fa-icon
-        ></span>
-        {{ 'components.modals.torrent-details.general.edit-share-limits' | translate }}
-      </button>
-    </div>
-  </div>
-
-  <div ngbDropdown container="body" placement="top-start">
-    <button type="button" class="btn btn-secondary btn-sm btn-split" ngbDropdownToggle>
-      <bb-btn-content
-        [icon]="icon.faChevronUp"
-        [text]="'components.modals.torrent-details.general.footer.maintenance' | translate"
-        position="end"
-      ></bb-btn-content>
-    </button>
-    <div ngbDropdownMenu class="bb-toolbar-dropdown">
-      <button ngbDropdownItem type="button" (click)="actionsService.forceRecheck()">
-        <span class="bb-dropdown-icon" aria-hidden="true"
-          ><fa-icon [icon]="icon.faRotate"></fa-icon
-        ></span>
-        {{ 'components.modals.torrent-details.general.footer.force-recheck' | translate }}
-      </button>
-      <button ngbDropdownItem type="button" (click)="actionsService.forceReannounce()">
-        <span class="bb-dropdown-icon" aria-hidden="true"
-          ><fa-icon [icon]="icon.faBullhorn"></fa-icon
-        ></span>
-        {{ 'components.modals.torrent-details.general.force-reannounce' | translate }}
-      </button>
-    </div>
-  </div>
+  } @else {
+    @for (group of footerGroups(); track group.id) {
+      <div ngbDropdown container="body" placement="top-start">
+        <button type="button" class="btn btn-secondary btn-sm btn-split" ngbDropdownToggle>
+          <bb-btn-content
+            [icon]="group.icon"
+            [text]="group.labelKey | translate"
+            position="end"
+          ></bb-btn-content>
+        </button>
+        <div ngbDropdownMenu class="bb-toolbar-dropdown">
+          @for (action of group.actions; track action.id) {
+            @if (action.id === 'open-path') {
+              <button
+                ngbDropdownItem
+                type="button"
+                [class.bb-dropdown-item--disabled]="action.disabled"
+                [attr.aria-disabled]="action.disabled ? 'true' : null"
+                [bbTooltip]="
+                  'components.modals.torrent-details.general.tooltip.open-destination-unresolved'
+                    | translate
+                "
+                [disableTooltip]="!action.disabled"
+                placement="right"
+                container="body"
+                (click)="!action.disabled && action.run()"
+              >
+                <span class="bb-dropdown-icon" aria-hidden="true"
+                  ><fa-icon [icon]="action.icon"></fa-icon
+                ></span>
+                {{ action.labelKey | translate }}
+              </button>
+            } @else {
+              <button ngbDropdownItem type="button" (click)="action.run()">
+                <span class="bb-dropdown-icon" aria-hidden="true"
+                  ><fa-icon [icon]="action.icon"></fa-icon
+                ></span>
+                {{ action.labelKey | translate }}
+              </button>
+            }
+          }
+        </div>
+      </div>
+    }
+  }
 
   <button
     type="button"
@@ -261,16 +158,39 @@
     ></bb-btn-content>
   </button>
 
-  <button
-    type="button"
-    class="btn btn-sm btn-split ms-auto"
-    (click)="activeModal.dismiss()"
-    autofocus
-  >
-    <bb-btn-content
-      [icon]="icon.faXmark"
-      [text]="'general.button.close' | translate"
-      position="end"
-    ></bb-btn-content>
-  </button>
+  @if (!isPhone()) {
+    <button
+      type="button"
+      class="btn btn-sm btn-split ms-auto"
+      (click)="activeModal.dismiss()"
+      autofocus
+    >
+      <bb-btn-content
+        [icon]="icon.faXmark"
+        [text]="'general.button.close' | translate"
+        position="end"
+      ></bb-btn-content>
+    </button>
+  }
 </div>
+
+<app-bb-bottom-sheet
+  [(open)]="actionsSheetOpen"
+  [title]="'components.modals.torrent-details.footer.actions' | translate"
+>
+  @for (group of footerGroups(); track group.id) {
+    <div class="bb-more__label">{{ group.labelKey | translate }}</div>
+    @for (action of group.actions; track action.id) {
+      <button
+        type="button"
+        class="bb-more__item"
+        [attr.data-testid]="'details-action-' + action.id"
+        [disabled]="action.disabled"
+        (click)="runFooterAction(action)"
+      >
+        <fa-icon [icon]="action.icon" [fixedWidth]="true"></fa-icon>
+        <span>{{ action.labelKey | translate }}</span>
+      </button>
+    }
+  }
+</app-bb-bottom-sheet>
