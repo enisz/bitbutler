@@ -201,20 +201,27 @@ describe('UiCommandHandlerService', () => {
     });
   });
 
-  it('should forward undefined hashes into TORRENT_DELETE_CONFIRM when no override is given', async () => {
+  it('pins the selection at request time, so a later selection change cannot retarget the delete', async () => {
+    let confirm!: (value: { removeFiles: boolean }) => void;
     mockModalService.open.mockReturnValueOnce({
       componentInstance: {},
       _contentRef: { componentRef: { setInput: setInputSpy } },
-      result: Promise.resolve({ removeFiles: false }),
+      result: new Promise((resolve) => (confirm = resolve)),
     });
 
     commands$.next({ type: 'UI_TORRENT_DELETE_REQUEST' });
+    await flushPromises();
+    expect(setInputSpy).toHaveBeenCalledWith('hashes', ['abc']);
+
+    // e.g. a duplicate add selects another torrent while the dialog is open
+    selectionStore.selectedHashes.set(['other']);
+    confirm({ removeFiles: false });
     await flushPromises();
 
     expect(commandBusEmit).toHaveBeenCalledWith({
       type: 'TORRENT_DELETE_CONFIRM',
       removeFiles: false,
-      hashes: undefined,
+      hashes: ['abc'],
     });
   });
 
@@ -222,13 +229,6 @@ describe('UiCommandHandlerService', () => {
     commands$.next({ type: 'UI_TORRENT_DELETE_REQUEST', hashes: ['xyz'] });
     await flushPromises();
     expect(setInputSpy).toHaveBeenCalledWith('hashes', ['xyz']);
-  });
-
-  it('should not set the hashes input on the DeleteTorrent modal when no override is given', async () => {
-    commands$.next({ type: 'UI_TORRENT_DELETE_REQUEST', defaultRemoveFiles: false });
-    await flushPromises();
-    const hashesCalls = setInputSpy.mock.calls.filter(([inputName]) => inputName === 'hashes');
-    expect(hashesCalls).toHaveLength(0);
   });
 
   it('navigates to the default settings pane for UI_OPEN_SETTINGS', async () => {

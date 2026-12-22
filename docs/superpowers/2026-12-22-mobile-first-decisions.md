@@ -144,6 +144,8 @@ RED checks done by mutation: plan 1 task 9 (action bar overflow, disabled, dange
 
 Still open: minors 4, 7, 8, 9, 11, 12, 14-17, 19; hard-coded English details tab labels; a visual pass of today's changes.
 
+Security review finding (after `cb704b9`), fixed: the delete dialog read the selection only on confirm, so a duplicate add selecting another torrent while the dialog was open would have deleted that one. `UI_TORRENT_DELETE_REQUEST` now pins the hashes at request time for the dialog and for `TORRENT_DELETE_CONFIRM`; after a delete only the deleted torrents leave the selection.
+
 ## Handoff (continuing on another machine)
 
 State: all five plans implemented, final review fixes and the owner follow-up above are committed; lint and every test pass. Nothing is in progress.

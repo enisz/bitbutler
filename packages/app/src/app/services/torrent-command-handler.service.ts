@@ -269,7 +269,12 @@ export class TorrentCommandHandlerService {
       for (const hash of hashes) {
         this.commandBusService.emit({ type: 'TORRENT_DELETED', hash });
       }
-      if (!hashesOverride) this.selectionStore.clear();
+      // Whatever is still selected stays selected; the deleted torrents leave the selection.
+      const deleted = new Set(hashes);
+      const selected = this.selectionStore.selectedHashes();
+      const remaining = selected.filter((hash) => !deleted.has(hash));
+      if (remaining.length === 0) this.selectionStore.clear();
+      else if (remaining.length !== selected.length) this.selectionStore.setByHashes(remaining);
     } catch (error: unknown) {
       console.error('Delete failed', error);
       this.toastService.danger(

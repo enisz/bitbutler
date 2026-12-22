@@ -36,6 +36,7 @@ describe('TorrentCommandHandlerService', () => {
   let selectionStore: {
     selectedHashes: ReturnType<typeof signal<string[]>>;
     clear: ReturnType<typeof vi.fn>;
+    setByHashes: ReturnType<typeof vi.fn>;
   };
   let serverStore: { currentServerId: ReturnType<typeof signal<string | null>> };
   let torrentStore: { totalCount: ReturnType<typeof signal<number>> };
@@ -73,6 +74,7 @@ describe('TorrentCommandHandlerService', () => {
     selectionStore = {
       selectedHashes: signal(['hash1', 'hash2']),
       clear: vi.fn(),
+      setByHashes: vi.fn(),
     };
 
     serverStore = { currentServerId: signal('server-1') };
@@ -96,6 +98,23 @@ describe('TorrentCommandHandlerService', () => {
 
     service = TestBed.inject(TorrentCommandHandlerService);
     service.start();
+  });
+
+  it('takes deleted pinned hashes out of the selection and keeps the rest', async () => {
+    commands$.next({ type: 'TORRENT_DELETE_CONFIRM', removeFiles: false, hashes: ['hash1'] });
+    await flushPromises();
+    expect(qbService.torrents.delete).toHaveBeenCalledWith('server-1', ['hash1'], false);
+    expect(selectionStore.setByHashes).toHaveBeenCalledWith(['hash2']);
+  });
+
+  it('clears the selection when every selected torrent was deleted', async () => {
+    commands$.next({
+      type: 'TORRENT_DELETE_CONFIRM',
+      removeFiles: false,
+      hashes: ['hash1', 'hash2'],
+    });
+    await flushPromises();
+    expect(selectionStore.clear).toHaveBeenCalled();
   });
 
   it('should call deleteTorrents on TORRENT_DELETE_CONFIRM', async () => {

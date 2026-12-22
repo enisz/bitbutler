@@ -124,16 +124,17 @@ export class UiCommandHandlerService {
 
           const deleteModalRef = this.modalLauncher.open(DeleteTorrent, { kind: 'confirm' });
           setModalInput(deleteModalRef, 'defaultRemoveFiles', command.defaultRemoveFiles);
-          if (command.hashes) {
-            setModalInput(deleteModalRef, 'hashes', command.hashes);
-          }
+          // Pinned now: the selection can change while the dialog is open (a duplicate add
+          // selects the existing torrent, a filter drops hidden ones), and the delete must hit
+          // exactly the torrents the dialog shows.
+          setModalInput(deleteModalRef, 'hashes', deleteHashes);
 
           deleteModalRef.result
             .then(({ removeFiles }) =>
               this.commandBusService.emit({
                 type: 'TORRENT_DELETE_CONFIRM',
                 removeFiles,
-                hashes: command.hashes,
+                hashes: deleteHashes,
               }),
             )
             .catch(() => {});
