@@ -134,6 +134,7 @@ export class SavePathSelect implements ControlValueAccessor {
     });
   }
 
+  /** Commits the typed path: on blur, and on Enter before the form it sits in submits. */
   public onTypeaheadBlur(): void {
     this.onTouched();
   }

@@ -1,5 +1,16 @@
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { TransferLimit } from './transfer-limit';
+
+@Component({
+  imports: [TransferLimit, ReactiveFormsModule],
+  template: '<app-transfer-limit [formControl]="control" />',
+})
+class Host {
+  control = new FormControl();
+}
 
 describe('TransferLimit', () => {
   let component: TransferLimit;
@@ -126,5 +137,21 @@ describe('TransferLimit', () => {
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     input.dispatchEvent(new Event('blur'));
     expect(touched).toHaveBeenCalledTimes(2);
+  });
+
+  it('makes its form control invalid for a negative custom limit', () => {
+    const control = new FormControl({ uploadLimit: null, downloadLimit: null });
+    const host = TestBed.createComponent(Host);
+    host.componentInstance.control = control;
+    host.detectChanges();
+    const limit = host.debugElement.query(By.directive(TransferLimit))
+      .componentInstance as TransferLimit;
+
+    limit.setDownloadMode('custom');
+    limit.form.controls.downloadLimit.setValue(-5);
+    expect(control.invalid).toBe(true);
+
+    limit.form.controls.downloadLimit.setValue(5);
+    expect(control.valid).toBe(true);
   });
 });

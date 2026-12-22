@@ -211,7 +211,7 @@ describe('Grid', () => {
         { colId: 'size', sort: 'desc', sortIndex: 0 },
       ]);
       component.gridOptions.onSortChanged!({ api } as never);
-      expect(listStateMock.syncFromGrid).toHaveBeenCalledWith('size', 'desc');
+      expect(listStateMock.syncFromGrid).toHaveBeenCalledWith('size', 'desc', expect.any(Array));
     });
 
     it('a cleared grid sort is not synced', () => {

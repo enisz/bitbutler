@@ -107,13 +107,22 @@ export class TorrentListStateService {
   }
 
   /** The grid was sorted by the user: follow it when the cards can sort by that column too. */
-  public syncFromGrid(colId: string, sort: 'asc' | 'desc' | null): void {
+  public syncFromGrid(
+    colId: string,
+    sort: 'asc' | 'desc' | null,
+    columnState?: ColumnState[],
+  ): void {
     if (!sort || !isCardSortKey(colId)) return;
     const desc = sort === 'desc';
     void this.settingsService.update((current) =>
       current.listSort.key === colId && current.listSort.desc === desc
         ? null
-        : { ...current, listSort: { key: colId, desc } },
+        : // With the grid's own columns, or the older stored ones would be re-applied over them.
+          {
+            ...current,
+            listSort: { key: colId, desc },
+            columnState: columnState ?? current.columnState,
+          },
     );
   }
 }

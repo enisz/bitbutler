@@ -197,4 +197,48 @@ describe('FilterService', () => {
       expect(filtered.filtered()).toEqual([downloading, uploading]);
     });
   });
+
+  describe('matches what the grid matches', () => {
+    const torrent = (hash: string, patch: object) => ({
+      hash,
+      name: hash,
+      state: 'downloading',
+      category: '',
+      tags: '',
+      tracker: '',
+      save_path: '/downloads',
+      ...patch,
+    });
+
+    beforeEach(() => {
+      TestBed.inject(TorrentStoreService).applyMaindata({
+        full_update: true,
+        torrents: {
+          a: torrent('a', { tracker: 'https://tracker.example.org/announce' }),
+          b: torrent('b', { save_path: '' }),
+        },
+      } as never);
+    });
+
+    const names = () => service.filtered().map((t) => t.name);
+
+    it('filters by the normalised tracker host the sidebar offers', () => {
+      service.setTrackers(['tracker.example.org']);
+      expect(names()).toEqual(['a']);
+      service.setTrackers(['(none)']);
+      expect(names()).toEqual(['b']);
+    });
+
+    it('treats an empty save path as (none)', () => {
+      service.setSavePaths(['(none)']);
+      expect(names()).toEqual(['b']);
+    });
+
+    it('searches the save path and the tracker too', () => {
+      service.setSearch('example.org');
+      expect(names()).toEqual(['a']);
+      service.setSearch('/downloads');
+      expect(names()).toEqual(['a']);
+    });
+  });
 });

@@ -107,4 +107,38 @@ describe('createAutoSave', () => {
     await flush();
     expect(save).not.toHaveBeenCalled();
   });
+
+  it('saves the other changes while one field is invalid', async () => {
+    form.controls.name.setValue('');
+    form.controls.nested.controls.on.setValue(true);
+    await flush();
+    expect(save.mock.calls).toEqual([[{ on: true }]]);
+    expect(form.controls.name.value).toBe('');
+  });
+
+  it('holds linked controls back together', async () => {
+    const linked = new FormGroup({
+      enabled: new FormControl(false, { nonNullable: true }),
+      path: new FormControl('', { nonNullable: true, validators: Validators.required }),
+      other: new FormControl(false, { nonNullable: true }),
+    });
+    TestBed.runInInjectionContext(() =>
+      createAutoSave({
+        form: linked,
+        toPayload: (raw) => ({ ...raw }),
+        save,
+        onError,
+        linked: [['enabled', 'path']],
+      }),
+    );
+
+    linked.controls.enabled.setValue(true);
+    linked.controls.other.setValue(true);
+    await flush();
+    expect(save.mock.calls).toEqual([[{ other: true }]]);
+
+    linked.controls.path.setValue('/tmp');
+    await flush();
+    expect(save.mock.calls[1]).toEqual([{ enabled: true, path: '/tmp' }]);
+  });
 });

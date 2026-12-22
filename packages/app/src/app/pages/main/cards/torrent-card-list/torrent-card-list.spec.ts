@@ -362,4 +362,20 @@ describe('TorrentCardList', () => {
       expect(stateKind('metaDL')).toBe('other');
     });
   });
+
+  it('handles the list hotkeys, as the grid does', () => {
+    load([makeTorrent('h1')]);
+    create();
+    selection.set([get('h1')]);
+    const emit = vi.spyOn(commandBus, 'emit');
+
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Delete' }));
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'F4' }));
+
+    expect(emit).toHaveBeenCalledWith({
+      type: 'UI_TORRENT_DELETE_REQUEST',
+      defaultRemoveFiles: false,
+    });
+    expect(emit).toHaveBeenCalledWith({ type: 'TORRENT_PAUSE' });
+  });
 });

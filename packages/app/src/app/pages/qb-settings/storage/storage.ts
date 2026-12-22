@@ -67,17 +67,22 @@ export class Storage implements QbSettingsTabComponent, OnInit {
     save_path_changed_tmm_enabled: new FormControl<boolean>(false, { nonNullable: true }),
   });
 
-  private readonly autoSave = createPreferencesAutoSave(this.form, (raw) => ({
-    save_path: raw.save_path,
-    temp_path_enabled: raw.temp_path_enabled,
-    temp_path: raw.temp_path,
-    incomplete_files_ext: raw.incomplete_files_ext,
-    torrent_content_layout: raw.torrent_content_layout,
-    auto_tmm_enabled: raw.auto_tmm_enabled,
-    torrent_changed_tmm_enabled: raw.torrent_changed_tmm_enabled,
-    category_changed_tmm_enabled: raw.category_changed_tmm_enabled,
-    save_path_changed_tmm_enabled: raw.save_path_changed_tmm_enabled,
-  }));
+  private readonly autoSave = createPreferencesAutoSave(
+    this.form,
+    (raw) => ({
+      save_path: raw.save_path,
+      temp_path_enabled: raw.temp_path_enabled,
+      temp_path: raw.temp_path,
+      incomplete_files_ext: raw.incomplete_files_ext,
+      torrent_content_layout: raw.torrent_content_layout,
+      auto_tmm_enabled: raw.auto_tmm_enabled,
+      torrent_changed_tmm_enabled: raw.torrent_changed_tmm_enabled,
+      category_changed_tmm_enabled: raw.category_changed_tmm_enabled,
+      save_path_changed_tmm_enabled: raw.save_path_changed_tmm_enabled,
+    }),
+    // Turning the separate folder on without a usable path must not be sent.
+    [['temp_path_enabled', 'temp_path']],
+  );
 
   public ngOnInit(): void {
     const prefs = this.stateService.preferences();

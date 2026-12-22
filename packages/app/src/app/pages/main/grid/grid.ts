@@ -41,7 +41,6 @@ import { TorrentListGridSettingsService } from '../../../services/torrent-list-g
 import { TorrentListStateService } from '../../../services/torrent-list-state.service';
 import { TorrentStoreService } from '../../../services/torrent-store.service';
 import { UiFormatService } from '../../../services/ui-format.service';
-import { getTrackers, normalizeTracker } from '../tracker.utils';
 import { getFormattedCellValue } from './context-menu/cell-value-formatter.util';
 import { GridContextMenuService } from './context-menu/grid-context-menu.service';
 import { GridInlineEditService } from './grid-inline-edit.service';
@@ -133,13 +132,12 @@ export class Grid implements AfterViewInit {
         setIsRestoringGridState: (v) => (this.isRestoringGridState = v),
         setHasLoadedInitialState: (v) => (this.hasLoadedInitialState = v),
         queueSave: this.queueSave,
-        onSorted: (colId, sort) => this.torrentListStateService.syncFromGrid(colId, sort),
+        onSorted: (colId, sort, columnState) =>
+          this.torrentListStateService.syncFromGrid(colId, sort, columnState),
         updateInViewCount: this.updateInViewCount,
         getLatestFilters: () => this.filterService.external(),
         getIsApplyingFilterFromService: () => this.isApplyingFilterFromService,
         setIsApplyingFilterFromService: (v) => (this.isApplyingFilterFromService = v),
-        normalizeTracker: (raw) => normalizeTracker(raw),
-        getTrackers: (t) => getTrackers(t),
         handleCellRightClick: this.handleCellRightClick,
         handleRowDoubleClick: this.handleRowDoubleClick,
         onApiReady: (api) => {

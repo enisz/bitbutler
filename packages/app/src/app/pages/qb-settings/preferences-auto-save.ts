@@ -11,6 +11,7 @@ import { QbSettingsStateService } from './qb-settings-state.service';
 export function createPreferencesAutoSave<TForm extends AbstractControl>(
   form: TForm,
   toPayload: (raw: ReturnType<TForm['getRawValue']>) => Partial<QbAppPreferences>,
+  linked?: string[][],
 ): AutoSave {
   const qbService = inject(QbService);
   const serverStoreService = inject(ServerStoreService);
@@ -25,5 +26,6 @@ export function createPreferencesAutoSave<TForm extends AbstractControl>(
       if (preferences) stateService.setPreferences({ ...preferences, ...changed });
     },
     onError: injectSaveErrorToast(),
+    linked,
   });
 }

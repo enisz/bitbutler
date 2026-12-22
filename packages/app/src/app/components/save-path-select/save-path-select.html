@@ -15,7 +15,7 @@
       autocomplete="off"
       #typeaheadInput
       (blur)="onTypeaheadBlur()"
-      (keydown.enter)="$any($event.target).blur()"
+      (keydown.enter)="onTypeaheadBlur()"
     />
     <label>{{ resolvedLabel }}<ng-container *ngTemplateOutlet="labelExtra"></ng-container></label>
     @if (controlValue()) {

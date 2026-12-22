@@ -110,4 +110,21 @@ describe('SeedingRatios', () => {
     expect(component.form.controls.max_ratio_enabled.value).toBe(before);
     expect(toastMock.danger).toHaveBeenCalled();
   });
+
+  it('accepts the stored -1 (unlimited) in a rendered field', () => {
+    const state = TestBed.inject(QbSettingsStateService) as unknown as {
+      preferences: { set(value: object): void; (): object };
+    };
+    state.preferences.set({
+      ...state.preferences(),
+      max_ratio_enabled: true,
+      max_ratio: -1,
+      max_seeding_time_enabled: true,
+      max_seeding_time: -1,
+    });
+    const rendered = TestBed.createComponent(SeedingRatios);
+    rendered.detectChanges();
+
+    expect(rendered.componentInstance.form.valid).toBe(true);
+  });
 });

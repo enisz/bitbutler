@@ -13,8 +13,11 @@ import {
   ControlValueAccessor,
   FormControl,
   FormGroup,
+  NG_VALIDATORS,
   NG_VALUE_ACCESSOR,
   ReactiveFormsModule,
+  ValidationErrors,
+  Validator,
 } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BbOptionText } from '../../directives/bb-option-text';
@@ -48,10 +51,11 @@ let nextId = 0;
       useExisting: forwardRef(() => TransferLimit),
       multi: true,
     },
+    { provide: NG_VALIDATORS, useExisting: forwardRef(() => TransferLimit), multi: true },
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TransferLimit implements ControlValueAccessor {
+export class TransferLimit implements ControlValueAccessor, Validator {
   // Unique element ids, as a page can hold more than one (global and alternative limits).
   protected readonly idPrefix = `transfer-limit-${nextId++}-`;
 
@@ -111,6 +115,14 @@ export class TransferLimit implements ControlValueAccessor {
   /** A typed value is committed here, which is what a control with updateOn: 'blur' waits for. */
   public touch(): void {
     this.onTouched();
+  }
+
+  /** A negative speed means nothing to qBittorrent, so it must not reach the server. */
+  public validate(): ValidationErrors | null {
+    const negative =
+      (this.uploadMode() === 'custom' && (this.form.controls.uploadLimit.value ?? 0) < 0) ||
+      (this.downloadMode() === 'custom' && (this.form.controls.downloadLimit.value ?? 0) < 0);
+    return negative ? { min: true } : null;
   }
 
   public writeValue(value: TransferLimitValue | null): void {

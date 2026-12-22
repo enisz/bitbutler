@@ -28,6 +28,7 @@ import { TorrentListGridSettingsService } from '../../../../services/torrent-lis
 import { TorrentListStateService } from '../../../../services/torrent-list-state.service';
 import { TorrentStoreService } from '../../../../services/torrent-store.service';
 import { GridContextMenuService } from '../../grid/context-menu/grid-context-menu.service';
+import { GridKeyboardNavService } from '../../grid/grid-keyboard-nav.service';
 import { withoutGridOnly } from '../card-more.utils';
 
 export const CARD_ITEM_SIZE = 96;
@@ -105,6 +106,11 @@ export function etaLabel(torrent: Pick<Torrent, 'eta'>): string {
     BbProgress,
     LongPressDirective,
   ],
+  providers: [GridKeyboardNavService],
+  host: {
+    '(window:keydown)': 'keyboardNav.onKeyDown($event)',
+    '(window:keyup)': 'keyboardNav.onKeyUp($event)',
+  },
   templateUrl: './torrent-card-list.html',
   styleUrl: './torrent-card-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -118,6 +124,9 @@ export class TorrentCardList implements OnDestroy {
   private readonly contextMenu = inject(ContextMenuService);
   private readonly torrentMenu = inject(GridContextMenuService);
   private readonly settingsService = inject(TorrentListGridSettingsService);
+
+  // The grid's hotkeys; without a grid, rename opens its dialog.
+  protected readonly keyboardNav = inject(GridKeyboardNavService);
 
   public readonly icons = { faCheck, faEllipsis };
   public readonly isTouch = inject(PlatformService).isTouch;

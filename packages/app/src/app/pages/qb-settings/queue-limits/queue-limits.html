@@ -24,7 +24,7 @@
               formControlName="max_active_downloads"
               (keydown.enter)="$any($event.target).blur()"
               [class.is-invalid]="form.controls.max_active_downloads.invalid"
-              min="0"
+              min="-1"
             />
           </div>
         </div>
@@ -41,7 +41,7 @@
               formControlName="max_active_uploads"
               (keydown.enter)="$any($event.target).blur()"
               [class.is-invalid]="form.controls.max_active_uploads.invalid"
-              min="0"
+              min="-1"
             />
           </div>
         </div>
@@ -58,7 +58,7 @@
               formControlName="max_active_torrents"
               (keydown.enter)="$any($event.target).blur()"
               [class.is-invalid]="form.controls.max_active_torrents.invalid"
-              min="0"
+              min="-1"
             />
           </div>
         </div>

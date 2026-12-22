@@ -6,6 +6,7 @@ import {
   ColDef,
   Column,
   ColumnHeaderContextMenuEvent,
+  ColumnState,
   GetRowIdParams,
   GridApi,
   GridOptions,
@@ -36,7 +37,11 @@ import { TextColumnFilter } from '../../../components/column-filters/text-column
 import { TimeLimitColumnFilter } from '../../../components/column-filters/time-limit-column-filter/time-limit-column-filter';
 import { Torrent, TorrentState } from '../../../models/torrent.model';
 import { ContextMenuService } from '../../../services/context-menu.service';
-import { FilterService, GRID_FILTER_INITIAL } from '../../../services/filter.service';
+import {
+  FilterService,
+  GRID_FILTER_INITIAL,
+  matchesExternalFilters,
+} from '../../../services/filter.service';
 import { GridStateService } from '../../../services/grid-state.service';
 import { SelectionStoreService } from '../../../services/selection-store.service';
 import { TorrentStoreService } from '../../../services/torrent-store.service';
@@ -1114,13 +1119,11 @@ export function getGridOptions(
     setIsRestoringGridState: (v: boolean) => void;
     setHasLoadedInitialState: (v: boolean) => void;
     queueSave: () => void;
-    onSorted: (colId: string, sort: 'asc' | 'desc' | null) => void;
+    onSorted: (colId: string, sort: 'asc' | 'desc' | null, columnState: ColumnState[]) => void;
     updateInViewCount: () => void;
     getLatestFilters: () => typeof GRID_FILTER_INITIAL.external;
     getIsApplyingFilterFromService: () => boolean;
     setIsApplyingFilterFromService: (v: boolean) => void;
-    normalizeTracker: (raw?: string | null) => string;
-    getTrackers: (t: Torrent) => string[];
     handleCellRightClick: (e: CellContextMenuEvent<Torrent>) => void;
     handleRowDoubleClick: (e: RowDoubleClickedEvent<Torrent>) => void;
     onApiReady: (api: GridApi<Torrent>) => void;
@@ -1248,7 +1251,7 @@ export function getGridOptions(
         .getColumnState()
         .filter((column) => column.sort)
         .sort((a, b) => (a.sortIndex ?? 0) - (b.sortIndex ?? 0));
-      if (primary) opts.onSorted(primary.colId, primary.sort ?? null);
+      if (primary) opts.onSorted(primary.colId, primary.sort ?? null, e.api.getColumnState());
     },
     onRowDataUpdated: opts.updateInViewCount,
     onFirstDataRendered: opts.updateInViewCount,
@@ -1265,49 +1268,8 @@ export function getGridOptions(
       );
     },
 
-    doesExternalFilterPass: (node) => {
-      const f = opts.getLatestFilters();
-      const row = node.data;
-      if (!row) return true;
-
-      if (f.states.size > 0) {
-        if (!row.state) return false;
-        if (!f.states.has(row.state)) return false;
-      }
-
-      if (f.trackers.size > 0) {
-        const trackers = opts.getTrackers(row);
-        if (trackers.length === 0) {
-          if (!f.trackers.has(opts.normalizeTracker(null))) return false;
-        } else {
-          const found = trackers.some((tracker) => f.trackers.has(opts.normalizeTracker(tracker)));
-          if (!found) return false;
-        }
-      }
-
-      if (f.savePaths.size > 0) {
-        const p = (row.save_path ?? '').trim() || '(none)';
-        if (!f.savePaths.has(p)) return false;
-      }
-
-      if (f.categories.size > 0) {
-        const cat = (row.category ?? '').trim();
-        if (!f.categories.has(cat)) return false;
-      }
-
-      if (f.tags.size > 0) {
-        const tags = (row.tags ?? '').split(',').map((t) => t.trim());
-        if (!tags.some((t) => f.tags.has(t))) return false;
-      }
-
-      const q = f.search.trim().toLowerCase();
-      if (q) {
-        const hay = `${row.name ?? ''} ${row.save_path ?? ''} ${row.tracker ?? ''}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-
-      return true;
-    },
+    doesExternalFilterPass: (node) =>
+      !node.data || matchesExternalFilters(node.data, opts.getLatestFilters()),
 
     onCellContextMenu: (e: CellContextMenuEvent<Torrent>) => opts.handleCellRightClick(e),
     onRowDoubleClicked: (e: RowDoubleClickedEvent<Torrent>) => opts.handleRowDoubleClick(e),

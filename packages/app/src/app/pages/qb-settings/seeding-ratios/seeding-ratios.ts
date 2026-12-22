@@ -48,13 +48,21 @@ export class SeedingRatios implements QbSettingsTabComponent, OnInit {
     max_seeding_time: new FormControl<number>(0, numberOptions),
   });
 
-  private readonly autoSave = createPreferencesAutoSave(this.form, (raw) => ({
-    max_ratio_enabled: raw.max_ratio_enabled,
-    max_ratio: raw.max_ratio,
-    max_ratio_act: raw.max_ratio_act,
-    max_seeding_time_enabled: raw.max_seeding_time_enabled,
-    max_seeding_time: raw.max_seeding_time,
-  }));
+  private readonly autoSave = createPreferencesAutoSave(
+    this.form,
+    (raw) => ({
+      max_ratio_enabled: raw.max_ratio_enabled,
+      max_ratio: raw.max_ratio,
+      max_ratio_act: raw.max_ratio_act,
+      max_seeding_time_enabled: raw.max_seeding_time_enabled,
+      max_seeding_time: raw.max_seeding_time,
+    }),
+    // A limit must not be switched on without a usable value.
+    [
+      ['max_ratio_enabled', 'max_ratio'],
+      ['max_seeding_time_enabled', 'max_seeding_time'],
+    ],
+  );
 
   public ngOnInit(): void {
     const prefs = this.stateService.preferences();

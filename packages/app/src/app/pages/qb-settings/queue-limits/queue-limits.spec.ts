@@ -122,4 +122,13 @@ describe('QueueLimits', () => {
     expect(component.form.controls.queueing_enabled.value).toBe(before);
     expect(toastMock.danger).toHaveBeenCalled();
   });
+
+  it('accepts the stored -1 (unlimited) and keeps saving', async () => {
+    stateServiceMock.preferences.set({ ...MOCK_PREFS, max_active_uploads: -1 });
+    fixture = TestBed.createComponent(QueueLimits);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.form.controls.max_active_uploads.valid).toBe(true);
+  });
 });

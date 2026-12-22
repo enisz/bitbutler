@@ -138,4 +138,11 @@ describe('TorrentListStateService', () => {
     expect(list.items()).toHaveLength(12000);
     expect(performance.now() - start).toBeLessThan(50);
   });
+
+  it('syncFromGrid stores the grid state it saw, so the older one is not re-applied', async () => {
+    const live = [{ colId: 'size', sort: 'desc' as const, width: 321 }];
+    service().syncFromGrid('size', 'desc', live);
+    await Promise.resolve();
+    expect(stored.columnState).toEqual(live);
+  });
 });

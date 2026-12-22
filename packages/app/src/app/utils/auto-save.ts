@@ -7,6 +7,8 @@ export interface AutoSaveOptions<TForm extends AbstractControl, TPayload extends
   toPayload: (raw: ReturnType<TForm['getRawValue']>) => TPayload;
   save: (changed: Partial<TPayload>) => Promise<void>;
   onError: (error: unknown) => void;
+  /** Top-level controls that only make sense together: one invalid holds all of them back. */
+  linked?: string[][];
 }
 
 export interface AutoSave {
@@ -53,14 +55,36 @@ function revert(control: AbstractControl, failed: unknown, saved: unknown): void
   if (isEqual(control.getRawValue(), failed)) control.setValue(saved, { emitEvent: false });
 }
 
+/** The form's value with every invalid control still at what was last saved. */
+function valid(control: AbstractControl, raw: unknown, saved: unknown): unknown {
+  if (control.valid || control.disabled) return raw;
+  if (control.errors) return saved;
+
+  if (control instanceof FormArray) {
+    // A row added or removed: no telling which saved row an invalid one stands for.
+    if (control.length !== (saved as unknown[]).length) return saved;
+    return control.controls.map((child, i) =>
+      valid(child, (raw as unknown[])[i], (saved as unknown[])[i]),
+    );
+  }
+
+  return Object.fromEntries(
+    Object.entries((control as FormGroup).controls).map(([key, child]) => [
+      key,
+      valid(child, (raw as Record<string, unknown>)[key], (saved as Record<string, unknown>)[key]),
+    ]),
+  );
+}
+
 /**
  * Saves a settings form as it is edited: only the changed payload keys are sent, one save at a
- * time, and a failed save puts the old values back. Call it in an injection context.
+ * time, invalid values are held back, and a failed save puts the old values back. Call it in an
+ * injection context.
  */
 export function createAutoSave<TForm extends AbstractControl, TPayload extends object>(
   options: AutoSaveOptions<TForm, TPayload>,
 ): AutoSave {
-  const { form, toPayload, save, onError } = options;
+  const { form, toPayload, save, onError, linked = [] } = options;
   const destroyRef = inject(DestroyRef);
   const pending = signal(0);
 
@@ -69,9 +93,16 @@ export function createAutoSave<TForm extends AbstractControl, TPayload extends o
   let queue = Promise.resolve();
 
   const flush = async (): Promise<void> => {
-    if (form.invalid) return;
+    if (form.errors) return;
 
-    const raw = form.getRawValue();
+    const raw = valid(form, form.getRawValue(), savedRaw) as ReturnType<TForm['getRawValue']>;
+    const controls = (form as AbstractControl as FormGroup).controls;
+    for (const group of linked) {
+      if (!group.some((key) => controls[key].enabled && controls[key].invalid)) continue;
+      for (const key of group) {
+        (raw as Record<string, unknown>)[key] = (savedRaw as Record<string, unknown>)[key];
+      }
+    }
     const payload = toPayload(raw);
     const changed: Partial<TPayload> = {};
     for (const key of Object.keys(payload) as (keyof TPayload)[]) {

@@ -198,4 +198,20 @@ describe('SavePathSelect', () => {
     expect(touched).toHaveBeenCalledOnce();
     input.remove();
   });
+
+  it('commits on Enter in typeahead mode and keeps the focus, so the form can submit', () => {
+    fixture.componentRef.setInput('inputType', 'typeahead');
+    fixture.detectChanges();
+    const touched = vi.fn();
+    component.registerOnTouched(touched);
+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    document.body.appendChild(fixture.nativeElement);
+    input.focus();
+
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+
+    expect(touched).toHaveBeenCalled();
+    expect(document.activeElement).toBe(input);
+    fixture.nativeElement.remove();
+  });
 });
