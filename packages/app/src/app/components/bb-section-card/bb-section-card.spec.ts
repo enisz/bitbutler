@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { FakeResizeObserver } from '../../test-utils/fake-resize-observer';
 import { BbSectionCard } from './bb-section-card';
 
 @Component({
@@ -66,5 +67,27 @@ describe('BbSectionCard', () => {
 
     expect(new Set(ids).size).toBe(ids.length);
     expect(root.querySelectorAll('[id^="bb-section-card-title-"]')).toHaveLength(2);
+  });
+
+  describe('narrow space', () => {
+    let restore: () => void;
+    beforeEach(() => (restore = FakeResizeObserver.install()));
+    afterEach(() => restore());
+
+    it('is a flat section below 480px and a card above', () => {
+      const narrow = TestBed.createComponent(BbSectionCard);
+      narrow.componentRef.setInput('title', 'T');
+      narrow.detectChanges();
+      const host = narrow.nativeElement as HTMLElement;
+      expect(host.classList).not.toContain('bb-section-card--flat');
+
+      FakeResizeObserver.resizeAll(360);
+      narrow.detectChanges();
+      expect(host.classList).toContain('bb-section-card--flat');
+
+      FakeResizeObserver.resizeAll(600);
+      narrow.detectChanges();
+      expect(host.classList).not.toContain('bb-section-card--flat');
+    });
   });
 });

@@ -44,3 +44,20 @@
 .bb-section-card__body {
   padding: 1rem 1.5rem 0.75rem;
 }
+
+// Narrow (phone, or a narrow dialog): the title stays, the frame and inner padding go.
+:host(.bb-section-card--flat) {
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+
+  .bb-section-card__header {
+    min-height: 36px;
+    padding: 0;
+    background-color: transparent;
+  }
+
+  .bb-section-card__body {
+    padding: 0.75rem 0 0.5rem;
+  }
+}

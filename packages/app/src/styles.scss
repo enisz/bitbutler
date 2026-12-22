@@ -183,8 +183,23 @@
 }
 
 .modal-footer {
+  container-type: inline-size;
   padding: 14px 16px;
   gap: 8px;
+}
+
+// Narrow footer (phone, or a small dialog): dialog buttons share the row equally, each keeping its
+// icon segment inside the button. Icon-only buttons stay square.
+@container (max-width: 479.98px) {
+  .modal-footer .btn-split:not(:has(> .btn-icon:only-child)) {
+    flex: 1 1 0;
+    min-width: 0;
+
+    .btn-text {
+      justify-content: center;
+      min-width: 0;
+    }
+  }
 }
 
 .card {
