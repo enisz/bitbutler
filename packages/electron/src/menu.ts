@@ -1,7 +1,6 @@
 import { Menu, app, dialog, shell } from 'electron';
 import { t } from './i18n.js';
 import { getCookieJar } from './ipc/qbittorrent.js';
-import { getActiveServerId, serverList } from './ipc/server.js';
 import { getActiveViewId } from './ipc/view.js';
 import { getLogDirectory } from './logger.js';
 import { getMainWindow } from './main.js';
@@ -58,15 +57,6 @@ export function rebuildMenu(mainWindowArg?: Electron.BrowserWindow | null): void
   const cookieJar = getCookieJar();
   const loggedIn = !!cookieJar.size;
 
-  const servers = serverList();
-  const activeServerId = getActiveServerId();
-  const serverMenuItems = servers.map((server) => ({
-    label: server.name || server.host,
-    type: 'radio' as const,
-    checked: server.id === activeServerId,
-    click: () => sendMenuAction(mainWindow, 'server.select', { serverId: server.id }),
-  }));
-
   const loggedInItems: Electron.MenuItemConstructorOptions[] = loggedIn
     ? [
         {
@@ -80,14 +70,6 @@ export function rebuildMenu(mainWindowArg?: Electron.BrowserWindow | null): void
             },
           ],
         },
-        ...(servers.length > 0
-          ? [
-              {
-                label: t('electron.menu.servers'),
-                submenu: serverMenuItems,
-              },
-            ]
-          : []),
         {
           label: t('electron.menu.settings-menu'),
           submenu: [

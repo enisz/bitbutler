@@ -1179,6 +1179,9 @@
           "clear-failed-title": "Failed to Remove Category from Torrents",
           "clear-failed": "Could not remove the selected categories from the torrents."
         }
+      },
+      "server-picker": {
+        "title": "Servers"
       }
     },
     "transfer-limit": {
@@ -2421,7 +2424,6 @@
       "quit": "Quit",
       "view-menu": "View",
       "view-torrent-list": "Torrent List",
-      "servers": "Servers",
       "settings-menu": "Settings",
       "app-settings": "BitButler Settings",
       "qb-settings": "qBittorrent Settings",

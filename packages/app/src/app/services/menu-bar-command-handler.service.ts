@@ -88,12 +88,6 @@ export class MenuBarCommandHandlerService {
           this.commandBusService.emit({ type: 'UI_MANAGE_SERVERS' });
           break;
 
-        case 'server.select': {
-          const { serverId } = payload;
-          if (serverId) this.handleServerSwitch(serverId);
-          break;
-        }
-
         case 'view.select': {
           const { viewId } = payload;
           if (viewId) this.commandBusService.emit({ type: 'UI_VIEW_SELECT', viewId });
@@ -242,11 +236,5 @@ export class MenuBarCommandHandlerService {
       { label: 'Retry', kind: 'primary', onClick: clicked('Retry') },
       { label: 'Close', kind: 'text', onClick: clicked('Close') },
     ];
-  }
-
-  private handleServerSwitch(serverId: string): void {
-    if (!serverId) return;
-    if (this.serverStoreService.currentServerId() === serverId) return;
-    this.commandBusService.emit({ type: 'UI_SERVER_SWITCH', id: serverId });
   }
 }

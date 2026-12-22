@@ -23,6 +23,7 @@ import { BbLogo } from '../../components/bb-logo/bb-logo';
 import { DEFAULT_SIDEBAR_SETTINGS } from '../../models/sidebar-settings.model';
 import { Maindata } from '../../models/torrent.model';
 import { CommandBusService } from '../../services/command-bus.service';
+import { ModalLauncherService } from '../../services/modal-launcher.service';
 import { PlatformService } from '../../services/platform.service';
 import { QbPollingService } from '../../services/qb-polling.service';
 import { ServerStateStoreService } from '../../services/server-state-store.service';
@@ -80,6 +81,7 @@ export class Main implements OnDestroy {
   public currentServer = this.serverStoreService.currentServer;
 
   private readonly commandBus = inject(CommandBusService);
+  private readonly modalLauncher = inject(ModalLauncherService);
   private readonly listState = inject(TorrentListStateService);
   private readonly width = observeWidth(inject<ElementRef<HTMLElement>>(ElementRef));
 
@@ -104,8 +106,9 @@ export class Main implements OnDestroy {
   }
 
   /** The server name in the sidebar header was pressed. */
-  public openServerPicker(): void {
-    // The picker arrives with the server menu.
+  public async openServerPicker(): Promise<void> {
+    const { ServerPicker } = await import('../../modals/server-picker/server-picker');
+    this.modalLauncher.open(ServerPicker, { kind: 'form' }).result.catch(() => {});
   }
 
   public add(): void {

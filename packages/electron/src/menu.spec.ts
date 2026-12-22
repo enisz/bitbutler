@@ -6,11 +6,7 @@ const mockBuildFromTemplate = vi.hoisted(() =>
 );
 const mockSetApplicationMenu = vi.hoisted(() => vi.fn());
 const mockGetCookieJar = vi.hoisted(() => vi.fn(() => new Map<string, string>()));
-const mockGetActiveServerId = vi.hoisted(() => vi.fn<() => string | null>(() => null));
 const mockGetActiveViewId = vi.hoisted(() => vi.fn<() => string | null>(() => null));
-const mockServerList = vi.hoisted(() =>
-  vi.fn(() => [] as { id: string; name: string; host: string }[]),
-);
 const mockGetMainWindow = vi.hoisted(() => vi.fn());
 const mockNotify = vi.hoisted(() => vi.fn());
 const mockShowErrorBox = vi.hoisted(() => vi.fn());
@@ -36,11 +32,6 @@ vi.mock('./i18n.js', () => ({
 }));
 
 vi.mock('./ipc/qbittorrent.js', () => ({ getCookieJar: mockGetCookieJar }));
-
-vi.mock('./ipc/server.js', () => ({
-  getActiveServerId: mockGetActiveServerId,
-  serverList: mockServerList,
-}));
 
 vi.mock('./ipc/view.js', () => ({ getActiveViewId: mockGetActiveViewId }));
 
@@ -102,9 +93,7 @@ describe('rebuildMenu', () => {
     vi.clearAllMocks();
     appMock.isPackaged = false;
     mockGetCookieJar.mockReturnValue(new Map());
-    mockGetActiveServerId.mockReturnValue(null);
     mockGetActiveViewId.mockReturnValue(null);
-    mockServerList.mockReturnValue([]);
     mockGetMainWindow.mockReturnValue(null);
   });
 
@@ -249,38 +238,10 @@ describe('rebuildMenu', () => {
       );
     });
 
-    it('omits the servers submenu when there are no servers', async () => {
+    it('has no Servers submenu', async () => {
       mockGetCookieJar.mockReturnValue(new Map([['srv-1', 'SID=abc']]));
       const template = await buildMenu();
       expect(findItem(template, byLabel('electron.menu.servers'))).toBeUndefined();
-    });
-
-    it('lists servers as radio items and marks the active one as checked', async () => {
-      mockGetCookieJar.mockReturnValue(new Map([['srv-1', 'SID=abc']]));
-      mockServerList.mockReturnValue([
-        { id: 'srv-1', name: 'Server One', host: 'host1' },
-        { id: 'srv-2', name: '', host: 'host2' },
-      ]);
-      mockGetActiveServerId.mockReturnValue('srv-2');
-      const template = await buildMenu();
-      const serversMenu = findItem(template, byLabel('electron.menu.servers'));
-      const items = serversMenu!.submenu as MenuItemConstructorOptions[];
-      expect(items[0]).toMatchObject({ label: 'Server One', type: 'radio', checked: false });
-      expect(items[1]).toMatchObject({ label: 'host2', type: 'radio', checked: true });
-    });
-
-    it('sends server.select with the server id when a server item is clicked', async () => {
-      mockGetCookieJar.mockReturnValue(new Map([['srv-1', 'SID=abc']]));
-      mockServerList.mockReturnValue([{ id: 'srv-1', name: 'Server One', host: 'host1' }]);
-      const mainWindow = createFakeWindow();
-      const template = await buildMenu(mainWindow);
-      const serversMenu = findItem(template, byLabel('electron.menu.servers'));
-      const items = serversMenu!.submenu as MenuItemConstructorOptions[];
-      (items[0].click as () => void)();
-      expect(mainWindow.webContents.send).toHaveBeenCalledWith(
-        'menu:clicked',
-        expect.objectContaining({ action: 'server.select', serverId: 'srv-1' }),
-      );
     });
   });
 

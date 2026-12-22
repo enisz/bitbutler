@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateModule, TranslatePipe } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { CommandBusService } from '../../services/command-bus.service';
+import { ModalLauncherService } from '../../services/modal-launcher.service';
 import { PlatformService } from '../../services/platform.service';
 import { QbPollingService } from '../../services/qb-polling.service';
 import { SelectionStoreService } from '../../services/selection-store.service';
@@ -71,6 +72,7 @@ describe('Main', () => {
         { provide: PlatformService, useValue: platform },
         { provide: SelectionStoreService, useValue: { selected: signal([]) } },
         { provide: CommandBusService, useValue: { emit: commandEmit } },
+        { provide: ModalLauncherService, useValue: { open: openModal } },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     })
@@ -83,6 +85,7 @@ describe('Main', () => {
   }
 
   const commandEmit = vi.fn();
+  const openModal = vi.fn().mockReturnValue({ result: Promise.resolve() });
   let restoreResizeObserver: () => void;
 
   afterEach(() => restoreResizeObserver());
@@ -304,6 +307,13 @@ describe('Main', () => {
       expect(q('app-selection-action-bar')).not.toBeNull();
       expect(q('app-button-bar')).toBeNull();
       expect(q('app-server-state')).toBeNull();
+    });
+
+    it('the server name in the sidebar opens the server picker', async () => {
+      await createComponent();
+      openModal.mockClear();
+      await component.openServerPicker();
+      expect(openModal).toHaveBeenCalledWith(expect.any(Function), { kind: 'form' });
     });
 
     it('phone shows the phone status bar in the footer', async () => {

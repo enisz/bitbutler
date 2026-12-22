@@ -23,7 +23,7 @@ export type BitButlerQbTorrentsAddPayload = {
   options?: Record<string, unknown>;
 };
 
-export type MenuClickPayload = { action: string; ts: number; serverId?: string; viewId?: string };
+export type MenuClickPayload = { action: string; ts: number; viewId?: string };
 
 export type TorrentParsePayload = {
   source?: TorrentDraftSource;

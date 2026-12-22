@@ -1,0 +1,29 @@
+<div class="modal-header">
+  <h4 class="modal-title">{{ 'components.modals.server-picker.title' | translate }}</h4>
+  <button
+    type="button"
+    class="btn-close"
+    [attr.aria-label]="'general.button.close' | translate"
+    (click)="activeModal.dismiss()"
+  ></button>
+</div>
+<div class="modal-body">
+  <app-bb-radio-group
+    [value]="currentServerId()"
+    [attr.aria-label]="'components.modals.server-picker.title' | translate"
+  >
+    @for (server of servers(); track server.id) {
+      <app-bb-radio
+        [value]="server.id"
+        [label]="server.name"
+        [sub]="server.url"
+        (click)="choose($event, server.id)"
+      />
+    }
+  </app-bb-radio-group>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-sm" data-testid="manage-servers" (click)="manage()">
+    {{ 'general.button.manage-servers' | translate }}
+  </button>
+</div>
