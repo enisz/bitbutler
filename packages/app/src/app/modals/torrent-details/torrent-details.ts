@@ -49,6 +49,7 @@ import { ConfirmService } from '../../services/confirm.service';
 import { ModalGuardService } from '../../services/modal-guard.service';
 import { ToastService } from '../../services/toast.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
+import { fitToViewport } from '../../utils/dropdown-popper';
 import { TorrentDetailsActionsService } from './torrent-details-actions.service';
 import { TorrentDetailsContext, TorrentDetailsDataService } from './torrent-details-data.service';
 import { Tab, TorrentDetailTabComponent, TorrentDetailTabId } from './torrent-details.interface';
@@ -75,6 +76,7 @@ import { Tab, TorrentDetailTabComponent, TorrentDetailTabId } from './torrent-de
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TorrentDetails implements OnInit, GuardableModal {
+  protected readonly fitToViewport = fitToViewport;
   readonly hash = input<string | null>(null);
   readonly tabToOpen = input<TorrentDetailTabId>('general');
   readonly context = input<TorrentDetailsContext>({});

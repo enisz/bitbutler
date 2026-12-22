@@ -84,7 +84,13 @@
 </div>
 
 <ng-template #groupTpl let-e>
-  <div class="bb-tool-group" ngbDropdown container="body" placement="bottom-start">
+  <div
+    class="bb-tool-group"
+    ngbDropdown
+    [popperOptions]="fitToViewport"
+    container="body"
+    placement="bottom-start"
+  >
     <button
       type="button"
       class="bb-tool"

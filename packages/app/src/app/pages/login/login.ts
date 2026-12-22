@@ -42,6 +42,7 @@ import { ServerStoreService } from '../../services/server-store.service';
 import { THEME_FAMILIES, ThemeFamily, ThemeMode, ThemeService } from '../../services/theme.service';
 import { ToastService } from '../../services/toast.service';
 import { WindowService } from '../../services/window.service';
+import { fitToViewport } from '../../utils/dropdown-popper';
 import { setModalInput } from '../../utils/modal-input';
 
 @Component({
@@ -64,6 +65,7 @@ import { setModalInput } from '../../utils/modal-input';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Login implements OnInit {
+  protected readonly fitToViewport = fitToViewport;
   private readonly themeService = inject(ThemeService);
   private readonly modalLauncher = inject(ModalLauncherService);
   private readonly router = inject(Router);

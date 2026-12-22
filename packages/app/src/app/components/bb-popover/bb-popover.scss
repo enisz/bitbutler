@@ -7,7 +7,7 @@ fa-icon.info-icon {
 }
 
 .bb-popover {
-  max-width: 400px;
+  max-width: min(420px, calc(100vw - 16px));
   border: 1px solid color-mix(in srgb, var(--bs-popover-border-color) 60%, transparent) !important;
   --bs-popover-bg: var(--bs-dropdown-bg);
   --bs-popover-border-color: var(--bs-border-color);

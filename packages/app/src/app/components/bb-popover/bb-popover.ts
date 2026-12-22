@@ -3,12 +3,13 @@ import {
   Component,
   TemplateRef,
   ViewEncapsulation,
+  computed,
   inject,
   input,
 } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faCircleQuestion } from '@fortawesome/free-solid-svg-icons';
-import { NgbPopover, NgbPopoverConfig } from '@ng-bootstrap/ng-bootstrap';
+import { NgbPopover, NgbPopoverConfig, Placement } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'bb-popover',
@@ -23,7 +24,11 @@ export class BbPopover {
 
   readonly subject = input('');
   readonly description = input<string | TemplateRef<Element>>('');
-  readonly placement = input('right');
+  readonly placement = input<Placement>('right');
+  /** The preferred side first, then top, bottom and the sides, so it never ends up off screen. */
+  readonly placements = computed<Placement[]>(() => [
+    ...new Set<Placement>([this.placement() as Placement, 'top', 'bottom', 'right', 'left']),
+  ]);
   faCircleQuestion = faCircleQuestion;
 
   constructor() {

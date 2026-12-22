@@ -121,6 +121,7 @@ ng-select.ng-select .ng-select-container .ng-input input {
 
 .ng-dropdown-panel .ng-dropdown-panel-items {
   border-bottom: none !important;
+  max-height: min(240px, 40dvh);
 }
 
 .ng-dropdown-panel .ng-dropdown-footer {

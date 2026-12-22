@@ -111,7 +111,7 @@
       <div class="login-footer">
         <button type="button" class="btn btn-link" (click)="goToRelease()">v{{ version }}</button>
         <div class="login-quick-settings">
-          <div ngbDropdown container="body" placement="top-end">
+          <div ngbDropdown [popperOptions]="fitToViewport" container="body" placement="top-end">
             <button
               type="button"
               class="btn btn-link bb-quick-setting"
@@ -136,7 +136,7 @@
               }
             </div>
           </div>
-          <div ngbDropdown container="body" placement="top-end">
+          <div ngbDropdown [popperOptions]="fitToViewport" container="body" placement="top-end">
             <button
               type="button"
               class="btn btn-link bb-quick-setting"
@@ -165,7 +165,7 @@
               }
             </div>
           </div>
-          <div ngbDropdown container="body" placement="top-end">
+          <div ngbDropdown [popperOptions]="fitToViewport" container="body" placement="top-end">
             <button
               type="button"
               class="btn btn-link bb-quick-setting"

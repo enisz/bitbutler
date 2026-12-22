@@ -45,4 +45,10 @@ describe('BbPopover', () => {
     fixture.componentRef.setInput('placement', 'top');
     expect(component.placement()).toBe('top');
   });
+
+  it('passes a placement array ending with the opposite sides', () => {
+    expect(component.placements()).toEqual(['right', 'top', 'bottom', 'left']);
+    fixture.componentRef.setInput('placement', 'top');
+    expect(component.placements()).toEqual(['top', 'bottom', 'right', 'left']);
+  });
 });

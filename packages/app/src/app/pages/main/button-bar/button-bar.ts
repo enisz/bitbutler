@@ -43,6 +43,7 @@ import { CommandBusService } from '../../../services/command-bus.service';
 import { FilterService } from '../../../services/filter.service';
 import { SelectionStoreService } from '../../../services/selection-store.service';
 import { TorrentStoreService } from '../../../services/torrent-store.service';
+import { fitToViewport } from '../../../utils/dropdown-popper';
 import { ToolbarEntry } from './button-bar.menu';
 
 @Component({
@@ -61,6 +62,7 @@ import { ToolbarEntry } from './button-bar.menu';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ButtonBar implements OnInit {
+  protected readonly fitToViewport = fitToViewport;
   private readonly selectionStore = inject(SelectionStoreService);
   private readonly filterService = inject(FilterService);
   private readonly commandBusService = inject(CommandBusService);
