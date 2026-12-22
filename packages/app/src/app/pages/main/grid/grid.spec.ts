@@ -10,6 +10,7 @@ import { ElectronService } from '../../../services/electron.service';
 import { FilterService, GRID_FILTER_INITIAL } from '../../../services/filter.service';
 import { GridStateService } from '../../../services/grid-state.service';
 import { GridViewStoreService } from '../../../services/grid-view-store.service';
+import { PlatformService } from '../../../services/platform.service';
 import { QbPollingService } from '../../../services/qb-polling.service';
 import { SelectionStoreService } from '../../../services/selection-store.service';
 import { ThemeService } from '../../../services/theme.service';
@@ -23,6 +24,7 @@ import { GridKeyboardNavService } from './grid-keyboard-nav.service';
 import { GridPinService } from './grid-pin.service';
 
 describe('Grid', () => {
+  const isTouch = signal(false);
   let component: Grid;
   let fixture: ComponentFixture<Grid>;
   let commandsSubject: Subject<any>;
@@ -128,6 +130,7 @@ describe('Grid', () => {
         },
         { provide: ElectronService, useValue: { openPath: vi.fn() } },
         { provide: TorrentListStateService, useValue: listStateMock },
+        { provide: PlatformService, useValue: { isTouch, isPhone: signal(false) } },
         {
           provide: QbPollingService,
           useValue: { pause: vi.fn().mockReturnValue(Symbol()), resume: vi.fn() },
@@ -166,6 +169,33 @@ describe('Grid', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('long press', () => {
+    const press = () => {
+      const host = fixture.nativeElement.querySelector('ag-grid-angular') as HTMLElement;
+      const opened = vi.fn();
+      host.addEventListener('contextmenu', opened);
+      host.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0 }));
+      vi.advanceTimersByTime(800);
+      return opened;
+    };
+
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => {
+      vi.useRealTimers();
+      isTouch.set(false);
+    });
+
+    it('opens the context menu on touch', () => {
+      isTouch.set(true);
+      fixture.detectChanges();
+      expect(press()).toHaveBeenCalled();
+    });
+
+    it('does nothing with a mouse', () => {
+      expect(press()).not.toHaveBeenCalled();
+    });
   });
 
   describe('list sort sync', () => {

@@ -24,6 +24,7 @@ import {
 import { Subject, filter, firstValueFrom, skip, throttleTime } from 'rxjs';
 import { GRID_DARK_THEME, GRID_LIGHT_THEME } from '../../../app.const';
 import { GridRowNavigationDirective } from '../../../directives/grid-row-navigation';
+import { TouchContextMenuDirective } from '../../../directives/touch-context-menu';
 import { TorrentListGridSettings } from '../../../models/torrent-list-grid.model';
 import { Torrent } from '../../../models/torrent.model';
 import { CommandBusService } from '../../../services/command-bus.service';
@@ -32,6 +33,7 @@ import { DateFormatService } from '../../../services/date-format.service';
 import { FilterService } from '../../../services/filter.service';
 import { GridStateService } from '../../../services/grid-state.service';
 import { GridViewStoreService } from '../../../services/grid-view-store.service';
+import { PlatformService } from '../../../services/platform.service';
 import { QbPollingService } from '../../../services/qb-polling.service';
 import { SelectionStoreService } from '../../../services/selection-store.service';
 import { ThemeService } from '../../../services/theme.service';
@@ -50,7 +52,7 @@ import { getGridColDefs, getGridOptions } from './grid.lib';
 @Component({
   selector: 'app-grid',
   standalone: true,
-  imports: [AgGridAngular, GridRowNavigationDirective],
+  imports: [TouchContextMenuDirective, AgGridAngular, GridRowNavigationDirective],
   providers: [
     GridStateService,
     GridContextMenuService,
@@ -64,6 +66,8 @@ import { getGridColDefs, getGridOptions } from './grid.lib';
 })
 export class Grid implements AfterViewInit {
   @ViewChild(AgGridAngular) agGrid!: AgGridAngular;
+
+  public readonly isTouch = inject(PlatformService).isTouch;
 
   private readonly selectionStore = inject(SelectionStoreService);
   private readonly filterService = inject(FilterService);

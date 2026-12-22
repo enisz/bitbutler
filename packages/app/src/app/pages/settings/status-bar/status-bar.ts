@@ -6,8 +6,11 @@ import {
   moveItemInArray,
   transferArrayItem,
 } from '@angular/cdk/drag-drop';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import { faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { switchMap, tap } from 'rxjs';
 import { BbPopover } from '../../../components/bb-popover/bb-popover';
@@ -17,6 +20,7 @@ import {
   DEFAULT_STATUS_BAR_SETTINGS,
   StatusBarSettings,
 } from '../../../models/status-bar-settings.model';
+import { PlatformService } from '../../../services/platform.service';
 import { StatusBarSettingsService } from '../../../services/status-bar-settings.service';
 import { SettingsStateService } from '../settings-state.service';
 import { SettingsTabComponent } from '../settings.interface';
@@ -39,6 +43,8 @@ interface Widget {
     BbSpinner,
     BbPopover,
     TranslatePipe,
+    FontAwesomeModule,
+    NgTemplateOutlet,
   ],
   templateUrl: './status-bar.html',
   styleUrl: './status-bar.scss',
@@ -48,6 +54,11 @@ export class StatusBar implements SettingsTabComponent {
   private statusBarService = inject(StatusBarSettingsService);
   private readonly translateService = inject(TranslateService);
   private readonly stateService = inject(SettingsStateService);
+
+  protected readonly isTouch = inject(PlatformService).isTouch;
+  protected readonly icons = { faChevronLeft, faChevronRight };
+  // Without the delay a swipe over an item would drag it instead of scrolling.
+  public readonly dragStartDelay = computed(() => (this.isTouch() ? 300 : 0));
 
   private readonly MASTER_WIDGET_KEYS = [
     'connection-status',
@@ -122,6 +133,12 @@ export class StatusBar implements SettingsTabComponent {
         event.currentIndex,
       );
     }
+    this.stateService.markDirty('status-bar', true);
+  }
+
+  /** The non-drag way to reorder: one step towards the start (-1) or the end (1). */
+  public move(list: Widget[], index: number, step: -1 | 1): void {
+    moveItemInArray(list, index, index + step);
     this.stateService.markDirty('status-bar', true);
   }
 

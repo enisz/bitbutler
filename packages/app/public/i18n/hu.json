@@ -1866,7 +1866,9 @@
             "widget-pool": "Elérhető modulok",
             "widgets": "Modulok",
             "left": "Bal oldal",
-            "right": "Jobb oldal"
+            "right": "Jobb oldal",
+            "move-up": "Mozgatás előre",
+            "move-down": "Mozgatás hátra"
           },
           "popover": {
             "widget-pool": {

@@ -1866,7 +1866,9 @@
             "widget-pool": "Widget Pool",
             "widgets": "Widgets",
             "left": "Left",
-            "right": "Right"
+            "right": "Right",
+            "move-up": "Move earlier",
+            "move-down": "Move later"
           },
           "popover": {
             "widget-pool": {

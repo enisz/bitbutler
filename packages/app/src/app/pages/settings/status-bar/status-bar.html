@@ -15,7 +15,9 @@
         (cdkDropListDropped)="drop($event)"
       >
         @for (widget of available; track widget.id) {
-          <span class="badge status-pill" cdkDrag>{{ widget.label }}</span>
+          <span class="badge status-pill" cdkDrag [cdkDragStartDelay]="dragStartDelay()">{{
+            widget.label
+          }}</span>
         }
       </div>
     </app-bb-section-card>
@@ -37,7 +39,9 @@
           (cdkDropListDropped)="drop($event)"
         >
           @for (widget of left; track widget.id) {
-            <app-status-bar-widget-preview [id]="widget.id" cdkDrag></app-status-bar-widget-preview>
+            <ng-container
+              *ngTemplateOutlet="placed; context: { list: left, index: $index, widget: widget }"
+            ></ng-container>
           }
         </div>
       </div>
@@ -53,7 +57,9 @@
           (cdkDropListDropped)="drop($event)"
         >
           @for (widget of right; track widget.id) {
-            <app-status-bar-widget-preview [id]="widget.id" cdkDrag></app-status-bar-widget-preview>
+            <ng-container
+              *ngTemplateOutlet="placed; context: { list: right, index: $index, widget: widget }"
+            ></ng-container>
           }
         </div>
       </div>
@@ -62,3 +68,34 @@
 } @else {
   <app-bb-spinner></app-bb-spinner>
 }
+
+<!-- A widget placed on the bar. The outlet keeps the drag item a child of its drop list. -->
+<ng-template #placed let-list="list" let-index="index" let-widget="widget">
+  <div class="widget-item" cdkDrag [cdkDragStartDelay]="dragStartDelay()">
+    @if (isTouch()) {
+      <button
+        type="button"
+        class="widget-item__move"
+        data-testid="move-up"
+        [attr.aria-label]="'pages.settings.tab.status-bar.label.move-up' | translate"
+        [disabled]="index === 0"
+        (click)="move(list, index, -1)"
+      >
+        <fa-icon [icon]="icons.faChevronLeft"></fa-icon>
+      </button>
+    }
+    <app-status-bar-widget-preview [id]="widget.id"></app-status-bar-widget-preview>
+    @if (isTouch()) {
+      <button
+        type="button"
+        class="widget-item__move"
+        data-testid="move-down"
+        [attr.aria-label]="'pages.settings.tab.status-bar.label.move-down' | translate"
+        [disabled]="index === list.length - 1"
+        (click)="move(list, index, 1)"
+      >
+        <fa-icon [icon]="icons.faChevronRight"></fa-icon>
+      </button>
+    }
+  </div>
+</ng-template>

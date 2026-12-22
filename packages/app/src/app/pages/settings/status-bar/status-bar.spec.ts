@@ -1,10 +1,11 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import {
   DEFAULT_STATUS_BAR_SETTINGS,
   StatusBarSettings,
 } from '../../../models/status-bar-settings.model';
+import { PlatformService } from '../../../services/platform.service';
 import { StatusBarSettingsService } from '../../../services/status-bar-settings.service';
 import { SettingsStateService } from '../settings-state.service';
 import { StatusBar } from './status-bar';
@@ -23,8 +24,10 @@ describe('StatusBar', () => {
     save: ReturnType<typeof vi.fn>;
   };
   let statusBarSettings$: Subject<StatusBarSettings>;
+  const isTouch = signal(false);
 
   beforeEach(async () => {
+    isTouch.set(false);
     stateServiceMock = { registerSave: vi.fn(), registerPaneActions: vi.fn(), markDirty: vi.fn() };
     statusBarSettings$ = new Subject<StatusBarSettings>();
     statusBarServiceMock = {
@@ -37,6 +40,7 @@ describe('StatusBar', () => {
       providers: [
         { provide: SettingsStateService, useValue: stateServiceMock },
         { provide: StatusBarSettingsService, useValue: statusBarServiceMock },
+        { provide: PlatformService, useValue: { isTouch, isPhone: signal(false) } },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -98,6 +102,51 @@ describe('StatusBar', () => {
   it('registers restore defaults with the settings state', () => {
     expect(stateServiceMock.registerPaneActions).toHaveBeenCalledWith('status-bar', {
       restoreDefaults: expect.any(Function),
+    });
+  });
+
+  describe('touch ordering', () => {
+    const letters = () => [
+      { id: 'a', label: 'A' },
+      { id: 'b', label: 'B' },
+      { id: 'c', label: 'C' },
+    ];
+    const ids = () => component.left.map((w) => w.id);
+
+    it('moves an item up and marks the pane dirty', () => {
+      component.left = letters();
+      component.move(component.left, 1, -1);
+      expect(ids()).toEqual(['b', 'a', 'c']);
+      expect(stateServiceMock.markDirty).toHaveBeenCalledWith('status-bar', true);
+    });
+
+    it('moves an item down', () => {
+      component.left = letters();
+      component.move(component.left, 1, 1);
+      expect(ids()).toEqual(['a', 'c', 'b']);
+    });
+
+    it('delays the drag start by 300 ms on touch only', () => {
+      expect(component.dragStartDelay()).toBe(0);
+      isTouch.set(true);
+      expect(component.dragStartDelay()).toBe(300);
+    });
+
+    it('shows the move buttons on touch only, disabled at the ends', () => {
+      statusBarSettings$.next({ available: [], left: ['ratio', 'nodes'], right: [] });
+      component.left = letters();
+      const buttons = (dir: string) =>
+        Array.from(
+          fixture.nativeElement.querySelectorAll(`[data-testid="move-${dir}"]`),
+        ) as HTMLButtonElement[];
+      fixture.detectChanges();
+      expect(buttons('up')).toHaveLength(0);
+
+      isTouch.set(true);
+      fixture.detectChanges();
+      expect(buttons('up')[0].disabled).toBe(true);
+      expect(buttons('up')[1].disabled).toBe(false);
+      expect(buttons('down').at(-1)!.disabled).toBe(true);
     });
   });
 
