@@ -1,5 +1,6 @@
 :host {
   display: flex;
+  flex: var(--bb-manager-flex, none);
   flex-direction: column;
   gap: 8px;
   min-height: 0;
@@ -7,6 +8,9 @@
 
 .bb-manager-viewport {
   height: var(--bb-manager-list-height, min(480px, 55dvh));
+  flex: var(--bb-manager-flex, none);
+  // Filling a short screen must still leave a few rows to scroll.
+  min-height: 160px;
   border: 1px solid var(--bs-border-color);
   border-radius: var(--bs-border-radius);
 }

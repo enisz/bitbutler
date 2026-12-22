@@ -1256,6 +1256,10 @@
       "button": {
         "set-default": "Set default",
         "unset-default": "Unset default"
+      },
+      "in-use": {
+        "title": "Server In Use",
+        "message": "Disconnect from it to edit or delete it."
       }
     }
   },
@@ -1594,8 +1598,9 @@
       },
       "transfer": {
         "title": "Transfer",
-        "download-limit": "Download limit",
-        "upload-limit": "Upload limit",
+        "download": "Download",
+        "upload": "Upload",
+        "limit": "Limit: {{value}}",
         "unlimited": "Unlimited",
         "alternative": "Alternative speed limits",
         "start-all": "Start all",
@@ -1950,6 +1955,12 @@
             "grid-sub": "Columns, filters and sorting",
             "cards": "Cards",
             "cards-sub": "One card per torrent, also for touch"
+          },
+          "card-sort": {
+            "title": "Card sort",
+            "sub": "How the cards are sorted. Kept between sessions; the grid follows it too.",
+            "ascending": "Ascending",
+            "descending": "Descending"
           }
         },
         "about": {

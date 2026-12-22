@@ -1,7 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, inject, model } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  model,
+  viewChild,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BbBottomSheet } from '../../../components/bb-bottom-sheet/bb-bottom-sheet';
-import { formatBytesPerSec } from '../../../pipes/format-bytes';
+import { formatBytes, formatBytesPerSec } from '../../../pipes/format-bytes';
 import { CommandBusService } from '../../../services/command-bus.service';
 import { QbPollingService } from '../../../services/qb-polling.service';
 import { ServerStateStoreService } from '../../../services/server-state-store.service';
@@ -33,6 +42,26 @@ export class TransferSheet {
   protected readonly downloadLimit = computed(() => this.limit('dl_rate_limit'));
   protected readonly uploadLimit = computed(() => this.limit('up_rate_limit'));
   protected readonly alternative = computed(() => Boolean(this.state()?.['use_alt_speed_limits']));
+  protected readonly downloadSpeed = computed(() =>
+    formatBytesPerSec(Number(this.state()?.['dl_info_speed'] ?? 0)),
+  );
+  protected readonly uploadSpeed = computed(() =>
+    formatBytesPerSec(Number(this.state()?.['up_info_speed'] ?? 0)),
+  );
+  protected readonly freeSpace = computed(() =>
+    formatBytes(Number(this.state()?.['free_space_on_disk'] ?? 0)),
+  );
+
+  private readonly turtle = viewChild<ElementRef<HTMLInputElement>>('turtle');
+
+  // A tap flips the switch at once, but [checked] only writes when the value changes: if the
+  // toggle failed, the server keeps reporting the old value and the switch would stay wrong.
+  // Every poll puts the switch back to what the server says.
+  private readonly _syncTurtle = effect(() => {
+    this.state();
+    const input = this.turtle()?.nativeElement;
+    if (input) input.checked = this.alternative();
+  });
 
   protected setLimits(): void {
     this.open.set(false);

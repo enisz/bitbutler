@@ -1121,6 +1121,7 @@ export function getGridOptions(
     queueSave: () => void;
     onSorted: (colId: string, sort: 'asc' | 'desc' | null, columnState: ColumnState[]) => void;
     updateInViewCount: () => void;
+    deselectHiddenRows: () => void;
     getLatestFilters: () => typeof GRID_FILTER_INITIAL.external;
     getIsApplyingFilterFromService: () => boolean;
     setIsApplyingFilterFromService: (v: boolean) => void;
@@ -1254,6 +1255,8 @@ export function getGridOptions(
       if (primary) opts.onSorted(primary.colId, primary.sort ?? null, e.api.getColumnState());
     },
     onRowDataUpdated: opts.updateInViewCount,
+    // After filter changes and after data updates that move a row out of the filter.
+    onModelUpdated: opts.deselectHiddenRows,
     onFirstDataRendered: opts.updateInViewCount,
 
     isExternalFilterPresent: () => {

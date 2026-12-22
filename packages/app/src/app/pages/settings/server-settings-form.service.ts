@@ -58,6 +58,7 @@ export class ServerSettingsFormService {
       toPayload: (raw) => this.toSettings(raw as ServerSettings),
       save: () => this.save(),
       onError: injectSaveErrorToast(),
+      rowFactories: { pathMappings: () => createPathMapping() },
     });
 
     toObservable(this.serverStoreService.currentServerId)

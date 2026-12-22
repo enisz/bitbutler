@@ -640,9 +640,8 @@ export class UiCommandHandlerService {
     }
   }
 
-  // The settings pages hold unsaved state and per-server data. Anything that ends or replaces the
-  // session must leave them first: the unsaved-changes guard can veto that, and then nothing
-  // about the session may change.
+  // The settings page shows per-server data. Anything that ends or replaces the session leaves it
+  // first, for the torrent list; settings save as they are edited, so there is nothing to lose.
   private async leaveSettingsPage(): Promise<boolean> {
     const url = this.router.url ?? '';
     const onSettingsPage = url.startsWith('/pages/settings');

@@ -66,6 +66,14 @@ describe('buildDetailsFooterGroups', () => {
     expect(find(true).disabled).toBe(false);
   });
 
+  it('leaves out open path where the device has no local file system', () => {
+    const ids = buildDetailsFooterGroups(makeActions(), true, false, false)
+      .flatMap((g) => g.actions)
+      .map((a) => a.id);
+    expect(ids).not.toContain('open-path');
+    expect(ids).toContain('set-save-path');
+  });
+
   it('chooses the open-path label by single file', () => {
     const label = (single: boolean) =>
       buildDetailsFooterGroups(makeActions(), true, single)

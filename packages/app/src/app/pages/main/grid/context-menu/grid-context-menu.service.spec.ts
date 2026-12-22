@@ -6,6 +6,7 @@ import { TranslateService } from '@ngx-translate/core';
 import type { Torrent } from '../../../../models/torrent.model';
 import { CommandBusService } from '../../../../services/command-bus.service';
 import { PathService } from '../../../../services/path.service';
+import { PlatformService } from '../../../../services/platform.service';
 import { QbService } from '../../../../services/qb.service';
 import { ServerStoreService } from '../../../../services/server-store.service';
 import { ToastService } from '../../../../services/toast.service';
@@ -90,8 +91,10 @@ describe('GridContextMenuService', () => {
   let toastService: { danger: ReturnType<typeof vi.fn>; info: ReturnType<typeof vi.fn> };
   let translateService: { instant: ReturnType<typeof vi.fn> };
   let torrentExportService: { exportTorrentFiles: ReturnType<typeof vi.fn> };
+  let localFileSystem: boolean;
 
   beforeEach(() => {
+    localFileSystem = true;
     commandBusService = { emit: vi.fn() };
     clipboard = { copy: vi.fn() };
     qbService = { torrents: { files: vi.fn().mockResolvedValue([{}, {}]) } };
@@ -117,6 +120,10 @@ describe('GridContextMenuService', () => {
         { provide: ToastService, useValue: toastService },
         { provide: TorrentExportService, useValue: torrentExportService },
         { provide: TranslateService, useValue: translateService },
+        {
+          provide: PlatformService,
+          useValue: { can: (c: string) => c !== 'localFileSystem' || localFileSystem },
+        },
       ],
     });
 
@@ -265,6 +272,13 @@ describe('GridContextMenuService', () => {
         expect(findItem(entries, 'files.openDestination')?.tooltip).toBe(
           'pages.main.grid.context-menu.tooltip.open-destination-unresolved',
         );
+      });
+
+      it('is left out where the device has no local file system to open', async () => {
+        localFileSystem = false;
+        const entries = await service.buildTorrentMenu(makeData());
+        expect(findItem(entries, 'files.openDestination')).toBeUndefined();
+        expect(findItem(entries, 'files.setSavePath')).toBeDefined();
       });
 
       it('is enabled when local path is resolved', async () => {

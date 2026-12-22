@@ -41,6 +41,8 @@ export function buildDetailsFooterGroups(
   actions: TorrentDetailsActionsService,
   hasLocalPath: boolean,
   singleFile = false,
+  /** False where the device has no file manager to open (mobile). */
+  canOpenLocal = true,
 ): DetailsFooterGroup[] {
   const action = (
     id: string,
@@ -67,14 +69,18 @@ export function buildDetailsFooterGroups(
       labelKey: `${G}footer.files`,
       icon: faFolderOpen,
       actions: [
-        action(
-          'open-path',
-          singleFile ? `${G}show-file` : `${G}open-destination`,
-          faFolderOpen,
-          () => actions.openPath(),
-          !hasLocalPath,
-          hasLocalPath ? undefined : `${G}tooltip.open-destination-unresolved`,
-        ),
+        ...(canOpenLocal
+          ? [
+              action(
+                'open-path',
+                singleFile ? `${G}show-file` : `${G}open-destination`,
+                faFolderOpen,
+                () => actions.openPath(),
+                !hasLocalPath,
+                hasLocalPath ? undefined : `${G}tooltip.open-destination-unresolved`,
+              ),
+            ]
+          : []),
         action('set-save-path', `${G}set-save-path`, faFolder, () => actions.setSavePath()),
         action('set-download-path', `${G}set-download-path`, faFolder, () =>
           actions.setDownloadPath(),

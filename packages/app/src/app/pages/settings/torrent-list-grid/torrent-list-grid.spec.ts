@@ -138,6 +138,38 @@ describe('TorrentListGrid', () => {
     });
   });
 
+  describe('card sort default', () => {
+    const control = () => fixture.nativeElement.querySelector('[data-testid="card-sort-default"]');
+
+    it('shows in cards view and on phone, not in grid view', () => {
+      expect(control()).toBeNull();
+
+      component.torrentListGridForm.controls.view.setValue('cards');
+      fixture.detectChanges();
+      expect(control()).not.toBeNull();
+
+      component.torrentListGridForm.controls.view.setValue('grid');
+      isPhone.set(true);
+      fixture.detectChanges();
+      expect(control()).not.toBeNull();
+    });
+
+    it('saves the chosen key and direction as the shared list sort', async () => {
+      component.sortForm.setValue({ key: 'name', desc: false });
+      await flush();
+
+      expect(saved).toHaveBeenCalledWith(
+        expect.objectContaining({ listSort: { key: 'name', desc: false } }),
+      );
+    });
+
+    it('restores newest first', () => {
+      component.sortForm.setValue({ key: 'size', desc: false });
+      component.restoreDefaults();
+      expect(component.sortForm.getRawValue()).toEqual({ key: 'added_on', desc: true });
+    });
+  });
+
   it('a failed save puts the column order back', async () => {
     component.columns.set([
       { value: 'name', label: 'Name' },

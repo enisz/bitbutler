@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { AutoSave, createAutoSave } from './auto-save';
 
 const flush = () => new Promise<void>((resolve) => setTimeout(resolve));
@@ -140,5 +140,68 @@ describe('createAutoSave', () => {
     linked.controls.path.setValue('/tmp');
     await flush();
     expect(save.mock.calls[1]).toEqual([{ enabled: true, path: '/tmp' }]);
+  });
+
+  describe('rows of a FormArray', () => {
+    const row = (value = '') => new FormControl(value, { nonNullable: true });
+
+    const setUp = (withFactory: boolean) => {
+      const rowsForm = new FormGroup({ rows: new FormArray([row('a'), row('b')]) });
+      TestBed.runInInjectionContext(() =>
+        createAutoSave({
+          form: rowsForm,
+          toPayload: (raw) => ({ rows: raw.rows }),
+          save,
+          onError,
+          ...(withFactory ? { rowFactories: { rows: () => row() } } : {}),
+        }),
+      );
+      return rowsForm;
+    };
+
+    it('puts a removed row back when the save fails', async () => {
+      save.mockRejectedValueOnce(new Error('disk full'));
+      const rowsForm = setUp(true);
+
+      rowsForm.controls.rows.removeAt(0);
+      await flush();
+
+      expect(onError).toHaveBeenCalledOnce();
+      expect(rowsForm.getRawValue().rows).toEqual(['a', 'b']);
+    });
+
+    it('without a row factory leaves the rows as they are instead of throwing', async () => {
+      save.mockRejectedValueOnce(new Error('disk full'));
+      const rowsForm = setUp(false);
+
+      rowsForm.controls.rows.removeAt(0);
+      await flush();
+
+      expect(onError).toHaveBeenCalledOnce();
+      expect(onError.mock.calls[0][0]).toEqual(new Error('disk full'));
+      expect(rowsForm.getRawValue().rows).toEqual(['b']);
+    });
+  });
+
+  it('a reverted toggle disables its dependent fields again', async () => {
+    const toggleForm = new FormGroup({
+      enabled: new FormControl(false, { nonNullable: true }),
+      limit: new FormControl({ value: 5, disabled: true }, { nonNullable: true }),
+    });
+    toggleForm.controls.enabled.valueChanges.subscribe((on) =>
+      on ? toggleForm.controls.limit.enable() : toggleForm.controls.limit.disable(),
+    );
+    TestBed.runInInjectionContext(() =>
+      createAutoSave({ form: toggleForm, toPayload: (raw) => raw, save, onError }),
+    );
+    save.mockRejectedValueOnce(new Error('offline'));
+
+    toggleForm.controls.enabled.setValue(true);
+    await flush();
+    await flush();
+
+    expect(toggleForm.controls.enabled.value).toBe(false);
+    expect(toggleForm.controls.limit.disabled).toBe(true);
+    expect(save).toHaveBeenCalledTimes(1);
   });
 });

@@ -60,7 +60,11 @@
       <h2 class="bb-settings__pane-title">{{ activePane()?.labelKey ?? '' | translate }}</h2>
     </header>
 
-    <div #content class="bb-settings__content">
+    <div
+      #content
+      class="bb-settings__content"
+      [class.bb-settings__content--fill]="narrow() && activePane()?.fillHeight"
+    >
       <div class="bb-settings__column">
         @if (activePane(); as active) {
           <p class="bb-settings__pane-description">{{ active.descriptionKey | translate }}</p>

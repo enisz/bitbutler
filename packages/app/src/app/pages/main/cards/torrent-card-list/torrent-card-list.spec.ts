@@ -302,6 +302,47 @@ describe('TorrentCardList', () => {
     });
   });
 
+  describe('a filter hiding selected torrents', () => {
+    it('drops them from the selection, so bulk actions only hit visible ones', () => {
+      load([makeTorrent('a1', { name: 'ubuntu' }), makeTorrent('a2', { name: 'debian' })]);
+      create();
+      selection.set([get('a1'), get('a2')]);
+      TestBed.tick();
+
+      filter.setSearch('ubuntu');
+      TestBed.tick();
+
+      expect(selection.selectedHashes()).toEqual(['a1']);
+      expect(filter.external().search).toBe('ubuntu');
+    });
+  });
+
+  describe('UI_SCROLL_TO_TORRENT (an added torrent already exists)', () => {
+    it('selects the torrent when the list shows it', () => {
+      load([makeTorrent('a1'), makeTorrent('a2')]);
+      create();
+
+      commandBus.emit({ type: 'UI_SCROLL_TO_TORRENT', hash: 'a2' });
+      TestBed.tick();
+
+      expect(selection.selectedHashes()).toEqual(['a2']);
+    });
+
+    it('leaves the selection and the filters alone when a filter hides it', () => {
+      load([makeTorrent('a1', { name: 'ubuntu' }), makeTorrent('a2', { name: 'debian' })]);
+      filter.setSearch('ubuntu');
+      create();
+      selection.set(get('a1'));
+      TestBed.tick();
+
+      commandBus.emit({ type: 'UI_SCROLL_TO_TORRENT', hash: 'a2' });
+      TestBed.tick();
+
+      expect(selection.selectedHashes()).toEqual(['a1']);
+      expect(filter.external().search).toBe('ubuntu');
+    });
+  });
+
   it('uses the card height normally and the row height in compact mode', () => {
     const fixture = create();
     expect(fixture.componentInstance.itemSize()).toBe(CARD_ITEM_SIZE);

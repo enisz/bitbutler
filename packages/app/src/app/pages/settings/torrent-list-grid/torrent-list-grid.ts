@@ -20,7 +20,11 @@ import {
   faTriangleExclamation,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
-import { NgSelectComponent } from '@ng-select/ng-select';
+import {
+  NgLabelTemplateDirective,
+  NgOptionTemplateDirective,
+  NgSelectComponent,
+} from '@ng-select/ng-select';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { type ColDef, type ColumnState } from 'ag-grid-community';
 import { take, tap } from 'rxjs';
@@ -33,6 +37,8 @@ import { BbSwitch } from '../../../components/form-controls/bb-switch/bb-switch'
 import { BbOptionText } from '../../../directives/bb-option-text';
 import { BbTooltip } from '../../../directives/bb-tooltip';
 import {
+  CARD_SORT_KEYS,
+  CardSortKey,
   DEFAULT_TORRENT_LIST_GRID_SETTINGS,
   RowDoubleClickAction,
   TorrentListGridSettings,
@@ -41,6 +47,7 @@ import {
 import { getGridColDefs } from '../../../pages/main/grid/grid.lib';
 import { PlatformService } from '../../../services/platform.service';
 import { TorrentListGridSettingsService } from '../../../services/torrent-list-grid.settings.service';
+import { TorrentListStateService } from '../../../services/torrent-list-state.service';
 import { TorrentStoreService } from '../../../services/torrent-store.service';
 import { UiFormatService } from '../../../services/ui-format.service';
 import { AutoSave, createAutoSave } from '../../../utils/auto-save';
@@ -75,6 +82,8 @@ const FOCUS_FALLBACKS: Record<ColumnAction, ColumnAction[]> = {
     BbSpinner,
     ReactiveFormsModule,
     NgSelectComponent,
+    NgLabelTemplateDirective,
+    NgOptionTemplateDirective,
     DragDropModule,
     FaIconComponent,
     BbPopover,
@@ -126,6 +135,17 @@ export class TorrentListGrid implements SettingsTabComponent {
     rowDoubleClickAction: new FormControl<RowDoubleClickAction>('DETAILS'),
   });
 
+  /**
+   * The list sort, shared by the cards and the grid. It is kept between sessions, so what is
+   * chosen here is the sort the cards open with. Saved on its own, outside the options form.
+   */
+  public readonly sortForm = new FormGroup({
+    key: new FormControl<CardSortKey>('added_on', { nonNullable: true }),
+    desc: new FormControl(true, { nonNullable: true }),
+  });
+  protected readonly sortKeys = [...CARD_SORT_KEYS];
+  private readonly listState = inject(TorrentListStateService);
+
   public columns = signal<NgSelectColumnItem[]>([]);
   public orderedColumns = signal<NgSelectColumnItem[]>([]);
   public faGripVertical = faGripVertical;
@@ -173,6 +193,11 @@ export class TorrentListGrid implements SettingsTabComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((view) => this.view.set(view ?? 'grid'));
 
+    const showSortError = injectSaveErrorToast();
+    this.sortForm.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.listState.applySort(this.sortForm.getRawValue()).catch(showSortError);
+    });
+
     // After the columns subscription, so the order is settled before it is read.
     this.autoSave = createAutoSave({
       form: this.torrentListGridForm,
@@ -210,6 +235,9 @@ export class TorrentListGrid implements SettingsTabComponent {
       { emitEvent: false },
     );
 
+    this.sortForm.setValue(settings.listSort ?? DEFAULT_TORRENT_LIST_GRID_SETTINGS.listSort, {
+      emitEvent: false,
+    });
     this.view.set(settings.view ?? 'grid');
     this.orderedColumns.set(
       currentState
@@ -293,6 +321,7 @@ export class TorrentListGrid implements SettingsTabComponent {
       pausePollingOnModal: defaults.pausePollingOnModal ?? false,
       rowDoubleClickAction: defaults.rowDoubleClickAction,
     });
+    this.sortForm.setValue(defaults.listSort);
   }
 
   /**

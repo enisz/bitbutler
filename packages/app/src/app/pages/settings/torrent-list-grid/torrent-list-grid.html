@@ -136,6 +136,51 @@
           </app-bb-radio-group>
         </div>
       </div>
+      @if (!gridShown()) {
+        <div class="bb-options mt-2" data-testid="card-sort-default" [formGroup]="sortForm">
+          <div class="bb-option bb-option--stacked">
+            <div class="bb-option__text" bbOptionText>
+              <span class="bb-option__label">
+                <span class="bb-option__label-text" id="card-sort-label">{{
+                  'pages.settings.tab.torrent-list-grid.card-sort.title' | translate
+                }}</span>
+              </span>
+              <span class="bb-option__sub">{{
+                'pages.settings.tab.torrent-list-grid.card-sort.sub' | translate
+              }}</span>
+            </div>
+            <ng-select
+              [items]="sortKeys"
+              [clearable]="false"
+              [searchable]="false"
+              formControlName="key"
+              aria-labelledby="card-sort-label"
+            >
+              <ng-template ng-label-tmp let-item="item">
+                {{ 'pages.main.cards.sort.' + item | translate }}
+              </ng-template>
+              <ng-template ng-option-tmp let-item="item">
+                {{ 'pages.main.cards.sort.' + item | translate }}
+              </ng-template>
+            </ng-select>
+            <app-bb-radio-group
+              appearance="cards"
+              [columns]="2"
+              formControlName="desc"
+              aria-labelledby="card-sort-label"
+            >
+              <app-bb-radio
+                [value]="false"
+                [label]="'pages.settings.tab.torrent-list-grid.card-sort.ascending' | translate"
+              />
+              <app-bb-radio
+                [value]="true"
+                [label]="'pages.settings.tab.torrent-list-grid.card-sort.descending' | translate"
+              />
+            </app-bb-radio-group>
+          </div>
+        </div>
+      }
     </app-bb-section-card>
     @if (gridShown()) {
       <app-bb-section-card

@@ -135,6 +135,7 @@ export class Grid implements AfterViewInit {
         onSorted: (colId, sort, columnState) =>
           this.torrentListStateService.syncFromGrid(colId, sort, columnState),
         updateInViewCount: this.updateInViewCount,
+        deselectHiddenRows: this.deselectHiddenRows,
         getLatestFilters: () => this.filterService.external(),
         getIsApplyingFilterFromService: () => this.isApplyingFilterFromService,
         setIsApplyingFilterFromService: (v) => (this.isApplyingFilterFromService = v),
@@ -214,8 +215,10 @@ export class Grid implements AfterViewInit {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(({ hash }) => {
+        // A torrent a filter hides stays hidden: the filters are the user's, not ours to clear.
         const rowNode = this.api?.getRowNode(hash);
         if (rowNode?.rowIndex != null) {
+          this.selectionStore.setByHashes([hash]);
           this.api!.ensureIndexVisible(rowNode.rowIndex, 'middle');
         }
       });
@@ -277,6 +280,16 @@ export class Grid implements AfterViewInit {
   }
 
   private queueSave = () => this.saveGridState$.next();
+  /**
+   * AG Grid keeps a row selected after a filter hides it; a bulk action must only touch rows
+   * the user can see. Pinned rows are never filtered.
+   */
+  private deselectHiddenRows = () => {
+    if (!this.api) return;
+    const hidden = this.api.getSelectedNodes().filter((n) => !n.rowPinned && n.rowIndex == null);
+    if (hidden.length > 0) this.api.setNodesSelected({ nodes: hidden, newValue: false });
+  };
+
   private updateInViewCount = () =>
     this.gridViewStoreService.filteredCount.set(this.api?.getDisplayedRowCount() ?? 0);
 

@@ -108,6 +108,7 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
           {
             kind: 'pane',
             id: 'servers',
+            fillHeight: true,
             labelKey: 'pages.settings.tab.servers.title',
             descriptionKey: 'pages.settings.tab.servers.description',
             icon: faServer,
@@ -191,6 +192,7 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
           {
             kind: 'pane',
             id: 'tags',
+            fillHeight: true,
             labelKey: 'pages.settings.tab.tags.title',
             descriptionKey: 'pages.settings.tab.tags.description',
             icon: faTags,
@@ -204,6 +206,7 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
           {
             kind: 'pane',
             id: 'categories',
+            fillHeight: true,
             labelKey: 'pages.settings.tab.categories.title',
             descriptionKey: 'pages.settings.tab.categories.description',
             icon: faFolderTree,

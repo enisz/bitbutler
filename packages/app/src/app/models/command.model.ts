@@ -42,6 +42,7 @@ export type UiCommand =
   | { type: 'UI_IMPORT_TORRENTS'; bbePath?: string }
   | { type: 'UI_EXPORT_CONFIGURATION' }
   | { type: 'UI_IMPORT_CONFIGURATION'; bbcPath: string; serversOnly?: boolean }
+  /** Selects the torrent and scrolls to it, if the list shows it; filters are left alone. */
   | { type: 'UI_SCROLL_TO_TORRENT'; hash: string }
   | { type: 'UI_DISCONNECT' }
   | { type: 'UI_VIEW_SELECT'; viewId: string }

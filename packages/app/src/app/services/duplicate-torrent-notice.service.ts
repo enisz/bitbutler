@@ -31,6 +31,9 @@ export class DuplicateTorrentNoticeService {
           ]
         : [],
     });
+
+    // As the old dialog did: select it in the list, unless a filter hides it there.
+    if (hash) this.commandBusService.emit({ type: 'UI_SCROLL_TO_TORRENT', hash });
   }
 
   /** Honours the "delete .torrent files when the torrent already exists" setting. */

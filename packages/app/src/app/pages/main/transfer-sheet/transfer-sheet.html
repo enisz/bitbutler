@@ -13,9 +13,15 @@
     data-testid="transfer-dl-limit"
     (click)="setLimits()"
   >
-    <span>{{ 'pages.main.transfer.download-limit' | translate }}</span>
-    <span class="bb-transfer__value">
-      {{ downloadLimit() ?? ('pages.main.transfer.unlimited' | translate) }}
+    <span>{{ 'pages.main.transfer.download' | translate }}</span>
+    <span class="bb-transfer__value bb-transfer__value--stacked">
+      <span class="bb-transfer__speed" data-testid="transfer-dl-speed">{{ downloadSpeed() }}</span>
+      <small>
+        {{
+          'pages.main.transfer.limit'
+            | translate: { value: downloadLimit() ?? ('pages.main.transfer.unlimited' | translate) }
+        }}
+      </small>
     </span>
   </button>
   <button
@@ -24,17 +30,28 @@
     data-testid="transfer-up-limit"
     (click)="setLimits()"
   >
-    <span>{{ 'pages.main.transfer.upload-limit' | translate }}</span>
-    <span class="bb-transfer__value">
-      {{ uploadLimit() ?? ('pages.main.transfer.unlimited' | translate) }}
+    <span>{{ 'pages.main.transfer.upload' | translate }}</span>
+    <span class="bb-transfer__value bb-transfer__value--stacked">
+      <span class="bb-transfer__speed" data-testid="transfer-up-speed">{{ uploadSpeed() }}</span>
+      <small>
+        {{
+          'pages.main.transfer.limit'
+            | translate: { value: uploadLimit() ?? ('pages.main.transfer.unlimited' | translate) }
+        }}
+      </small>
     </span>
   </button>
+  <div class="bb-transfer__row" data-testid="transfer-free">
+    <span>{{ 'pages.main.server-state.free-space' | translate }}</span>
+    <span class="bb-transfer__value">{{ freeSpace() }}</span>
+  </div>
   <label class="bb-transfer__row form-switch">
     <span>{{ 'pages.main.transfer.alternative' | translate }}</span>
     <input
       type="checkbox"
       role="switch"
       class="form-check-input m-0"
+      #turtle
       data-testid="transfer-turtle"
       [checked]="alternative()"
       (change)="toggleAlternative()"

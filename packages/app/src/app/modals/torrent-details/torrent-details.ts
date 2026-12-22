@@ -87,7 +87,8 @@ export class TorrentDetails implements OnInit, GuardableModal {
     faXmark,
   };
 
-  public readonly isPhone = inject(PlatformService).isPhone;
+  private readonly platform = inject(PlatformService);
+  public readonly isPhone = this.platform.isPhone;
   private readonly tabLinks = viewChildren<ElementRef<HTMLElement>>('tabLink');
   public readonly activeTabId = this.dataService.activeTabId;
 
@@ -96,6 +97,7 @@ export class TorrentDetails implements OnInit, GuardableModal {
       this.actionsService,
       !!this.dataService.localPath(),
       this.dataService.singleFile(),
+      this.platform.can('localFileSystem'),
     );
     const onDelete = () => this.actionsService.deleteTorrent();
     return this.isPhone() ? toPhoneActions(groups, onDelete) : toDesktopActions(groups, onDelete);

@@ -87,7 +87,10 @@ describe('TorrentDetails', () => {
       imports: [TorrentDetails],
       providers: [
         { provide: NgbActiveModal, useValue: mockActiveModal },
-        { provide: PlatformService, useValue: { isPhone, isTouch: signal(false) } },
+        {
+          provide: PlatformService,
+          useValue: { isPhone, isTouch: signal(false), can: () => true },
+        },
         { provide: TorrentStoreService, useValue: { torrentsMap: signal(new Map()) } },
         {
           provide: CommandBusService,

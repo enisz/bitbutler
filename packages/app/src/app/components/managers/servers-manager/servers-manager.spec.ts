@@ -30,6 +30,7 @@ describe('ServersManager', () => {
   let openMenu: ReturnType<typeof vi.fn>;
   let update: ReturnType<typeof vi.fn>;
   let pickAndImport: ReturnType<typeof vi.fn>;
+  let info: ReturnType<typeof vi.fn>;
 
   const action = (id: string) => manager.actions().find((a) => a.id === id);
   const actionIds = () => manager.actions().map((a) => a.id);
@@ -51,6 +52,7 @@ describe('ServersManager', () => {
     openMenu = vi.fn();
     update = vi.fn().mockResolvedValue(true);
     pickAndImport = vi.fn();
+    info = vi.fn();
 
     TestBed.configureTestingModule({
       imports: [ServersManager],
@@ -69,7 +71,7 @@ describe('ServersManager', () => {
         { provide: ServerService, useValue: { update } },
         { provide: QbService, useValue: { auth: { hasCookie: () => Promise.resolve(true) } } },
         { provide: CredentialPromptService, useValue: {} },
-        { provide: ToastService, useValue: { danger: vi.fn() } },
+        { provide: ToastService, useValue: { danger: vi.fn(), info } },
       ],
     });
     fixture = TestBed.createComponent(ServersManager);
@@ -123,6 +125,14 @@ describe('ServersManager', () => {
 
     expect(open).not.toHaveBeenCalled();
     expect(emit).not.toHaveBeenCalled();
+  });
+
+  it('says why the server in use cannot be edited when it is tapped', () => {
+    currentServerId.set('1');
+    manager.onEdit(manager.sorted().find((s) => s.id === '1')!);
+
+    expect(info).toHaveBeenCalledOnce();
+    expect(open).not.toHaveBeenCalled();
   });
 
   it('offers no Connect on the login page, where no server is in use', () => {

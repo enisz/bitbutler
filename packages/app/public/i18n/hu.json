@@ -1256,6 +1256,10 @@
       "button": {
         "set-default": "Alapértelmezett",
         "unset-default": "Nem alapértelmezett"
+      },
+      "in-use": {
+        "title": "Használatban lévő szerver",
+        "message": "Szerkesztéshez vagy törléshez előbb bontsd a kapcsolatot."
       }
     }
   },
@@ -1594,8 +1598,9 @@
       },
       "transfer": {
         "title": "Átvitel",
-        "download-limit": "Letöltési korlát",
-        "upload-limit": "Feltöltési korlát",
+        "download": "Letöltés",
+        "upload": "Feltöltés",
+        "limit": "Korlát: {{value}}",
         "unlimited": "Korlátlan",
         "alternative": "Alternatív sebességkorlátok",
         "start-all": "Mind indítása",
@@ -1950,6 +1955,12 @@
             "grid-sub": "Oszlopok, szűrők és rendezés",
             "cards": "Kártyák",
             "cards-sub": "Torrentenként egy kártya, érintéshez is"
+          },
+          "card-sort": {
+            "title": "Kártyák rendezése",
+            "sub": "A kártyák sorrendje. Megmarad a következő indításig is, és a rács is ezt követi.",
+            "ascending": "Növekvő",
+            "descending": "Csökkenő"
           }
         },
         "about": {

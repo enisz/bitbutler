@@ -45,6 +45,7 @@ import { TranslateService } from '@ngx-translate/core';
 import type { Column, ColumnHeaderContextMenuEvent } from 'ag-grid-community';
 import { CommandBusService } from '../../../../services/command-bus.service';
 import { PathService } from '../../../../services/path.service';
+import { PlatformService } from '../../../../services/platform.service';
 import { QbService } from '../../../../services/qb.service';
 import { ServerStoreService } from '../../../../services/server-store.service';
 import { ToastService } from '../../../../services/toast.service';
@@ -56,6 +57,7 @@ export class GridContextMenuService {
   private readonly commandBusService = inject(CommandBusService);
   private readonly clipboard = inject(Clipboard);
   private readonly pathService = inject(PathService);
+  private readonly platform = inject(PlatformService);
   private readonly qbService = inject(QbService);
   private readonly serverStoreService = inject(ServerStoreService);
   private readonly toastService = inject(ToastService);
@@ -132,7 +134,8 @@ export class GridContextMenuService {
         label: 'pages.main.grid.context-menu.submenu.files',
         icon: faFolderOpen,
         children: [
-          ...(isMulti
+          // A single torrent's folder, where the device has a file manager to show it in.
+          ...(isMulti || !this.platform.can('localFileSystem')
             ? []
             : [
                 {

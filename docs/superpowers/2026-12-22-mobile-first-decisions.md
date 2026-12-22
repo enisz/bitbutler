@@ -127,3 +127,31 @@ Not covered: a real qBittorrent server, a real touch device, the on-screen keybo
 - Tests whose RED run was skipped (plan 1 task 9, plan 2 task 7): the reviewer read only their titles; still unproven.
 - `index.html` viewport lacks `viewport-fit=cover`, so safe-area padding is inert until Capacitor.
 - When implementation is accepted: remove `docs/` in its own commit, then open the PR.
+
+## Owner review and follow-up fixes
+
+Owner rulings on the open questions:
+
+- **Connect in settings returns to the torrent list:** stays.
+- **Duplicate torrent:** the toast stays, and the existing torrent is selected and scrolled to again (`UI_SCROLL_TO_TORRENT`, now handled by the grid and the cards) - only when the list shows it; filters are never cleared.
+- **Selected torrents hidden by a filter:** only visible torrents may be acted on. The cards drop hidden torrents from the selection; the grid deselects rows a filter hides (`onModelUpdated`), since AG Grid keeps them selected by default.
+- **Extra touch actions (Set default, Clear):** stand.
+- **Managers in settings:** lists, as decided in the brainstorm. On a narrow window a list pane (`fillHeight`) fills the height so its action bar sits at the bottom.
+
+Deferred minors fixed: 1 (Transfer sheet shows speeds next to limits, and free space), 2 (card sort in the Torrent list pane, shown in cards view and on phone; the sort is kept, so it is the default), 3 (open destination left out without `localFileSystem`), 5 (a reverted value now emits, so dependent fields follow), 6 (`rowFactories` let a failed save rebuild path-mapping rows; without one the rows stay instead of throwing), 10 (turtle switch follows the server state on every poll), 13 (comment and CLAUDE.md), 18 (tapping the server in use explains why it cannot be edited).
+
+RED checks done by mutation: plan 1 task 9 (action bar overflow, disabled, danger) and plan 2 task 7 (view choice) tests fail when the code is broken.
+
+Still open: minors 4, 7, 8, 9, 11, 12, 14-17, 19; hard-coded English details tab labels; a visual pass of today's changes.
+
+## Handoff (continuing on another machine)
+
+State: all five plans implemented, final review fixes and the owner follow-up above are committed; lint and every test pass. Nothing is in progress.
+
+Next steps, in order:
+
+1. Owner visual pass of the follow-up (`npm run start:phone`, then `start:desktop`): servers/tags/categories action bar at the bottom on phone, Transfer sheet rows, card sort in Settings > Torrent list, adding a duplicate torrent with and without a filter, a filter hiding selected torrents.
+2. Fix what that pass finds. Decide which open minors (list above) are fixed on this branch and which go to new issues.
+3. Only when the owner says implementation is accepted: remove `docs/` in its own commit `#397: removed spec and plan`, then open the PR with the `bb-issue-pr` skill (`Fixes #397`).
+
+Notes for the agent: specs, plans and this file are the context - read this file first, then the spec. Owner writes in Hungarian. When editing files with Python on Windows, write with `newline='\n'`: the repo is LF and text-mode writes add CRLF.

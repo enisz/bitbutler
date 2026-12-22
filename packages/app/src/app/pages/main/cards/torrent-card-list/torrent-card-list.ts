@@ -1,4 +1,4 @@
-import { ScrollingModule } from '@angular/cdk/scrolling';
+import { CdkVirtualScrollViewport, ScrollingModule } from '@angular/cdk/scrolling';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -8,11 +8,13 @@ import {
   effect,
   inject,
   untracked,
+  viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faCheck, faEllipsis } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
-import { firstValueFrom } from 'rxjs';
+import { filter, firstValueFrom } from 'rxjs';
 import { BbProgress } from '../../../../components/bb-progress/bb-progress';
 import { formatProgressPercent } from '../../../../components/bb-progress/format-progress-percent';
 import { variantForTorrentState } from '../../../../components/bb-progress/torrent-state-variant';
@@ -144,16 +146,37 @@ export class TorrentCardList implements OnDestroy {
   /** Where a Shift+click range starts. */
   private anchorHash: string | null = null;
 
-  // Torrents that vanish from the store (deleted elsewhere) must not stay selected, and the
-  // selection must point at the newest torrent objects so the action menu reads fresh state.
+  // Torrents that leave the list (deleted elsewhere, or hidden by a filter) must not stay
+  // selected: a bulk action only touches what the user can see. The selection must also point at
+  // the newest torrent objects so the action menu reads fresh state.
   private readonly _pruneSelectionEffect = effect(() => {
-    const all = this.torrentStore.torrentsMap();
+    const visible = new Set(this.items().map((t) => t.hash));
     // Read untracked: this effect writes the selection, so tracking it would loop forever.
     const selected = untracked(() => this.selectionStore.selected());
     if (selected.length === 0) return;
-    const hashes = selected.map((t) => t.hash).filter((hash) => all.has(hash));
+    const hashes = selected.map((t) => t.hash).filter((hash) => visible.has(hash));
     this.selectionStore.setByHashes(hashes);
   });
+
+  private readonly viewport = viewChild(CdkVirtualScrollViewport);
+
+  // An added torrent that already exists: select it and bring it into view, if the list shows
+  // it. A filter that hides it is the user's and stays.
+  private readonly _revealSubscription = this.commandBus.commands$
+    .pipe(
+      filter(
+        (cmd): cmd is { type: 'UI_SCROLL_TO_TORRENT'; hash: string } =>
+          cmd.type === 'UI_SCROLL_TO_TORRENT',
+      ),
+      takeUntilDestroyed(),
+    )
+    .subscribe(({ hash }) => {
+      const index = this.items().findIndex((t) => t.hash === hash);
+      if (index < 0) return;
+      this.selectionStore.setByHashes([hash]);
+      this.anchorHash = hash;
+      this.viewport()?.scrollToIndex(index);
+    });
 
   public readonly trackByHash = (_index: number, torrent: Torrent): string => torrent.hash;
 

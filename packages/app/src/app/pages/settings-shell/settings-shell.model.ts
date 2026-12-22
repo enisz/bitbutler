@@ -16,6 +16,8 @@ export interface SettingsPaneDef {
   hideOnPhone?: boolean;
   /** Shows Restore defaults at the bottom of the pane. */
   hasDefaults?: boolean;
+  /** A list with an action bar: on a narrow window it fills the height, the bar at the bottom. */
+  fillHeight?: boolean;
   /** Built only once the server's qBittorrent preferences are loaded. */
   requiresPreferences?: boolean;
   loadComponent: () => Promise<Type<unknown>>;

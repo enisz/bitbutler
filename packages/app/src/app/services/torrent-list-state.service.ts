@@ -5,6 +5,7 @@ import {
   CARD_SORT_KEYS,
   CardSortKey,
   DEFAULT_TORRENT_LIST_GRID_SETTINGS,
+  TorrentListGridSettings,
   TorrentListSort,
   TorrentListView,
 } from '../models/torrent-list-grid.model';
@@ -30,6 +31,14 @@ function sortColumnState(state: unknown, { key, desc }: TorrentListSort): Column
       ? { ...column, sort: desc ? 'desc' : 'asc', sortIndex: 0 }
       : { ...column, sort: null, sortIndex: null },
   );
+}
+
+function withSort(
+  current: TorrentListGridSettings,
+  sort: TorrentListSort,
+): TorrentListGridSettings {
+  const columnState = sortColumnState(current.columnState, sort);
+  return { ...current, listSort: sort, columnState: columnState ?? current.columnState };
 }
 
 /** The state the grid and the cards view share: which one is shown, and how the list is sorted. */
@@ -93,13 +102,13 @@ export class TorrentListStateService {
   public setSort(key: CardSortKey): Promise<void> {
     return this.settingsService.update((current) => {
       const desc = key === current.listSort.key ? !current.listSort.desc : key !== 'name';
-      const columnState = sortColumnState(current.columnState, { key, desc });
-      return {
-        ...current,
-        listSort: { key, desc },
-        columnState: columnState ?? current.columnState,
-      };
+      return withSort(current, { key, desc });
     });
+  }
+
+  /** Sets key and direction as given (the settings pane), for the grid as well. */
+  public applySort(sort: TorrentListSort): Promise<void> {
+    return this.settingsService.update((current) => withSort(current, sort));
   }
 
   public setView(view: TorrentListView): Promise<void> {

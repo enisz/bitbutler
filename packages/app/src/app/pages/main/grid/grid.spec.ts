@@ -474,6 +474,30 @@ describe('Grid', () => {
       expect(mockApi.ensureIndexVisible).toHaveBeenCalledWith(0, 'middle');
     });
 
+    it('selects the torrent when the list shows it', () => {
+      (component as any).api = {
+        getRowNode: vi.fn().mockReturnValue({ rowIndex: 5 }),
+        ensureIndexVisible: vi.fn(),
+      };
+
+      commandsSubject.next({ type: 'UI_SCROLL_TO_TORRENT', hash: 'abc123' });
+
+      expect(selectionStoreMock.setByHashes).toHaveBeenCalledWith(['abc123']);
+    });
+
+    it('leaves the selection and the filters alone when a filter hides the torrent', () => {
+      const mockApi = {
+        getRowNode: vi.fn().mockReturnValue({ rowIndex: null }),
+        ensureIndexVisible: vi.fn(),
+      };
+      (component as any).api = mockApi;
+
+      commandsSubject.next({ type: 'UI_SCROLL_TO_TORRENT', hash: 'abc123' });
+
+      expect(selectionStoreMock.setByHashes).not.toHaveBeenCalled();
+      expect(mockApi.ensureIndexVisible).not.toHaveBeenCalled();
+    });
+
     it('should not call ensureIndexVisible when the grid api is not yet initialised', () => {
       // component.api is null by default (grid not yet ready)
       const mockApi = {
@@ -484,6 +508,35 @@ describe('Grid', () => {
       commandsSubject.next({ type: 'UI_SCROLL_TO_TORRENT', hash: 'abc123' });
 
       expect(mockApi.ensureIndexVisible).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('selection hidden by a filter', () => {
+    it('deselects selected rows the filter hides, and keeps visible and pinned ones', () => {
+      const hidden = { rowIndex: null, rowPinned: null };
+      const visible = { rowIndex: 3, rowPinned: null };
+      const pinned = { rowIndex: null, rowPinned: 'top' };
+      const mockApi = {
+        getSelectedNodes: vi.fn().mockReturnValue([hidden, visible, pinned]),
+        setNodesSelected: vi.fn(),
+      };
+      (component as any).api = mockApi;
+
+      (component as any).deselectHiddenRows();
+
+      expect(mockApi.setNodesSelected).toHaveBeenCalledWith({ nodes: [hidden], newValue: false });
+    });
+
+    it('does nothing when every selected row is visible', () => {
+      const mockApi = {
+        getSelectedNodes: vi.fn().mockReturnValue([{ rowIndex: 0, rowPinned: null }]),
+        setNodesSelected: vi.fn(),
+      };
+      (component as any).api = mockApi;
+
+      (component as any).deselectHiddenRows();
+
+      expect(mockApi.setNodesSelected).not.toHaveBeenCalled();
     });
   });
 

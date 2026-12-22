@@ -9,7 +9,7 @@ import {
   faStar,
   faTrashCan,
 } from '@fortawesome/free-solid-svg-icons';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import type { ContextMenuEntry } from '../../../pages/main/grid/context-menu/context-menu.types';
 import { CommandBusService } from '../../../services/command-bus.service';
 import { ConfigurationService } from '../../../services/configuration.service';
@@ -19,6 +19,7 @@ import { ModalLauncherService } from '../../../services/modal-launcher.service';
 import { PlatformService } from '../../../services/platform.service';
 import { ServerStoreService } from '../../../services/server-store.service';
 import { ServerService } from '../../../services/server.service';
+import { ToastService } from '../../../services/toast.service';
 import { setModalInput } from '../../../utils/modal-input';
 import { BbActionBar } from '../../bb-action-bar/bb-action-bar';
 import { BbAction } from '../../bb-action-bar/bb-action-bar.model';
@@ -45,6 +46,8 @@ export class ServersManager {
   private readonly serverService = inject(ServerService);
   private readonly contextMenuService = inject(ContextMenuService);
   private readonly platform = inject(PlatformService);
+  private readonly toastService = inject(ToastService);
+  private readonly translateService = inject(TranslateService);
   private readonly isPhone = this.platform.isPhone;
 
   public readonly loading = this.serverStoreService.loading;
@@ -155,7 +158,15 @@ export class ServersManager {
   }
 
   public onEdit(server: ServerRecord): void {
-    if (!this.isActiveServer(server.id)) void this.openEditFor(server);
+    if (!this.isActiveServer(server.id)) {
+      void this.openEditFor(server);
+      return;
+    }
+    // A tap on touch would otherwise do nothing at all.
+    this.toastService.info(
+      this.translateService.instant('components.servers-manager.in-use.message'),
+      this.translateService.instant('components.servers-manager.in-use.title'),
+    );
   }
 
   private async openEditFor(server: ServerRecord): Promise<void> {

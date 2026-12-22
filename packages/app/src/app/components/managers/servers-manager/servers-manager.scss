@@ -1,5 +1,6 @@
 :host {
   display: flex;
+  flex: var(--bb-manager-flex, none);
   flex-direction: column;
   gap: 8px;
   min-height: 0;

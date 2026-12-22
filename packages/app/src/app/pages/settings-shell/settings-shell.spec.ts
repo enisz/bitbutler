@@ -42,6 +42,7 @@ const config: SettingsPageConfig = {
         pane('two', { storage: 'server', requiresPreferences: true }),
         pane('startup', { requires: 'startup' }),
         pane('status-bar', { hideOnPhone: true }),
+        pane('list', { fillHeight: true }),
       ],
     },
     {
@@ -153,6 +154,21 @@ describe('SettingsShell', () => {
     expect(query('.bb-settings__pane-back')).not.toBeNull();
   });
 
+  it('a list pane fills the height on narrow, so its action bar sits at the bottom', async () => {
+    await create({ activePaneId: 'list' });
+    await resize(600);
+    expect(query('.bb-settings__content')!.classList).toContain('bb-settings__content--fill');
+
+    await resize(1200);
+    expect(query('.bb-settings__content')!.classList).not.toContain('bb-settings__content--fill');
+  });
+
+  it('other panes never fill the height', async () => {
+    await create();
+    await resize(600);
+    expect(query('.bb-settings__content')!.classList).not.toContain('bb-settings__content--fill');
+  });
+
   it('back from a pane on narrow asks to close the pane', async () => {
     await create();
     await resize(600);
@@ -166,12 +182,12 @@ describe('SettingsShell', () => {
 
   it('keeps every pane mounted while switching', async () => {
     await create({ preferencesStatus: 'loading' });
-    expect(created).toBe(3); // the server pane waits for its preferences
+    expect(created).toBe(4); // the server pane waits for its preferences
 
     fixture.componentRef.setInput('activePaneId', 'startup');
     await settle();
 
-    expect(created).toBe(3);
+    expect(created).toBe(4);
   });
 
   it('mounts server panes once their preferences are ready', async () => {
@@ -181,7 +197,7 @@ describe('SettingsShell', () => {
     fixture.componentRef.setInput('preferencesStatus', 'ready');
     await settle();
 
-    expect(created).toBe(4);
+    expect(created).toBe(5);
   });
 
   it('offers a retry when the preferences could not be loaded', async () => {

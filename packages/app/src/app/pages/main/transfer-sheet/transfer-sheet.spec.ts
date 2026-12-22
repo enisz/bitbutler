@@ -23,6 +23,9 @@ describe('TransferSheet', () => {
       dl_rate_limit: 0,
       up_rate_limit: 1024,
       use_alt_speed_limits: true,
+      dl_info_speed: 2048,
+      up_info_speed: 0,
+      free_space_on_disk: 5 * 1024 ** 3,
     });
     TestBed.configureTestingModule({
       imports: [TransferSheet, TranslateModule.forRoot()],
@@ -54,6 +57,25 @@ describe('TransferSheet', () => {
       expect(fixture.componentInstance.open()).toBe(false);
     },
   );
+
+  it('shows the current speeds next to their limits, and the free space', () => {
+    expect(q('transfer-dl-speed').textContent).toContain('2');
+    expect(q('transfer-dl-limit').textContent).toContain('pages.main.transfer.limit');
+    expect(q('transfer-up-speed').textContent).toContain('0');
+    expect(q('transfer-free').textContent).toContain('5');
+  });
+
+  it('turtle switch falls back to the server state when the toggle did not take', () => {
+    const toggle = q('transfer-turtle') as HTMLInputElement;
+    toggle.click();
+    expect(toggle.checked).toBe(false);
+
+    // The next poll still reports the alternative limits on.
+    state.set({ ...state()!, use_alt_speed_limits: true });
+    fixture.detectChanges();
+
+    expect(toggle.checked).toBe(true);
+  });
 
   it('turtle switch reflects and toggles the alternative limits', () => {
     const toggle = q('transfer-turtle') as HTMLInputElement;

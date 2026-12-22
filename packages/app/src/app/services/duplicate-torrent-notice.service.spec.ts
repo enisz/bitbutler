@@ -71,6 +71,16 @@ describe('DuplicateTorrentNoticeService', () => {
     expect(options().actions).toEqual([]);
   });
 
+  it('selects the existing torrent in the list as well', () => {
+    service.show('abc', 'Movie');
+    expect(emit).toHaveBeenCalledWith({ type: 'UI_SCROLL_TO_TORRENT', hash: 'abc' });
+  });
+
+  it('selects nothing without a hash', () => {
+    service.show(null, 'Movie');
+    expect(emit).not.toHaveBeenCalled();
+  });
+
   it('deletes the source file when the setting is on', async () => {
     await service.deleteSourceIfEnabled('/tmp/a.torrent');
     expect(deleteFile).toHaveBeenCalledWith({ path: '/tmp/a.torrent' });
