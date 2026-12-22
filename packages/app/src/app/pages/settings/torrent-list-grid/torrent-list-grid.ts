@@ -35,8 +35,10 @@ import {
   DEFAULT_TORRENT_LIST_GRID_SETTINGS,
   RowDoubleClickAction,
   TorrentListGridSettings,
+  TorrentListView,
 } from '../../../models/torrent-list-grid.model';
 import { getGridColDefs } from '../../../pages/main/grid/grid.lib';
+import { PlatformService } from '../../../services/platform.service';
 import { TorrentListGridSettingsService } from '../../../services/torrent-list-grid.settings.service';
 import { TorrentStoreService } from '../../../services/torrent-store.service';
 import { UiFormatService } from '../../../services/ui-format.service';
@@ -92,6 +94,9 @@ export class TorrentListGrid implements SettingsTabComponent {
 
   faTriangleExclamation = faTriangleExclamation;
 
+  // A phone always shows cards, so there is nothing to choose.
+  protected readonly isPhone = inject(PlatformService).isPhone;
+
   public settings$ = this.torrentListGridSettingsService.asObservable().pipe(
     take(1),
     tap((settings: TorrentListGridSettings) => {
@@ -106,6 +111,7 @@ export class TorrentListGrid implements SettingsTabComponent {
   );
 
   public torrentListGridForm = new FormGroup({
+    view: new FormControl<TorrentListView>('grid'),
     columns: new FormControl<string[]>([]),
     pagination: new FormControl(false),
     animateRows: new FormControl(false),
@@ -176,6 +182,7 @@ export class TorrentListGrid implements SettingsTabComponent {
     const visibleColIds = currentState.filter((c) => !c.hide).map((c) => c.colId!);
     this.torrentListGridForm.patchValue(
       {
+        view: settings.view ?? 'grid',
         columns: visibleColIds,
         pagination: settings.pagination,
         animateRows: settings.animateRows,
@@ -265,6 +272,7 @@ export class TorrentListGrid implements SettingsTabComponent {
     this.orderedColumns.set(defaultOrdered);
     this.torrentListGridForm.patchValue(
       {
+        view: defaults.view,
         columns: defaultOrdered.map((c) => c.value),
         pagination: defaults.pagination ?? false,
         animateRows: defaults.animateRows ?? false,
@@ -351,6 +359,7 @@ export class TorrentListGrid implements SettingsTabComponent {
 
     await this.torrentListGridSettingsService.save({
       ...settings,
+      view: formValue.view ?? settings.view,
       pagination: formValue.pagination ?? settings.pagination,
       animateRows: formValue.animateRows ?? settings.animateRows,
       compactRows: formValue.compactRows ?? settings.compactRows,

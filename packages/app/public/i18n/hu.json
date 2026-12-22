@@ -1931,7 +1931,8 @@
             "columns": "Oszlopok",
             "order": "Sorrend",
             "column-pool": "Oszlopkészlet",
-            "visible-columns": "Látható oszlopok"
+            "visible-columns": "Látható oszlopok",
+            "view": "Lista nézete"
           },
           "popover": {
             "animate-rows": {
@@ -1966,6 +1967,12 @@
           "other": {
             "no-columns-selected": "Nincs oszlop kiválasztva.",
             "search-columns": "Oszlopok keresése és kijelölése..."
+          },
+          "view": {
+            "grid": "Táblázat",
+            "grid-sub": "Oszlopok, szűrők és rendezés",
+            "cards": "Kártyák",
+            "cards-sub": "Torrentenként egy kártya, érintéshez is"
           }
         }
       },

@@ -1,5 +1,28 @@
 @if (loaded()) {
   <form [formGroup]="torrentListGridForm" class="bb-cards">
+    @if (!isPhone()) {
+      <app-bb-section-card
+        data-testid="view-choice"
+        [title]="'pages.settings.tab.torrent-list-grid.label.view' | translate"
+      >
+        <app-bb-radio-group
+          appearance="cards"
+          formControlName="view"
+          [attr.aria-label]="'pages.settings.tab.torrent-list-grid.label.view' | translate"
+        >
+          <app-bb-radio
+            value="grid"
+            [label]="'pages.settings.tab.torrent-list-grid.view.grid' | translate"
+            [sub]="'pages.settings.tab.torrent-list-grid.view.grid-sub' | translate"
+          />
+          <app-bb-radio
+            value="cards"
+            [label]="'pages.settings.tab.torrent-list-grid.view.cards' | translate"
+            [sub]="'pages.settings.tab.torrent-list-grid.view.cards-sub' | translate"
+          />
+        </app-bb-radio-group>
+      </app-bb-section-card>
+    }
     <app-bb-section-card
       [title]="'pages.settings.tab.torrent-list-grid.label.grid-options' | translate"
     >

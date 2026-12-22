@@ -1931,7 +1931,8 @@
             "columns": "Columns",
             "order": "Order",
             "column-pool": "Column Pool",
-            "visible-columns": "Visible Columns"
+            "visible-columns": "Visible Columns",
+            "view": "List view"
           },
           "popover": {
             "animate-rows": {
@@ -1966,6 +1967,12 @@
           "other": {
             "no-columns-selected": "No columns selected.",
             "search-columns": "Search and select columns..."
+          },
+          "view": {
+            "grid": "Grid",
+            "grid-sub": "Columns, filters and sorting",
+            "cards": "Cards",
+            "cards-sub": "One card per torrent, also for touch"
           }
         }
       },

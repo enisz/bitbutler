@@ -1,7 +1,8 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { DEFAULT_TORRENT_LIST_GRID_SETTINGS } from '../../../models/torrent-list-grid.model';
+import { PlatformService } from '../../../services/platform.service';
 import { TorrentListGridSettingsService } from '../../../services/torrent-list-grid.settings.service';
 import { SettingsStateService } from '../settings-state.service';
 import { TorrentListGrid } from './torrent-list-grid';
@@ -12,9 +13,11 @@ const DEFAULT_SETTINGS = {
   animateRows: true,
   rowDoubleClickAction: 'DETAILS' as const,
   pausePollingOnModal: false,
+  view: 'grid' as const,
 };
 
 describe('TorrentListGrid', () => {
+  const isPhone = signal(false);
   let component: TorrentListGrid;
   let fixture: ComponentFixture<TorrentListGrid>;
 
@@ -29,6 +32,7 @@ describe('TorrentListGrid', () => {
   };
 
   beforeEach(async () => {
+    isPhone.set(false);
     stateServiceMock = { registerSave: vi.fn(), registerPaneActions: vi.fn(), markDirty: vi.fn() };
     gridSettingsMock = {
       asObservable: vi.fn().mockReturnValue(of(DEFAULT_SETTINGS)),
@@ -40,6 +44,7 @@ describe('TorrentListGrid', () => {
       providers: [
         { provide: SettingsStateService, useValue: stateServiceMock },
         { provide: TorrentListGridSettingsService, useValue: gridSettingsMock },
+        { provide: PlatformService, useValue: { isPhone, isTouch: signal(false) } },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -55,6 +60,35 @@ describe('TorrentListGrid', () => {
 
   it('should initialise pausePollingOnModal form control to false from settings', () => {
     expect(component.torrentListGridForm.get('pausePollingOnModal')?.value).toBe(false);
+  });
+
+  describe('view choice', () => {
+    const choice = () => fixture.nativeElement.querySelector('[data-testid="view-choice"]');
+
+    it('shows the Grid/Cards choice and saves it', async () => {
+      expect(choice()).not.toBeNull();
+      component.torrentListGridForm.controls.view.setValue('cards');
+      expect(stateServiceMock.markDirty).toHaveBeenCalledWith('torrent-list-grid', true);
+
+      const save = stateServiceMock.registerSave.mock.calls[0][1] as () => Promise<void>;
+      await save();
+
+      expect(gridSettingsMock.save).toHaveBeenCalledWith(
+        expect.objectContaining({ view: 'cards' }),
+      );
+    });
+
+    it('hides the choice on phone', () => {
+      isPhone.set(true);
+      fixture.detectChanges();
+      expect(choice()).toBeNull();
+    });
+
+    it('restores the grid as the default view', () => {
+      component.torrentListGridForm.controls.view.setValue('cards');
+      component.restoreDefaults();
+      expect(component.torrentListGridForm.controls.view.value).toBe('grid');
+    });
   });
 
   describe('drop', () => {
