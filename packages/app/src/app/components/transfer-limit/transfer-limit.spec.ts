@@ -112,8 +112,6 @@ describe('TransferLimit', () => {
     });
   });
 
-  describe('registerOnTouched', () => {});
-
   it('marks a typed value touched on blur or Enter, not on every keystroke', () => {
     const touched = vi.fn();
     component.registerOnTouched(touched);
