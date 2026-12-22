@@ -1374,6 +1374,26 @@ ngb-typeahead-window .dropdown-item:focus {
   }
 }
 
+// One line of tabs that scrolls sideways when it does not fit.
+.bb-modal-tabs--scroll {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-item {
+    flex: 0 0 auto;
+  }
+
+  .nav-link {
+    white-space: nowrap;
+  }
+}
+
 // Option rows - label/sub-text on the left, the control (e.g. a switch) on the right
 
 .bb-options {

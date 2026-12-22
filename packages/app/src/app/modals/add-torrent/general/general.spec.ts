@@ -140,25 +140,25 @@ describe('AddTorrentGeneral', () => {
   });
 
   describe('size field', () => {
+    const text = (selector: string) =>
+      (fixture.nativeElement.querySelector(selector) as HTMLElement).textContent!.trim();
+
     it('should show the selected file size in file mode', () => {
       fixture.componentRef.setInput('fileStats', { totalSize: 1000, selectedSize: 500 });
       fixture.detectChanges();
 
-      const sizeInput: HTMLInputElement = fixture.nativeElement.querySelector('#torrent_size');
-      expect(sizeInput.value).toBe('500 B');
+      expect(text('.bb-size-value')).toBe('500 B');
     });
 
     it('should show a dash in file mode before any file is loaded', () => {
-      const sizeInput: HTMLInputElement = fixture.nativeElement.querySelector('#torrent_size');
-      expect(sizeInput.value).toBe('-');
+      expect(text('.bb-size-value')).toBe('-');
     });
 
     it('should show a dash in link mode', () => {
       fixture.componentRef.setInput('inputMode', 'link');
       fixture.detectChanges();
 
-      const sizeInput: HTMLInputElement = fixture.nativeElement.querySelector('#torrent_size');
-      expect(sizeInput.value).toBe('-');
+      expect(text('.bb-size-value')).toBe('-');
     });
 
     it('should show the folder picker selected total size in folder mode', () => {
@@ -191,8 +191,7 @@ describe('AddTorrentGeneral', () => {
       picker.selectedPaths.set(new Set(['/downloads/a.torrent', '/downloads/b.torrent']));
       fixture.detectChanges();
 
-      const sizeInput: HTMLInputElement = fixture.nativeElement.querySelector('#torrent_size');
-      expect(sizeInput.value).toBe('750 B');
+      expect(text('.bb-size-value')).toBe('750 B');
     });
 
     it('should always show the free-space field regardless of input mode', () => {
@@ -200,8 +199,8 @@ describe('AddTorrentGeneral', () => {
       fixture.componentRef.setInput('inputMode', 'link');
       fixture.detectChanges();
 
-      const freeSpaceInput: HTMLInputElement = fixture.nativeElement.querySelector('#free_space');
-      expect(freeSpaceInput.value).toBe('1.95 KB');
+      expect(component.freeSpace()).toBe(2000);
+      expect(text('.bb-free-value')).toBe('components.add-torrent.add-form.free-space-value');
     });
   });
 
@@ -233,7 +232,7 @@ describe('AddTorrentGeneral', () => {
 
       expect(fixture.nativeElement.querySelectorAll('.col-1, .col-11').length).toBe(0);
       for (const popover of popovers) {
-        expect(popover.closest('label, app-bb-section-card > header')).toBeTruthy();
+        expect(popover.closest('label, app-bb-section-card > header, .bb-size-line')).toBeTruthy();
       }
     });
 
@@ -414,5 +413,18 @@ describe('AddTorrentGeneral', () => {
 
       expect(component.getSelectedFolderEntries()).toEqual([entry]);
     });
+  });
+
+  it('shows size and free space as one text line', () => {
+    fixture.componentRef.setInput('fileStats', { totalSize: 4096, selectedSize: 2048 });
+    fixture.componentRef.setInput('freeSpace', 1048576);
+    fixture.detectChanges();
+
+    const line = fixture.nativeElement.querySelector('.bb-size-line') as HTMLElement;
+    expect(line.textContent).toContain('2 KB');
+    expect(line.textContent).toContain('·');
+    expect(line.textContent).toContain('components.add-torrent.add-form.free-space-value');
+    expect(fixture.nativeElement.querySelector('#torrent_size')).toBeNull();
+    expect(fixture.nativeElement.querySelector('#free_space')).toBeNull();
   });
 });

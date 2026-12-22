@@ -198,45 +198,26 @@
           }
         </div>
       }
-      <div class="col-6">
-        <div class="form-floating mb-3">
-          <input
-            type="text"
-            class="form-control"
-            id="torrent_size"
-            [placeholder]="'components.add-torrent.add-form.size' | translate"
-            [value]="sizeValue() !== null ? (sizeValue() | fileSize) : '-'"
-            readonly
-          />
-          <label for="torrent_size"
-            >{{ 'components.add-torrent.add-form.size' | translate
-            }}<bb-popover
-              [subject]="'components.add-torrent.popover.size.title' | translate"
-              [description]="sizePopover"
-              placement="top"
-            ></bb-popover
-          ></label>
-        </div>
-      </div>
-
-      <div class="col-6">
-        <div class="form-floating mb-3">
-          <input
-            type="text"
-            class="form-control"
-            id="free_space"
-            [placeholder]="'components.add-torrent.add-form.free-space' | translate"
-            [value]="freeSpace() > 0 ? (freeSpace() | fileSize) : '-'"
-            readonly
-          />
-          <label for="free_space"
-            >{{ 'components.add-torrent.add-form.free-space' | translate
-            }}<bb-popover
-              [subject]="'components.add-torrent.popover.free-space.title' | translate"
-              [description]="freeSpacePopover"
-              placement="top"
-            ></bb-popover
-          ></label>
+      <div class="col-12">
+        <div class="bb-size-line mb-3">
+          <span class="bb-size-value">{{
+            sizeValue() !== null ? (sizeValue() | fileSize) : '-'
+          }}</span>
+          <bb-popover
+            [subject]="'components.add-torrent.popover.size.title' | translate"
+            [description]="sizePopover"
+            placement="top"
+          ></bb-popover>
+          <span aria-hidden="true">·</span>
+          <span class="bb-free-value">{{
+            'components.add-torrent.add-form.free-space-value'
+              | translate: { size: freeSpace() > 0 ? (freeSpace() | fileSize) : '-' }
+          }}</span>
+          <bb-popover
+            [subject]="'components.add-torrent.popover.free-space.title' | translate"
+            [description]="freeSpacePopover"
+            placement="top"
+          ></bb-popover>
         </div>
       </div>
 

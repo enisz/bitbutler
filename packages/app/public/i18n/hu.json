@@ -74,8 +74,7 @@
         "auto-tmm": "Automatikus Torrentkezelés (TMM) használata",
         "sequential-download": "Sorrendi letöltés engedélyezése",
         "first-last-piece-prio": "Első és utolsó szelet priorizálása",
-        "size": "Méret",
-        "free-space": "Szabad hely"
+        "free-space-value": "{{size}} szabad"
       },
       "label": {
         "transfer-rate-limits": "Átviteli sebesség korlátok",

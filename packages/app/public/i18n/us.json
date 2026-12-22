@@ -74,8 +74,7 @@
         "auto-tmm": "Use Auto TMM",
         "sequential-download": "Enable sequential download",
         "first-last-piece-prio": "Prioritize download first last piece",
-        "size": "Size",
-        "free-space": "Free Space"
+        "free-space-value": "{{size}} free"
       },
       "label": {
         "transfer-rate-limits": "Transfer Rate Limits",

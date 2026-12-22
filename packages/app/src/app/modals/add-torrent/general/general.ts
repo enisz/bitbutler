@@ -46,6 +46,7 @@ import { AddTorrentFolderPicker } from './folder-picker/folder-picker';
     AddTorrentFolderPicker,
   ],
   templateUrl: './general.html',
+  styleUrl: './general.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AddTorrentGeneral {
