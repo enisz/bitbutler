@@ -1,4 +1,6 @@
 :host {
+  // Block, or ResizeObserver never reports this element and the drawer cannot follow the width.
+  display: block;
   --bb-sidebar-width: 262px;
   --bb-sidebar-width-collapsed: 72px;
 }
