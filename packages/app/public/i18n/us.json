@@ -2272,7 +2272,8 @@
       "new": "New",
       "edit": "Edit",
       "refresh": "Refresh",
-      "retry": "Retry"
+      "retry": "Retry",
+      "more": "More"
     },
     "form": {
       "feedback": {

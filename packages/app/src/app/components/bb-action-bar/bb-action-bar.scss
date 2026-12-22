@@ -1,0 +1,89 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.bb-action-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.bb-action-bar__item {
+  display: flex;
+}
+
+.bb-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 64px;
+  min-height: 52px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--bs-body-color);
+  font-size: 0.72rem;
+  white-space: nowrap;
+
+  // The dropdown toggle's caret would sit under the label.
+  &::after {
+    display: none;
+  }
+
+  &:hover:not(:disabled),
+  &:active:not(:disabled) {
+    background-color: var(--bb-control-hover-bg);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+
+  &--danger {
+    color: var(--bs-danger);
+  }
+}
+
+// Phone: equal shares of the full width.
+.bb-action-bar--phone {
+  gap: 0;
+
+  .bb-action-bar__item {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+.bb-action-bar__end {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.bb-action-menu__header {
+  padding: 10px 12px 4px;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--bb-control-placeholder);
+}
+
+.bb-action-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 40px;
+
+  &--danger {
+    color: var(--bs-danger);
+  }
+}

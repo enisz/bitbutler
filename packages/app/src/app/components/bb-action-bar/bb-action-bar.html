@@ -1,0 +1,78 @@
+<div class="bb-action-bar" [class.bb-action-bar--phone]="isPhone()" role="toolbar">
+  @for (action of visible(); track action.id) {
+    @if (action.groups && !isPhone()) {
+      <div
+        class="bb-action-bar__item"
+        ngbDropdown
+        container="body"
+        placement="top-start"
+        [popperOptions]="fitToViewport"
+      >
+        <button
+          type="button"
+          class="bb-action"
+          ngbDropdownToggle
+          [class.bb-action--danger]="action.danger"
+          [disabled]="action.disabled"
+          [attr.data-action-id]="action.id"
+        >
+          @if (action.icon) {
+            <fa-icon [icon]="action.icon"></fa-icon>
+          }
+          <span>{{ action.labelKey | translate: action.labelParams }}</span>
+        </button>
+        <div ngbDropdownMenu class="bb-toolbar-dropdown">
+          <ng-container *ngTemplateOutlet="menu; context: { $implicit: action.groups }" />
+        </div>
+      </div>
+    } @else {
+      <button
+        type="button"
+        class="bb-action bb-action-bar__item"
+        [class.bb-action--danger]="action.danger"
+        [disabled]="action.disabled"
+        [attr.data-action-id]="action.id"
+        (click)="onClick(action)"
+      >
+        @if (action.icon) {
+          <fa-icon [icon]="action.icon"></fa-icon>
+        }
+        <span>{{ action.labelKey | translate: action.labelParams }}</span>
+      </button>
+    }
+  }
+  <div class="bb-action-bar__end">
+    <ng-content select="[barEnd]"></ng-content>
+  </div>
+</div>
+
+<app-bb-bottom-sheet
+  [open]="!!sheetAction()"
+  (openChange)="onSheetOpenChange($event)"
+  [title]="sheetAction() ? (sheetAction()!.labelKey | translate: sheetAction()!.labelParams) : ''"
+>
+  <ng-container *ngTemplateOutlet="menu; context: { $implicit: sheetAction()?.groups ?? [] }" />
+</app-bb-bottom-sheet>
+
+<ng-template #menu let-groups>
+  @for (group of groups; track group.id) {
+    @if (group.labelKey) {
+      <div class="bb-action-menu__header">{{ group.labelKey | translate }}</div>
+    }
+    @for (item of group.actions; track item.id) {
+      <button
+        type="button"
+        class="dropdown-item bb-action-menu__item"
+        [class.bb-action-menu__item--danger]="item.danger"
+        [disabled]="item.disabled"
+        [attr.data-menu-action-id]="item.id"
+        (click)="onMenuClick(item)"
+      >
+        @if (item.icon) {
+          <fa-icon [icon]="item.icon" [fixedWidth]="true"></fa-icon>
+        }
+        <span>{{ item.labelKey | translate: item.labelParams }}</span>
+      </button>
+    }
+  }
+</ng-template>
