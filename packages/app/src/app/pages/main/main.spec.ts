@@ -305,5 +305,12 @@ describe('Main', () => {
       expect(q('app-button-bar')).toBeNull();
       expect(q('app-server-state')).toBeNull();
     });
+
+    it('phone shows the phone status bar in the footer', async () => {
+      platform.isPhone.set(true);
+      await createComponent();
+      expect(q('app-phone-status-bar')).not.toBeNull();
+      expect(q('app-server-state')).toBeNull();
+    });
   });
 });

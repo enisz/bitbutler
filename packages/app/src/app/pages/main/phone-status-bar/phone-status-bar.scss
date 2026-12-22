@@ -1,0 +1,29 @@
+:host {
+  display: block;
+}
+
+.bb-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px env(safe-area-inset-bottom);
+  border: 0;
+  border-top: 1px solid var(--bs-border-color);
+  background-color: var(--bs-card-bg);
+  color: var(--bb-control-placeholder);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bb-status__dl {
+  color: var(--bs-success);
+}
+
+.bb-status__ul {
+  color: var(--bs-info);
+}

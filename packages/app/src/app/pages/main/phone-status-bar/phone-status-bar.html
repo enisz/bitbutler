@@ -1,0 +1,18 @@
+<button
+  type="button"
+  class="bb-status"
+  data-testid="status-open"
+  [attr.aria-label]="'pages.main.transfer.title' | translate"
+  (click)="sheetOpen.set(true)"
+>
+  <span data-testid="status-down">
+    <fa-icon class="bb-status__dl" [icon]="icons.faDownload"></fa-icon> {{ down() }}
+  </span>
+  <span data-testid="status-up">
+    <fa-icon class="bb-status__ul" [icon]="icons.faUpload"></fa-icon> {{ up() }}
+  </span>
+  <span data-testid="status-free"> <fa-icon [icon]="icons.faHdd"></fa-icon> {{ free() }} </span>
+  <fa-icon [icon]="icons.faChevronUp"></fa-icon>
+</button>
+
+<app-transfer-sheet [(open)]="sheetOpen"></app-transfer-sheet>

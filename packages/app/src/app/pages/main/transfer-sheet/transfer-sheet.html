@@ -1,0 +1,61 @@
+<app-bb-bottom-sheet [(open)]="open" [title]="'pages.main.transfer.title' | translate">
+  <div class="bb-transfer__row" data-testid="transfer-connection">
+    <span>{{ 'pages.main.server-state.network-status' | translate }}</span>
+    <span class="bb-transfer__value text-capitalize">{{ connection() }}</span>
+  </div>
+  <div class="bb-transfer__row" data-testid="transfer-dht">
+    <span>{{ 'pages.main.server-state.dht-nodes' | translate }}</span>
+    <span class="bb-transfer__value">{{ dhtNodes() }}</span>
+  </div>
+  <button
+    type="button"
+    class="bb-transfer__row"
+    data-testid="transfer-dl-limit"
+    (click)="setLimits()"
+  >
+    <span>{{ 'pages.main.transfer.download-limit' | translate }}</span>
+    <span class="bb-transfer__value">
+      {{ downloadLimit() ?? ('pages.main.transfer.unlimited' | translate) }}
+    </span>
+  </button>
+  <button
+    type="button"
+    class="bb-transfer__row"
+    data-testid="transfer-up-limit"
+    (click)="setLimits()"
+  >
+    <span>{{ 'pages.main.transfer.upload-limit' | translate }}</span>
+    <span class="bb-transfer__value">
+      {{ uploadLimit() ?? ('pages.main.transfer.unlimited' | translate) }}
+    </span>
+  </button>
+  <label class="bb-transfer__row form-switch">
+    <span>{{ 'pages.main.transfer.alternative' | translate }}</span>
+    <input
+      type="checkbox"
+      role="switch"
+      class="form-check-input m-0"
+      data-testid="transfer-turtle"
+      [checked]="alternative()"
+      (change)="toggleAlternative()"
+    />
+  </label>
+  <div class="bb-transfer__buttons">
+    <button
+      type="button"
+      class="btn btn-secondary"
+      data-testid="transfer-start-all"
+      (click)="startAll()"
+    >
+      {{ 'pages.main.transfer.start-all' | translate }}
+    </button>
+    <button
+      type="button"
+      class="btn btn-secondary"
+      data-testid="transfer-stop-all"
+      (click)="stopAll()"
+    >
+      {{ 'pages.main.transfer.stop-all' | translate }}
+    </button>
+  </div>
+</app-bb-bottom-sheet>

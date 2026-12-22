@@ -36,6 +36,7 @@ import { ButtonBar } from './button-bar/button-bar';
 import { CardSort } from './card-sort/card-sort';
 import { TorrentCardList } from './cards/torrent-card-list/torrent-card-list';
 import { Grid } from './grid/grid';
+import { PhoneStatusBar } from './phone-status-bar/phone-status-bar';
 import { PhoneTopBar } from './phone-top-bar/phone-top-bar';
 import { SelectionActionBar } from './selection-action-bar/selection-action-bar';
 import { SelectionHeader } from './selection-header/selection-header';
@@ -58,6 +59,7 @@ const DOCKED_SIDEBAR_MIN_WIDTH = 1000;
     TorrentCardList,
     CardSort,
     PhoneTopBar,
+    PhoneStatusBar,
     SelectionHeader,
     SelectionActionBar,
   ],

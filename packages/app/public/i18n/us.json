@@ -1603,6 +1603,15 @@
         "search": "Search torrents",
         "add": "Add torrent",
         "free-space": "{{size}} free"
+      },
+      "transfer": {
+        "title": "Transfer",
+        "download-limit": "Download limit",
+        "upload-limit": "Upload limit",
+        "unlimited": "Unlimited",
+        "alternative": "Alternative speed limits",
+        "start-all": "Start all",
+        "stop-all": "Stop all"
       }
     },
     "settings": {

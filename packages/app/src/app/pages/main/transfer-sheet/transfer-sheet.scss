@@ -1,0 +1,35 @@
+.bb-transfer__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 16px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+
+  // Bootstrap's form-switch pulls the input into a left padding the row does not have.
+  &.form-switch .form-check-input {
+    float: none;
+  }
+}
+
+.bb-transfer__value {
+  color: var(--bb-control-placeholder);
+  font-variant-numeric: tabular-nums;
+}
+
+.bb-transfer__buttons {
+  display: flex;
+  gap: 8px;
+  padding: 8px 16px;
+
+  .btn {
+    flex: 1 1 0;
+    min-height: 44px;
+  }
+}

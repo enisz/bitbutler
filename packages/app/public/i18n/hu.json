@@ -1603,6 +1603,15 @@
         "search": "Torrentek keresése",
         "add": "Torrent hozzáadása",
         "free-space": "{{size}} szabad"
+      },
+      "transfer": {
+        "title": "Átvitel",
+        "download-limit": "Letöltési korlát",
+        "upload-limit": "Feltöltési korlát",
+        "unlimited": "Korlátlan",
+        "alternative": "Alternatív sebességkorlátok",
+        "start-all": "Mind indítása",
+        "stop-all": "Mind leállítása"
       }
     },
     "settings": {

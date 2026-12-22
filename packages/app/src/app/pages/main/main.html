@@ -118,6 +118,8 @@
     <footer class="flex-shrink-0">
       @if (selectionMode()) {
         <app-selection-action-bar></app-selection-action-bar>
+      } @else if (isPhone()) {
+        <app-phone-status-bar></app-phone-status-bar>
       } @else {
         <app-server-state [state]="serverState()"></app-server-state>
       }
