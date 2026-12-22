@@ -24,6 +24,19 @@ if (!htmlElementProto.showPopover) {
   htmlElementProto.hidePopover = noop;
 }
 
+// jsdom has no matchMedia. Nothing matches by default; tests that care replace it.
+window.matchMedia ??= ((query: string) =>
+  ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    addListener: () => {},
+    removeListener: () => {},
+    dispatchEvent: () => false,
+  }) as MediaQueryList) as typeof window.matchMedia;
+
 // Node 22+ defines its own `localStorage`/`sessionStorage` globals, which throw an
 // ExperimentalWarning and resolve to `undefined` unless `--localstorage-file` is passed.
 // Vitest's jsdom environment only copies over keys from a hardcoded list that predates this
@@ -81,6 +94,7 @@ function buildQbBridgeStub(): BitButlerQbAPI {
 }
 
 window.bitbutler = {
+  appPlatform: 'desktop',
   electron: {
     isDev: () => Promise.resolve(false),
     openExternalUrl: noopVoidAsync,

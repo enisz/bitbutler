@@ -285,4 +285,21 @@ describe('electron IPC handlers', () => {
       expect(result.releases[0].tag_name).toBe('v3.0.0');
     });
   });
+
+  it('electron:get-app-platform returns mobile for phone and tablet', async () => {
+    const handlers = await registerAndGetOnHandlers();
+    const handler = handlers.get('electron:get-app-platform')!;
+
+    for (const [mode, expected] of [
+      ['phone', 'mobile'],
+      ['tablet', 'mobile'],
+      ['', 'desktop'],
+    ]) {
+      vi.stubEnv('BB_WINDOW_MODE', mode);
+      const event: { returnValue?: string } = {};
+      handler(event);
+      expect(event.returnValue).toBe(expected);
+    }
+    vi.unstubAllEnvs();
+  });
 });

@@ -4,6 +4,45 @@ import { join } from 'node:path';
 
 const isDev = !app.isPackaged;
 
+export type WindowMode = 'phone' | 'tablet' | 'desktop';
+
+/**
+ * Dev helper: `npm run start:phone` / `start:tablet` set BB_WINDOW_MODE so the app runs as the
+ * mobile platform in a device-sized window. Packaged builds are always the desktop window.
+ */
+export function getWindowMode(): WindowMode {
+  if (app.isPackaged) return 'desktop';
+  const mode = process.env['BB_WINDOW_MODE'];
+  return mode === 'phone' || mode === 'tablet' ? mode : 'desktop';
+}
+
+const WINDOW_OPTIONS = {
+  desktop: {
+    width: 600,
+    height: 750,
+    resizable: true,
+    fullscreenable: true,
+    maximizable: true,
+  },
+  phone: {
+    width: 412,
+    height: 915,
+    useContentSize: true,
+    resizable: false,
+    fullscreenable: false,
+    maximizable: false,
+  },
+  // Resizable so it can be dragged to a portrait shape.
+  tablet: {
+    width: 1180,
+    height: 820,
+    useContentSize: true,
+    resizable: true,
+    fullscreenable: false,
+    maximizable: false,
+  },
+} as const;
+
 function firstExistingPath(paths: string[]): string | null {
   for (const p of paths) {
     if (fs.existsSync(p)) return p;
@@ -51,14 +90,10 @@ export function createMainWindow(): BrowserWindow {
   const windowIcon = firstExistingPath(iconCandidates);
 
   const mainWindow = new BrowserWindow({
-    width: 600,
-    height: 750,
+    ...WINDOW_OPTIONS[getWindowMode()],
     backgroundColor: '#121213',
     show: false,
     ...(windowIcon ? { icon: windowIcon } : {}),
-    resizable: true,
-    fullscreenable: true,
-    maximizable: true,
     webPreferences: {
       contextIsolation: true,
       preload: join(appPath, 'packages', 'electron', 'dist', 'preload.js'),

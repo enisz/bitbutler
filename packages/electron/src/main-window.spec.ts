@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+const mockApp = vi.hoisted(() => ({ isPackaged: false, getAppPath: () => '/app' }));
 const mockShellOpenExternal = vi.hoisted(() => vi.fn());
 const mockOnHeadersReceived = vi.hoisted(() => vi.fn());
 const mockWindowOpenHandler = vi.hoisted(() => vi.fn());
@@ -32,7 +33,7 @@ const MockBrowserWindow = vi.hoisted(() =>
 
 vi.mock('electron', () => ({
   BrowserWindow: MockBrowserWindow,
-  app: { isPackaged: false, getAppPath: () => '/app' },
+  app: mockApp,
   session: { defaultSession: { webRequest: { onHeadersReceived: mockOnHeadersReceived } } },
   shell: { openExternal: mockShellOpenExternal },
 }));
@@ -45,6 +46,57 @@ vi.mock('node:fs', () => ({
 describe('createMainWindow', () => {
   afterEach(() => {
     vi.clearAllMocks();
+    vi.unstubAllEnvs();
+    mockApp.isPackaged = false;
+  });
+
+  describe('dev window mode (BB_WINDOW_MODE)', () => {
+    const createdOptions = async () => {
+      const { createMainWindow } = await import('./main-window.js');
+      createMainWindow();
+      return MockBrowserWindow.mock.calls[0][0];
+    };
+
+    it('getWindowMode returns desktop by default and keeps the desktop window', async () => {
+      const { getWindowMode } = await import('./main-window.js');
+      expect(getWindowMode()).toBe('desktop');
+      expect(await createdOptions()).toMatchObject({ width: 600, height: 750, resizable: true });
+    });
+
+    it('returns phone for BB_WINDOW_MODE=phone in dev with a fixed phone window', async () => {
+      vi.stubEnv('BB_WINDOW_MODE', 'phone');
+      const { getWindowMode } = await import('./main-window.js');
+      expect(getWindowMode()).toBe('phone');
+      expect(await createdOptions()).toMatchObject({
+        width: 412,
+        height: 915,
+        useContentSize: true,
+        resizable: false,
+      });
+    });
+
+    it('creates a resizable tablet window in tablet mode', async () => {
+      vi.stubEnv('BB_WINDOW_MODE', 'tablet');
+      expect(await createdOptions()).toMatchObject({
+        width: 1180,
+        height: 820,
+        useContentSize: true,
+        resizable: true,
+      });
+    });
+
+    it('treats an unknown value as desktop', async () => {
+      vi.stubEnv('BB_WINDOW_MODE', 'watch');
+      const { getWindowMode } = await import('./main-window.js');
+      expect(getWindowMode()).toBe('desktop');
+    });
+
+    it('getWindowMode returns desktop when packaged', async () => {
+      mockApp.isPackaged = true;
+      vi.stubEnv('BB_WINDOW_MODE', 'phone');
+      const { getWindowMode } = await import('./main-window.js');
+      expect(getWindowMode()).toBe('desktop');
+    });
   });
 
   it('opens links clicked with target=_blank in the OS default browser instead of a new Electron window', async () => {
