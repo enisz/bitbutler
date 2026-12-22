@@ -1,10 +1,16 @@
 import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslateModule, TranslatePipe } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
+import { CommandBusService } from '../../services/command-bus.service';
+import { PlatformService } from '../../services/platform.service';
 import { QbPollingService } from '../../services/qb-polling.service';
+import { SelectionStoreService } from '../../services/selection-store.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { ThemeService } from '../../services/theme.service';
+import { TorrentListStateService } from '../../services/torrent-list-state.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
+import { FakeResizeObserver } from '../../test-utils/fake-resize-observer';
 import { Main } from './main';
 
 describe('Main', () => {
@@ -47,18 +53,28 @@ describe('Main', () => {
     linkState: ReturnType<typeof signal<'connected' | 'reconnecting'>>;
   };
 
+  let listState: {
+    view: ReturnType<typeof signal<'grid' | 'cards'>>;
+    selectionMode: ReturnType<typeof signal<boolean>>;
+  };
+  let platform: { isPhone: ReturnType<typeof signal<boolean>> };
+
   async function createComponent(): Promise<void> {
     await TestBed.configureTestingModule({
-      imports: [Main],
+      imports: [Main, TranslateModule.forRoot()],
       providers: [
         { provide: ThemeService, useValue: themeMock },
         { provide: ServerStoreService, useValue: serverStoreMock },
         { provide: QbPollingService, useValue: qbPollingMock },
         { provide: TorrentStoreService, useValue: torrentStoreMock },
+        { provide: TorrentListStateService, useValue: listState },
+        { provide: PlatformService, useValue: platform },
+        { provide: SelectionStoreService, useValue: { selected: signal([]) } },
+        { provide: CommandBusService, useValue: { emit: commandEmit } },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     })
-      .overrideComponent(Main, { set: { imports: [], schemas: [NO_ERRORS_SCHEMA] } })
+      .overrideComponent(Main, { set: { imports: [TranslatePipe], schemas: [NO_ERRORS_SCHEMA] } })
       .compileComponents();
 
     fixture = TestBed.createComponent(Main);
@@ -66,7 +82,16 @@ describe('Main', () => {
     fixture.detectChanges();
   }
 
+  const commandEmit = vi.fn();
+  let restoreResizeObserver: () => void;
+
+  afterEach(() => restoreResizeObserver());
+
   beforeEach(() => {
+    restoreResizeObserver = FakeResizeObserver.install();
+    commandEmit.mockReset();
+    listState = { view: signal<'grid' | 'cards'>('grid'), selectionMode: signal(false) };
+    platform = { isPhone: signal(false) };
     themeMock = {
       family: signal('bitbutler'),
       effectiveMode: signal<'dark' | 'light'>('dark'),
@@ -195,6 +220,90 @@ describe('Main', () => {
       fixture.detectChanges();
 
       expect(torrentStoreMock.clear).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('layout', () => {
+    const q = (selector: string) => fixture.nativeElement.querySelector(selector) as HTMLElement;
+    const resize = (width: number) => {
+      FakeResizeObserver.resizeAll(width);
+      fixture.detectChanges();
+    };
+
+    it('renders the grid for grid view', async () => {
+      await createComponent();
+      expect(q('app-grid')).not.toBeNull();
+      expect(q('app-torrent-card-list')).toBeNull();
+      expect(q('app-card-sort')).toBeNull();
+    });
+
+    it('renders cards with a sort control for cards view', async () => {
+      listState.view.set('cards');
+      await createComponent();
+      expect(q('app-torrent-card-list')).not.toBeNull();
+      expect(q('app-card-sort')).not.toBeNull();
+      expect(q('app-grid')).toBeNull();
+    });
+
+    it('phone renders the phone top bar instead of the button bar', async () => {
+      platform.isPhone.set(true);
+      listState.view.set('cards');
+      await createComponent();
+      expect(q('app-phone-top-bar')).not.toBeNull();
+      expect(q('app-button-bar')).toBeNull();
+      expect(q('app-card-sort')).toBeNull();
+    });
+
+    it('phone shows the add button, which opens add torrent', async () => {
+      platform.isPhone.set(true);
+      await createComponent();
+      q('.bb-fab').click();
+      expect(commandEmit).toHaveBeenCalledWith({ type: 'UI_ADD_TORRENT' });
+    });
+
+    it('docks the sidebar on a wide page', async () => {
+      await createComponent();
+      resize(1400);
+      expect(q('aside').classList).not.toContain('bb-sidebar--drawer');
+      expect(q('.bb-hamburger')).toBeNull();
+    });
+
+    it('drawer opens from the hamburger and closes on backdrop', async () => {
+      await createComponent();
+      resize(900);
+      expect(q('aside').classList).toContain('bb-sidebar--drawer');
+
+      q('.bb-hamburger').click();
+      fixture.detectChanges();
+      expect(q('aside').classList).toContain('bb-sidebar--open');
+
+      q('.bb-drawer-backdrop').click();
+      fixture.detectChanges();
+      expect(q('aside').classList).not.toContain('bb-sidebar--open');
+    });
+
+    it('drawer closes on Escape and with its close button', async () => {
+      await createComponent();
+      resize(900);
+      component.drawerOpen.set(true);
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      expect(component.drawerOpen()).toBe(false);
+
+      component.drawerOpen.set(true);
+      fixture.detectChanges();
+      q('.bb-drawer-close').click();
+      expect(component.drawerOpen()).toBe(false);
+    });
+
+    it('selection mode swaps in the selection header and action bar', async () => {
+      listState.view.set('cards');
+      await createComponent();
+      listState.selectionMode.set(true);
+      fixture.detectChanges();
+      expect(q('app-selection-header')).not.toBeNull();
+      expect(q('app-selection-action-bar')).not.toBeNull();
+      expect(q('app-button-bar')).toBeNull();
+      expect(q('app-server-state')).toBeNull();
     });
   });
 });

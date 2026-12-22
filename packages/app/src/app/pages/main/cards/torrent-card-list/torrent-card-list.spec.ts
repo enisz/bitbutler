@@ -75,7 +75,10 @@ describe('TorrentCardList', () => {
     menu.openAt.mockReset();
     buildTorrentMenu.mockReset();
     buildTorrentMenu.mockResolvedValue([{ kind: 'item', id: 'control.start', label: 'start' }]);
-    settings$ = new BehaviorSubject(DEFAULT_TORRENT_LIST_GRID_SETTINGS);
+    settings$ = new BehaviorSubject<TorrentListGridSettings>({
+      ...DEFAULT_TORRENT_LIST_GRID_SETTINGS,
+      view: 'cards',
+    });
     TestBed.configureTestingModule({
       imports: [TranslateModule.forRoot()],
       providers: [
@@ -213,6 +216,16 @@ describe('TorrentCardList', () => {
       expect(selection.selectedHashes()).toEqual(['a3']);
       expect(menu.openAt).toHaveBeenCalledWith(5, 6, expect.anything());
     });
+  });
+
+  it('clears the selection when the cards go away', () => {
+    load([makeTorrent('a1')]);
+    const fixture = create();
+    selection.set([get('a1')]);
+
+    fixture.destroy();
+
+    expect(selection.selectedHashes()).toEqual([]);
   });
 
   describe('with touch', () => {

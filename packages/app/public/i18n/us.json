@@ -1576,7 +1576,33 @@
           "checking": "Checking",
           "error": "Error",
           "other": "Unknown"
+        },
+        "sort": {
+          "label": "Sort by",
+          "added_on": "Added on",
+          "name": "Name",
+          "size": "Size",
+          "progress": "Progress",
+          "dlspeed": "Download speed",
+          "upspeed": "Upload speed",
+          "ratio": "Ratio",
+          "last_activity": "Last activity"
         }
+      },
+      "selection": {
+        "count": "{{count}} selected",
+        "select-all": "Select all",
+        "close": "Close selection",
+        "start": "Start",
+        "stop": "Stop"
+      },
+      "shell": {
+        "menu": "Menu",
+        "close": "Close",
+        "settings": "Settings",
+        "search": "Search torrents",
+        "add": "Add torrent",
+        "free-space": "{{size}} free"
       }
     },
     "settings": {

@@ -11,6 +11,7 @@ import {
 import { Torrent } from '../models/torrent.model';
 import { FilterService } from './filter.service';
 import { PlatformService } from './platform.service';
+import { SelectionStoreService } from './selection-store.service';
 import { TorrentListGridSettingsService } from './torrent-list-grid.settings.service';
 
 const NAME_COLLATOR = new Intl.Collator(undefined, { sensitivity: 'base' });
@@ -36,6 +37,7 @@ function sortColumnState(state: unknown, { key, desc }: TorrentListSort): Column
 export class TorrentListStateService {
   private readonly filterService = inject(FilterService);
   private readonly platform = inject(PlatformService);
+  private readonly selectionStore = inject(SelectionStoreService);
   private readonly settingsService = inject(TorrentListGridSettingsService);
 
   private readonly settings = toSignal(this.settingsService.asObservable(), {
@@ -67,6 +69,25 @@ export class TorrentListStateService {
       return difference !== 0 ? difference * direction : byHash(a, b);
     });
   });
+
+  /**
+   * Touch cards only: something is selected, so taps toggle and the selection bars show. A mouse
+   * selection never changes what a click does.
+   */
+  public readonly selectionMode = computed(
+    () =>
+      this.platform.isTouch() &&
+      this.view() === 'cards' &&
+      this.selectionStore.selected().length > 0,
+  );
+
+  public selectAll(): void {
+    this.selectionStore.set(this.items());
+  }
+
+  public clearSelection(): void {
+    this.selectionStore.clear();
+  }
 
   /** The same key flips the direction; a new one starts descending, except the name. */
   public setSort(key: CardSortKey): Promise<void> {

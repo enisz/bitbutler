@@ -1,0 +1,29 @@
+<app-bb-action-bar [actions]="actions"></app-bb-action-bar>
+
+<app-bb-bottom-sheet [(open)]="moreOpen" [title]="'general.button.more' | translate">
+  @for (entry of entries(); track $index) {
+    @switch (entry.kind) {
+      @case ('header') {
+        <div class="bb-more__header">{{ entry.label }}</div>
+      }
+      @case ('divider') {
+        <div class="dropdown-divider"></div>
+      }
+      @case ('item') {
+        <button
+          type="button"
+          class="dropdown-item bb-more__item"
+          [class.text-danger]="entry.variant === 'danger'"
+          [disabled]="entry.disabled"
+          [attr.data-testid]="'more-entry-' + entry.id"
+          (click)="run(entry)"
+        >
+          @if (entry.icon) {
+            <fa-icon [icon]="entry.icon" [fixedWidth]="true"></fa-icon>
+          }
+          <span>{{ entry.label }}</span>
+        </button>
+      }
+    }
+  }
+</app-bb-bottom-sheet>

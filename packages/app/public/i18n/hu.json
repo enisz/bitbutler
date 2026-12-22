@@ -1576,7 +1576,33 @@
           "checking": "Ellenőrzés",
           "error": "Hiba",
           "other": "Ismeretlen"
+        },
+        "sort": {
+          "label": "Rendezés",
+          "added_on": "Hozzáadás ideje",
+          "name": "Név",
+          "size": "Méret",
+          "progress": "Folyamat",
+          "dlspeed": "Letöltési sebesség",
+          "upspeed": "Feltöltési sebesség",
+          "ratio": "Arány",
+          "last_activity": "Utolsó aktivitás"
         }
+      },
+      "selection": {
+        "count": "{{count}} kiválasztva",
+        "select-all": "Összes kijelölése",
+        "close": "Kijelölés bezárása",
+        "start": "Indítás",
+        "stop": "Leállítás"
+      },
+      "shell": {
+        "menu": "Menü",
+        "close": "Bezárás",
+        "settings": "Beállítások",
+        "search": "Torrentek keresése",
+        "add": "Torrent hozzáadása",
+        "free-space": "{{size}} szabad"
       }
     },
     "settings": {

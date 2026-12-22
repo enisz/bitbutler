@@ -1,35 +1,72 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   OnDestroy,
   computed,
   effect,
   inject,
+  signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { faBars, faChevronRight } from '@fortawesome/free-solid-svg-icons';
+import {
+  faBars,
+  faCaretDown,
+  faChevronRight,
+  faPlus,
+  faXmark,
+} from '@fortawesome/free-solid-svg-icons';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { BbLogo } from '../../components/bb-logo/bb-logo';
 import { DEFAULT_SIDEBAR_SETTINGS } from '../../models/sidebar-settings.model';
 import { Maindata } from '../../models/torrent.model';
+import { CommandBusService } from '../../services/command-bus.service';
+import { PlatformService } from '../../services/platform.service';
 import { QbPollingService } from '../../services/qb-polling.service';
 import { ServerStateStoreService } from '../../services/server-state-store.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { SidebarSettingsService } from '../../services/sidebar-settings.service';
 import { ThemeService } from '../../services/theme.service';
+import { TorrentListStateService } from '../../services/torrent-list-state.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
+import { observeWidth } from '../../utils/observe-width';
 import { ButtonBar } from './button-bar/button-bar';
+import { CardSort } from './card-sort/card-sort';
+import { TorrentCardList } from './cards/torrent-card-list/torrent-card-list';
 import { Grid } from './grid/grid';
+import { PhoneTopBar } from './phone-top-bar/phone-top-bar';
+import { SelectionActionBar } from './selection-action-bar/selection-action-bar';
+import { SelectionHeader } from './selection-header/selection-header';
 import { ServerState } from './server-state/server-state';
 import { Status } from './status/status';
 
+/** The sidebar stays docked only on a page wider than this; below it, it is a drawer. */
+const DOCKED_SIDEBAR_MIN_WIDTH = 1000;
+
 @Component({
   selector: 'app-main',
-  imports: [Grid, Status, ButtonBar, BbLogo, ServerState, FontAwesomeModule],
+  imports: [
+    Grid,
+    Status,
+    ButtonBar,
+    BbLogo,
+    ServerState,
+    FontAwesomeModule,
+    TranslatePipe,
+    TorrentCardList,
+    CardSort,
+    PhoneTopBar,
+    SelectionHeader,
+    SelectionActionBar,
+  ],
   templateUrl: './main.html',
   styleUrl: './main.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:keydown.escape)': 'closeDrawer()',
+  },
 })
 export class Main implements OnDestroy {
   private readonly qbPollingService = inject(QbPollingService);
@@ -40,9 +77,38 @@ export class Main implements OnDestroy {
   private pollSub: Subscription | null = null;
   public currentServer = this.serverStoreService.currentServer;
 
-  public readonly icons = { faBars, faChevronRight };
+  private readonly commandBus = inject(CommandBusService);
+  private readonly listState = inject(TorrentListStateService);
+  private readonly width = observeWidth(inject<ElementRef<HTMLElement>>(ElementRef));
+
+  public readonly icons = { faBars, faCaretDown, faChevronRight, faPlus, faXmark };
+  public readonly isPhone = inject(PlatformService).isPhone;
+  public readonly view = this.listState.view;
+  public readonly selectionMode = this.listState.selectionMode;
+
+  // A width of 0 means "not laid out yet": stay docked rather than flash the drawer.
+  public readonly isDrawer = computed(
+    () => this.isPhone() || (this.width() > 0 && this.width() <= DOCKED_SIDEBAR_MIN_WIDTH),
+  );
+  public readonly drawerOpen = signal(false);
+
   private readonly sidebarSettings = toSignal(this.sidebarSettingsService.asObservable());
-  public readonly sidebarCollapsed = computed(() => this.sidebarSettings()?.collapsed ?? false);
+  public readonly sidebarCollapsed = computed(
+    () => !this.isDrawer() && (this.sidebarSettings()?.collapsed ?? false),
+  );
+
+  public closeDrawer(): void {
+    this.drawerOpen.set(false);
+  }
+
+  /** The server name in the sidebar header was pressed. */
+  public openServerPicker(): void {
+    // The picker arrives with the server menu.
+  }
+
+  public add(): void {
+    this.commandBus.emit({ type: 'UI_ADD_TORRENT' });
+  }
 
   public toggleSidebar(): void {
     const current = this.sidebarSettings();
@@ -82,6 +148,11 @@ export class Main implements OnDestroy {
     );
 
     onCleanup(() => sub.unsubscribe());
+  });
+
+  // A docked sidebar has nothing to close, and it must not reappear open later.
+  private readonly _dockEffect = effect(() => {
+    if (!this.isDrawer()) this.drawerOpen.set(false);
   });
 
   constructor() {

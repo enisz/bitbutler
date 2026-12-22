@@ -1,0 +1,18 @@
+:host {
+  display: block;
+}
+
+.bb-more__header {
+  padding: 8px 16px 2px;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: var(--bb-control-placeholder);
+}
+
+.bb-more__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  white-space: normal;
+}

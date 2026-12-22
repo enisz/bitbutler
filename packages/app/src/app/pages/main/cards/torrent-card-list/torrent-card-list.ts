@@ -3,6 +3,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  OnDestroy,
   computed,
   effect,
   inject,
@@ -108,7 +109,7 @@ export function etaLabel(torrent: Pick<Torrent, 'eta'>): string {
   styleUrl: './torrent-card-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TorrentCardList {
+export class TorrentCardList implements OnDestroy {
   private readonly listState = inject(TorrentListStateService);
   private readonly filterService = inject(FilterService);
   private readonly selectionStore = inject(SelectionStoreService);
@@ -128,10 +129,7 @@ export class TorrentCardList {
   public readonly totalCount = this.torrentStore.totalCount;
   public readonly hasSearch = computed(() => this.filterService.external().search.length > 0);
 
-  /** Touch only: a mouse selection never changes what a click does. */
-  public readonly selectionMode = computed(
-    () => this.isTouch() && this.selectionStore.selected().length > 0,
-  );
+  public readonly selectionMode = this.listState.selectionMode;
   private readonly selectedSet = computed(() => new Set(this.selectionStore.selectedHashes()));
 
   /** Where a Shift+click range starts. */
@@ -154,12 +152,18 @@ export class TorrentCardList {
     return this.selectedSet().has(hash);
   }
 
+  // The grid starts with nothing selected when it takes over, so a leftover selection would make
+  // toolbar and keyboard actions hit torrents nobody can see as selected.
+  public ngOnDestroy(): void {
+    this.selectionStore.clear();
+  }
+
   public selectAll(): void {
-    this.selectionStore.set(this.items());
+    this.listState.selectAll();
   }
 
   public clearSelection(): void {
-    this.selectionStore.clear();
+    this.listState.clearSelection();
   }
 
   public onClick(torrent: Torrent, event: MouseEvent): void {

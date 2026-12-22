@@ -38,6 +38,18 @@
 
   .brand-status {
     margin-top: 2px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    min-width: 0;
+    align-self: flex-start;
+    max-width: 100%;
+  }
+
+  .brand-status__caret {
+    font-size: 0.65rem;
+    color: var(--bb-control-placeholder);
   }
 
   small {
@@ -141,4 +153,63 @@
     background-color: var(--bb-hover-list-item-bg);
     color: var(--bs-body-color);
   }
+}
+
+.bb-shell {
+  height: 100vh;
+  height: 100dvh;
+}
+
+.bb-sidebar--drawer {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1045;
+  width: min(86vw, 320px);
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition:
+    transform 160ms ease,
+    visibility 160ms;
+
+  &.bb-sidebar--open {
+    transform: none;
+    visibility: visible;
+  }
+}
+
+.bb-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1040;
+  background: rgb(0 0 0 / 50%);
+}
+
+.bb-hamburger {
+  flex: 0 0 auto;
+  width: 48px;
+  border: 0;
+  border-bottom: 1px solid var(--bs-border-color);
+  background-color: var(--bb-chrome);
+  color: var(--bs-body-color);
+}
+
+.bb-list {
+  position: relative;
+  overflow: hidden;
+}
+
+.bb-fab {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--bb-accent);
+  color: var(--bb-accent-ink, #fff);
+  font-size: 1.2rem;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 30%);
 }

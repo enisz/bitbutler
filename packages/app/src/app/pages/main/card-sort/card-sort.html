@@ -1,0 +1,21 @@
+<div ngbDropdown [popperOptions]="fitToViewport" placement="bottom-end">
+  <button type="button" class="btn btn-sm bb-card-sort__toggle" ngbDropdownToggle>
+    {{ 'pages.main.cards.sort.' + sort().key | translate }}
+    <fa-icon [icon]="sort().desc ? icons.faArrowDown : icons.faArrowUp"></fa-icon>
+  </button>
+  <div ngbDropdownMenu class="bb-toolbar-dropdown">
+    @for (key of keys; track key) {
+      <button
+        type="button"
+        class="dropdown-item d-flex justify-content-between gap-3"
+        [class.active]="key === sort().key"
+        (click)="select(key)"
+      >
+        <span>{{ 'pages.main.cards.sort.' + key | translate }}</span>
+        @if (key === sort().key) {
+          <fa-icon [icon]="sort().desc ? icons.faArrowDown : icons.faArrowUp"></fa-icon>
+        }
+      </button>
+    }
+  </div>
+</div>

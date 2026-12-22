@@ -1,0 +1,67 @@
+<div class="bb-top__bar">
+  <button
+    type="button"
+    class="bb-icon-btn"
+    data-testid="phone-menu"
+    [attr.aria-label]="'pages.main.shell.menu' | translate"
+    (click)="menu.emit()"
+  >
+    <fa-icon [icon]="icons.faBars"></fa-icon>
+  </button>
+  <div class="bb-top__title">
+    <div class="bb-top__server" data-testid="phone-server-name">{{ serverName() }}</div>
+    @if (freeSpace(); as size) {
+      <small class="bb-top__free" data-testid="phone-free-space">
+        {{ 'pages.main.shell.free-space' | translate: { size } }}
+      </small>
+    }
+  </div>
+  <button
+    type="button"
+    class="bb-icon-btn"
+    data-testid="phone-sort"
+    [attr.aria-label]="'pages.main.cards.sort.label' | translate"
+    (click)="sortOpen.set(true)"
+  >
+    <fa-icon [icon]="icons.faArrowDownWideShort"></fa-icon>
+  </button>
+  <button
+    type="button"
+    class="bb-icon-btn"
+    data-testid="phone-settings"
+    [attr.aria-label]="'pages.main.shell.settings' | translate"
+    (click)="openSettings()"
+  >
+    <fa-icon [icon]="icons.faGear"></fa-icon>
+  </button>
+</div>
+<label class="bb-top__search">
+  <fa-icon [icon]="icons.faMagnifyingGlass"></fa-icon>
+  <input
+    type="search"
+    data-testid="phone-search"
+    autocomplete="off"
+    [value]="search()"
+    [placeholder]="'pages.main.shell.search' | translate"
+    [attr.aria-label]="'pages.main.shell.search' | translate"
+    (input)="onSearch($any($event.target).value)"
+  />
+</label>
+
+<app-bb-bottom-sheet [(open)]="sortOpen" [title]="'pages.main.cards.sort.label' | translate">
+  @for (key of keys; track key) {
+    <button
+      type="button"
+      class="dropdown-item bb-top__sort"
+      [class.bb-top__sort--active]="key === sort().key"
+      [attr.data-testid]="'sort-' + key"
+      [attr.aria-current]="key === sort().key ? 'true' : null"
+      (click)="selectSort(key)"
+    >
+      <span>{{ 'pages.main.cards.sort.' + key | translate }}</span>
+      @if (key === sort().key) {
+        <fa-icon [icon]="sort().desc ? icons.faArrowDown : icons.faArrowUp"></fa-icon>
+      }
+    </button>
+  }
+</app-bb-bottom-sheet>
