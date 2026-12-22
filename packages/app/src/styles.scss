@@ -1458,6 +1458,15 @@ ngb-typeahead-window .dropdown-item:focus {
   }
 }
 
+// Touch has no hover to reveal a cut-off line, so wrap instead.
+@media (pointer: coarse) {
+  .bb-option__text--truncate > .bb-option__label:not(:has(> .bb-option__label-text)),
+  .bb-option__text--truncate > .bb-option__sub,
+  .bb-option__text--truncate > .bb-option__label > .bb-option__label-text {
+    white-space: normal;
+  }
+}
+
 // Control on the right of an option row (select, input, slider): half of the row.
 .bb-option__control {
   flex: 0 0 50%;

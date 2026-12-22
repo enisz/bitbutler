@@ -29,6 +29,14 @@
   text-overflow: ellipsis;
 }
 
+// Touch has no hover to reveal a cut-off line, so wrap instead.
+@media (pointer: coarse) {
+  .bb-radio__label,
+  .bb-radio__sub {
+    white-space: normal;
+  }
+}
+
 .bb-ctl-card .bb-radio__label {
   font-weight: 500;
 }
