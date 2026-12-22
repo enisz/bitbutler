@@ -12,29 +12,12 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import {
-  faArrowDown,
-  faArrowDownUpAcrossLine,
-  faAsterisk,
-  faBullhorn,
-  faChevronUp,
-  faFolder,
-  faFolderOpen,
-  faFolderTree,
-  faForwardFast,
-  faPause,
-  faPenToSquare,
-  faPlay,
-  faRotate,
-  faShare,
-  faTags,
-  faTrashCan,
-  faXmark,
-} from '@fortawesome/free-solid-svg-icons';
-import { NgbActiveModal, NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
+import { faAsterisk, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { TimeagoPipe } from 'ngx-timeago';
 import { filter } from 'rxjs';
+import { BbActionBar } from '../../components/bb-action-bar/bb-action-bar';
 import { BbBtnContent } from '../../components/bb-btn-content/bb-btn-content';
 import { variantForTorrentState } from '../../components/bb-progress/torrent-state-variant';
 import { BbSpinner } from '../../components/bb-spinner/bb-spinner';
@@ -47,11 +30,16 @@ import { FilesizePipe } from '../../pipes/filesize-pipe';
 import { CommandBusService } from '../../services/command-bus.service';
 import { ConfirmService } from '../../services/confirm.service';
 import { ModalGuardService } from '../../services/modal-guard.service';
+import { PlatformService } from '../../services/platform.service';
 import { ToastService } from '../../services/toast.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
-import { fitToViewport } from '../../utils/dropdown-popper';
 import { TorrentDetailsActionsService } from './torrent-details-actions.service';
 import { TorrentDetailsContext, TorrentDetailsDataService } from './torrent-details-data.service';
+import {
+  buildDetailsFooterGroups,
+  toDesktopActions,
+  toPhoneActions,
+} from './torrent-details-footer.model';
 import { Tab, TorrentDetailTabComponent, TorrentDetailTabId } from './torrent-details.interface';
 
 @Component({
@@ -63,10 +51,10 @@ import { Tab, TorrentDetailTabComponent, TorrentDetailTabId } from './torrent-de
     NgComponentOutlet,
     AutofocusDirective,
     BbTooltip,
-    NgbDropdownModule,
     TranslatePipe,
     FontAwesomeModule,
     BbBtnContent,
+    BbActionBar,
     FilesizePipe,
     TimeagoPipe,
   ],
@@ -76,7 +64,6 @@ import { Tab, TorrentDetailTabComponent, TorrentDetailTabId } from './torrent-de
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TorrentDetails implements OnInit, GuardableModal {
-  protected readonly fitToViewport = fitToViewport;
   readonly hash = input<string | null>(null);
   readonly tabToOpen = input<TorrentDetailTabId>('general');
   readonly context = input<TorrentDetailsContext>({});
@@ -93,26 +80,22 @@ export class TorrentDetails implements OnInit, GuardableModal {
   private readonly translateService = inject(TranslateService);
 
   public readonly icon = {
-    faArrowDownUpAcrossLine,
-    faArrowDown,
     faAsterisk,
-    faBullhorn,
-    faChevronUp,
-    faFolder,
-    faFolderOpen,
-    faFolderTree,
-    faForwardFast,
-    faPause,
-    faPenToSquare,
-    faPlay,
-    faRotate,
-    faShare,
-    faTags,
-    faTrashCan,
     faXmark,
   };
 
+  public readonly isPhone = inject(PlatformService).isPhone;
   public readonly activeTabId = this.dataService.activeTabId;
+
+  public readonly footerActions = computed(() => {
+    const groups = buildDetailsFooterGroups(
+      this.actionsService,
+      !!this.dataService.localPath(),
+      this.dataService.singleFile(),
+    );
+    const onDelete = () => this.actionsService.deleteTorrent();
+    return this.isPhone() ? toPhoneActions(groups, onDelete) : toDesktopActions(groups, onDelete);
+  });
   public loadedComponents = signal<Map<TorrentDetailTabId, Type<TorrentDetailTabComponent>>>(
     new Map(),
   );

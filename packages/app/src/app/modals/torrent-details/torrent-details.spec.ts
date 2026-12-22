@@ -7,6 +7,7 @@ import { Subject } from 'rxjs';
 import { CommandBusService } from '../../services/command-bus.service';
 import { ConfirmService } from '../../services/confirm.service';
 import { ModalGuardService } from '../../services/modal-guard.service';
+import { PlatformService } from '../../services/platform.service';
 import { ToastService } from '../../services/toast.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
 import { TorrentDetails } from './torrent-details';
@@ -14,6 +15,7 @@ import { TorrentDetailsActionsService } from './torrent-details-actions.service'
 import { TorrentDetailsDataService } from './torrent-details-data.service';
 
 describe('TorrentDetails', () => {
+  const isPhone = signal(false);
   let component: TorrentDetails;
   let fixture: ComponentFixture<TorrentDetails>;
   let mockActiveModal: Partial<NgbActiveModal>;
@@ -40,6 +42,7 @@ describe('TorrentDetails', () => {
   let mockActionsService: Record<string, ReturnType<typeof vi.fn>>;
 
   beforeEach(async () => {
+    isPhone.set(false);
     mockActiveModal = { close: vi.fn(), dismiss: vi.fn() };
     commands$ = new Subject();
     const activeTabIdSignal = signal<any>('general');
@@ -84,6 +87,7 @@ describe('TorrentDetails', () => {
       imports: [TorrentDetails],
       providers: [
         { provide: NgbActiveModal, useValue: mockActiveModal },
+        { provide: PlatformService, useValue: { isPhone, isTouch: signal(false) } },
         { provide: TorrentStoreService, useValue: { torrentsMap: signal(new Map()) } },
         {
           provide: CommandBusService,
@@ -184,80 +188,65 @@ describe('TorrentDetails', () => {
   });
 
   describe('footer actions', () => {
-    it('delete button calls actionsService.deleteTorrent', () => {
-      const button: HTMLButtonElement = fixture.nativeElement.querySelector(
-        '.modal-footer .btn-danger',
+    const q = <T extends HTMLElement = HTMLButtonElement>(selector: string) =>
+      fixture.nativeElement.querySelector(selector) as T;
+    const item = (id: string) => q(`[data-menu-action-id="${id}"]`);
+    const barIds = () =>
+      Array.from(fixture.nativeElement.querySelectorAll('[data-action-id]')).map(
+        (el) => (el as HTMLElement).dataset['actionId'],
       );
-      button.click();
+    const phone = () => {
+      isPhone.set(true);
+      fixture.detectChanges();
+    };
+
+    it('desktop footer shows five groups and Delete, with Close at the end', () => {
+      expect(barIds()).toEqual(['control', 'files', 'manage', 'transfer', 'maintenance', 'delete']);
+      q('.modal-footer .bb-action-bar__end button').click();
+      expect(mockActiveModal.dismiss).toHaveBeenCalled();
+    });
+
+    it('phone footer shows Start, Stop, Delete, More and no Close', () => {
+      phone();
+      expect(barIds()).toEqual(['resume', 'pause', 'delete', 'more']);
+      expect(q('.modal-footer .bb-action-bar__end button')).toBeNull();
+    });
+
+    it('delete button calls actionsService.deleteTorrent', () => {
+      q('[data-action-id="delete"]').click();
       expect(mockActionsService['deleteTorrent']).toHaveBeenCalled();
     });
 
-    it('reannounce button calls actionsService.forceReannounce', () => {
-      const items: HTMLButtonElement[] = Array.from(
-        fixture.nativeElement.querySelectorAll('[ngbDropdownItem]'),
-      );
-      const reannounceButton = items.find((b) => b.textContent?.includes('force-reannounce'));
-      reannounceButton?.click();
-      expect(mockActionsService['forceReannounce']).toHaveBeenCalled();
+    it.each([
+      ['force-reannounce', 'forceReannounce'],
+      ['export-torrent-file', 'exportTorrentFile'],
+      ['rename', 'rename'],
+    ])('the %s item calls actionsService.%s', (id, method) => {
+      item(id).click();
+      expect(mockActionsService[method]).toHaveBeenCalled();
     });
 
-    it('export torrent file button calls actionsService.exportTorrentFile', () => {
-      const items: HTMLButtonElement[] = Array.from(
-        fixture.nativeElement.querySelectorAll('[ngbDropdownItem]'),
-      );
-      const exportButton = items.find((b) => b.textContent?.includes('export-torrent-file'));
-      exportButton?.click();
-      expect(mockActionsService['exportTorrentFile']).toHaveBeenCalled();
-    });
-
-    it('rename torrent button in the Manage dropdown calls actionsService.rename', () => {
-      const items: HTMLButtonElement[] = Array.from(
-        fixture.nativeElement.querySelectorAll('[ngbDropdownItem]'),
-      );
-      const renameButton = items.find(
-        (b) => b.textContent?.trim() === 'components.modals.torrent-details.general.rename',
-      );
-      renameButton?.click();
-      expect(mockActionsService['rename']).toHaveBeenCalled();
-    });
-
-    describe('files dropdown open-destination item', () => {
-      it('is always present, even when there is no localPath', () => {
-        mockDataService.localPath.set(null);
-        fixture.detectChanges();
-        const items: HTMLButtonElement[] = Array.from(
-          fixture.nativeElement.querySelectorAll('[ngbDropdownItem]'),
-        );
-        expect(items.some((i) => i.textContent?.includes('open-destination'))).toBe(true);
-      });
-
-      it('is visually disabled and does not call openPath when there is no localPath', () => {
-        mockDataService.localPath.set(null);
-        fixture.detectChanges();
-        const items: HTMLButtonElement[] = Array.from(
-          fixture.nativeElement.querySelectorAll('[ngbDropdownItem]'),
-        );
-        const openDestinationItem = items.find((i) => i.textContent?.includes('open-destination'));
-        expect(openDestinationItem).toBeDefined();
-        expect(openDestinationItem?.classList.contains('bb-dropdown-item--disabled')).toBe(true);
-        expect(openDestinationItem?.getAttribute('aria-disabled')).toBe('true');
-        openDestinationItem?.click();
+    describe('open destination item', () => {
+      it('is disabled and does not call openPath when there is no localPath', () => {
+        expect(item('open-path').disabled).toBe(true);
+        expect(item('open-path').title).toContain('open-destination-unresolved');
+        item('open-path').click();
         expect(mockActionsService['openPath']).not.toHaveBeenCalled();
       });
 
       it('is enabled and calls openPath when there is a localPath', () => {
-        mockDataService.localPath.set('/local/path');
+        mockDataService.localPath.set('/mnt/x');
         fixture.detectChanges();
-        const items: HTMLButtonElement[] = Array.from(
-          fixture.nativeElement.querySelectorAll('[ngbDropdownItem]'),
-        );
-        const openDestinationItem = items.find((i) => i.textContent?.includes('open-destination'));
-        expect(openDestinationItem).toBeDefined();
-        expect(openDestinationItem?.classList.contains('bb-dropdown-item--disabled')).toBe(false);
-        expect(openDestinationItem?.getAttribute('aria-disabled')).toBeNull();
-        openDestinationItem?.click();
+        expect(item('open-path').disabled).toBe(false);
+        item('open-path').click();
         expect(mockActionsService['openPath']).toHaveBeenCalled();
       });
+    });
+
+    it('header X dismisses, so the dirty guard runs', () => {
+      phone();
+      q('.modal-header .btn-close').click();
+      expect(mockActiveModal.dismiss).toHaveBeenCalled();
     });
   });
 });

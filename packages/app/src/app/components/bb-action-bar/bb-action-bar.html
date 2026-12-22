@@ -66,6 +66,7 @@
         [class.bb-action-menu__item--danger]="item.danger"
         [disabled]="item.disabled"
         [attr.data-menu-action-id]="item.id"
+        [attr.title]="item.titleKey ? (item.titleKey | translate) : null"
         (click)="onMenuClick(item)"
       >
         @if (item.icon) {
