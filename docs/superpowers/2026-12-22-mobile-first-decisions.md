@@ -42,14 +42,88 @@ Format: decision - reason - cost if wrong.
 - **Task 2:** SavePathSelect marks itself touched on blur (not per keystroke) while the user types in typeahead mode - so updateOn blur controls save once - invalid styling on other typeahead fields appears on blur instead of while typing
 - **Task 2:** status bar and torrent list grid use the same createAutoSave helper (status bar through a mirror FormControl, grid reorder through the columns control) - one queue and one revert path - none found
 - **Task 3:** TransferLimit marks itself touched on blur, Enter or mode change instead of on every keystroke - so typing 1500 sends one request - touched/invalid styling in modals using it appears later
-- **Task 3:** queue and seeding number fields reject empty and below -1 (qBittorrent's unlimited) and save_path/temp_path reject empty; one invalid field holds back saves for its whole pane until fixed - spec says invalid values are not sent - a toggle flipped next to an invalid field is not saved until the field is corrected
+- **Task 3:** queue and seeding number fields reject empty and below -1 (qBittorrent's unlimited) and save_path/temp_path reject empty; (superseded in the final review: only the invalid field, and a toggle that depends on it, are held back) - spec says invalid values are not sent
+- **Task 4:** Added command UI_PICK_CONFIGURATION_IMPORT (file picker then import) and UI_OPEN_LOGS_FOLDER with a new electron:open-logs-folder IPC - the renderer had no way to do either from a menu entry - cost if wrong: two extra commands/one IPC to rename or drop
+- **Task 4:** UI_OPEN_SETTINGS without a pane goes to /pages/settings (menu on a narrow window, General on a wide one) instead of /general - a phone should open the menu - cost if wrong: one extra tap or a different landing pane
+- **Task 4:** The four qBittorrent panes are built only after preferences load, with spinner/retry inside the pane; preferences reload when the current server changes - other panes stay usable offline - cost if wrong: per-pane loading UI instead of a page-level one
+- **Task 4:** Removed the unused BbTooltip import on the login page left by plan 1 (production build warning) - cost if wrong: none
+- **Task 5:** Capability filtering of configuration import is in the electron main process (configuration-apply drops GeneralSettingsService.startup and ServerSettingsService.pathMappings when not desktop), not in the renderer service - the main process is what writes the rows - cost if wrong: a future non-Electron mobile build needs the same filter in its own importer
+- **Task 5:** menu.ts unchanged and UI*MANAGE*\* navigation tests moved to Tasks 6/7 - the native menu only sends actions and the panes do not exist yet; settings.app/qb now pass pane general/bandwidth; the About dialog stays for the menu/login and settings got an About pane (storage 'none') - cost if wrong: small
+- **Task 5:** Grid-only options hidden in cards view/on phone are columns, pagination, animate rows and inline-edit double click; compact rows and pause-polling stay - cost if wrong: an option shown or hidden in the wrong view
+- **Task 6:** Touch devices get a Set default / Unset default action in the servers action bar (beyond the listed actions) - the grid's Default checkbox is gone, the server editor has no such field and touch has no context menu - cost if wrong: one extra bar button to remove
+- **Task 6:** The server in use is selectable (as any row) but Edit/Connect/Delete are disabled or skip it, instead of being non-selectable as in the grid; a right click selects the row it hits (cards behaviour), so context-menu actions act on the selection - cost if wrong: restore the grid's non-selectable/independent-row behaviour
+- **Task 6:** Connect now emits UI_SERVER_SWITCH (the brief's test) and drops the manager's own login code; the switch handler leaves the settings page first - cost if wrong: connecting from settings returns to the torrent list instead of staying
+- **Task 6:** Server picker emits UI_MANAGE_SERVERS one tick after closing, because navigation is ignored while a modal is open; on /login the command opens the dialog, elsewhere it opens the Servers pane - cost if wrong: small
+- **Task 7:** Touch devices get a 'Clear' (remove from torrents) action in the tags/categories bar when the selection is in use - it only lived in the right-click menu - cost if wrong: one extra bar button to remove or relabel
+- **Task 7:** Tags/Categories panes are built only after the server preferences load (requiresPreferences), so an offline server shows the retry box; tapping a tag selects it (nothing to edit) - cost if wrong: panes unavailable if the preferences call alone fails
+- **Task 8:** Fixed: app-main was inline, so ResizeObserver never fired and the sidebar drawer (plan 2) never followed a resize; display:block on the host. No unit test: jsdom reports block for unknown elements and fakes ResizeObserver, so it was verified in the real app - cost if wrong: a regression here would not be caught by CI
+- **Task 8:** Phone details footer labels are Start/Stop/Delete (the More sheet keeps the full ones); stat tiles stay 2x2 down to 300px; segmented radio labels wrap to two lines instead of overlapping - found in the GUI pass - cost if wrong: cosmetic
+- **Task 8:** The details footer wraps to a second row in a 500px dialog (tablet portrait, narrow desktop) instead of cutting off Close - cost if wrong: cosmetic; alternative would be a wider dialog or shorter labels
+- **Task 8:** On touch screens (pointer: coarse) option, checkbox and radio labels and sub-texts wrap instead of truncating, since there is no hover for the tooltip - cost if wrong: taller rows on touch
+
+## Final whole-branch review
+
+One fresh reviewer, static review of `35baac4..4c3e66e`. It did not run the app. Verdict: ready with fixes.
+All Critical and Important findings were fixed in one pass, commit `0686aa4`; each new test failed first.
+
+### Fixed
+
+- **C1 (critical):** Cards view (every phone) filtered by tracker returned nothing; search and "(none)" save path also differed from the grid. Grid and cards now share `matchesExternalFilters`.
+- **I1:** queue and seeding fields had `min="0"`, so a stored -1 (unlimited) made the form invalid and nothing saved.
+- **I2:** a second header click within 500 ms was undone. Verified by unit test only, not in live AG Grid.
+- **I3:** desktop Cards view had no keyboard shortcuts.
+- **I4:** Enter in the typeahead save-path field blurred it instead of submitting. Unit test checks focus and commit, not a real form submit.
+- **I5:** one invalid field held back every change in its pane.
+- **I6:** negative bandwidth limits were sent to the server.
+
+The GUI pass was run before these fixes and was not repeated after them.
+
+### Rulings on what the reviewer set aside
+
+- **Selected torrents hidden by a filter stay selected in Cards:** stands, the grid is expected to do the same (not verified) - a bulk action could hit a hidden torrent.
+- **Grid column filters do not apply in Cards:** stands, the spec names `FilterService.filtered()` - a filtered grid shows more rows as cards.
+- **Connect in settings returns to the torrent list:** stands (Task 6 ruling) - one extra navigation.
+- **Duplicate toast no longer selects the existing torrent:** stands, spec 4.2 - users lose the auto-selection.
+- **Double-click setting visible on phone:** stands, harmless - a setting with no effect on that device.
+- **Grid state saved up to 500 ms after the grid is destroyed:** stands, predates the branch - none known.
+- **Hard-coded English tab labels in details:** stands for this branch, predates it - Hungarian users see English tabs.
+- **Bottom sheet inside `.modal-footer` (a container) on old WebViews:** unverified, check when a WebView target is chosen - sheet positioned against the footer.
+- **Extra touch actions (Set default, Clear):** stands - one bar button each to remove.
 
 ## Deferred minors
 
-None recorded yet (the final review has not run).
+1. Transfer sheet lacks current speeds and free space (spec 2.4); the phone footer behind it shows them.
+2. "Card sort default" (spec 5.3) is missing from the Torrent list pane.
+3. "Show in folder" is not gated by `localFileSystem`; on mobile it is a permanently disabled entry.
+4. "Selection" status bar widget shows a stale total in Cards (widget off by default).
+5. A failed save reverts a toggle but leaves its dependent fields enabled.
+6. Reverting a failed removal of a path-mapping row throws.
+7. Narrow settings rebuilds the page between menu and pane (refetches preferences, loses menu scroll).
+8. Server picker: arrow keys switch and close at once; suggestion is Enter or pointer click.
+9. Folder and magnet duplicates get no "Open Details"; magnet message is empty.
+10. Turtle switch stays flipped if the toggle command fails.
+11. Long file and folder names in the tree on touch are cut with no way to read them.
+12. Dropdown can open very short when neither side fits.
+13. Stale text: `leaveSettingsPage` comment; `CLAUDE.md` still describes a separate `pages/qb-settings/:pane` page.
+14. Capacitor: the phone query uses viewport height; a keyboard could flip a landscape tablet to phone.
+15. Test "phone footer uses the short labels, the More sheet the full ones" never opens the sheet.
+16. "Sorts 12000 torrents in under 50 ms" is a wall-clock assertion, may be flaky on slow CI.
+17. Seen in the GUI pass: Settings opened by a dev reload shows an empty Servers list (only login and main load it).
+18. Seen in the GUI pass: tapping the server in use does nothing and says nothing.
+19. Seen in the GUI pass: console `AG Grid: error #4` on returning to the list; probably the fake server, not confirmed.
+
+## GUI pass
+
+Headless (xvfb) Electron in `start:desktop`, `start:phone` and `start:tablet` modes against a fake qBittorrent server.
+Found and fixed: drawer never activating, phone footer labels, stat tiles, segmented labels, footer overflow,
+truncated setting labels. With 12,000 torrents on phone: 60 fps scrolling, search about 20 ms.
+
+Not covered: a real qBittorrent server, a real touch device, the on-screen keyboard, native file dialogs
+(import/export), OS file opening and duplicate toasts, login page on tablet, Hungarian wording.
 
 ## Not yet done
 
-- Manual GUI checks from all plans (to be batched at plan 5 task 8).
-- Final whole-branch review.
+- The items under "Not covered" above.
+- Tests whose RED run was skipped (plan 1 task 9, plan 2 task 7): the reviewer read only their titles; still unproven.
 - `index.html` viewport lacks `viewport-fit=cover`, so safe-area padding is inert until Capacitor.
+- When implementation is accepted: remove `docs/` in its own commit, then open the PR.
