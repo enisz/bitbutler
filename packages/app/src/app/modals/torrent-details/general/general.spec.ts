@@ -396,4 +396,15 @@ describe('General', () => {
       expect(cellValueFor('general.upload-limit')).toBe('general.limit.no-limit');
     });
   });
+
+  it('marks date values so a narrow cell cannot break them apart', () => {
+    mockDataService.torrent.set({
+      data: makeTorrent({ added_on: 1700000000, completion_on: 1700000000 }),
+      properties: makeProperties(),
+    } as MergedTorrent);
+    fixture.detectChanges();
+
+    // Last activity, added on, completed on and created on.
+    expect(fixture.nativeElement.querySelectorAll('.bb-date')).toHaveLength(4);
+  });
 });

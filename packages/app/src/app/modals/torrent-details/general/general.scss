@@ -342,3 +342,95 @@
   opacity: 1;
   visibility: visible;
 }
+
+// Width-adaptive layout. The cards are the query containers; the rules above
+// are the wide defaults and the queries below only override them when narrow.
+
+.bb-hero-card,
+app-bb-section-card {
+  container-type: inline-size;
+  container-name: bb-card;
+}
+
+.bb-hero-kpi {
+  min-width: 0;
+}
+
+@container bb-card (max-width: 720px) {
+  .bb-hero-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container bb-card (max-width: 400px) {
+  .bb-hero-kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container bb-card (max-width: 520px) {
+  .bb-hero-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .bb-hero-state {
+    flex: 0 1 auto;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    text-align: left;
+  }
+}
+
+@container bb-card (max-width: 720px) {
+  .bb-hero-kpi__sub {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+}
+
+@container bb-card (max-width: 480px) {
+  .bb-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .bb-row__value {
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+@container bb-card (max-width: 680px) {
+  .bb-cells {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bb-cell:nth-child(3) {
+    border-top: 1px solid color-mix(in srgb, var(--bs-border-color) 60%, transparent);
+  }
+
+  .bb-cell__value {
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+}
+
+@container bb-card (max-width: 420px) {
+  .bb-cells {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bb-cell:nth-child(2) {
+    border-top: 1px solid color-mix(in srgb, var(--bs-border-color) 60%, transparent);
+  }
+}
+
+// A date breaks at its hyphens unless it is told not to.
+.bb-date {
+  white-space: nowrap;
+}
