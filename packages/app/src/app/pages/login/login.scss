@@ -152,10 +152,6 @@ app-bb-logo.mobile-logo {
   }
 }
 
-.bb-quick-setting.dropdown-toggle::after {
-  display: none;
-}
-
 .btn-pill-cta {
   width: 100%;
 }
@@ -177,20 +173,4 @@ app-bb-logo.mobile-logo {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-}
-
-.bb-quick-setting {
-  width: 30px;
-  height: 30px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 !important;
-  border-radius: 7px;
-  color: var(--bb-accent);
-
-  &:hover {
-    color: var(--bs-primary);
-    background-color: var(--bb-control-hover-bg);
-  }
 }

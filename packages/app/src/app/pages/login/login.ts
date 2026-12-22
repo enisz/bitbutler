@@ -22,13 +22,14 @@ import {
   faPlus,
   faServer,
 } from '@fortawesome/free-solid-svg-icons';
-import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
+import '@ng-bootstrap/ng-bootstrap';
 import { NgLabelTemplateDirective, NgSelectComponent } from '@ng-select/ng-select';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { debounceTime, firstValueFrom, fromEvent } from 'rxjs';
 import { AppLoader } from '../../components/app-loader/app-loader';
 import { BbBtnContent } from '../../components/bb-btn-content/bb-btn-content';
 import { BbLogo } from '../../components/bb-logo/bb-logo';
+import { BbQuickSetting } from '../../components/bb-quick-setting/bb-quick-setting';
 import { BbTooltip } from '../../directives/bb-tooltip';
 import { LANGUAGE_OPTIONS } from '../../models/general-settings.model';
 import { CommandBusService } from '../../services/command-bus.service';
@@ -42,7 +43,6 @@ import { ServerStoreService } from '../../services/server-store.service';
 import { THEME_FAMILIES, ThemeFamily, ThemeMode, ThemeService } from '../../services/theme.service';
 import { ToastService } from '../../services/toast.service';
 import { WindowService } from '../../services/window.service';
-import { fitToViewport } from '../../utils/dropdown-popper';
 import { setModalInput } from '../../utils/modal-input';
 
 @Component({
@@ -52,7 +52,7 @@ import { setModalInput } from '../../utils/modal-input';
     NgClass,
     ReactiveFormsModule,
     BbTooltip,
-    NgbDropdownModule,
+    BbQuickSetting,
     FontAwesomeModule,
     NgSelectComponent,
     NgLabelTemplateDirective,
@@ -65,7 +65,6 @@ import { setModalInput } from '../../utils/modal-input';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Login implements OnInit {
-  protected readonly fitToViewport = fitToViewport;
   private readonly themeService = inject(ThemeService);
   private readonly modalLauncher = inject(ModalLauncherService);
   private readonly router = inject(Router);

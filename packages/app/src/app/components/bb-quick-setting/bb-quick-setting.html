@@ -1,0 +1,27 @@
+<div ngbDropdown [popperOptions]="fitToViewport" container="body" placement="top-end">
+  <button
+    type="button"
+    class="btn btn-link bb-quick-setting"
+    ngbDropdownToggle
+    [bbTooltip]="tooltipKey() | translate"
+    [attr.aria-label]="tooltipKey() | translate"
+    [placement]="'bottom'"
+  >
+    <fa-icon [icon]="icon()" />
+  </button>
+  <div ngbDropdownMenu class="bb-toolbar-dropdown">
+    @for (option of options(); track option.value) {
+      <button
+        ngbDropdownItem
+        type="button"
+        [class.active]="option.value === value()"
+        (click)="value.set(option.value)"
+      >
+        @if (optionIcon(); as template) {
+          <ng-container *ngTemplateOutlet="template; context: { $implicit: option }" />
+        }
+        <span>{{ option.label }}</span>
+      </button>
+    }
+  </div>
+</div>

@@ -111,95 +111,44 @@
       <div class="login-footer">
         <button type="button" class="btn btn-link" (click)="goToRelease()">v{{ version }}</button>
         <div class="login-quick-settings">
-          <div ngbDropdown [popperOptions]="fitToViewport" container="body" placement="top-end">
-            <button
-              type="button"
-              class="btn btn-link bb-quick-setting"
-              ngbDropdownToggle
-              [bbTooltip]="'pages.settings.tab.general.label.language' | translate"
-              [attr.aria-label]="'pages.settings.tab.general.label.language' | translate"
-              [placement]="'bottom'"
-            >
-              <fa-icon [icon]="icons.faLanguage" />
-            </button>
-            <div ngbDropdownMenu class="bb-toolbar-dropdown">
-              @for (lang of languages; track lang.value) {
-                <button
-                  ngbDropdownItem
-                  type="button"
-                  [class.active]="lang.value === currentLang()"
-                  (click)="setLanguage(lang.value)"
-                >
-                  <span class="fi" [ngClass]="'fi-' + lang.value"></span>
-                  <span>{{ lang.label }}</span>
-                </button>
-              }
-            </div>
-          </div>
-          <div ngbDropdown [popperOptions]="fitToViewport" container="body" placement="top-end">
-            <button
-              type="button"
-              class="btn btn-link bb-quick-setting"
-              ngbDropdownToggle
-              [bbTooltip]="
-                'pages.settings.tab.general.general-settings-form.appearance.family' | translate
-              "
-              [attr.aria-label]="
-                'pages.settings.tab.general.general-settings-form.appearance.family' | translate
-              "
-              [placement]="'bottom'"
-            >
-              <fa-icon [icon]="icons.faPalette" />
-            </button>
-            <div ngbDropdownMenu class="bb-toolbar-dropdown">
-              @for (fam of families; track fam.value) {
-                <button
-                  ngbDropdownItem
-                  type="button"
-                  [class.active]="fam.value === currentFamily()"
-                  (click)="setFamily(fam.value)"
-                >
-                  <app-bb-logo [family]="fam.value" [size]="20" />
-                  <span>{{ fam.label }}</span>
-                </button>
-              }
-            </div>
-          </div>
-          <div ngbDropdown [popperOptions]="fitToViewport" container="body" placement="top-end">
-            <button
-              type="button"
-              class="btn btn-link bb-quick-setting"
-              ngbDropdownToggle
-              [bbTooltip]="
-                'pages.settings.tab.general.general-settings-form.appearance.mode' | translate
-              "
-              [attr.aria-label]="
-                'pages.settings.tab.general.general-settings-form.appearance.mode' | translate
-              "
-              [placement]="'bottom'"
-            >
-              <fa-icon [icon]="icons.faCircleHalfStroke" />
-            </button>
-            <div ngbDropdownMenu class="bb-toolbar-dropdown">
-              @for (m of modes(); track m.value) {
-                <button
-                  ngbDropdownItem
-                  type="button"
-                  [class.active]="m.value === currentMode()"
-                  (click)="setMode(m.value)"
-                >
-                  <div
-                    class="mode-indicator"
-                    [attr.data-bb-theme]="currentFamily()"
-                    [ngClass]="m.value"
-                  ></div>
-                  <span>{{ m.label }}</span>
-                </button>
-              }
-            </div>
-          </div>
+          <app-bb-quick-setting
+            tooltipKey="pages.settings.tab.general.label.language"
+            [icon]="icons.faLanguage"
+            [options]="languages"
+            [value]="currentLang() ?? undefined"
+            [optionIcon]="flag"
+            (valueChange)="setLanguage($any($event))"
+          />
+          <app-bb-quick-setting
+            tooltipKey="pages.settings.tab.general.general-settings-form.appearance.family"
+            [icon]="icons.faPalette"
+            [options]="families"
+            [value]="currentFamily()"
+            [optionIcon]="logo"
+            (valueChange)="setFamily($any($event))"
+          />
+          <app-bb-quick-setting
+            tooltipKey="pages.settings.tab.general.general-settings-form.appearance.mode"
+            [icon]="icons.faCircleHalfStroke"
+            [options]="modes()"
+            [value]="currentMode()"
+            [optionIcon]="modeIndicator"
+            (valueChange)="setMode($any($event))"
+          />
         </div>
       </div>
     </div>
   </div>
 </div>
+
+<ng-template #flag let-option>
+  <span class="fi" [ngClass]="'fi-' + option.value"></span>
+</ng-template>
+
+<ng-template #logo let-option>
+  <app-bb-logo [family]="option.value" [size]="20" />
+</ng-template>
+
+<ng-template #modeIndicator let-option>
+  <div class="mode-indicator" [attr.data-bb-theme]="currentFamily()" [ngClass]="option.value"></div>
+</ng-template>
