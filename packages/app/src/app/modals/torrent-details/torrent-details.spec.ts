@@ -251,6 +251,17 @@ describe('TorrentDetails', () => {
       expect(q('.modal-footer .bb-action-bar__end button')).toBeNull();
     });
 
+    it('phone footer uses the short labels, the More sheet the full ones', () => {
+      phone();
+      const label = (id: string) => q(`[data-action-id="${id}"]`).textContent!.trim();
+
+      expect([label('resume'), label('pause'), label('delete')]).toEqual([
+        'pages.main.selection.start',
+        'pages.main.selection.stop',
+        'general.button.delete',
+      ]);
+    });
+
     it('delete button calls actionsService.deleteTorrent', () => {
       q('[data-action-id="delete"]').click();
       expect(mockActionsService['deleteTorrent']).toHaveBeenCalled();

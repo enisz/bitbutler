@@ -362,7 +362,7 @@ app-bb-section-card {
   }
 }
 
-@container bb-card (max-width: 400px) {
+@container bb-card (max-width: 300px) {
   .bb-hero-kpis {
     grid-template-columns: minmax(0, 1fr);
   }

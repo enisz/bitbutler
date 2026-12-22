@@ -154,10 +154,11 @@ export function toDesktopActions(groups: DetailsFooterGroup[], onDelete: () => v
 export function toPhoneActions(groups: DetailsFooterGroup[], onDelete: () => void): BbAction[] {
   const all = groups.flatMap((group) => group.actions);
   const find = (id: string): BbAction => all.find((action) => action.id === id)!;
+  // Four buttons share a phone's width, so they get one-word labels.
   return [
-    find('resume'),
-    find('pause'),
-    deleteAction(onDelete),
+    { ...find('resume'), labelKey: 'pages.main.selection.start' },
+    { ...find('pause'), labelKey: 'pages.main.selection.stop' },
+    { ...deleteAction(onDelete), labelKey: 'general.button.delete' },
     {
       id: 'more',
       labelKey: 'general.button.more',

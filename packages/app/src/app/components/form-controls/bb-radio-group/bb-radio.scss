@@ -97,8 +97,21 @@
     display: contents;
   }
 
+  // Full segment width, so a long label wraps inside its segment rather than over its neighbours.
   .bb-radio__text {
     align-items: center;
+    width: 100%;
+  }
+
+  .bb-radio__label {
+    display: -webkit-box;
+    max-width: 100%;
+    font-size: 0.875rem;
+    line-height: 1.2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
 
   &:has(input:checked) {
