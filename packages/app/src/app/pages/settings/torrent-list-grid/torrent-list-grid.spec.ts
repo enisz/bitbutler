@@ -303,7 +303,7 @@ describe('TorrentListGrid', () => {
     });
 
     it('should register restore defaults with the settings state', () => {
-      expect(stateServiceMock.registerPaneActions).toHaveBeenCalledWith('torrent-list-grid', {
+      expect(stateServiceMock.registerPaneActions).toHaveBeenCalledWith('torrent-list', {
         restoreDefaults: expect.any(Function),
       });
     });

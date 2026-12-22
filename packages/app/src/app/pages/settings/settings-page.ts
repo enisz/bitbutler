@@ -1,71 +1,120 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TranslateService } from '@ngx-translate/core';
 import { map } from 'rxjs';
-import { UnsavedChangesGuardable } from '../../guards/unsaved-changes.guard';
-import { ToastService } from '../../services/toast.service';
+import { AppCommand } from '../../models/command.model';
+import { CommandBusService } from '../../services/command-bus.service';
+import { ConfirmService } from '../../services/confirm.service';
+import { QbService } from '../../services/qb.service';
+import { ServerStoreService } from '../../services/server-store.service';
+import { QbSettingsStateService } from '../qb-settings/qb-settings-state.service';
 import { SettingsShell } from '../settings-shell/settings-shell';
+import { SettingsPageStatus } from '../settings-shell/settings-shell.model';
 import { GeneralSettingsFormService } from './general-settings-form.service';
 import { ServerSettingsFormService } from './server-settings-form.service';
-import { SETTINGS_PAGE_BASE_PATH, SETTINGS_PAGE_CONFIG } from './settings-page.config';
+import { SETTINGS_PAGE_BASE_PATH, buildSettingsPageConfig } from './settings-page.config';
 import { SettingsStateService } from './settings-state.service';
-import { SETTINGS_PANE_IDS, SettingsPaneId } from './settings.interface';
+import { SETTINGS_PANE_IDS } from './settings.interface';
 
 @Component({
   selector: 'app-settings-page',
   imports: [SettingsShell],
-  providers: [SettingsStateService, GeneralSettingsFormService, ServerSettingsFormService],
+  providers: [
+    SettingsStateService,
+    QbSettingsStateService,
+    GeneralSettingsFormService,
+    ServerSettingsFormService,
+  ],
   templateUrl: './settings-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SettingsPage implements UnsavedChangesGuardable {
-  public readonly basePath = SETTINGS_PAGE_BASE_PATH;
-  public readonly config = SETTINGS_PAGE_CONFIG;
-  public readonly stateService = inject(SettingsStateService);
-
+export class SettingsPage {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-  private readonly toastService = inject(ToastService);
-  private readonly translateService = inject(TranslateService);
+  private readonly stateService = inject(SettingsStateService);
+  private readonly qbStateService = inject(QbSettingsStateService);
+  private readonly commandBusService = inject(CommandBusService);
+  private readonly confirmService = inject(ConfirmService);
+  private readonly qbService = inject(QbService);
+  private readonly serverStoreService = inject(ServerStoreService);
+
+  public readonly serverName = computed(() => this.serverStoreService.currentServer()?.name ?? '');
+  public readonly config = buildSettingsPageConfig(() => this.serverName());
+  public readonly preferencesStatus = signal<SettingsPageStatus>('loading');
+  private loadToken = 0;
 
   private readonly paneParam = toSignal(this.route.paramMap.pipe(map((p) => p.get('pane'))), {
     initialValue: null,
   });
 
-  public readonly activePaneId = computed<SettingsPaneId>(() => {
-    const id = this.paneParam();
-    return SETTINGS_PANE_IDS.find((paneId) => paneId === id) ?? SETTINGS_PANE_IDS[0];
-  });
+  public readonly activePaneId = computed(
+    () => SETTINGS_PANE_IDS.find((paneId) => paneId === this.paneParam()) ?? null,
+  );
 
   constructor() {
-    // An unknown or missing :pane lands on the first pane, with the URL corrected to match.
+    // An unknown :pane lands on the menu, with the URL corrected to match.
     effect(() => {
-      if (this.paneParam() !== this.activePaneId()) {
-        void this.router.navigate([this.basePath, this.activePaneId()], { replaceUrl: true });
+      if (this.paneParam() && !this.activePaneId()) {
+        void this.router.navigate([SETTINGS_PAGE_BASE_PATH], { replaceUrl: true });
       }
+    });
+
+    effect(() => {
+      const serverId = this.serverStoreService.currentServerId();
+      untracked(() => void this.loadPreferences(serverId));
     });
   }
 
-  public async onSave(): Promise<void> {
-    try {
-      await this.stateService.saveAll();
-      this.toastService.success(
-        this.translateService.instant('pages.settings.success.saved'),
-        this.translateService.instant('pages.settings.success.saved-title'),
-      );
-    } catch (err: unknown) {
-      const message =
-        (err instanceof Error ? err.message : undefined) ??
-        this.translateService.instant('pages.settings.error.save-failed');
-      this.toastService.danger(
-        message,
-        this.translateService.instant('pages.settings.error.save-failed-title'),
-      );
-    }
+  public onRetry(): Promise<void> {
+    return this.loadPreferences(this.serverStoreService.currentServerId());
+  }
+
+  public async onRestoreDefaults(paneId: string): Promise<void> {
+    const confirmed = await this.confirmService.confirm(
+      'pages.settings.restore-confirm.title',
+      'pages.settings.restore-confirm.message',
+      'pages.settings.nav.restore-defaults',
+    );
+    if (confirmed) this.stateService.restorePaneDefaults(paneId);
+  }
+
+  public onAction(command: AppCommand): void {
+    this.commandBusService.emit(command);
+  }
+
+  public onClosePane(): void {
+    void this.router.navigate([SETTINGS_PAGE_BASE_PATH]);
   }
 
   public onBack(): void {
     void this.router.navigate(['/pages/torrent-list']);
+  }
+
+  // The qBittorrent panes read the preferences when they are built, so they are only built
+  // while the status is ready.
+  private async loadPreferences(serverId: string | null): Promise<void> {
+    const token = ++this.loadToken;
+    this.preferencesStatus.set('loading');
+    if (!serverId) {
+      this.preferencesStatus.set('error');
+      return;
+    }
+
+    try {
+      const preferences = await this.qbService.app.preferences(serverId);
+      if (token !== this.loadToken) return;
+      this.qbStateService.setPreferences(preferences);
+      this.preferencesStatus.set('ready');
+    } catch {
+      if (token === this.loadToken) this.preferencesStatus.set('error');
+    }
   }
 }

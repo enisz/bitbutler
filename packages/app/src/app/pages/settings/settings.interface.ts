@@ -1,15 +1,15 @@
-export const SETTINGS_FORM_IDS = ['general', 'server', 'torrent-list-grid', 'status-bar'] as const;
-export type SettingsFormId = (typeof SETTINGS_FORM_IDS)[number];
+import { QB_SETTINGS_TAB_IDS } from '../qb-settings/qb-settings.interface';
 
 export const SETTINGS_PANE_IDS = [
   'general',
   'appearance',
   'startup',
   'notifications',
+  'torrent-list',
+  'status-bar',
   'polling',
   'path-mappings',
-  'torrent-list-grid',
-  'status-bar',
+  ...QB_SETTINGS_TAB_IDS,
 ] as const;
 export type SettingsPaneId = (typeof SETTINGS_PANE_IDS)[number];
 

@@ -801,13 +801,6 @@
           "set-failed-title": "Nem sikerült beállítani a megosztási arány korlátot"
         }
       },
-      "guard": {
-        "unsaved-title": "Mentetlen változtatások",
-        "unsaved-message": "Mentetlen változtatásaid vannak. Biztosan elhagyod?",
-        "btn-leave": "Elhagyás",
-        "btn-stay": "Maradás",
-        "unsaved-indicator": "Mentetlen változtatások"
-      },
       "manage-tags": {
         "title": "Cimkék kezelése",
         "column": {
@@ -1170,6 +1163,13 @@
       },
       "server-picker": {
         "title": "Szerverek"
+      },
+      "guard": {
+        "unsaved-title": "Mentetlen változtatások",
+        "unsaved-message": "Mentetlen változtatásaid vannak. Biztosan elhagyod?",
+        "btn-leave": "Elhagyás",
+        "btn-stay": "Maradás",
+        "unsaved-indicator": "Mentetlen változtatások"
       }
     },
     "transfer-limit": {
@@ -1607,14 +1607,6 @@
     },
     "settings": {
       "title": "Beállítások",
-      "success": {
-        "saved": "A módosításaid mentve vannak.",
-        "saved-title": "Beállítások mentve"
-      },
-      "error": {
-        "save-failed-title": "Beállítások mentése sikertelen",
-        "save-failed": "A módosításaid nem menthetők."
-      },
       "tab": {
         "general": {
           "title": "Általános",
@@ -1966,15 +1958,13 @@
       },
       "nav": {
         "back": "Vissza",
-        "discard-changes": "Módosítások elvetése",
-        "discard-changes-hint": "Visszaállítja ezt a panelt az utoljára mentett értékekre.",
         "restore-defaults": "Alapértékek",
-        "restore-defaults-hint": "Feltölti ezt a panelt az alapértelmezett értékekkel. Mentésig semmi sem kerül mentésre.",
-        "footer-note": "A módosítások csak erre az eszközre vonatkoznak.",
         "group": {
           "application": "Alkalmazás",
-          "server": "Kiszolgáló",
-          "interface": "Felület"
+          "current-server": "Aktuális szerver: {{name}}",
+          "data": "Adatok",
+          "help": "Súgó",
+          "session": "Munkamenet"
         },
         "pane": {
           "appearance": {
@@ -1992,18 +1982,29 @@
           "path-mappings": {
             "description": "Rendeld a távoli kiszolgáló útvonalait helyi útvonalakhoz, hogy a fájlok ezen az eszközön elérhetők legyenek."
           }
+        },
+        "action": {
+          "import-torrents": "Torrentek importálása",
+          "export-torrents": "Torrentek exportálása",
+          "import-configuration": "Konfiguráció importálása",
+          "export-configuration": "Konfiguráció exportálása",
+          "check-for-updates": "Frissítések keresése",
+          "open-logs-folder": "Naplómappa megnyitása",
+          "disconnect": "Kapcsolat bontása",
+          "quit": "Kilépés"
         }
+      },
+      "storage": {
+        "device": "Ezen az eszközön tárolva",
+        "server": "Itt tárolva: {{name}}"
+      },
+      "restore-confirm": {
+        "title": "Alapértékek visszaállítása",
+        "message": "Visszaállítod a panel alapértékeit? A változás azonnal mentésre kerül."
       }
     },
     "qb-settings": {
-      "title": "qBittorrent Beállítások",
-      "success": {
-        "saved": "A módosításaid mentve vannak.",
-        "saved-title": "qBittorrent Beállítások Mentve"
-      },
       "error": {
-        "save-failed-title": "Beállítások mentése sikertelen",
-        "save-failed": "A módosításaid nem menthetők.",
         "load-failed": "A qBittorrent beállításait nem sikerült betölteni."
       },
       "tab": {
@@ -2125,12 +2126,7 @@
           }
         }
       },
-      "nav": {
-        "group": {
-          "preferences": "Beállítások"
-        },
-        "footer-note": "A módosítások a csatlakoztatott qBittorrent kiszolgálón mentődnek."
-      }
+      "title": "qBittorrent Beállítások"
     }
   },
   "pipes": {},

@@ -11,6 +11,7 @@ const mockDialogShowOpenDialog = vi.hoisted(() =>
 );
 const mockAppGetVersion = vi.hoisted(() => vi.fn(() => '1.0.0'));
 const mockAppQuit = vi.hoisted(() => vi.fn());
+const mockOpenLogsFolder = vi.hoisted(() => vi.fn());
 
 vi.mock('electron', () => ({
   app: {
@@ -34,6 +35,10 @@ vi.mock('electron', () => ({
       ipcOnHandlers.set(channel, handler);
     }),
   },
+}));
+
+vi.mock('../logs-folder.js', () => ({
+  openLogsFolder: mockOpenLogsFolder,
 }));
 
 vi.mock('axios', () => ({
@@ -64,6 +69,15 @@ describe('electron IPC handlers', () => {
   }
 
   describe('electron:quit', () => {
+    it('opens the logs folder on request', async () => {
+      const { registerElectronIpcHandlers } = await import('./electron.js');
+      registerElectronIpcHandlers();
+
+      ipcOnHandlers.get('electron:open-logs-folder')!();
+
+      expect(mockOpenLogsFolder).toHaveBeenCalledOnce();
+    });
+
     it('calls app.quit()', async () => {
       const handlers = await registerAndGetOnHandlers();
       handlers.get('electron:quit')!(null);

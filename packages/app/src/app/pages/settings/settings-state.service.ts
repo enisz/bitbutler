@@ -1,10 +1,19 @@
 import { Injectable } from '@angular/core';
-import { PaneStateService } from '../settings-shell/pane-state.service';
-import { SETTINGS_FORM_IDS, SettingsFormId } from './settings.interface';
 
+export interface PaneActions {
+  restoreDefaults: () => void;
+}
+
+/** Lets the settings page run the Restore defaults of whichever pane registered it. */
 @Injectable()
-export class SettingsStateService extends PaneStateService<SettingsFormId> {
-  constructor() {
-    super(SETTINGS_FORM_IDS);
+export class SettingsStateService {
+  private readonly paneActions = new Map<string, PaneActions>();
+
+  public registerPaneActions(paneId: string, actions: PaneActions): void {
+    this.paneActions.set(paneId, actions);
+  }
+
+  public restorePaneDefaults(paneId: string): void {
+    this.paneActions.get(paneId)?.restoreDefaults();
   }
 }

@@ -237,7 +237,7 @@ describe('UiCommandHandlerService', () => {
     commands$.next({ type: 'UI_OPEN_SETTINGS' });
     await flushPromises();
 
-    expect(routerNavigate).toHaveBeenCalledWith(['/pages', 'settings', 'general']);
+    expect(routerNavigate).toHaveBeenCalledWith(['/pages', 'settings']);
     expect(mockModalService.open).not.toHaveBeenCalled();
   });
 
@@ -267,7 +267,7 @@ describe('UiCommandHandlerService', () => {
     commands$.next({ type: 'UI_OPEN_QB_SETTINGS' });
     await flushPromises();
 
-    expect(routerNavigate).toHaveBeenCalledWith(['/pages', 'qb-settings', 'bandwidth']);
+    expect(routerNavigate).toHaveBeenCalledWith(['/pages', 'settings', 'bandwidth']);
     expect(mockModalService.open).not.toHaveBeenCalled();
   });
 
@@ -275,7 +275,7 @@ describe('UiCommandHandlerService', () => {
     commands$.next({ type: 'UI_OPEN_QB_SETTINGS', pane: 'storage' });
     await flushPromises();
 
-    expect(routerNavigate).toHaveBeenCalledWith(['/pages', 'qb-settings', 'storage']);
+    expect(routerNavigate).toHaveBeenCalledWith(['/pages', 'settings', 'storage']);
   });
 
   it('ignores UI_OPEN_QB_SETTINGS while a modal is open', async () => {
@@ -325,7 +325,7 @@ describe('UiCommandHandlerService', () => {
 
     it('leaves a settings page first and logs out only once leaving is allowed', async () => {
       confirmServiceConfirm.mockResolvedValue(true);
-      (TestBed.inject(Router) as any).url = '/pages/qb-settings/storage';
+      (TestBed.inject(Router) as any).url = '/pages/settings/storage';
 
       commands$.next({ type: 'UI_DISCONNECT' });
       await flushPromises();
@@ -640,7 +640,7 @@ describe('UiCommandHandlerService', () => {
       setServer();
       qbAuthMock.hasCookie.mockResolvedValue(true);
       mockModalService.open.mockReturnValueOnce(loaderRef());
-      (TestBed.inject(Router) as any).url = '/pages/qb-settings/bandwidth';
+      (TestBed.inject(Router) as any).url = '/pages/settings/bandwidth';
 
       commands$.next({ type: 'UI_SERVER_SWITCH', id: 'server-1' });
       await flushPromises();

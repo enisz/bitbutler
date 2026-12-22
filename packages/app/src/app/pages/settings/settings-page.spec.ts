@@ -1,19 +1,34 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
-import { ToastService } from '../../services/toast.service';
+import { CommandBusService } from '../../services/command-bus.service';
+import { ConfirmService } from '../../services/confirm.service';
+import { QbService } from '../../services/qb.service';
+import { ServerStoreService } from '../../services/server-store.service';
+import { QbSettingsStateService } from '../qb-settings/qb-settings-state.service';
+import { SettingsPaneDef } from '../settings-shell/settings-shell.model';
 import { GeneralSettingsFormService } from './general-settings-form.service';
 import { ServerSettingsFormService } from './server-settings-form.service';
 import { SettingsPage } from './settings-page';
-import { SETTINGS_PAGE_CONFIG } from './settings-page.config';
+import { buildSettingsPageConfig } from './settings-page.config';
 import { SettingsStateService } from './settings-state.service';
 import { SETTINGS_PANE_IDS } from './settings.interface';
 
 describe('SettingsPage', () => {
   let paramMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
   let navigate: ReturnType<typeof vi.fn>;
-  let toast: { success: ReturnType<typeof vi.fn>; danger: ReturnType<typeof vi.fn> };
+  let confirm: ReturnType<typeof vi.fn>;
+  let emit: ReturnType<typeof vi.fn>;
+  let preferences: ReturnType<typeof vi.fn>;
+  let currentServerId: ReturnType<typeof signal<string | null>>;
   let state: SettingsStateService;
+  let qbState: QbSettingsStateService;
+
+  const flush = async () => {
+    TestBed.tick();
+    await new Promise((resolve) => setTimeout(resolve));
+  };
 
   const createPage = (pane: string | null): SettingsPage => {
     paramMap$.next(convertToParamMap(pane ? { pane } : {}));
@@ -23,92 +38,126 @@ describe('SettingsPage', () => {
   beforeEach(() => {
     paramMap$ = new BehaviorSubject(convertToParamMap({}));
     navigate = vi.fn().mockResolvedValue(true);
-    toast = { success: vi.fn(), danger: vi.fn() };
+    confirm = vi.fn().mockResolvedValue(true);
+    emit = vi.fn();
+    preferences = vi.fn().mockResolvedValue({ save_path: '/data' });
+    currentServerId = signal<string | null>('s1');
     state = new SettingsStateService();
+    qbState = new QbSettingsStateService();
 
     TestBed.configureTestingModule({
       providers: [
         { provide: SettingsStateService, useValue: state },
+        { provide: QbSettingsStateService, useValue: qbState },
         { provide: GeneralSettingsFormService, useValue: {} },
         { provide: ServerSettingsFormService, useValue: {} },
         { provide: Router, useValue: { navigate } },
         { provide: ActivatedRoute, useValue: { paramMap: paramMap$.asObservable() } },
-        { provide: ToastService, useValue: toast },
+        { provide: ConfirmService, useValue: { confirm } },
+        { provide: CommandBusService, useValue: { emit } },
+        { provide: QbService, useValue: { app: { preferences } } },
+        {
+          provide: ServerStoreService,
+          useValue: { currentServerId, currentServer: signal({ id: 's1', name: 'Home' }) },
+        },
       ],
     });
   });
 
   it('config lists exactly the pane ids of the id union', () => {
-    const configured = SETTINGS_PAGE_CONFIG.groups.flatMap((g) => g.panes.map((p) => p.id));
+    const configured = buildSettingsPageConfig(() => 'Home')
+      .groups.flatMap((g) => g.entries)
+      .filter((e) => e.kind === 'pane')
+      .map((e) => e.id);
     expect(configured.sort()).toEqual([...SETTINGS_PANE_IDS].sort());
   });
 
-  it('uses the pane from the route', () => {
-    const page = createPage('appearance');
-
-    expect(page.activePaneId()).toBe('appearance');
+  it('names the current server in its group label', () => {
+    const groups = buildSettingsPageConfig(() => 'Home').groups;
+    expect(groups.find((g) => g.labelParams)!.labelParams!()).toEqual({ name: 'Home' });
   });
 
-  it('falls back to the first pane and rewrites the URL when the pane is unknown', () => {
-    const page = createPage('nope');
-    TestBed.tick();
+  it('offers restore defaults on every application pane only', () => {
+    const panes = buildSettingsPageConfig(() => 'Home')
+      .groups.flatMap((g) => g.entries)
+      .filter((e): e is SettingsPaneDef => e.kind === 'pane');
 
-    expect(page.activePaneId()).toBe('general');
-    expect(navigate).toHaveBeenCalledWith(['/pages/settings', 'general'], { replaceUrl: true });
+    for (const pane of panes) {
+      expect(!!pane.hasDefaults).toBe(!pane.requiresPreferences);
+    }
   });
 
-  it('does not rewrite the URL when the pane is valid', () => {
-    createPage('startup');
-    TestBed.tick();
-
-    expect(navigate).not.toHaveBeenCalled();
+  it('uses the pane from the route, and none without one', () => {
+    expect(createPage('appearance').activePaneId()).toBe('appearance');
+    expect(createPage(null).activePaneId()).toBeNull();
   });
 
-  it('save persists every dirty form and shows a success toast', async () => {
+  it('rewrites the URL to the menu when the pane is unknown', async () => {
+    createPage('nope');
+    await flush();
+
+    expect(navigate).toHaveBeenCalledWith(['/pages/settings'], { replaceUrl: true });
+  });
+
+  it('closing a pane goes to the menu and back goes to the torrent list', () => {
     const page = createPage('general');
-    const saveAll = vi.spyOn(state, 'saveAll').mockResolvedValue(undefined);
 
-    await page.onSave();
-
-    expect(saveAll).toHaveBeenCalledOnce();
-    expect(toast.success).toHaveBeenCalledWith(
-      'pages.settings.success.saved',
-      'pages.settings.success.saved-title',
-    );
-  });
-
-  it('save shows the raw error in a danger toast and keeps the page dirty on failure', async () => {
-    const page = createPage('general');
-    vi.spyOn(state, 'saveAll').mockRejectedValue(new Error('disk full'));
-    state.markDirty('general', true);
-
-    await page.onSave();
-
-    expect(toast.danger).toHaveBeenCalledWith(
-      'disk full',
-      'pages.settings.error.save-failed-title',
-    );
-    expect(state.isDirty()).toBe(true);
-  });
-
-  it('back navigates to the torrent list', () => {
-    const page = createPage('general');
+    page.onClosePane();
+    expect(navigate).toHaveBeenCalledWith(['/pages/settings']);
 
     page.onBack();
-
     expect(navigate).toHaveBeenCalledWith(['/pages/torrent-list']);
   });
 
-  it('exposes the base path and state service the leave guard needs', () => {
-    const page = createPage('general');
+  it('emits the command of an action', () => {
+    createPage(null).onAction({ type: 'UI_QUIT' });
 
-    expect(page.basePath).toBe('/pages/settings');
-    expect(page.stateService).toBe(state);
+    expect(emit).toHaveBeenCalledWith({ type: 'UI_QUIT' });
   });
 
-  it('offers restore defaults on every application pane', () => {
-    const panes = SETTINGS_PAGE_CONFIG.groups.flatMap((group) => group.panes);
+  it('restore defaults asks for confirmation then restores', async () => {
+    const restore = vi.spyOn(state, 'restorePaneDefaults');
+    const page = createPage('general');
 
-    expect(panes.every((pane) => pane.hasDefaults)).toBe(true);
+    confirm.mockResolvedValueOnce(false);
+    await page.onRestoreDefaults('general');
+    expect(restore).not.toHaveBeenCalled();
+
+    await page.onRestoreDefaults('general');
+    expect(restore).toHaveBeenCalledWith('general');
+  });
+
+  it('loads the qBittorrent preferences for the current server', async () => {
+    const page = createPage('bandwidth');
+    await flush();
+
+    expect(preferences).toHaveBeenCalledWith('s1');
+    expect(qbState.preferences()).toEqual({ save_path: '/data' });
+    expect(page.preferencesStatus()).toBe('ready');
+  });
+
+  it('reports an error, and retries', async () => {
+    preferences.mockRejectedValueOnce(new Error('offline'));
+    const page = createPage('bandwidth');
+    await flush();
+    expect(page.preferencesStatus()).toBe('error');
+
+    await page.onRetry();
+    expect(page.preferencesStatus()).toBe('ready');
+  });
+
+  it('reloads them when the current server changes, ignoring the older answer', async () => {
+    let resolveOld!: (value: unknown) => void;
+    preferences.mockReturnValueOnce(new Promise((resolve) => (resolveOld = resolve)));
+    createPage('bandwidth');
+    await flush();
+
+    preferences.mockResolvedValueOnce({ save_path: '/new' });
+    currentServerId.set('s2');
+    await flush();
+    resolveOld({ save_path: '/old' });
+    await flush();
+
+    expect(qbState.preferences()).toEqual({ save_path: '/new' });
   });
 });

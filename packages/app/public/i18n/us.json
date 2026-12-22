@@ -801,13 +801,6 @@
           "set-failed-title": "Failed to Set Share Limits"
         }
       },
-      "guard": {
-        "unsaved-title": "Unsaved changes",
-        "unsaved-message": "You have unsaved changes. Leave anyway?",
-        "btn-leave": "Leave",
-        "btn-stay": "Stay",
-        "unsaved-indicator": "Unsaved changes"
-      },
       "manage-tags": {
         "title": "Manage Tags",
         "column": {
@@ -1170,6 +1163,13 @@
       },
       "server-picker": {
         "title": "Servers"
+      },
+      "guard": {
+        "unsaved-title": "Unsaved changes",
+        "unsaved-message": "You have unsaved changes. Leave anyway?",
+        "btn-leave": "Leave",
+        "btn-stay": "Stay",
+        "unsaved-indicator": "Unsaved changes"
       }
     },
     "transfer-limit": {
@@ -1607,14 +1607,6 @@
     },
     "settings": {
       "title": "Settings",
-      "success": {
-        "saved-title": "Settings Saved",
-        "saved": "Your changes have been saved."
-      },
-      "error": {
-        "save-failed-title": "Failed to Save Settings",
-        "save-failed": "Your changes could not be saved."
-      },
       "tab": {
         "general": {
           "title": "General",
@@ -1966,15 +1958,13 @@
       },
       "nav": {
         "back": "Back",
-        "discard-changes": "Discard Changes",
-        "discard-changes-hint": "Reverts this pane to its last saved values.",
         "restore-defaults": "Restore Defaults",
-        "restore-defaults-hint": "Fills this pane with its default values. Nothing is saved until you click Save.",
-        "footer-note": "Changes apply to this device only.",
         "group": {
           "application": "Application",
-          "server": "Server",
-          "interface": "Interface"
+          "current-server": "Current server: {{name}}",
+          "data": "Data",
+          "help": "Help",
+          "session": "Session"
         },
         "pane": {
           "appearance": {
@@ -1992,18 +1982,29 @@
           "path-mappings": {
             "description": "Map remote server paths to local paths so files resolve on this device."
           }
+        },
+        "action": {
+          "import-torrents": "Import torrents",
+          "export-torrents": "Export torrents",
+          "import-configuration": "Import configuration",
+          "export-configuration": "Export configuration",
+          "check-for-updates": "Check for updates",
+          "open-logs-folder": "Open logs folder",
+          "disconnect": "Disconnect",
+          "quit": "Quit"
         }
+      },
+      "storage": {
+        "device": "Stored on this device",
+        "server": "Stored on {{name}}"
+      },
+      "restore-confirm": {
+        "title": "Restore Defaults",
+        "message": "Fill this pane with its default values? They are saved right away."
       }
     },
     "qb-settings": {
-      "title": "qBittorrent Settings",
-      "success": {
-        "saved-title": "qBittorrent Settings Saved",
-        "saved": "Your changes have been saved."
-      },
       "error": {
-        "save-failed-title": "Failed to Save Settings",
-        "save-failed": "Your changes could not be saved.",
         "load-failed": "The qBittorrent preferences could not be loaded."
       },
       "tab": {
@@ -2125,12 +2126,7 @@
           }
         }
       },
-      "nav": {
-        "group": {
-          "preferences": "Preferences"
-        },
-        "footer-note": "Changes are saved on the connected qBittorrent server."
-      }
+      "title": "qBittorrent Settings"
     }
   },
   "pipes": {},

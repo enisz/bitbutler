@@ -1,10 +1,9 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { faBell, faGear } from '@fortawesome/free-solid-svg-icons';
-import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
-import { ElectronService } from '../../services/electron.service';
+import { faBell, faGear, faPowerOff } from '@fortawesome/free-solid-svg-icons';
+import { PlatformService } from '../../services/platform.service';
+import { FakeResizeObserver } from '../../test-utils/fake-resize-observer';
 import { SettingsShell } from './settings-shell';
 import { SettingsPageConfig } from './settings-shell.model';
 
@@ -21,29 +20,48 @@ class TestPane {
   }
 }
 
+const pane = (id: string, extra: object = {}) => ({
+  kind: 'pane' as const,
+  id,
+  labelKey: `test.pane.${id}`,
+  descriptionKey: `test.pane.${id}.description`,
+  icon: faGear,
+  storage: 'device' as const,
+  loadComponent: () => Promise.resolve(TestPane),
+  ...extra,
+});
+
 const config: SettingsPageConfig = {
-  basePath: '/pages/test',
+  basePath: '/pages/settings',
   titleKey: 'test.title',
-  footerNoteKey: 'test.footer',
   groups: [
     {
       labelKey: 'test.group.one',
-      panes: [
+      entries: [
+        pane('one', { hasDefaults: true }),
+        pane('two', { storage: 'server', requiresPreferences: true }),
+        pane('startup', { requires: 'startup' }),
+        pane('status-bar', { hideOnPhone: true }),
+      ],
+    },
+    {
+      labelKey: 'test.group.session',
+      entries: [
         {
-          id: 'one',
-          labelKey: 'test.pane.one',
-          descriptionKey: 'test.pane.one.description',
-          icon: faGear,
-          formId: 'form-a',
-          loadComponent: () => Promise.resolve(TestPane),
+          kind: 'action' as const,
+          id: 'disconnect',
+          labelKey: 'test.action.disconnect',
+          icon: faBell,
+          command: { type: 'UI_DISCONNECT' as const },
         },
         {
-          id: 'two',
-          labelKey: 'test.pane.two',
-          descriptionKey: 'test.pane.two.description',
-          icon: faBell,
-          formId: 'form-b',
-          loadComponent: () => Promise.resolve(TestPane),
+          kind: 'action' as const,
+          id: 'quit',
+          labelKey: 'test.action.quit',
+          icon: faPowerOff,
+          requires: 'quit' as const,
+          danger: true,
+          command: { type: 'UI_QUIT' as const },
         },
       ],
     },
@@ -52,10 +70,15 @@ const config: SettingsPageConfig = {
 
 describe('SettingsShell', () => {
   let fixture: ComponentFixture<SettingsShell>;
+  let restoreResizeObserver: () => void;
+  let missing: Set<string>;
+  const isPhone = signal(false);
 
   const root = () => fixture.nativeElement as HTMLElement;
   const query = <T extends HTMLElement>(selector: string) => root().querySelector<T>(selector);
   const queryAll = (selector: string) => Array.from(root().querySelectorAll(selector));
+  const hidden = (selector: string) => query(selector)!.classList.contains('d-none');
+  const navLabels = () => queryAll('.bb-settings__nav-label').map((n) => n.textContent!.trim());
 
   // Panes are loaded through plain promises, which whenStable does not wait for.
   const settle = async () => {
@@ -64,237 +87,174 @@ describe('SettingsShell', () => {
     fixture.detectChanges();
   };
 
-  const setInputs = async (inputs: Record<string, unknown>) => {
-    for (const [name, value] of Object.entries(inputs)) {
+  const create = async (inputs: Record<string, unknown> = {}) => {
+    fixture = TestBed.createComponent(SettingsShell);
+    for (const [name, value] of Object.entries({ config, activePaneId: 'one', ...inputs })) {
       fixture.componentRef.setInput(name, value);
     }
     fixture.detectChanges();
     await settle();
   };
 
-  beforeEach(async () => {
-    created = 0;
+  const resize = async (width: number) => {
+    FakeResizeObserver.resizeAll(width);
+    await settle();
+  };
 
-    await TestBed.configureTestingModule({
+  beforeEach(() => {
+    created = 0;
+    missing = new Set();
+    isPhone.set(false);
+    restoreResizeObserver = FakeResizeObserver.install();
+    TestBed.configureTestingModule({
       imports: [SettingsShell],
       providers: [
         provideRouter([]),
-        { provide: ElectronService, useValue: { getBitButlerVersion: () => '1.2.3' } },
+        {
+          provide: PlatformService,
+          useValue: { isPhone, isTouch: signal(false), can: (c: string) => !missing.has(c) },
+        },
       ],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(SettingsShell);
-    fixture.componentRef.setInput('config', config);
-    fixture.componentRef.setInput('activePaneId', 'one');
-    fixture.detectChanges();
-    await settle();
-  });
-
-  it('renders the title, group label, nav items and version', () => {
-    expect(root().textContent).toContain('test.title');
-    expect(root().textContent).toContain('test.group.one');
-    expect(queryAll('.bb-settings__nav-item')).toHaveLength(2);
-    expect(root().textContent).toContain('v1.2.3');
-  });
-
-  it('marks the active pane in the nav and shows its title and description', () => {
-    const items = queryAll('.bb-settings__nav-item');
-    expect(items[0].classList.contains('active')).toBe(true);
-    expect(items[1].classList.contains('active')).toBe(false);
-    expect(query('.bb-settings__pane-title')?.textContent).toContain('test.pane.one');
-    expect(query('.bb-settings__pane-description')?.textContent).toContain(
-      'test.pane.one.description',
-    );
-  });
-
-  it('shows an unsaved marker only on nav items whose form is dirty', async () => {
-    await setInputs({ dirtyMap: { 'form-a': false, 'form-b': true } });
-
-    const dots = queryAll('.bb-settings__dirty-dot');
-    expect(dots).toHaveLength(1);
-    expect(dots[0].closest('.bb-settings__nav-item')).toBe(queryAll('.bb-settings__nav-item')[1]);
-  });
-
-  it('lets paneDirtyMap override the form flag for a single pane', async () => {
-    await setInputs({
-      dirtyMap: { 'form-a': true, 'form-b': true },
-      paneDirtyMap: { one: true, two: false },
     });
-
-    const dots = queryAll('.bb-settings__dirty-dot');
-    expect(dots).toHaveLength(1);
-    expect(dots[0].closest('.bb-settings__nav-item')).toBe(queryAll('.bb-settings__nav-item')[0]);
   });
 
-  it('disables Save but keeps the leave button enabled while clean', () => {
-    expect(query<HTMLButtonElement>('.bb-settings__save')?.disabled).toBe(true);
-    expect(query<HTMLButtonElement>('.bb-settings__cancel')?.disabled).toBe(false);
+  afterEach(() => restoreResizeObserver());
+
+  it('wide shows menu and pane side by side', async () => {
+    await create();
+    await resize(1200);
+
+    expect(hidden('.bb-settings__sidebar')).toBe(false);
+    expect(hidden('.bb-settings__main')).toBe(false);
+    expect(query('.bb-settings__pane-back')).toBeNull();
   });
 
-  it('labels the leave button Close while clean and Cancel while dirty', async () => {
-    expect(query('.bb-settings__cancel')?.textContent).toContain('general.button.close');
+  it('wide without a selected pane shows the first one', async () => {
+    await create({ activePaneId: null });
+    await resize(1200);
 
-    await setInputs({ isDirty: true });
-
-    expect(query('.bb-settings__cancel')?.textContent).toContain('general.button.cancel');
+    expect(query('.bb-settings__pane-title')!.textContent).toContain('test.pane.one');
   });
 
-  it('puts Cancel last in the footer, like the dialogs', () => {
-    const buttons = queryAll('.bb-settings__actions button');
+  it('narrow shows the menu when no pane is selected', async () => {
+    await create({ activePaneId: null });
+    await resize(600);
 
-    expect(buttons.map((button) => button.className.includes('bb-settings__save'))).toEqual([
-      true,
-      false,
-    ]);
-    expect(buttons[1].classList).toContain('bb-settings__cancel');
+    expect(hidden('.bb-settings__sidebar')).toBe(false);
+    expect(hidden('.bb-settings__main')).toBe(true);
   });
 
-  it('enables Save while dirty, and emits save and back from the footer buttons', async () => {
-    await setInputs({ isDirty: true });
-    const saved = vi.fn();
-    const back = vi.fn();
-    fixture.componentInstance.save.subscribe(saved);
-    fixture.componentInstance.back.subscribe(back);
+  it('narrow shows only the pane with a back button', async () => {
+    await create();
+    await resize(600);
 
-    query<HTMLButtonElement>('.bb-settings__save')?.click();
-    query<HTMLButtonElement>('.bb-settings__cancel')?.click();
-
-    expect(saved).toHaveBeenCalledOnce();
-    expect(back).toHaveBeenCalledOnce();
+    expect(hidden('.bb-settings__sidebar')).toBe(true);
+    expect(hidden('.bb-settings__main')).toBe(false);
+    expect(query('.bb-settings__pane-back')).not.toBeNull();
   });
 
-  it('emits back from the back button', () => {
-    const back = vi.fn();
-    fixture.componentInstance.back.subscribe(back);
+  it('back from a pane on narrow asks to close the pane', async () => {
+    await create();
+    await resize(600);
+    const closed = vi.fn();
+    fixture.componentInstance.closePane.subscribe(closed);
 
-    query<HTMLButtonElement>('.bb-settings__back')?.click();
+    query<HTMLButtonElement>('.bb-settings__pane-back')!.click();
 
-    expect(back).toHaveBeenCalledOnce();
+    expect(closed).toHaveBeenCalledOnce();
   });
 
-  it('mounts every pane but shows only the active one', () => {
-    const panes = queryAll('.bb-settings__pane');
-    expect(panes).toHaveLength(2);
-    expect(panes.filter((pane) => !pane.classList.contains('d-none'))).toHaveLength(1);
+  it('keeps every pane mounted while switching', async () => {
+    await create({ preferencesStatus: 'loading' });
+    expect(created).toBe(3); // the server pane waits for its preferences
+
+    fixture.componentRef.setInput('activePaneId', 'startup');
+    await settle();
+
+    expect(created).toBe(3);
   });
 
-  it('keeps panes mounted when the active pane changes', async () => {
-    expect(created).toBe(2);
+  it('mounts server panes once their preferences are ready', async () => {
+    await create({ activePaneId: 'two', preferencesStatus: 'loading' });
+    expect(query('app-bb-spinner')).not.toBeNull();
 
-    await setInputs({ activePaneId: 'two' });
-
-    expect(created).toBe(2);
-    expect(query('.bb-settings__pane-title')?.textContent).toContain('test.pane.two');
-  });
-
-  it('rebuilds the panes when the pane version changes', async () => {
-    await setInputs({ paneVersion: 1 });
+    fixture.componentRef.setInput('preferencesStatus', 'ready');
+    await settle();
 
     expect(created).toBe(4);
   });
 
-  it('shows a spinner instead of panes while loading', async () => {
-    await setInputs({ status: 'loading' });
-
-    expect(query('app-bb-spinner')).not.toBeNull();
-    expect(queryAll('.bb-settings__pane')).toHaveLength(0);
-  });
-
-  it('shows the error message with a Retry button that emits retry', async () => {
-    await setInputs({ status: 'error', errorKey: 'test.error' });
+  it('offers a retry when the preferences could not be loaded', async () => {
+    await create({ activePaneId: 'two', preferencesStatus: 'error', errorKey: 'test.error' });
     const retry = vi.fn();
     fixture.componentInstance.retry.subscribe(retry);
 
-    expect(root().textContent).toContain('test.error');
-    query<HTMLButtonElement>('.bb-settings__retry')?.click();
+    query<HTMLButtonElement>('.bb-settings__retry')!.click();
 
     expect(retry).toHaveBeenCalledOnce();
   });
 
-  it('shows the subtitle when one is given', async () => {
-    await setInputs({ subtitle: 'My Server' });
+  it('hides entries without their capability', async () => {
+    missing = new Set(['startup', 'quit']);
+    await create();
 
-    expect(query('.bb-settings__subtitle')?.textContent).toContain('My Server');
+    expect(navLabels()).not.toContain('test.pane.startup');
+    expect(navLabels()).not.toContain('test.action.quit');
+    expect(navLabels()).toContain('test.action.disconnect');
   });
 
-  describe('pane header actions', () => {
-    it('enables discard changes only while the active pane has unsaved changes', async () => {
-      const discard = () => query<HTMLButtonElement>('.bb-settings__discard')!;
+  it('hides the status bar on phone', async () => {
+    isPhone.set(true);
+    await create();
 
-      await setInputs({ config, activePaneId: 'one', dirtyMap: {} });
-      expect(discard().disabled).toBe(true);
+    expect(navLabels()).not.toContain('test.pane.status-bar');
+  });
 
-      await setInputs({ dirtyMap: { 'form-b': true } });
-      expect(discard().disabled).toBe(true);
+  it('an action entry emits its command', async () => {
+    await create();
+    const action = vi.fn();
+    fixture.componentInstance.action.subscribe(action);
 
-      await setInputs({ dirtyMap: { 'form-a': true } });
-      expect(discard().disabled).toBe(false);
-    });
+    const quit = queryAll('button.bb-settings__nav-item').at(-1) as HTMLButtonElement;
+    expect(quit.classList).toContain('bb-settings__nav-item--danger');
+    quit.click();
 
-    it('shows the discard tooltip only while discard is enabled', async () => {
-      const tooltip = () =>
-        fixture.debugElement.query(By.css('.bb-settings__discard')).injector.get(NgbTooltip)
-          .ngbTooltip;
+    expect(action).toHaveBeenCalledWith({ type: 'UI_QUIT' });
+  });
 
-      await setInputs({ config, activePaneId: 'one', dirtyMap: {} });
-      expect(tooltip()).toBeNull();
+  it('the pane header shows only the title, plus back when narrow', async () => {
+    await create();
 
-      await setInputs({ dirtyMap: { 'form-a': true } });
-      expect(tooltip()).toBe('pages.settings.nav.discard-changes-hint');
+    expect(query('.bb-settings__header')!.textContent!.trim()).toBe('test.pane.one');
+    expect(queryAll('.bb-settings__header button')).toHaveLength(0);
+  });
 
-      await setInputs({ dirtyMap: {} });
-      expect(tooltip()).toBeNull();
-    });
+  it('says where the pane values are stored', async () => {
+    await create();
+    expect(query('.bb-settings__storage')!.textContent).toContain('pages.settings.storage.device');
 
-    it('follows the per-pane dirty map for panes that share a form', async () => {
-      await setInputs({
-        config,
-        activePaneId: 'one',
-        dirtyMap: { 'form-a': true },
-        paneDirtyMap: { one: false },
-      });
+    fixture.componentRef.setInput('activePaneId', 'two');
+    await settle();
+    expect(query('.bb-settings__storage')!.textContent).toContain('pages.settings.storage.server');
+  });
 
-      expect(query<HTMLButtonElement>('.bb-settings__discard')!.disabled).toBe(true);
-    });
+  it('asks to restore the defaults from the bottom of the pane', async () => {
+    await create();
+    const restore = vi.fn();
+    fixture.componentInstance.restorePaneDefaults.subscribe(restore);
 
-    it('emits the pane id when discard changes is clicked', async () => {
-      await setInputs({ config, activePaneId: 'one', dirtyMap: { 'form-a': true } });
-      const emitted: string[] = [];
-      fixture.componentInstance.discardPane.subscribe((id) => emitted.push(id));
+    query<HTMLButtonElement>('.bb-settings__restore')!.click();
+    expect(restore).toHaveBeenCalledWith('one');
 
-      query<HTMLButtonElement>('.bb-settings__discard')!.click();
+    fixture.componentRef.setInput('activePaneId', 'startup');
+    await settle();
+    expect(query('.bb-settings__restore')).toBeNull();
+  });
 
-      expect(emitted).toEqual(['one']);
-    });
+  it('renders no footer', async () => {
+    await create();
 
-    it('shows restore defaults only for panes that have defaults and emits the pane id', async () => {
-      const withDefaults: SettingsPageConfig = {
-        ...config,
-        groups: [
-          {
-            ...config.groups[0],
-            panes: [{ ...config.groups[0].panes[0], hasDefaults: true }, config.groups[0].panes[1]],
-          },
-        ],
-      };
-      await setInputs({ config: withDefaults, activePaneId: 'two' });
-      expect(query('.bb-settings__restore')).toBeNull();
-
-      await setInputs({ activePaneId: 'one' });
-      const emitted: string[] = [];
-      fixture.componentInstance.restorePaneDefaults.subscribe((id) => emitted.push(id));
-      query<HTMLButtonElement>('.bb-settings__restore')!.click();
-
-      expect(emitted).toEqual(['one']);
-    });
-
-    it('rebuilds only the pane whose version changed', async () => {
-      await setInputs({ config, activePaneId: 'one' });
-      const before = created;
-
-      await setInputs({ paneVersions: { two: 1 } });
-
-      expect(created - before).toBe(1);
-    });
+    expect(query('footer')).toBeNull();
+    expect(query('.bb-settings__save')).toBeNull();
   });
 });

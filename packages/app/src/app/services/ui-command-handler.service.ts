@@ -22,6 +22,7 @@ import { GuardableModal } from '../models/guardable-modal.interface';
 import { QbTorrentContent } from '../models/torrent.model';
 import { setModalInput } from '../utils/modal-input';
 import { CommandBusService } from './command-bus.service';
+import { ConfigurationService } from './configuration.service';
 import { ConfirmService } from './confirm.service';
 import { CredentialPromptService } from './credential-prompt.service';
 import { ElectronService } from './electron.service';
@@ -55,6 +56,7 @@ export class UiCommandHandlerService {
   private readonly torrentListGridSettingsService = inject(TorrentListGridSettingsService);
   private readonly qbPollingService = inject(QbPollingService);
   private readonly confirmService = inject(ConfirmService);
+  private readonly configurationService = inject(ConfigurationService);
   private readonly router = inject(Router);
   private pauseToken: symbol | null = null;
 
@@ -141,13 +143,15 @@ export class UiCommandHandlerService {
         case 'UI_OPEN_SETTINGS': {
           // Navigating would tear down an open dialog and whatever unsaved state it holds.
           if (this.modalService.hasOpenModals()) break;
-          await this.router.navigate(['/pages', 'settings', command.pane ?? 'general']);
+          await this.router.navigate(
+            command.pane ? ['/pages', 'settings', command.pane] : ['/pages', 'settings'],
+          );
           break;
         }
 
         case 'UI_OPEN_QB_SETTINGS': {
           if (this.modalService.hasOpenModals()) break;
-          await this.router.navigate(['/pages', 'qb-settings', command.pane ?? 'bandwidth']);
+          await this.router.navigate(['/pages', 'settings', command.pane ?? 'bandwidth']);
           break;
         }
 
@@ -524,6 +528,14 @@ export class UiCommandHandlerService {
           break;
         }
 
+        case 'UI_OPEN_LOGS_FOLDER':
+          window.bitbutler.electron.openLogsFolder();
+          break;
+
+        case 'UI_PICK_CONFIGURATION_IMPORT':
+          void this.configurationService.pickAndImport();
+          break;
+
         case 'UI_VIEW_SELECT':
           this.router.navigate(['/pages', command.viewId]);
           break;
@@ -641,8 +653,7 @@ export class UiCommandHandlerService {
   // about the session may change.
   private async leaveSettingsPage(): Promise<boolean> {
     const url = this.router.url ?? '';
-    const onSettingsPage =
-      url.startsWith('/pages/settings/') || url.startsWith('/pages/qb-settings/');
+    const onSettingsPage = url.startsWith('/pages/settings');
     if (!onSettingsPage) return true;
 
     return this.router.navigate(['/pages', 'torrent-list']);

@@ -145,7 +145,7 @@ export class TorrentListGrid implements SettingsTabComponent {
         .sort((a, b) => a.label.localeCompare(b.label)),
     );
 
-    this.stateService.registerPaneActions('torrent-list-grid', {
+    this.stateService.registerPaneActions('torrent-list', {
       restoreDefaults: () => this.restoreDefaults(),
     });
 

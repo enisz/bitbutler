@@ -133,6 +133,7 @@ const api: BitButlerAPI = {
     setLoginItem: (settings) => ipcRenderer.invoke('electron:set-login-item', settings),
     getDownloadsPath: () => ipcRenderer.invoke('electron:get-downloads-path'),
     quit: () => ipcRenderer.send('electron:quit'),
+    openLogsFolder: () => ipcRenderer.send('electron:open-logs-folder'),
   },
 
   updater: {

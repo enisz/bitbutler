@@ -30,7 +30,6 @@ import { AppLoader } from '../../components/app-loader/app-loader';
 import { BbBtnContent } from '../../components/bb-btn-content/bb-btn-content';
 import { BbLogo } from '../../components/bb-logo/bb-logo';
 import { BbQuickSetting } from '../../components/bb-quick-setting/bb-quick-setting';
-import { BbTooltip } from '../../directives/bb-tooltip';
 import { LANGUAGE_OPTIONS } from '../../models/general-settings.model';
 import { CommandBusService } from '../../services/command-bus.service';
 import { ConfigurationService } from '../../services/configuration.service';
@@ -51,7 +50,6 @@ import { setModalInput } from '../../utils/modal-input';
   imports: [
     NgClass,
     ReactiveFormsModule,
-    BbTooltip,
     BbQuickSetting,
     FontAwesomeModule,
     NgSelectComponent,

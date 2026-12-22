@@ -1,28 +1,48 @@
 import { Type } from '@angular/core';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import { AppCommand } from '../../models/command.model';
+import { Capability } from '../../services/platform.service';
 
 export interface SettingsPaneDef {
+  kind: 'pane';
   id: string;
   labelKey: string;
   descriptionKey: string;
   icon: IconDefinition;
-  /** Key into the page's dirty map; several panes can share a form. */
-  formId: string;
-  /** Shows the Restore defaults action in the pane header. */
+  /** Where the values live: "on this device" or "on <server name>". */
+  storage: 'device' | 'server';
+  /** Hidden when the platform cannot do this. */
+  requires?: Capability;
+  hideOnPhone?: boolean;
+  /** Shows Restore defaults at the bottom of the pane. */
   hasDefaults?: boolean;
+  /** Built only once the server's qBittorrent preferences are loaded. */
+  requiresPreferences?: boolean;
   loadComponent: () => Promise<Type<unknown>>;
 }
 
+/** A menu entry that does something instead of opening a pane. */
+export interface SettingsActionDef {
+  kind: 'action';
+  id: string;
+  labelKey: string;
+  icon: IconDefinition;
+  requires?: Capability;
+  danger?: boolean;
+  command: AppCommand;
+}
+
+export type SettingsEntry = SettingsPaneDef | SettingsActionDef;
+
 export interface SettingsNavGroup {
   labelKey: string;
-  panes: SettingsPaneDef[];
+  labelParams?: () => Record<string, string>;
+  entries: SettingsEntry[];
 }
 
 export interface SettingsPageConfig {
-  /** Route prefix without a trailing slash, e.g. `/pages/settings`. */
-  basePath: string;
+  basePath: '/pages/settings';
   titleKey: string;
-  footerNoteKey: string;
   groups: SettingsNavGroup[];
 }
 

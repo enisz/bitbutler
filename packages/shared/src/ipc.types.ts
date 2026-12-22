@@ -175,6 +175,7 @@ export interface BitButlerAPI {
     setLoginItem(settings: { openAtLogin: boolean }): Promise<void>;
     getDownloadsPath(): Promise<string>;
     quit(): void;
+    openLogsFolder(): void;
   };
 
   updater: {

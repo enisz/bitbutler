@@ -14,79 +14,83 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import {
-  faArrowsRotate,
-  faChevronLeft,
-  faFloppyDisk,
-  faRotateLeft,
-  faXmark,
-} from '@fortawesome/free-solid-svg-icons';
+import { faArrowsRotate, faChevronLeft } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
-import { BbBtnContent } from '../../components/bb-btn-content/bb-btn-content';
-import { BbLogo } from '../../components/bb-logo/bb-logo';
 import { BbSpinner } from '../../components/bb-spinner/bb-spinner';
-import { BbTooltip } from '../../directives/bb-tooltip';
-import { ElectronService } from '../../services/electron.service';
-import { SettingsPageConfig, SettingsPageStatus, SettingsPaneDef } from './settings-shell.model';
+import { AppCommand } from '../../models/command.model';
+import { PlatformService } from '../../services/platform.service';
+import { isNarrow, observeWidth } from '../../utils/observe-width';
+import {
+  SettingsEntry,
+  SettingsNavGroup,
+  SettingsPageConfig,
+  SettingsPageStatus,
+  SettingsPaneDef,
+} from './settings-shell.model';
+
+/** Below this width the menu and the pane take turns instead of sitting side by side. */
+const NARROW_BELOW = 900;
 
 /**
- * Layout for a settings page: sidebar nav, pane header, pane host and the Save/Cancel bar.
- * Presentational only; the page component owns state, saving and navigation.
+ * Master-detail layout of the settings: menu on the left, pane on the right; on a narrow window
+ * the menu is the page and a pane covers it. Presentational only.
  *
- * Every pane of the page stays mounted and only the active one is shown, so edits made in a
- * pane survive switching to another pane.
+ * Every pane stays mounted and only the selected one is shown.
  */
 @Component({
   selector: 'app-settings-shell',
-  imports: [
-    NgComponentOutlet,
-    RouterLink,
-    FontAwesomeModule,
-    BbTooltip,
-    TranslatePipe,
-    BbBtnContent,
-    BbLogo,
-    BbSpinner,
-  ],
+  imports: [NgComponentOutlet, RouterLink, FontAwesomeModule, TranslatePipe, BbSpinner],
   templateUrl: './settings-shell.html',
   styleUrl: './settings-shell.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SettingsShell {
   public readonly config = input.required<SettingsPageConfig>();
-  public readonly activePaneId = input.required<string>();
-  public readonly status = input<SettingsPageStatus>('ready');
-  public readonly isDirty = input(false);
-  public readonly dirtyMap = input<Record<string, boolean>>({});
-  /** Per-pane override of `dirtyMap`, for panes that share a form; keyed by pane id. */
-  public readonly paneDirtyMap = input<Record<string, boolean>>({});
-  /** Bumping this value rebuilds every pane, so they re-read their persisted values. */
-  public readonly paneVersion = input(0);
-  /** Rebuilds a single pane when its number changes, leaving the others as they are. */
-  public readonly paneVersions = input<Record<string, number>>({});
-  public readonly subtitle = input<string | null>(null);
+  /** The pane the URL selects, or null for none (which a narrow window shows as the menu). */
+  public readonly activePaneId = input<string | null>(null);
+  public readonly preferencesStatus = input<SettingsPageStatus>('ready');
   public readonly errorKey = input('');
+  public readonly serverName = input('');
 
-  public readonly save = output<void>();
-  public readonly discardPane = output<string>();
   public readonly restorePaneDefaults = output<string>();
+  public readonly action = output<AppCommand>();
   public readonly back = output<void>();
+  public readonly closePane = output<void>();
   public readonly retry = output<void>();
 
-  public readonly version = inject(ElectronService).getBitButlerVersion();
-  public readonly icons = { faArrowsRotate, faChevronLeft, faFloppyDisk, faRotateLeft, faXmark };
+  public readonly icons = { faArrowsRotate, faChevronLeft };
+
+  private readonly platform = inject(PlatformService);
+  public readonly narrow = isNarrow(observeWidth(inject(ElementRef)), NARROW_BELOW);
+
+  private isAvailable(entry: SettingsEntry): boolean {
+    if (entry.requires && !this.platform.can(entry.requires)) return false;
+    return !(entry.kind === 'pane' && entry.hideOnPhone && this.platform.isPhone());
+  }
+
+  public readonly groups = computed<SettingsNavGroup[]>(() =>
+    this.config()
+      .groups.map((group) => ({
+        ...group,
+        entries: group.entries.filter((entry) => this.isAvailable(entry)),
+      }))
+      .filter((group) => group.entries.length > 0),
+  );
 
   public readonly panes = computed<SettingsPaneDef[]>(() =>
-    this.config().groups.flatMap((group) => group.panes),
+    this.groups()
+      .flatMap((group) => group.entries)
+      .filter((entry): entry is SettingsPaneDef => entry.kind === 'pane'),
   );
-  public readonly activePane = computed(
-    () => this.panes().find((pane) => pane.id === this.activePaneId()) ?? this.panes()[0],
-  );
-  public readonly loadedComponents = signal<ReadonlyMap<string, Type<unknown>>>(new Map());
 
-  public isPaneDirty(pane: SettingsPaneDef): boolean {
-    return this.paneDirtyMap()[pane.id] ?? this.dirtyMap()[pane.formId] ?? false;
-  }
+  /** The pane on screen. A wide window always shows one, starting with the first. */
+  public readonly activePane = computed<SettingsPaneDef | null>(
+    () =>
+      this.panes().find((pane) => pane.id === this.activePaneId()) ??
+      (this.narrow() ? null : (this.panes()[0] ?? null)),
+  );
+
+  public readonly loadedComponents = signal<ReadonlyMap<string, Type<unknown>>>(new Map());
 
   private readonly content = viewChild<ElementRef<HTMLElement>>('content');
 

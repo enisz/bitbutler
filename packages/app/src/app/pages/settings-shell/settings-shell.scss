@@ -5,7 +5,7 @@
 .bb-settings {
   display: flex;
   width: 100vw;
-  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   background-color: var(--bs-body-bg);
   color: var(--bs-body-color);
@@ -112,36 +112,8 @@
   min-width: 0;
 }
 
-.bb-settings__dirty-dot {
-  width: 6px;
-  height: 6px;
-  flex: none;
-  margin-right: 6px;
-  border-radius: 99px;
-  background-color: var(--bb-accent);
-}
-
-.bb-settings__sidebar-footer {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 64px;
-  padding: 0 20px;
-  border-top: 1px solid var(--bs-border-color);
-}
-
-.bb-settings__app-name {
-  font-size: 0.72rem;
-  font-weight: 600;
-}
-
-.bb-settings__app-version {
-  font-size: 0.66rem;
-  color: var(--bb-control-placeholder);
-}
-
-// Header, pane content and footer share one centered column, so wide windows get even margins
-// instead of stretched rows or an empty strip on the right.
+// Header and pane content share one centered column, so wide windows get even margins instead
+// of stretched rows or an empty strip on the right.
 .bb-settings__main {
   --bb-settings-column: 1200px;
   --bb-settings-gutter: 34px;
@@ -159,128 +131,32 @@
 
 .bb-settings__header {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 26px var(--bb-settings-inline) 18px;
+  align-items: center;
+  gap: 12px;
+  padding: 18px var(--bb-settings-inline);
   border-bottom: 1px solid var(--bs-border-color);
 }
 
-.bb-settings__header-text {
-  min-width: 0;
-}
-
-.bb-settings__header-actions {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 10px;
-}
-
-// Header actions are one family with .btn / .bb-tool: same radius, 150ms transitions, shared
-// focus ring, and a neutral disabled look. Clean form: Save and Discard are disabled.
-// Dirty form: Save becomes the filled accent button and Discard turns enabled.
-.bb-settings__action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  height: 32px;
-  padding: 0 12px;
-  flex: 0 0 auto;
-  color: color-mix(in srgb, var(--bs-body-color) 85%, transparent);
-  background: transparent;
-  border: 1px solid var(--bb-control-border);
-  border-radius: calc(var(--bb-control-radius) - 2px);
-  font-size: 0.78rem;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    color 150ms ease,
-    background-color 150ms ease,
-    border-color 150ms ease,
-    box-shadow 150ms ease;
-
-  &:hover:not(:disabled) {
-    color: var(--bs-body-color);
-    background-color: var(--bb-control-hover-bg);
-    border-color: var(--bb-control-hover-border);
-  }
-
-  &:active:not(:disabled) {
-    background-color: color-mix(in srgb, var(--bs-body-color) 12%, transparent);
-  }
-
-  &:focus-visible {
-    outline: 0;
-    box-shadow: var(--bb-focus-ring-tight);
-  }
-
-  &:disabled {
-    color: color-mix(in srgb, var(--bs-body-color) 38%, transparent);
-    background: color-mix(in srgb, var(--bs-body-color) 5%, transparent);
-    border-color: color-mix(in srgb, var(--bs-body-color) 12%, transparent);
-    cursor: not-allowed;
-  }
-}
-
-// Cancel: text-only.
-.bb-settings__action--ghost {
-  border-color: transparent;
-
-  &:hover:not(:disabled) {
-    border-color: transparent;
-    background-color: color-mix(in srgb, var(--bs-body-color) 8%, transparent);
-  }
-
-  &:disabled {
-    background: transparent;
-    border-color: transparent;
-  }
-}
-
-// Discard changes: neutral until hovered, then danger-tinted.
-.bb-settings__action--discard:hover:not(:disabled) {
-  color: color-mix(in srgb, var(--bs-danger) var(--bb-btn-text-c, 100%), var(--bs-body-color));
-  background-color: color-mix(in srgb, var(--bs-danger) 12%, transparent);
-  border-color: color-mix(in srgb, var(--bs-danger) 55%, transparent);
-}
-
-// Save: filled accent, same recipe as .btn-secondary.
-.bb-settings__action--primary {
-  color: var(--bb-secondary-ink);
-  background: var(--bb-accent);
-  border-color: color-mix(in srgb, var(--bb-accent) 88%, var(--bb-black) 12%);
-
-  &:hover:not(:disabled) {
-    color: var(--bb-secondary-ink);
-    background: color-mix(in srgb, var(--bb-accent) 90%, var(--bb-black) 10%);
-    border-color: color-mix(in srgb, var(--bb-accent) 80%, var(--bb-black) 20%);
-  }
-
-  &:active:not(:disabled) {
-    background: color-mix(in srgb, var(--bb-accent) 80%, var(--bb-black) 20%);
-    border-color: color-mix(in srgb, var(--bb-accent) 70%, var(--bb-black) 30%);
-  }
-}
-
-.bb-settings__action-divider {
-  width: 1px;
-  height: 20px;
-  background: var(--bs-border-color);
-}
-
 .bb-settings__pane-title {
+  min-width: 0;
   margin: 0;
-  font-size: 1.38rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 1.2rem;
   font-weight: 650;
   letter-spacing: -0.015em;
 }
 
 .bb-settings__pane-description {
-  margin: 4px 0 0;
+  margin: 0;
   color: color-mix(in srgb, var(--bs-body-color) 70%, transparent);
+}
+
+.bb-settings__storage {
+  margin: 4px 0 18px;
+  font-size: 0.72rem;
+  color: var(--bb-control-placeholder);
 }
 
 .bb-settings__content {
@@ -302,9 +178,13 @@
   }
 }
 
-.bb-settings__pane {
+.bb-settings__column {
   max-width: var(--bb-settings-column);
   margin-inline: auto;
+}
+
+.bb-settings__restore {
+  margin-top: 18px;
 }
 
 .bb-settings__error {
@@ -315,23 +195,29 @@
   color: var(--bs-danger);
 }
 
-.bb-settings__footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  height: 64px;
-  padding: 0 var(--bb-settings-inline);
-  background-color: var(--bb-chrome);
-  border-top: 1px solid var(--bs-border-color);
+button.bb-settings__nav-item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: start;
 }
 
-.bb-settings__footer-note {
-  font-size: 0.72rem;
-  color: var(--bb-control-placeholder);
+.bb-settings__nav-item--danger,
+button.bb-settings__nav-item--danger:hover {
+  color: var(--bs-danger);
 }
 
-.bb-settings__actions {
-  display: flex;
-  gap: 12px;
+.bb-settings--narrow {
+  .bb-settings__sidebar {
+    flex: 1;
+    border-right: 0;
+  }
+
+  .bb-settings__nav-item {
+    padding-block: 12px;
+  }
+
+  .bb-settings__main {
+    --bb-settings-gutter: 16px;
+  }
 }

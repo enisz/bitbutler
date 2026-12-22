@@ -106,6 +106,7 @@ window.bitbutler = {
     checkForUpdate: () => Promise.resolve({ updateAvailable: false, error: null }),
     setLoginItem: noopVoidAsync,
     quit: noop,
+    openLogsFolder: noop,
   },
   updater: {
     getCapability: () => Promise.resolve({ supported: false }),

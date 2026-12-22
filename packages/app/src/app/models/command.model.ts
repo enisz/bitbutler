@@ -11,6 +11,8 @@ export type UiCommand =
   | { type: 'UI_SERVER_EDITOR_OPEN'; id?: string }
   | { type: 'UI_TORRENT_DELETE_REQUEST'; defaultRemoveFiles?: boolean; hashes?: string[] }
   | { type: 'UI_OPEN_SETTINGS'; pane?: SettingsPaneId }
+  | { type: 'UI_OPEN_LOGS_FOLDER' }
+  | { type: 'UI_PICK_CONFIGURATION_IMPORT' }
   | { type: 'UI_OPEN_QB_SETTINGS'; pane?: QbSettingsPaneId }
   | { type: 'UI_OPEN_TORRENT_DETAILS'; hash: string }
   | {

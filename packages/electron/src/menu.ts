@@ -1,8 +1,8 @@
-import { Menu, app, dialog, shell } from 'electron';
+import { Menu, app } from 'electron';
 import { t } from './i18n.js';
 import { getCookieJar } from './ipc/qbittorrent.js';
 import { getActiveViewId } from './ipc/view.js';
-import { getLogDirectory } from './logger.js';
+import { openLogsFolder } from './logs-folder.js';
 import { getMainWindow } from './main.js';
 import { notify } from './notification.js';
 
@@ -40,14 +40,6 @@ function debugToastItems(
     item('Random', 'random'),
     item('One of each', 'all'),
   ];
-}
-
-function openLogsFolder(): void {
-  void shell.openPath(getLogDirectory()).then((error) => {
-    if (!error) return;
-    console.error(`[menu] failed to open the logs folder: ${error}`);
-    dialog.showErrorBox(t('electron.menu.open-logs-folder-failed'), error);
-  });
 }
 
 export function rebuildMenu(mainWindowArg?: Electron.BrowserWindow | null): void {
