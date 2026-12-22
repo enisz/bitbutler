@@ -25,9 +25,17 @@ export class BbRadio {
 
   protected readonly checked = computed(() => this.group.value() === this.value());
   protected readonly isDisabled = computed(() => this.disabled() || this.group.isDisabled());
-  protected readonly isCard = computed(() => this.group.appearance() === 'cards');
+  protected readonly isCard = computed(
+    () => this.group.appearance() === 'cards' && this.group.narrowMode() === 'none',
+  );
+  protected readonly isSegment = computed(() => this.group.narrowMode() === 'segmented');
   protected readonly isTile = computed(() => this.group.appearance() === 'tiles');
-  protected readonly showSub = computed(() => !!this.sub());
+  // A segmented control shows the selected sub-text once, under the whole control.
+  protected readonly showSub = computed(() => {
+    const mode = this.group.narrowMode();
+    if (!this.sub() || mode === 'segmented') return false;
+    return mode !== 'list' || this.checked();
+  });
 
   protected onChange(): void {
     this.group.select(this.value());
