@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NgbTypeahead } from '@ng-bootstrap/ng-bootstrap';
 import { NgSelectComponent } from '@ng-select/ng-select';
+import { PlatformService } from '../../services/platform.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
 import { SavePathSelect } from './save-path-select';
 
@@ -164,5 +165,21 @@ describe('SavePathSelect', () => {
         .injector.get(NgbTypeahead);
       expect(typeahead.placement).toEqual(['bottom-start', 'bottom-end', 'top-start', 'top-end']);
     });
+  });
+
+  it.each([
+    ['touch', true, 0],
+    ['mouse', false, 1],
+  ])('autofocus on %s', async (_label, touch, calls) => {
+    Object.defineProperty(TestBed.inject(PlatformService), 'isTouch', { value: () => touch });
+    const focus = vi.spyOn(NgSelectComponent.prototype, 'focus').mockImplementation(() => {});
+
+    const other = TestBed.createComponent(SavePathSelect);
+    other.componentRef.setInput('autofocus', true);
+    other.detectChanges();
+    await other.whenStable();
+
+    expect(focus).toHaveBeenCalledTimes(calls);
+    focus.mockRestore();
   });
 });

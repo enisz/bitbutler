@@ -1,5 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NgSelectComponent } from '@ng-select/ng-select';
+import { PlatformService } from '../../services/platform.service';
 import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { CategorySelect } from './category-select';
@@ -115,5 +117,21 @@ describe('CategorySelect', () => {
       component.selectControl.setValue('movies');
       expect(onChange).toHaveBeenCalledWith('movies');
     });
+  });
+
+  it.each([
+    ['touch', true, 0],
+    ['mouse', false, 1],
+  ])('autofocus on %s', async (_label, touch, calls) => {
+    Object.defineProperty(TestBed.inject(PlatformService), 'isTouch', { value: () => touch });
+    const focus = vi.spyOn(NgSelectComponent.prototype, 'focus').mockImplementation(() => {});
+
+    const other = TestBed.createComponent(CategorySelect);
+    other.componentRef.setInput('autofocus', true);
+    other.detectChanges();
+    await other.whenStable();
+
+    expect(focus).toHaveBeenCalledTimes(calls);
+    focus.mockRestore();
   });
 });

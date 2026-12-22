@@ -24,6 +24,7 @@ import { DropdownPosition, NgSelectComponent } from '@ng-select/ng-select';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DEFAULT_GENERAL_SETTINGS, SavePathInputType } from '../../models/general-settings.model';
 import { GeneralSettingsService } from '../../services/general-settings.service';
+import { PlatformService } from '../../services/platform.service';
 import { SavePathTypeaheadService } from './save-path-typeahead.service';
 
 export type SavePathSelectPosition = 'top' | 'bottom';
@@ -63,6 +64,7 @@ export class SavePathSelect implements ControlValueAccessor {
   private readonly typeaheadInput = viewChild<ElementRef<HTMLInputElement>>('typeaheadInput');
 
   private readonly generalSettingsService = inject(GeneralSettingsService);
+  private readonly platform = inject(PlatformService);
   public readonly typeaheadService = inject(SavePathTypeaheadService);
 
   public readonly icons = { faXmark };
@@ -122,7 +124,8 @@ export class SavePathSelect implements ControlValueAccessor {
     });
 
     afterNextRender(() => {
-      if (this.autofocus()) {
+      // On touch a focused field opens the keyboard over half the screen.
+      if (this.autofocus() && !this.platform.isTouch()) {
         this.ngselect()?.focus();
         this.typeaheadInput()?.nativeElement.focus();
       }

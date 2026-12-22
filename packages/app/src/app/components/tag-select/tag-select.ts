@@ -18,6 +18,7 @@ import {
 } from '@angular/forms';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { TranslatePipe } from '@ngx-translate/core';
+import { PlatformService } from '../../services/platform.service';
 import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { BbPopover } from '../bb-popover/bb-popover';
@@ -43,6 +44,7 @@ export class TagSelect implements ControlValueAccessor {
 
   private readonly serverStoreService = inject(ServerStoreService);
   private readonly qbService = inject(QbService);
+  private readonly platform = inject(PlatformService);
 
   public tags = signal<string[]>([]);
   public selectControl = new FormControl<string[]>([]);
@@ -59,7 +61,8 @@ export class TagSelect implements ControlValueAccessor {
     });
 
     afterNextRender(() => {
-      if (this.autofocus()) {
+      // On touch a focused field opens the keyboard over half the screen.
+      if (this.autofocus() && !this.platform.isTouch()) {
         this.ngselect.focus();
       }
     });

@@ -20,6 +20,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faTriangleExclamation } from '@fortawesome/free-solid-svg-icons';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { TranslatePipe } from '@ngx-translate/core';
+import { PlatformService } from '../../services/platform.service';
 import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { BbPopover } from '../bb-popover/bb-popover';
@@ -52,6 +53,7 @@ export class CategorySelect implements ControlValueAccessor {
 
   private readonly serverStoreService = inject(ServerStoreService);
   private readonly qbService = inject(QbService);
+  private readonly platform = inject(PlatformService);
 
   public readonly icons = { faTriangleExclamation };
 
@@ -70,7 +72,8 @@ export class CategorySelect implements ControlValueAccessor {
     });
 
     afterNextRender(() => {
-      if (this.autofocus()) {
+      // On touch a focused field opens the keyboard over half the screen.
+      if (this.autofocus() && !this.platform.isTouch()) {
         this.ngselect.focus();
       }
     });

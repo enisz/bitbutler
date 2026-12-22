@@ -34,6 +34,7 @@ Format: decision - reason - cost if wrong.
 
 - **Task 2:** new TorrentAddJobPayload.deleteOriginalOnDuplicate flag, set only by single-file adds; the delete-on-duplicate cleanup moved from the removed modal into DuplicateTorrentNoticeService - the spec wants the setting unchanged and folder batches never deleted sources - a wrong flag would delete user .torrent files, or leave them behind
 - **Task 2:** the toast no longer auto-selects and scrolls to the existing torrent (the modal did); Open Details replaces it, per spec 4.2 - UI_SCROLL_TO_TORRENT now has no emitter - users lose the auto-selection
+- **Task 4:** the phone sweep was done as a template/code review; its visual pass (phone and desktop) joins the headless pass at plan 5 task 8 - no display in the session - layout defects are found later, or not at all if that pass cannot run.
 
 ## Deferred minors
 
