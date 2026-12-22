@@ -961,6 +961,48 @@ ngb-typeahead-window .dropdown-item:focus {
   overflow: hidden;
 }
 
+// Full screen modals (phone): one-line header, a body that takes the remaining space and scrolls,
+// and a footer that stays at the bottom. The modal's own component host (and its form, if it wraps
+// the whole dialog) sits between `.modal-content` and these, so it has to pass the column through.
+.modal-fullscreen {
+  .modal-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border-radius: 0;
+
+    > *:not(.modal-header, .modal-body, .modal-footer) {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      min-height: 0;
+    }
+  }
+
+  .modal-header {
+    flex-shrink: 0;
+
+    .modal-title {
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+  }
+
+  .modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .modal-footer {
+    flex-shrink: 0;
+    margin-top: auto;
+    padding-bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+}
+
 .modal-backdrop {
   --bs-backdrop-bg: rgb(10, 8, 5);
   --bs-backdrop-opacity: 0.62;

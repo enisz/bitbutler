@@ -85,12 +85,18 @@ describe('ConfirmService', () => {
 
   it('should use default dialog size of md', async () => {
     await service.confirm('T', 'M').catch(() => {});
-    expect(mockModalService.open).toHaveBeenCalledWith(expect.anything(), { size: 'md' });
+    expect(mockModalService.open).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ size: 'md' }),
+    );
   });
 
   it('should use provided dialog size', async () => {
     await service.confirm('T', 'M', undefined, undefined, 'lg').catch(() => {});
-    expect(mockModalService.open).toHaveBeenCalledWith(expect.anything(), { size: 'lg' });
+    expect(mockModalService.open).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ size: 'lg' }),
+    );
   });
 
   it('should pass a callout to the modal only when one is given', async () => {

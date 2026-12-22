@@ -25,6 +25,7 @@ import { CommandBusService } from './command-bus.service';
 import { ConfirmService } from './confirm.service';
 import { CredentialPromptService } from './credential-prompt.service';
 import { ElectronService } from './electron.service';
+import { ModalLauncherService } from './modal-launcher.service';
 import { PathService } from './path.service';
 import { QbPollingService } from './qb-polling.service';
 import { QbService } from './qb.service';
@@ -37,6 +38,7 @@ import { TorrentListGridSettingsService } from './torrent-list-grid.settings.ser
 @Injectable({ providedIn: 'root' })
 export class UiCommandHandlerService {
   private readonly modalService = inject(NgbModal);
+  private readonly modalLauncher = inject(ModalLauncherService);
   private readonly commandBusService = inject(CommandBusService);
   private readonly credentialPromptService = inject(CredentialPromptService);
   private readonly selectionStoreService = inject(SelectionStoreService);
@@ -116,7 +118,7 @@ export class UiCommandHandlerService {
           const { DeleteTorrent } = await import('../modals/delete-torrent/delete-torrent');
           if (this.isModalOpen(DeleteTorrent)) break;
 
-          const deleteModalRef = this.modalService.open(DeleteTorrent);
+          const deleteModalRef = this.modalLauncher.open(DeleteTorrent, { kind: 'confirm' });
           setModalInput(deleteModalRef, 'defaultRemoveFiles', command.defaultRemoveFiles);
           if (command.hashes) {
             setModalInput(deleteModalRef, 'hashes', command.hashes);
@@ -152,8 +154,8 @@ export class UiCommandHandlerService {
           const { TorrentDetails } = await import('../modals/torrent-details/torrent-details');
           if (this.isModalOpen(TorrentDetails)) break;
 
-          const torrentDetailsModalRef = this.modalService.open(TorrentDetails, {
-            size: 'xl',
+          const torrentDetailsModalRef: NgbModalRef = this.modalLauncher.open(TorrentDetails, {
+            kind: 'page',
             scrollable: true,
             centered: false,
             beforeDismiss: () =>
@@ -167,8 +169,8 @@ export class UiCommandHandlerService {
         case 'UI_ADD_TORRENT': {
           const { AddTorrent } = await import('../modals/add-torrent/add-torrent');
           if (this.isModalOpen(AddTorrent)) break;
-          const addTorrentModalRef = this.modalService.open(AddTorrent, {
-            size: 'lg',
+          const addTorrentModalRef = this.modalLauncher.open(AddTorrent, {
+            kind: 'page',
             scrollable: true,
             centered: false,
             keyboard: false,
@@ -181,7 +183,7 @@ export class UiCommandHandlerService {
         case 'UI_OPEN_ABOUT': {
           const { About } = await import('../components/about/about');
           if (this.isModalOpen(About)) break;
-          const aboutModalRef = this.modalService.open(About);
+          const aboutModalRef = this.modalLauncher.open(About, { kind: 'form', size: 'md' });
           aboutModalRef.result.catch(() => {});
           break;
         }
@@ -191,8 +193,8 @@ export class UiCommandHandlerService {
           const { RenameTorrent } = await import('../modals/rename-torrent/rename-torrent');
           if (this.isModalOpen(RenameTorrent)) break;
 
-          const renameModalRef = this.modalService.open(RenameTorrent, {
-            size: 'lg',
+          const renameModalRef = this.modalLauncher.open(RenameTorrent, {
+            kind: 'form',
             centered: true,
           });
 
@@ -206,8 +208,8 @@ export class UiCommandHandlerService {
           const { SetPath } = await import('../modals/set-path/set-path');
           if (this.isModalOpen(SetPath)) break;
 
-          const setPathModalRef = this.modalService.open(SetPath, {
-            size: 'lg',
+          const setPathModalRef = this.modalLauncher.open(SetPath, {
+            kind: 'form',
             centered: true,
           });
 
@@ -226,8 +228,8 @@ export class UiCommandHandlerService {
           const { SetPath } = await import('../modals/set-path/set-path');
           if (this.isModalOpen(SetPath)) break;
 
-          const setPathModalRef = this.modalService.open(SetPath, {
-            size: 'lg',
+          const setPathModalRef = this.modalLauncher.open(SetPath, {
+            kind: 'form',
             centered: true,
           });
 
@@ -244,9 +246,9 @@ export class UiCommandHandlerService {
           const transferHashes =
             command.hashes ??
             (command.target === 'torrent' ? this.selectionStoreService.selectedHashes() : []);
-          const limitTransferModalRef = this.modalService.open(TransferLimit, {
+          const limitTransferModalRef: NgbModalRef = this.modalLauncher.open(TransferLimit, {
+            kind: 'form',
             centered: true,
-            size: 'lg',
             beforeDismiss: () =>
               (limitTransferModalRef.componentInstance as GuardableModal).canDeactivate(),
           });
@@ -263,8 +265,8 @@ export class UiCommandHandlerService {
           const shareLimitHashes =
             command.hashes ??
             (shareLimitTarget === 'torrent' ? this.selectionStoreService.selectedHashes() : []);
-          const limitTorrentShare = this.modalService.open(ShareLimit, {
-            size: 'lg',
+          const limitTorrentShare: NgbModalRef = this.modalLauncher.open(ShareLimit, {
+            kind: 'form',
             beforeDismiss: () =>
               (limitTorrentShare.componentInstance as GuardableModal).canDeactivate(),
           });
@@ -277,7 +279,7 @@ export class UiCommandHandlerService {
         case 'UI_SET_TORRENT_TAGS': {
           const { SetTorrentTags } = await import('../modals/set-torrent-tags/set-torrent-tags');
           if (this.isModalOpen(SetTorrentTags)) break;
-          const setTagsModalRef = this.modalService.open(SetTorrentTags, { size: 'lg' });
+          const setTagsModalRef = this.modalLauncher.open(SetTorrentTags, { kind: 'form' });
           setModalInput(setTagsModalRef, 'torrent', command.torrent);
           setModalInput(
             setTagsModalRef,
@@ -292,7 +294,7 @@ export class UiCommandHandlerService {
           const { SetTorrentCategory } =
             await import('../modals/set-torrent-category/set-torrent-category');
           if (this.isModalOpen(SetTorrentCategory)) break;
-          const setCategoryModalRef = this.modalService.open(SetTorrentCategory, { size: 'lg' });
+          const setCategoryModalRef = this.modalLauncher.open(SetTorrentCategory, { kind: 'form' });
           setModalInput(setCategoryModalRef, 'torrent', command.torrent);
           setModalInput(
             setCategoryModalRef,
@@ -359,7 +361,7 @@ export class UiCommandHandlerService {
         case 'UI_SERVER_EDITOR_OPEN': {
           const { ServerEditor } = await import('../modals/server-editor/server-editor');
           if (this.isModalOpen(ServerEditor)) break;
-          const serverEditorModalRef = this.modalService.open(ServerEditor, { size: 'lg' });
+          const serverEditorModalRef = this.modalLauncher.open(ServerEditor, { kind: 'form' });
           setModalInput(serverEditorModalRef, 'id', command.id);
           serverEditorModalRef.result
             .then((newId: string) =>
@@ -372,8 +374,8 @@ export class UiCommandHandlerService {
         case 'UI_UPDATE_AVAILABLE': {
           const { UpdateAvailable } = await import('../modals/update-available/update-available');
           if (this.isModalOpen(UpdateAvailable)) break;
-          const updateAvailableModalRef = this.modalService.open(UpdateAvailable, {
-            size: 'lg',
+          const updateAvailableModalRef: NgbModalRef = this.modalLauncher.open(UpdateAvailable, {
+            kind: 'page',
             centered: true,
             scrollable: true,
             beforeDismiss: () => !updateAvailableModalRef.componentInstance.footerLocked(),
@@ -388,8 +390,8 @@ export class UiCommandHandlerService {
           const { TorrentDetails } = await import('../modals/torrent-details/torrent-details');
           if (this.isModalOpen(TorrentDetails)) break;
 
-          const contentModalRef = this.modalService.open(TorrentDetails, {
-            size: 'xl',
+          const contentModalRef: NgbModalRef = this.modalLauncher.open(TorrentDetails, {
+            kind: 'page',
             scrollable: true,
             centered: false,
             beforeDismiss: () =>
@@ -405,9 +407,9 @@ export class UiCommandHandlerService {
         case 'UI_MANAGE_TAGS': {
           const { ManageTags } = await import('../modals/manage-tags/manage-tags');
           if (this.isModalOpen(ManageTags)) break;
-          const manageTagsModalRef = this.modalService.open(ManageTags, {
+          const manageTagsModalRef = this.modalLauncher.open(ManageTags, {
+            kind: 'form',
             scrollable: true,
-            size: 'lg',
           });
           manageTagsModalRef.result.catch(() => {});
           break;
@@ -417,9 +419,9 @@ export class UiCommandHandlerService {
           const { ManageCategories } =
             await import('../modals/manage-categories/manage-categories');
           if (this.isModalOpen(ManageCategories)) break;
-          const manageCategoriesModalRef = this.modalService.open(ManageCategories, {
+          const manageCategoriesModalRef = this.modalLauncher.open(ManageCategories, {
+            kind: 'form',
             scrollable: true,
-            size: 'lg',
           });
           manageCategoriesModalRef.result.catch(() => {});
           break;
@@ -428,9 +430,10 @@ export class UiCommandHandlerService {
         case 'UI_MANAGE_SERVERS': {
           const { ManageServers } = await import('../modals/manage-servers/manage-servers');
           if (this.isModalOpen(ManageServers)) break;
-          const manageServersModalRef = this.modalService.open(ManageServers, {
-            scrollable: true,
+          const manageServersModalRef = this.modalLauncher.open(ManageServers, {
+            kind: 'form',
             size: 'xl',
+            scrollable: true,
           });
           manageServersModalRef.result.catch(() => {});
           break;
@@ -443,8 +446,8 @@ export class UiCommandHandlerService {
         case 'UI_EXPORT_TORRENTS': {
           const { ExportTorrents } = await import('../modals/export-torrents/export-torrents');
           if (this.isModalOpen(ExportTorrents)) break;
-          const exportRef = this.modalService.open(ExportTorrents, {
-            size: 'lg',
+          const exportRef = this.modalLauncher.open(ExportTorrents, {
+            kind: 'page',
             scrollable: true,
             centered: false,
           });
@@ -455,8 +458,8 @@ export class UiCommandHandlerService {
         case 'UI_IMPORT_TORRENTS': {
           const { ImportTorrents } = await import('../modals/import-torrents/import-torrents');
           if (this.isModalOpen(ImportTorrents)) break;
-          const importRef = this.modalService.open(ImportTorrents, {
-            size: 'xl',
+          const importRef = this.modalLauncher.open(ImportTorrents, {
+            kind: 'page',
             scrollable: true,
             centered: false,
           });
@@ -471,7 +474,10 @@ export class UiCommandHandlerService {
           const { ExportConfiguration } =
             await import('../modals/export-configuration/export-configuration');
           if (this.isModalOpen(ExportConfiguration)) break;
-          const exportConfigRef = this.modalService.open(ExportConfiguration, { size: 'md' });
+          const exportConfigRef = this.modalLauncher.open(ExportConfiguration, {
+            kind: 'form',
+            size: 'md',
+          });
           exportConfigRef.result.catch(() => {});
           break;
         }
@@ -480,8 +486,8 @@ export class UiCommandHandlerService {
           const { ImportConfiguration } =
             await import('../modals/import-configuration/import-configuration');
           if (this.isModalOpen(ImportConfiguration)) break;
-          const importConfigRef = this.modalService.open(ImportConfiguration, {
-            size: 'lg',
+          const importConfigRef = this.modalLauncher.open(ImportConfiguration, {
+            kind: 'form',
             scrollable: true,
           });
           setModalInput(importConfigRef, 'bbcPath', command.bbcPath);
@@ -516,7 +522,9 @@ export class UiCommandHandlerService {
         case 'UI_TORRENT_EXISTS': {
           const { TorrentExists } = await import('../modals/torrent-exists/torrent-exists');
           if (this.isModalOpen(TorrentExists)) break;
-          const torrentExistsModalRef = this.modalService.open(TorrentExists, {
+          const torrentExistsModalRef = this.modalLauncher.open(TorrentExists, {
+            kind: 'form',
+            size: 'md',
             centered: true,
           });
           setModalInput(torrentExistsModalRef, 'hash', command.hash);
@@ -565,7 +573,11 @@ export class UiCommandHandlerService {
     );
 
     const openLoader = (): NgbModalRef => {
-      const modal = this.modalService.open(AppLoader, { size: 'sm', centered: true });
+      const modal = this.modalLauncher.open(AppLoader, {
+        kind: 'confirm',
+        size: 'sm',
+        centered: true,
+      });
       setModalInput(
         modal,
         'title',

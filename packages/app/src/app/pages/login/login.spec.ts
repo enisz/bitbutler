@@ -329,7 +329,10 @@ describe('Login', () => {
   describe('openManageServers', () => {
     it('should open the ManageServers modal', async () => {
       await component.openManageServers();
-      expect(modalMock.open).toHaveBeenCalledWith(expect.anything(), { size: 'xl' });
+      expect(modalMock.open).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ size: 'xl' }),
+      );
     });
 
     it('should set hideConnect to true on the opened modal', async () => {
@@ -365,7 +368,10 @@ describe('Login', () => {
   describe('addNewServer', () => {
     it('should open the ServerEditor modal in add mode', async () => {
       await component.addNewServer();
-      expect(modalMock.open).toHaveBeenCalledWith(expect.anything(), { size: 'lg' });
+      expect(modalMock.open).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ size: 'lg' }),
+      );
     });
 
     it('should emit SERVER_ADDED with the new id when the editor resolves', async () => {

@@ -22,7 +22,7 @@ import {
   faPlus,
   faServer,
 } from '@fortawesome/free-solid-svg-icons';
-import { NgbDropdownModule, NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgLabelTemplateDirective, NgSelectComponent } from '@ng-select/ng-select';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { debounceTime, firstValueFrom, fromEvent } from 'rxjs';
@@ -36,6 +36,7 @@ import { ConfigurationService } from '../../services/configuration.service';
 import { CredentialPromptService } from '../../services/credential-prompt.service';
 import { ElectronService } from '../../services/electron.service';
 import { GeneralSettingsService } from '../../services/general-settings.service';
+import { ModalLauncherService } from '../../services/modal-launcher.service';
 import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { THEME_FAMILIES, ThemeFamily, ThemeMode, ThemeService } from '../../services/theme.service';
@@ -64,7 +65,7 @@ import { setModalInput } from '../../utils/modal-input';
 })
 export class Login implements OnInit {
   private readonly themeService = inject(ThemeService);
-  private readonly modalService = inject(NgbModal);
+  private readonly modalLauncher = inject(ModalLauncherService);
   private readonly router = inject(Router);
   private readonly qbittorrentService = inject(QbService);
   private readonly serverStoreService = inject(ServerStoreService);
@@ -204,7 +205,8 @@ export class Login implements OnInit {
     }
 
     this.loading.set(true);
-    const loadingModalRef = this.modalService.open(AppLoader, {
+    const loadingModalRef = this.modalLauncher.open(AppLoader, {
+      kind: 'confirm',
       size: 'sm',
       backdrop: 'static',
       keyboard: false,
@@ -250,7 +252,7 @@ export class Login implements OnInit {
 
   public async openManageServers(): Promise<void> {
     const { ManageServers } = await import('../../modals/manage-servers/manage-servers');
-    const ref = this.modalService.open(ManageServers, { size: 'xl' });
+    const ref = this.modalLauncher.open(ManageServers, { kind: 'form', size: 'xl' });
     setModalInput(ref, 'hideConnect', true);
   }
 
@@ -263,7 +265,7 @@ export class Login implements OnInit {
     this.addingServer.set(true);
     try {
       const { ServerEditor } = await import('../../modals/server-editor/server-editor');
-      const ref = this.modalService.open(ServerEditor, { size: 'lg' });
+      const ref = this.modalLauncher.open(ServerEditor, { kind: 'form' });
       const newId: string = await ref.result;
       this.commandBusService.emit({ type: 'SERVER_ADDED', id: newId });
     } catch {

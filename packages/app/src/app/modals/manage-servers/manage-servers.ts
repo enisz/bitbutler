@@ -18,7 +18,7 @@ import {
   faTrashCan,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
-import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AgGridAngular } from 'ag-grid-angular';
 import type {
@@ -53,6 +53,7 @@ import { ConfirmService } from '../../services/confirm.service';
 import { ContextMenuService } from '../../services/context-menu.service';
 import { CredentialPromptService } from '../../services/credential-prompt.service';
 import { ManageServersGridSettingsService } from '../../services/manage-servers-grid.settings.service';
+import { ModalLauncherService } from '../../services/modal-launcher.service';
 import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { ServerService } from '../../services/server.service';
@@ -75,7 +76,7 @@ export class ManageServers implements OnDestroy {
   private readonly settingsService = inject(ManageServersGridSettingsService);
   private readonly themeService = inject(ThemeService);
   private readonly translateService = inject(TranslateService);
-  private readonly modalService = inject(NgbModal);
+  private readonly modalLauncher = inject(ModalLauncherService);
   private readonly commandBusService = inject(CommandBusService);
   private readonly configurationService = inject(ConfigurationService);
   private readonly confirmService = inject(ConfirmService);
@@ -293,7 +294,7 @@ export class ManageServers implements OnDestroy {
 
   async openNew(): Promise<void> {
     const { ServerEditor } = await import('../server-editor/server-editor');
-    const ref = this.modalService.open(ServerEditor, { size: 'lg' });
+    const ref = this.modalLauncher.open(ServerEditor, { kind: 'form' });
     try {
       const id: string = await ref.result;
       this.commandBusService.emit({ type: 'SERVER_ADDED', id });
@@ -310,7 +311,7 @@ export class ManageServers implements OnDestroy {
 
   private async openEditFor(server: ServerRecord): Promise<void> {
     const { ServerEditor } = await import('../server-editor/server-editor');
-    const ref = this.modalService.open(ServerEditor, { size: 'lg' });
+    const ref = this.modalLauncher.open(ServerEditor, { kind: 'form' });
     setModalInput(ref, 'id', server.id);
     await ref.result.catch(() => {});
   }

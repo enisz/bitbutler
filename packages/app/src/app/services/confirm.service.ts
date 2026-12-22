@@ -1,10 +1,10 @@
 import { Injectable, inject } from '@angular/core';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { faCheck } from '@fortawesome/free-solid-svg-icons';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslateService } from '@ngx-translate/core';
 import type { BbCalloutVariant } from '../components/bb-callout/bb-callout';
 import { setModalInput } from '../utils/modal-input';
+import { ModalLauncherService } from './modal-launcher.service';
 
 export interface ParamWithData {
   text: string;
@@ -21,7 +21,7 @@ export interface ConfirmCallout {
 
 @Injectable({ providedIn: 'root' })
 export class ConfirmService {
-  private readonly modalService = inject(NgbModal);
+  private readonly modalLauncher = inject(ModalLauncherService);
   private readonly translateService = inject(TranslateService);
 
   public async confirm(
@@ -34,7 +34,7 @@ export class ConfirmService {
     callout?: ConfirmCallout,
   ): Promise<boolean> {
     const { Confirm } = await import('../modals/confirm/confirm');
-    const modalRef = this.modalService.open(Confirm, { size: dialogSize });
+    const modalRef = this.modalLauncher.open(Confirm, { kind: 'confirm', size: dialogSize });
 
     if (typeof title !== 'string') {
       setModalInput(modalRef, 'title', title.text);

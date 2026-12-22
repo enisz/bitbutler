@@ -7,7 +7,7 @@ import {
   faTrashCan,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
-import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AgGridAngular } from 'ag-grid-angular';
 import type {
@@ -34,6 +34,7 @@ import { CommandBusService } from '../../services/command-bus.service';
 import { ConfirmCallout, ConfirmService } from '../../services/confirm.service';
 import { ContextMenuService } from '../../services/context-menu.service';
 import { ManageCategoriesGridSettingsService } from '../../services/manage-categories-grid.settings.service';
+import { ModalLauncherService } from '../../services/modal-launcher.service';
 import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { ThemeService } from '../../services/theme.service';
@@ -67,7 +68,7 @@ export class ManageCategories implements OnInit, OnDestroy {
   private readonly themeService = inject(ThemeService);
   private readonly translateService = inject(TranslateService);
   private readonly toastService = inject(ToastService);
-  private readonly modalService = inject(NgbModal);
+  private readonly modalLauncher = inject(ModalLauncherService);
   private readonly contextMenuService = inject(ContextMenuService);
   private readonly gridContextMenuService = inject(GridContextMenuService);
   protected readonly activeModal = inject(NgbActiveModal);
@@ -199,7 +200,7 @@ export class ManageCategories implements OnInit, OnDestroy {
 
   async openNew(): Promise<void> {
     const { CategoryEditor } = await import('../category-editor/category-editor');
-    const ref = this.modalService.open(CategoryEditor);
+    const ref = this.modalLauncher.open(CategoryEditor, { kind: 'form', size: 'md' });
     setModalInput(
       ref,
       'existingNames',
@@ -223,7 +224,7 @@ export class ManageCategories implements OnInit, OnDestroy {
 
   private async startEditCategory(category: CategoryEntry): Promise<void> {
     const { CategoryEditor } = await import('../category-editor/category-editor');
-    const ref = this.modalService.open(CategoryEditor);
+    const ref = this.modalLauncher.open(CategoryEditor, { kind: 'form', size: 'md' });
     setModalInput(ref, 'category', { name: category.name, savePath: category.savePath });
     try {
       await ref.result;

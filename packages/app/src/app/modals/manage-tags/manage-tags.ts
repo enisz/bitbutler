@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { faEraser, faPlus, faTrashCan, faXmark } from '@fortawesome/free-solid-svg-icons';
-import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AgGridAngular } from 'ag-grid-angular';
 import type {
@@ -26,6 +26,7 @@ import { CommandBusService } from '../../services/command-bus.service';
 import { ConfirmService } from '../../services/confirm.service';
 import { ContextMenuService } from '../../services/context-menu.service';
 import { ManageTagsGridSettingsService } from '../../services/manage-tags-grid.settings.service';
+import { ModalLauncherService } from '../../services/modal-launcher.service';
 import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { ThemeService } from '../../services/theme.service';
@@ -58,7 +59,7 @@ export class ManageTags implements OnInit, OnDestroy {
   private readonly settingsService = inject(ManageTagsGridSettingsService);
   private readonly themeService = inject(ThemeService);
   private readonly translateService = inject(TranslateService);
-  private readonly modalService = inject(NgbModal);
+  private readonly modalLauncher = inject(ModalLauncherService);
   private readonly contextMenuService = inject(ContextMenuService);
   private readonly gridContextMenuService = inject(GridContextMenuService);
   private readonly toastService = inject(ToastService);
@@ -183,7 +184,7 @@ export class ManageTags implements OnInit, OnDestroy {
 
   async openNew(): Promise<void> {
     const { TagEditor } = await import('../tag-editor/tag-editor');
-    const ref = this.modalService.open(TagEditor);
+    const ref = this.modalLauncher.open(TagEditor, { kind: 'form', size: 'md' });
     setModalInput(ref, 'existingNames', this.tagNames());
     try {
       await ref.result;

@@ -1,0 +1,80 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ModalKind, ModalLauncherService } from './modal-launcher.service';
+import { PlatformService } from './platform.service';
+
+class Dummy {}
+
+describe('ModalLauncherService', () => {
+  const isPhone = signal(false);
+  const open = vi.fn();
+  let service: ModalLauncherService;
+
+  beforeEach(() => {
+    isPhone.set(false);
+    open.mockReset();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: NgbModal, useValue: { open } },
+        { provide: PlatformService, useValue: { isPhone } },
+      ],
+    });
+    service = TestBed.inject(ModalLauncherService);
+  });
+
+  it('confirm is md and centered on every form factor', () => {
+    for (const phone of [false, true]) {
+      isPhone.set(phone);
+      expect(service.optionsFor({ kind: 'confirm' })).toMatchObject({
+        size: 'md',
+        centered: true,
+        fullscreen: false,
+      });
+    }
+  });
+
+  it('form is lg and not fullscreen on desktop', () => {
+    expect(service.optionsFor({ kind: 'form' })).toMatchObject({ size: 'lg', fullscreen: false });
+  });
+
+  it('form is fullscreen on phone', () => {
+    isPhone.set(true);
+    expect(service.optionsFor({ kind: 'form' }).fullscreen).toBe(true);
+  });
+
+  it('page is xl and fullscreen on phone', () => {
+    expect(service.optionsFor({ kind: 'page' })).toMatchObject({ size: 'xl', fullscreen: false });
+    isPhone.set(true);
+    expect(service.optionsFor({ kind: 'page' }).fullscreen).toBe(true);
+  });
+
+  it('size overrides the default desktop size', () => {
+    for (const kind of ['confirm', 'form', 'page'] as ModalKind[]) {
+      expect(service.optionsFor({ kind, size: 'sm' }).size).toBe('sm');
+    }
+  });
+
+  it('extra options pass through', () => {
+    const beforeDismiss = () => false;
+    const options = service.optionsFor({
+      kind: 'form',
+      beforeDismiss,
+      keyboard: false,
+      backdrop: 'static',
+      centered: true,
+    });
+    expect(options).toMatchObject({
+      beforeDismiss,
+      keyboard: false,
+      backdrop: 'static',
+      centered: true,
+    });
+    expect(options).not.toHaveProperty('kind');
+  });
+
+  it('opens the component with the mapped options', () => {
+    service.open(Dummy, { kind: 'page' });
+    expect(open).toHaveBeenCalledWith(Dummy, expect.objectContaining({ size: 'xl' }));
+  });
+});

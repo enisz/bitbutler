@@ -1,8 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import type { ServerRecord } from '@bitbutler/shared';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { setModalInput } from '../utils/modal-input';
 import { CommandBusService } from './command-bus.service';
+import { ModalLauncherService } from './modal-launcher.service';
 import { ServerService } from './server.service';
 
 export interface ResolvedCredentials {
@@ -17,7 +17,7 @@ type PromptableServer = Pick<
 
 @Injectable({ providedIn: 'root' })
 export class CredentialPromptService {
-  private readonly modalService = inject(NgbModal);
+  private readonly modalLauncher = inject(ModalLauncherService);
   private readonly serverService = inject(ServerService);
   private readonly commandBusService = inject(CommandBusService);
 
@@ -31,7 +31,7 @@ export class CredentialPromptService {
   // args and let the saved credentials be used instead.
   public async resolve(server: PromptableServer): Promise<ResolvedCredentials | null> {
     const { CredentialPrompt } = await import('../modals/credential-prompt/credential-prompt');
-    const credModalRef = this.modalService.open(CredentialPrompt);
+    const credModalRef = this.modalLauncher.open(CredentialPrompt, { kind: 'form', size: 'md' });
     setModalInput(credModalRef, 'serverName', server.name);
     setModalInput(credModalRef, 'serverUrl', `${server.protocol}://${server.host}:${server.port}`);
     setModalInput(credModalRef, 'prefillUsername', server.username);
