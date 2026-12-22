@@ -226,6 +226,17 @@ describe('AddTorrentGeneral', () => {
       expect(fixture.nativeElement.querySelectorAll('bb-popover').length).toBe(8);
     });
 
+    it('should keep every help popover next to a label or title, not in a column of its own', () => {
+      const popovers: HTMLElement[] = Array.from(
+        fixture.nativeElement.querySelectorAll('bb-popover'),
+      );
+
+      expect(fixture.nativeElement.querySelectorAll('.col-1, .col-11').length).toBe(0);
+      for (const popover of popovers) {
+        expect(popover.closest('label, app-bb-section-card > header')).toBeTruthy();
+      }
+    });
+
     it('should render one titled card per input mode, with no icons', () => {
       const toggle: HTMLElement = fixture.nativeElement.querySelector('.bb-input-mode');
       const labels: HTMLElement[] = Array.from(toggle.querySelectorAll('.bb-radio__label'));

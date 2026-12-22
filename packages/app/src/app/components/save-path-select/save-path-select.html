@@ -15,7 +15,7 @@
       autocomplete="off"
       #typeaheadInput
     />
-    <label>{{ resolvedLabel }}</label>
+    <label>{{ resolvedLabel }}<ng-container *ngTemplateOutlet="labelExtra"></ng-container></label>
     @if (controlValue()) {
       <button type="button" class="bb-filter-clear" (click)="clearValue()" aria-label="Clear">
         <fa-icon [icon]="icons.faXmark"></fa-icon>
@@ -39,6 +39,8 @@
       #ngselect
     >
     </ng-select>
-    <label>{{ resolvedLabel }}</label>
+    <label>{{ resolvedLabel }}<ng-container *ngTemplateOutlet="labelExtra"></ng-container></label>
   </div>
 }
+
+<ng-template #labelExtra><ng-content select="[bbLabelExtra]"></ng-content></ng-template>

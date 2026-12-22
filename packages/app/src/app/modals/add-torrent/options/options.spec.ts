@@ -66,12 +66,14 @@ describe('AddTorrentOptions', () => {
   });
 
   describe('root folder field', () => {
-    it('should render option cards with a popover beside them', () => {
+    it('should render option cards with the popover next to the section title', () => {
       const group: HTMLElement = fixture.nativeElement.querySelector('#root_folder');
 
       expect(group.classList).toContain('bb-radio-group--cards');
-      expect(group.closest('.col-11')).toBeTruthy();
-      expect(fixture.nativeElement.querySelector('.col-1 bb-popover')).toBeTruthy();
+      expect(fixture.nativeElement.querySelector('.col-1')).toBeNull();
+      expect(
+        fixture.nativeElement.querySelector('app-bb-section-card > header bb-popover'),
+      ).toBeTruthy();
     });
 
     it('should offer the three root folder modes and write the chosen one to the form', () => {

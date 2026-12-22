@@ -1,7 +1,13 @@
 <div [formGroup]="form()">
   <app-bb-section-card class="mb-4" [title]="'components.add-torrent.label.layout' | translate">
+    <bb-popover
+      bbCardTitleExtra
+      [subject]="'components.add-torrent.popover.root-folder.title' | translate"
+      [description]="rootFolder"
+      placement="top"
+    ></bb-popover>
     <div class="row mt-3">
-      <div class="col-11">
+      <div class="col-12">
         <app-bb-radio-group
           id="root_folder"
           class="d-block mb-3"
@@ -33,15 +39,6 @@
             "
           />
         </app-bb-radio-group>
-      </div>
-
-      <div class="col-1 d-flex align-items-center mb-3">
-        <bb-popover
-          class="mt-2"
-          [subject]="'components.add-torrent.popover.root-folder.title' | translate"
-          [description]="rootFolder"
-          placement="left"
-        ></bb-popover>
       </div>
     </div>
   </app-bb-section-card>

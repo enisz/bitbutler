@@ -182,6 +182,17 @@
   }
 }
 
+// A help "?" inside a floating label: the label itself ignores the pointer and sits under the field.
+.form-floating > label {
+  bb-popover .info-icon {
+    pointer-events: auto;
+  }
+
+  &:has(bb-popover) {
+    z-index: 5;
+  }
+}
+
 .modal-footer {
   container-type: inline-size;
   padding: 14px 16px;
