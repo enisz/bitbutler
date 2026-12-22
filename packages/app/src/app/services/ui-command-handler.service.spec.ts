@@ -67,7 +67,6 @@ describe('UiCommandHandlerService', () => {
       import('../modals/import-torrents/import-torrents'),
       import('../modals/export-configuration/export-configuration'),
       import('../modals/import-configuration/import-configuration'),
-      import('../modals/torrent-exists/torrent-exists'),
       import('../modals/credential-prompt/credential-prompt'),
     ]);
   });
@@ -533,30 +532,6 @@ describe('UiCommandHandlerService', () => {
     commands$.next({ type: 'UI_OPEN_TORRENT_DETAILS', hash: 'abc123' });
     await flushPromises();
     expect(mockModalService.open).toHaveBeenCalled();
-  });
-
-  it('should open TorrentExists modal for UI_TORRENT_EXISTS', async () => {
-    commands$.next({ type: 'UI_TORRENT_EXISTS', hash: 'abc123', originalPath: '/tmp/a.torrent' });
-    await flushPromises();
-    expect(mockModalService.open).toHaveBeenCalled();
-    expect(setInputSpy).toHaveBeenCalledWith('hash', 'abc123');
-    expect(setInputSpy).toHaveBeenCalledWith('originalPath', '/tmp/a.torrent');
-  });
-
-  it('should not open a second TorrentExists modal while one is already open', async () => {
-    const { TorrentExists } = await import('../modals/torrent-exists/torrent-exists');
-
-    commands$.next({ type: 'UI_TORRENT_EXISTS', hash: 'abc123', originalPath: null });
-    await flushPromises();
-    mockModalService.open.mockClear();
-    mockModalService.activeInstances.next([
-      { componentInstance: Object.create(TorrentExists.prototype) },
-    ]);
-
-    commands$.next({ type: 'UI_TORRENT_EXISTS', hash: 'def456', originalPath: null });
-    await flushPromises();
-
-    expect(mockModalService.open).not.toHaveBeenCalled();
   });
 
   it('should open UpdateAvailable modal with the update input for UI_UPDATE_AVAILABLE', async () => {

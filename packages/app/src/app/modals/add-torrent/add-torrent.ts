@@ -406,7 +406,6 @@ export class AddTorrent implements OnInit {
               options: { ...sharedOptions, rename: entry.name },
             },
             displayName: entry.name,
-            duplicateAs: 'toast',
             originalPath: entry.path,
             deleteOriginalOnSuccess: generalSettings.behavior.deleteTorrentFile,
           });
@@ -441,6 +440,7 @@ export class AddTorrent implements OnInit {
           infoHash: this.effectiveDraft()?.torrent?.infoHashV1?.trim().toLowerCase(),
           originalPath: this.effectiveDraft()?.originalPath,
           deleteOriginalOnSuccess: generalSettings.behavior.deleteTorrentFile,
+          deleteOriginalOnDuplicate: true,
           ...this.buildPostAddFields(raw.shareLimits),
         });
       }

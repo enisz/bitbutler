@@ -768,17 +768,6 @@
         "hash": "Hash",
         "added": "Added"
       },
-      "torrent-exists": {
-        "title": "Torrent Exists",
-        "labels": {
-          "details": "Details",
-          "seeders": "{{ count }} seeders",
-          "leechers": "{{ count }} leechers"
-        },
-        "toast": {
-          "delete-failed-title": "Failed to Delete Torrent File"
-        }
-      },
       "update-available": {
         "title": "Update Available",
         "subtitle": "You're on v{{ current_version }}, {{ count }} versions behind the latest (v{{ latest_version }}).",
@@ -2160,9 +2149,6 @@
     },
     "torrent-add-queue": {
       "toast": {
-        "duplicate": {
-          "title": "Torrent Already Exists"
-        },
         "add-failed": {
           "title": "Failed to Add Torrent"
         },
@@ -2305,6 +2291,10 @@
         "gave-up-title": "Disconnected",
         "gave-up-message": "The server has been unreachable for 2 minutes."
       }
+    },
+    "duplicate-torrent": {
+      "title": "Torrent Already Exists",
+      "delete-failed-title": "Failed to Delete Torrent File"
     }
   },
   "utils": {},

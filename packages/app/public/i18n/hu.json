@@ -768,17 +768,6 @@
         "hash": "Hash",
         "added": "Hozzáadva"
       },
-      "torrent-exists": {
-        "title": "A torrent már létezik",
-        "labels": {
-          "details": "Részletek",
-          "seeders": "{{ count }} seeder",
-          "leechers": "{{ count }} leecher"
-        },
-        "toast": {
-          "delete-failed-title": "Nem sikerült törölni a torrent fájlt"
-        }
-      },
       "update-available": {
         "title": "Frissítés elérhető",
         "subtitle": "Jelenleg a v{{ current_version }} verziót használod, {{ count }} verzióval vagy lemaradva a legújabbtól (v{{ latest_version }}).",
@@ -2160,9 +2149,6 @@
     },
     "torrent-add-queue": {
       "toast": {
-        "duplicate": {
-          "title": "A torrent már létezik"
-        },
         "add-failed": {
           "title": "A torrent hozzáadása sikertelen"
         },
@@ -2305,6 +2291,10 @@
         "gave-up-title": "Szétkapcsolva",
         "gave-up-message": "A szerver 2 percig nem volt elérhető."
       }
+    },
+    "duplicate-torrent": {
+      "title": "A torrent már létezik",
+      "delete-failed-title": "Nem sikerült törölni a torrent fájlt"
     }
   },
   "utils": {},

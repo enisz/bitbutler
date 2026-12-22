@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import type { TorrentAddJob } from '@bitbutler/shared';
 import { TranslateService } from '@ngx-translate/core';
 import { CommandBusService } from './command-bus.service';
+import { DuplicateTorrentNoticeService } from './duplicate-torrent-notice.service';
 import { ToastService } from './toast.service';
 import { TorrentAddQueueService } from './torrent-add-queue.service';
 
@@ -25,7 +26,11 @@ describe('TorrentAddQueueService', () => {
   let toast: { danger: ReturnType<typeof vi.fn>; showText: ReturnType<typeof vi.fn> };
   let router: { navigate: ReturnType<typeof vi.fn> };
 
+  const notice = { show: vi.fn(), deleteSourceIfEnabled: vi.fn() };
+
   beforeEach(() => {
+    notice.show.mockReset();
+    notice.deleteSourceIfEnabled.mockReset();
     commandBus = { emit: vi.fn() };
     toast = { danger: vi.fn(), showText: vi.fn() };
     router = { navigate: vi.fn() };
@@ -40,6 +45,7 @@ describe('TorrentAddQueueService', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: CommandBusService, useValue: commandBus },
+        { provide: DuplicateTorrentNoticeService, useValue: notice },
         { provide: ToastService, useValue: toast },
         { provide: Router, useValue: router },
         { provide: TranslateService, useValue: { instant: (key: string) => key } },
@@ -83,34 +89,24 @@ describe('TorrentAddQueueService', () => {
   });
 
   describe('duplicates', () => {
-    it('emits UI_TORRENT_EXISTS by default', () => {
+    it('shows the notice with the lowercased hash and name', () => {
+      emitUpdate(job({ status: 'duplicate' }, { infoHash: 'ABC123', displayName: 'My Torrent' }));
+
+      expect(notice.show).toHaveBeenCalledWith('abc123', 'My Torrent');
+      expect(notice.deleteSourceIfEnabled).not.toHaveBeenCalled();
+    });
+
+    it('cleans up the source file only for jobs that ask for it', () => {
+      emitUpdate(job({ status: 'duplicate' }, { originalPath: '/tmp/a.torrent' }));
+      expect(notice.deleteSourceIfEnabled).not.toHaveBeenCalled();
+
       emitUpdate(
-        job({ status: 'duplicate' }, { infoHash: 'ABC123', originalPath: '/tmp/a.torrent' }),
+        job(
+          { status: 'duplicate' },
+          { originalPath: '/tmp/a.torrent', deleteOriginalOnDuplicate: true },
+        ),
       );
-
-      expect(commandBus.emit).toHaveBeenCalledWith({
-        type: 'UI_TORRENT_EXISTS',
-        hash: 'abc123',
-        originalPath: '/tmp/a.torrent',
-      });
-      expect(toast.danger).not.toHaveBeenCalled();
-    });
-
-    it('emits UI_TORRENT_EXISTS with null hash and path when neither is known', () => {
-      emitUpdate(job({ status: 'duplicate' }));
-
-      expect(commandBus.emit).toHaveBeenCalledWith({
-        type: 'UI_TORRENT_EXISTS',
-        hash: null,
-        originalPath: null,
-      });
-    });
-
-    it('toasts instead of raising the dialog when duplicateAs is toast', () => {
-      emitUpdate(job({ status: 'duplicate' }, { displayName: 'My Torrent', duplicateAs: 'toast' }));
-
-      expect(toast.danger).toHaveBeenCalledWith('My Torrent', `${PREFIX}toast.duplicate.title`);
-      expect(commandBus.emit).not.toHaveBeenCalled();
+      expect(notice.deleteSourceIfEnabled).toHaveBeenCalledWith('/tmp/a.torrent');
     });
   });
 

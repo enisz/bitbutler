@@ -41,7 +41,6 @@ export type UiCommand =
   | { type: 'UI_EXPORT_CONFIGURATION' }
   | { type: 'UI_IMPORT_CONFIGURATION'; bbcPath: string; serversOnly?: boolean }
   | { type: 'UI_SCROLL_TO_TORRENT'; hash: string }
-  | { type: 'UI_TORRENT_EXISTS'; hash: string | null; originalPath: string | null }
   | { type: 'UI_DISCONNECT' }
   | { type: 'UI_VIEW_SELECT'; viewId: string }
   | { type: 'UI_QUIT' };

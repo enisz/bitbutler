@@ -12,6 +12,7 @@ import { GeneralSettings } from './models/general-settings.model';
 import { CategoryCommandHandlerService } from './services/category-command-handler.service';
 import { CommandBusService } from './services/command-bus.service';
 import { ConfigurationService } from './services/configuration.service';
+import { DuplicateTorrentNoticeService } from './services/duplicate-torrent-notice.service';
 import { ElectronService } from './services/electron.service';
 import { GeneralSettingsService } from './services/general-settings.service';
 import { MenuBarCommandHandlerService } from './services/menu-bar-command-handler.service';
@@ -37,6 +38,7 @@ export class App {
   private readonly electronService = inject(ElectronService);
   private readonly modalConfigService = inject(NgbModalConfig);
   private readonly openFilesService = inject(OpenFilesService);
+  private readonly duplicateNotice = inject(DuplicateTorrentNoticeService);
   private readonly commandBusService = inject(CommandBusService);
   private readonly torrentStoreService = inject(TorrentStoreService);
   private readonly uiCommandHandlerService = inject(UiCommandHandlerService);
@@ -92,11 +94,8 @@ export class App {
 
     const hash = first.draft.torrent?.infoHashV1?.toLowerCase();
     if (hash && this.torrentStoreService.torrentsMap().has(hash)) {
-      this.commandBusService.emit({
-        type: 'UI_TORRENT_EXISTS',
-        hash,
-        originalPath: first.draft.originalPath ?? null,
-      });
+      this.duplicateNotice.show(hash, first.draft.torrent?.name ?? '');
+      void this.duplicateNotice.deleteSourceIfEnabled(first.draft.originalPath);
       this.openFilesService.consumeCurrentDraft();
       return;
     }

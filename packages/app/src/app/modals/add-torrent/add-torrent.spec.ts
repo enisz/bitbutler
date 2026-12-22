@@ -538,6 +538,7 @@ describe('AddTorrent', () => {
           infoHash: 'abc123',
           originalPath: '/tmp/test.torrent',
           deleteOriginalOnSuccess: true,
+          deleteOriginalOnDuplicate: true,
         }),
       );
       expect(mockOpenFilesService.consumeCurrentDraft).toHaveBeenCalled();
@@ -909,7 +910,6 @@ describe('AddTorrent', () => {
             options: expect.objectContaining({ rename: 'A' }),
           }),
           displayName: 'A',
-          duplicateAs: 'toast',
           originalPath: '/downloads/a.torrent',
           deleteOriginalOnSuccess: false,
         }),
@@ -923,6 +923,7 @@ describe('AddTorrent', () => {
           displayName: 'B',
         }),
       );
+      expect(enqueueSpy().mock.calls[0][0].deleteOriginalOnDuplicate).toBeUndefined();
       expect(addTorrentSettingsService.save).toHaveBeenCalledWith(
         expect.objectContaining({ folder: '/downloads' }),
       );

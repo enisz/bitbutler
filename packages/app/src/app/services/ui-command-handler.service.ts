@@ -519,20 +519,6 @@ export class UiCommandHandlerService {
           break;
         }
 
-        case 'UI_TORRENT_EXISTS': {
-          const { TorrentExists } = await import('../modals/torrent-exists/torrent-exists');
-          if (this.isModalOpen(TorrentExists)) break;
-          const torrentExistsModalRef = this.modalLauncher.open(TorrentExists, {
-            kind: 'form',
-            size: 'md',
-            centered: true,
-          });
-          setModalInput(torrentExistsModalRef, 'hash', command.hash);
-          setModalInput(torrentExistsModalRef, 'originalPath', command.originalPath);
-          torrentExistsModalRef.result.catch(() => {});
-          break;
-        }
-
         case 'UI_VIEW_SELECT':
           this.router.navigate(['/pages', command.viewId]);
           break;
