@@ -95,12 +95,15 @@ describe('MenuBarCommandHandlerService', () => {
 
   it('should emit UI_OPEN_SETTINGS for settings.app', () => {
     clicks$.next({ action: 'settings.app', ts: 1 });
-    expect(commandBusEmit).toHaveBeenCalledWith({ type: 'UI_OPEN_SETTINGS' });
+    expect(commandBusEmit).toHaveBeenCalledWith({ type: 'UI_OPEN_SETTINGS', pane: 'general' });
   });
 
   it('should emit UI_OPEN_QB_SETTINGS for settings.qb', () => {
     clicks$.next({ action: 'settings.qb', ts: 1 });
-    expect(commandBusEmit).toHaveBeenCalledWith({ type: 'UI_OPEN_QB_SETTINGS' });
+    expect(commandBusEmit).toHaveBeenCalledWith({
+      type: 'UI_OPEN_QB_SETTINGS',
+      pane: 'bandwidth',
+    });
   });
 
   it('should emit UI_EXPORT_CONFIGURATION for file.exportConfiguration', () => {

@@ -1,4 +1,4 @@
-import type { BbcFile, BbcImportResult } from '@bitbutler/shared';
+import type { AppPlatform, BbcFile, BbcImportResult } from '@bitbutler/shared';
 import db from './db.js';
 import { getCookieJar } from './ipc/qbittorrent.js';
 import { rebuildMenu } from './menu.js';
@@ -42,8 +42,21 @@ const stmtInsertServer = db.prepare(`
 
 export function applyConfiguration(
   file: BbcFile,
-  selection: { applySettings: boolean; serverIds: string[] },
+  selection: { applySettings: boolean; serverIds: string[]; platform?: AppPlatform },
 ): BbcImportResult {
+  const desktop = (selection.platform ?? 'desktop') === 'desktop';
+  // Startup options and path mappings need the desktop; elsewhere they are left out.
+  const usable = (service: string, blob: unknown): unknown => {
+    if (desktop || typeof blob !== 'object' || blob === null) return blob;
+    const unsupported =
+      service === 'GeneralSettingsService'
+        ? 'startup'
+        : service === 'ServerSettingsService'
+          ? 'pathMappings'
+          : null;
+    return Object.fromEntries(Object.entries(blob).filter(([key]) => key !== unsupported));
+  };
+
   for (const id of selection.serverIds) {
     if (!Object.hasOwn(file.servers, id)) throw new Error(`Server ${id} is not in the file.`);
   }
@@ -58,7 +71,7 @@ export function applyConfiguration(
 
     if (selection.applySettings) {
       for (const [id, blob] of Object.entries(file.settings)) {
-        stmtUpsertSetting.run(id, JSON.stringify(blob));
+        stmtUpsertSetting.run(id, JSON.stringify(usable(id, blob)));
       }
     }
 
@@ -89,7 +102,7 @@ export function applyConfiguration(
       }
 
       for (const [service, blob] of Object.entries(server.settings)) {
-        stmtUpsertSetting.run(`${service}.${server.id}`, JSON.stringify(blob));
+        stmtUpsertSetting.run(`${service}.${server.id}`, JSON.stringify(usable(service, blob)));
       }
     }
   });

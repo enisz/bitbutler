@@ -1876,7 +1876,7 @@
           }
         },
         "torrent-list-grid": {
-          "title": "Torrent List Grid",
+          "title": "Torrent list",
           "description": "Application level torrent grid settings.",
           "torrent-list-grid-form": {
             "animate-rows": "Animate Rows",
@@ -1954,6 +1954,10 @@
             "cards": "Cards",
             "cards-sub": "One card per torrent, also for touch"
           }
+        },
+        "about": {
+          "title": "About",
+          "description": "Version, release details and project links."
         }
       },
       "nav": {

@@ -30,21 +30,21 @@ describe('About', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should expose the tagline', () => {
-    expect(component.tagline).toBe('The Digital Butler for your Torrents');
+  it('shows the version from electronService', () => {
+    expect(fixture.nativeElement.querySelector('.bb-about__version').textContent).toContain(
+      'v1.2.3',
+    );
   });
 
-  it('should call openExternalUrl on electronService', () => {
-    component.openExternalUrl('https://example.com');
-    expect(mockElectronService.openExternalUrl).toHaveBeenCalledWith('https://example.com');
-  });
-
-  it('should call goToRelease on electronService', () => {
-    component.goToRelease();
+  it('opens the release page from the version', () => {
+    fixture.nativeElement.querySelector('.bb-about__version').click();
     expect(mockElectronService.goToRelease).toHaveBeenCalled();
   });
 
-  it('should load version from electronService', () => {
-    expect(component.version).toBe('1.2.3');
+  it('opens a project link', () => {
+    fixture.nativeElement.querySelector('app-about-links button').click();
+    expect(mockElectronService.openExternalUrl).toHaveBeenCalledWith(
+      'https://github.com/enisz/bitbutler',
+    );
   });
 });

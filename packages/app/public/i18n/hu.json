@@ -1876,7 +1876,7 @@
           }
         },
         "torrent-list-grid": {
-          "title": "Torrent lista táblázat",
+          "title": "Torrentlista",
           "description": "Alkalmazásszintű torrent táblázat beállítások.",
           "torrent-list-grid-form": {
             "animate-rows": "Sorok animálása",
@@ -1954,6 +1954,10 @@
             "cards": "Kártyák",
             "cards-sub": "Torrentenként egy kártya, érintéshez is"
           }
+        },
+        "about": {
+          "title": "Névjegy",
+          "description": "Verzió, kiadási adatok és a projekt hivatkozásai."
         }
       },
       "nav": {

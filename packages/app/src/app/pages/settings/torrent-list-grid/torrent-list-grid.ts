@@ -4,6 +4,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -98,6 +99,9 @@ export class TorrentListGrid implements SettingsTabComponent {
 
   // A phone always shows cards, so there is nothing to choose.
   protected readonly isPhone = inject(PlatformService).isPhone;
+  private readonly view = signal<TorrentListView>('grid');
+  // Columns, pagination, row animation and inline editing only exist in the grid.
+  protected readonly gridShown = computed(() => !this.isPhone() && this.view() === 'grid');
 
   public settings$ = this.torrentListGridSettingsService.asObservable().pipe(
     take(1),
@@ -165,6 +169,10 @@ export class TorrentListGrid implements SettingsTabComponent {
         this.orderedColumns.set(updated);
       });
 
+    this.torrentListGridForm.controls.view.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((view) => this.view.set(view ?? 'grid'));
+
     // After the columns subscription, so the order is settled before it is read.
     this.autoSave = createAutoSave({
       form: this.torrentListGridForm,
@@ -202,6 +210,7 @@ export class TorrentListGrid implements SettingsTabComponent {
       { emitEvent: false },
     );
 
+    this.view.set(settings.view ?? 'grid');
     this.orderedColumns.set(
       currentState
         .filter((c) => !c.hide)
@@ -325,6 +334,7 @@ export class TorrentListGrid implements SettingsTabComponent {
           .map((id) => this.columns().find((c) => c.value === id))
           .filter((c): c is NgSelectColumnItem => !!c),
       );
+      this.view.set(this.torrentListGridForm.controls.view.value ?? 'grid');
       showError(error);
     };
   }

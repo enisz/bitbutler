@@ -11,6 +11,7 @@ const mockParse = vi.hoisted(() => vi.fn());
 const mockDescribe = vi.hoisted(() => vi.fn());
 const mockApply = vi.hoisted(() => vi.fn());
 
+vi.mock('../main-window.js', () => ({ getWindowMode: () => 'desktop' }));
 vi.mock('electron', () => ({
   ipcMain: {
     handle: vi.fn((channel: string, handler: (...args: unknown[]) => unknown) => {
@@ -165,7 +166,7 @@ describe('config:import', () => {
 
     expect(mockApply).toHaveBeenCalledWith(
       { parsed: true },
-      { applySettings: true, serverIds: ['s1'] },
+      { applySettings: true, serverIds: ['s1'], platform: 'desktop' },
     );
     expect(result).toEqual({ settings: true, servers: 1 });
   });

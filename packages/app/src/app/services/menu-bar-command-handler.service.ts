@@ -47,11 +47,11 @@ export class MenuBarCommandHandlerService {
           break;
 
         case 'settings.app':
-          this.commandBusService.emit({ type: 'UI_OPEN_SETTINGS' });
+          this.commandBusService.emit({ type: 'UI_OPEN_SETTINGS', pane: 'general' });
           break;
 
         case 'settings.qb':
-          this.commandBusService.emit({ type: 'UI_OPEN_QB_SETTINGS' });
+          this.commandBusService.emit({ type: 'UI_OPEN_QB_SETTINGS', pane: 'bandwidth' });
           break;
 
         case 'file.exportTorrents':

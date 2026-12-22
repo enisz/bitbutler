@@ -2,6 +2,7 @@ import {
   faArrowUpRightFromSquare,
   faArrowsRotate,
   faBell,
+  faCircleInfo,
   faDownload,
   faFileExport,
   faFileImport,
@@ -207,6 +208,15 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
       {
         labelKey: 'pages.settings.nav.group.help',
         entries: [
+          {
+            kind: 'pane',
+            id: 'about',
+            labelKey: 'pages.settings.tab.about.title',
+            descriptionKey: 'pages.settings.tab.about.description',
+            icon: faCircleInfo,
+            storage: 'none',
+            loadComponent: () => import('./about-pane/about-pane').then((m) => m.AboutPane),
+          },
           {
             kind: 'action',
             id: 'check-for-updates',

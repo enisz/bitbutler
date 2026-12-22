@@ -88,6 +88,31 @@ describe('TorrentListGrid', () => {
     });
   });
 
+  describe('grid-only options', () => {
+    const gridOnly = () =>
+      ['#animateRows', '#pagination', '.column-drop-list'].filter((selector) =>
+        fixture.nativeElement.querySelector(selector.replace(/^#(.*)/, '[inputid="$1"]')),
+      );
+
+    it('shows them in grid view', () => {
+      expect(gridOnly()).toHaveLength(3);
+    });
+
+    it('hides column, pagination and animate options in cards view', () => {
+      component.torrentListGridForm.controls.view.setValue('cards');
+      fixture.detectChanges();
+
+      expect(gridOnly()).toEqual([]);
+    });
+
+    it('hides grid-only options on phone', () => {
+      isPhone.set(true);
+      fixture.detectChanges();
+
+      expect(gridOnly()).toEqual([]);
+    });
+  });
+
   describe('drop', () => {
     it('should reorder orderedColumns when an item is moved', () => {
       component.orderedColumns.set([

@@ -9,6 +9,7 @@ export const SETTINGS_PANE_IDS = [
   'status-bar',
   'polling',
   'path-mappings',
+  'about',
   ...QB_SETTINGS_TAB_IDS,
 ] as const;
 export type SettingsPaneId = (typeof SETTINGS_PANE_IDS)[number];
