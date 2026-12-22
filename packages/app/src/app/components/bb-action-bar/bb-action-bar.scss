@@ -5,6 +5,8 @@
 
 .bb-action-bar {
   display: flex;
+  // A narrow dialog has no room for every group: wrap instead of cutting off the last one.
+  flex-wrap: wrap;
   align-items: stretch;
   gap: 4px;
 }
