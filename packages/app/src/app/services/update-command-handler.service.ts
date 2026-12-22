@@ -7,6 +7,7 @@ import { AppCommand, UpdateCommand } from '../models/command.model';
 import { normalizeVersionTag } from '../models/update-settings.model';
 import { CommandBusService } from './command-bus.service';
 import { ElectronService } from './electron.service';
+import { PlatformService } from './platform.service';
 import { ToastService } from './toast.service';
 import { UpdateSettingsService } from './update-settings.service';
 
@@ -14,6 +15,7 @@ import { UpdateSettingsService } from './update-settings.service';
 export class UpdateCommandHandlerService {
   private readonly commandBusService = inject(CommandBusService);
   private readonly electronService = inject(ElectronService);
+  private readonly platformService = inject(PlatformService);
   private readonly toastService = inject(ToastService);
   private readonly translateService = inject(TranslateService);
   private readonly updateSettingsService = inject(UpdateSettingsService);
@@ -37,6 +39,8 @@ export class UpdateCommandHandlerService {
   }
 
   private async handleCheckForUpdate(trigger: 'automatic' | 'manual'): Promise<void> {
+    if (!this.platformService.can('autoUpdate')) return;
+
     const response = await this.electronService.checkForUpdate();
 
     if (response.error) {

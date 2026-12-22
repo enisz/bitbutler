@@ -7,6 +7,7 @@ import { CommandBusService } from './command-bus.service';
 import { ConfirmService } from './confirm.service';
 import { ElectronService } from './electron.service';
 import { PathService } from './path.service';
+import { PlatformService } from './platform.service';
 import { QbPollingService } from './qb-polling.service';
 import { QbService } from './qb.service';
 import { SelectionStoreService } from './selection-store.service';
@@ -26,6 +27,7 @@ const flushPromises = async () => {
 };
 
 describe('UiCommandHandlerService', () => {
+  let missingCapabilities: Set<string>;
   let service: UiCommandHandlerService;
   let commands$: Subject<any>;
   let mockModalService: any;
@@ -72,6 +74,7 @@ describe('UiCommandHandlerService', () => {
   });
 
   beforeEach(() => {
+    missingCapabilities = new Set();
     commands$ = new Subject();
     commandBusEmit = vi.fn();
     setInputSpy = vi.fn();
@@ -115,6 +118,13 @@ describe('UiCommandHandlerService', () => {
     TestBed.configureTestingModule({
       providers: [
         UiCommandHandlerService,
+        {
+          provide: PlatformService,
+          useValue: {
+            can: (capability: string) => !missingCapabilities.has(capability),
+            isPhone: () => false,
+          },
+        },
         { provide: NgbModal, useValue: mockModalService },
         {
           provide: CommandBusService,
@@ -532,6 +542,21 @@ describe('UiCommandHandlerService', () => {
     commands$.next({ type: 'UI_OPEN_TORRENT_DETAILS', hash: 'abc123' });
     await flushPromises();
     expect(mockModalService.open).toHaveBeenCalled();
+  });
+
+  it('UI_UPDATE_AVAILABLE does nothing without autoUpdate', async () => {
+    missingCapabilities.add('autoUpdate');
+    commands$.next({ type: 'UI_UPDATE_AVAILABLE', update: {} as any });
+    await flushPromises();
+    expect(mockModalService.open).not.toHaveBeenCalled();
+  });
+
+  it('UI_IMPORT_TORRENTS and UI_EXPORT_TORRENTS do nothing without torrentArchive', async () => {
+    missingCapabilities.add('torrentArchive');
+    commands$.next({ type: 'UI_EXPORT_TORRENTS' });
+    commands$.next({ type: 'UI_IMPORT_TORRENTS' });
+    await flushPromises();
+    expect(mockModalService.open).not.toHaveBeenCalled();
   });
 
   it('should open UpdateAvailable modal with the update input for UI_UPDATE_AVAILABLE', async () => {

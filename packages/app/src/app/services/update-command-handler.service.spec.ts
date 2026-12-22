@@ -3,6 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { CommandBusService } from './command-bus.service';
 import { ElectronService } from './electron.service';
+import { PlatformService } from './platform.service';
 import { ToastService } from './toast.service';
 import { UpdateCommandHandlerService } from './update-command-handler.service';
 import { UpdateSettingsService } from './update-settings.service';
@@ -12,6 +13,7 @@ const flushPromises = () => new Promise<void>((resolve) => setTimeout(resolve));
 describe('UpdateCommandHandlerService', () => {
   let service: UpdateCommandHandlerService;
   let commands$: Subject<any>;
+  let autoUpdate: boolean;
   let checkForUpdate: ReturnType<typeof vi.fn>;
   let toastSuccess: ReturnType<typeof vi.fn>;
   let toastDanger: ReturnType<typeof vi.fn>;
@@ -22,6 +24,7 @@ describe('UpdateCommandHandlerService', () => {
 
   beforeEach(() => {
     commands$ = new Subject();
+    autoUpdate = true;
     checkForUpdate = vi.fn().mockResolvedValue({ updateAvailable: false, error: null });
     toastSuccess = vi.fn();
     toastDanger = vi.fn();
@@ -33,6 +36,7 @@ describe('UpdateCommandHandlerService', () => {
     TestBed.configureTestingModule({
       providers: [
         UpdateCommandHandlerService,
+        { provide: PlatformService, useValue: { can: () => autoUpdate } },
         {
           provide: CommandBusService,
           useValue: { commands$: commands$.asObservable(), emit: commandBusEmit },
@@ -49,6 +53,14 @@ describe('UpdateCommandHandlerService', () => {
 
     service = TestBed.inject(UpdateCommandHandlerService);
     service.start();
+  });
+
+  it('update checks are skipped without autoUpdate', async () => {
+    autoUpdate = false;
+    commands$.next({ type: 'UPDATE_CHECK_FOR_UPDATE', trigger: 'manual' });
+    await flushPromises();
+    expect(checkForUpdate).not.toHaveBeenCalled();
+    expect(toastSuccess).not.toHaveBeenCalled();
   });
 
   it('should show success toast when no update available', async () => {

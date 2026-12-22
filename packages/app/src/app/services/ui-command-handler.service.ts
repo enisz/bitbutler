@@ -27,6 +27,7 @@ import { CredentialPromptService } from './credential-prompt.service';
 import { ElectronService } from './electron.service';
 import { ModalLauncherService } from './modal-launcher.service';
 import { PathService } from './path.service';
+import { PlatformService } from './platform.service';
 import { QbPollingService } from './qb-polling.service';
 import { QbService } from './qb.service';
 import { SelectionStoreService } from './selection-store.service';
@@ -43,6 +44,7 @@ export class UiCommandHandlerService {
   private readonly credentialPromptService = inject(CredentialPromptService);
   private readonly selectionStoreService = inject(SelectionStoreService);
   private readonly pathService = inject(PathService);
+  private readonly platformService = inject(PlatformService);
   private readonly toastService = inject(ToastService);
   private readonly translateService = inject(TranslateService);
   private readonly serverService = inject(ServerService);
@@ -372,6 +374,7 @@ export class UiCommandHandlerService {
         }
 
         case 'UI_UPDATE_AVAILABLE': {
+          if (!this.platformService.can('autoUpdate')) break;
           const { UpdateAvailable } = await import('../modals/update-available/update-available');
           if (this.isModalOpen(UpdateAvailable)) break;
           const updateAvailableModalRef: NgbModalRef = this.modalLauncher.open(UpdateAvailable, {
@@ -444,6 +447,7 @@ export class UiCommandHandlerService {
           break;
 
         case 'UI_EXPORT_TORRENTS': {
+          if (!this.platformService.can('torrentArchive')) break;
           const { ExportTorrents } = await import('../modals/export-torrents/export-torrents');
           if (this.isModalOpen(ExportTorrents)) break;
           const exportRef = this.modalLauncher.open(ExportTorrents, {
@@ -456,6 +460,7 @@ export class UiCommandHandlerService {
         }
 
         case 'UI_IMPORT_TORRENTS': {
+          if (!this.platformService.can('torrentArchive')) break;
           const { ImportTorrents } = await import('../modals/import-torrents/import-torrents');
           if (this.isModalOpen(ImportTorrents)) break;
           const importRef = this.modalLauncher.open(ImportTorrents, {
