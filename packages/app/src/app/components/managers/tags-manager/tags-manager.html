@@ -1,0 +1,21 @@
+<app-bb-manager-list
+  [items]="rows()"
+  [trackBy]="trackBy"
+  [filterFn]="matches"
+  [(selected)]="selected"
+  (edit)="onEdit($event)"
+  (contextMenu)="onContextMenu($event)"
+  (deleteKey)="deleteSelected()"
+>
+  <ng-template let-tag>
+    <span class="bb-manager-name">{{ tag.name }}</span>
+    <span
+      class="badge text-bg-secondary ms-auto"
+      [title]="'components.modals.manage-tags.column.usage-count' | translate"
+    >
+      {{ tag.usageCount }}
+    </span>
+  </ng-template>
+</app-bb-manager-list>
+
+<app-bb-action-bar [actions]="actions()" />

@@ -1,0 +1,24 @@
+<app-bb-manager-list
+  [items]="rows()"
+  [trackBy]="trackBy"
+  [filterFn]="matches"
+  [(selected)]="selected"
+  (edit)="openEdit($event)"
+  (contextMenu)="onContextMenu($event)"
+  (deleteKey)="deleteSelected()"
+>
+  <ng-template let-category let-narrow="narrow">
+    <span class="bb-manager-text" [class.bb-manager-text--narrow]="narrow">
+      <span class="bb-manager-name">{{ category.name }}</span>
+      <span class="bb-manager-sub">{{ category.savePath }}</span>
+    </span>
+    <span
+      class="badge text-bg-secondary ms-auto"
+      [title]="'components.modals.manage-categories.column.usage-count' | translate"
+    >
+      {{ category.usageCount }}
+    </span>
+  </ng-template>
+</app-bb-manager-list>
+
+<app-bb-action-bar [actions]="actions()" />

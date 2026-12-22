@@ -802,9 +802,7 @@
         }
       },
       "manage-tags": {
-        "title": "Cimkék kezelése",
         "column": {
-          "name": "Név",
           "usage-count": "Használat"
         },
         "delete-confirm": {
@@ -1121,10 +1119,7 @@
         }
       },
       "manage-categories": {
-        "title": "Kategóriák kezelése",
         "column": {
-          "name": "Név",
-          "save-path": "Mentési útvonal",
           "usage-count": "Használat"
         },
         "delete-confirm": {
@@ -1964,6 +1959,14 @@
         "servers": {
           "title": "Szerverek",
           "description": "Az eszközön mentett qBittorrent szerverek."
+        },
+        "tags": {
+          "title": "Címkék",
+          "description": "A csatlakoztatott szerver címkéi."
+        },
+        "categories": {
+          "title": "Kategóriák",
+          "description": "A csatlakoztatott szerver kategóriái."
         }
       },
       "nav": {

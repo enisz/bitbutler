@@ -411,26 +411,11 @@ export class UiCommandHandlerService {
           break;
         }
 
-        case 'UI_MANAGE_TAGS': {
-          const { ManageTags } = await import('../modals/manage-tags/manage-tags');
-          if (this.isModalOpen(ManageTags)) break;
-          const manageTagsModalRef = this.modalLauncher.open(ManageTags, {
-            kind: 'form',
-            scrollable: true,
-          });
-          manageTagsModalRef.result.catch(() => {});
-          break;
-        }
-
+        case 'UI_MANAGE_TAGS':
         case 'UI_MANAGE_CATEGORIES': {
-          const { ManageCategories } =
-            await import('../modals/manage-categories/manage-categories');
-          if (this.isModalOpen(ManageCategories)) break;
-          const manageCategoriesModalRef = this.modalLauncher.open(ManageCategories, {
-            kind: 'form',
-            scrollable: true,
-          });
-          manageCategoriesModalRef.result.catch(() => {});
+          if (this.modalService.hasOpenModals()) break;
+          const pane = command.type === 'UI_MANAGE_TAGS' ? 'tags' : 'categories';
+          await this.router.navigate(['/pages', 'settings', pane]);
           break;
         }
 

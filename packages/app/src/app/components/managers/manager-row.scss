@@ -1,0 +1,33 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.bb-manager-name,
+.bb-manager-sub {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bb-manager-sub {
+  font-size: 0.78rem;
+  color: var(--bb-control-placeholder);
+}
+
+.bb-manager-text {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+
+  &--narrow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+}

@@ -7,6 +7,7 @@ import {
   faFileExport,
   faFileImport,
   faFolderOpen,
+  faFolderTree,
   faGauge,
   faGear,
   faHardDrive,
@@ -19,6 +20,7 @@ import {
   faRotate,
   faServer,
   faTableList,
+  faTags,
   faUpload,
   faWindowMinimize,
 } from '@fortawesome/free-solid-svg-icons';
@@ -185,6 +187,32 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             requiresPreferences: true,
             loadComponent: () =>
               import('../qb-settings/seeding-ratios/seeding-ratios').then((m) => m.SeedingRatios),
+          },
+          {
+            kind: 'pane',
+            id: 'tags',
+            labelKey: 'pages.settings.tab.tags.title',
+            descriptionKey: 'pages.settings.tab.tags.description',
+            icon: faTags,
+            storage: 'server',
+            requiresPreferences: true,
+            loadComponent: () =>
+              import('../../components/managers/tags-manager/tags-manager').then(
+                (m) => m.TagsManager,
+              ),
+          },
+          {
+            kind: 'pane',
+            id: 'categories',
+            labelKey: 'pages.settings.tab.categories.title',
+            descriptionKey: 'pages.settings.tab.categories.description',
+            icon: faFolderTree,
+            storage: 'server',
+            requiresPreferences: true,
+            loadComponent: () =>
+              import('../../components/managers/categories-manager/categories-manager').then(
+                (m) => m.CategoriesManager,
+              ),
           },
         ],
       },

@@ -10,6 +10,8 @@ export const SETTINGS_PANE_IDS = [
   'servers',
   'polling',
   'path-mappings',
+  'tags',
+  'categories',
   'about',
   ...QB_SETTINGS_TAB_IDS,
 ] as const;

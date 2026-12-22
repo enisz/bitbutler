@@ -802,9 +802,7 @@
         }
       },
       "manage-tags": {
-        "title": "Manage Tags",
         "column": {
-          "name": "Name",
           "usage-count": "Usage Count"
         },
         "delete-confirm": {
@@ -1121,10 +1119,7 @@
         }
       },
       "manage-categories": {
-        "title": "Manage Categories",
         "column": {
-          "name": "Name",
-          "save-path": "Save Path",
           "usage-count": "Usage Count"
         },
         "delete-confirm": {
@@ -1964,6 +1959,14 @@
         "servers": {
           "title": "Servers",
           "description": "The qBittorrent servers this device knows about."
+        },
+        "tags": {
+          "title": "Tags",
+          "description": "The tags of the connected server."
+        },
+        "categories": {
+          "title": "Categories",
+          "description": "The categories of the connected server."
         }
       },
       "nav": {

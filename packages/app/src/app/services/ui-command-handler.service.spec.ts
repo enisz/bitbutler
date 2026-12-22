@@ -62,8 +62,6 @@ describe('UiCommandHandlerService', () => {
       import('../modals/set-torrent-category/set-torrent-category'),
       import('../modals/server-editor/server-editor'),
       import('../modals/update-available/update-available'),
-      import('../modals/manage-tags/manage-tags'),
-      import('../modals/manage-categories/manage-categories'),
       import('../modals/manage-servers/manage-servers'),
       import('../modals/export-torrents/export-torrents'),
       import('../modals/import-torrents/import-torrents'),
@@ -285,6 +283,17 @@ describe('UiCommandHandlerService', () => {
     await flushPromises();
 
     expect(routerNavigate).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['UI_MANAGE_TAGS', 'tags'],
+    ['UI_MANAGE_CATEGORIES', 'categories'],
+  ] as const)('%s navigates to the %s pane', async (type, pane) => {
+    commands$.next({ type });
+    await flushPromises();
+
+    expect(routerNavigate).toHaveBeenCalledWith(['/pages', 'settings', pane]);
+    expect(mockModalService.open).not.toHaveBeenCalled();
   });
 
   it('navigates to the servers pane for UI_MANAGE_SERVERS', async () => {
