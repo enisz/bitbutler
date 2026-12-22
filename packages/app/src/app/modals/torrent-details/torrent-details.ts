@@ -3,12 +3,15 @@ import { CommonModule, NgComponentOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   OnInit,
   Type,
+  afterRenderEffect,
   computed,
   inject,
   input,
   signal,
+  viewChildren,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -85,6 +88,7 @@ export class TorrentDetails implements OnInit, GuardableModal {
   };
 
   public readonly isPhone = inject(PlatformService).isPhone;
+  private readonly tabLinks = viewChildren<ElementRef<HTMLElement>>('tabLink');
   public readonly activeTabId = this.dataService.activeTabId;
 
   public readonly footerActions = computed(() => {
@@ -134,6 +138,15 @@ export class TorrentDetails implements OnInit, GuardableModal {
   ];
 
   constructor() {
+    // The tab strip scrolls sideways when it does not fit; keep the active tab visible.
+    afterRenderEffect(() => {
+      const index = this.tabs.findIndex((tab) => tab.id === this.activeTabId());
+      this.tabLinks()[index]?.nativeElement.scrollIntoView?.({
+        inline: 'nearest',
+        block: 'nearest',
+      });
+    });
+
     this.commandBusService.commands$
       .pipe(
         filter(

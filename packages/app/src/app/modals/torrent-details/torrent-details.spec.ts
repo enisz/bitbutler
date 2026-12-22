@@ -187,6 +187,45 @@ describe('TorrentDetails', () => {
     });
   });
 
+  describe('header', () => {
+    const q = (selector: string) => fixture.nativeElement.querySelector(selector) as HTMLElement;
+
+    it('desktop keeps hash, size and added', () => {
+      expect(q('.bb-header-meta')).not.toBeNull();
+      expect(q('.bb-header-status-dot')).not.toBeNull();
+    });
+
+    it('phone shows only the name and close', () => {
+      isPhone.set(true);
+      fixture.detectChanges();
+      expect(q('.bb-header-meta')).toBeNull();
+      expect(q('.bb-header-status-dot')).toBeNull();
+      expect(q('.modal-title')).not.toBeNull();
+      expect(q('.modal-header .btn-close')).not.toBeNull();
+    });
+  });
+
+  describe('tabs', () => {
+    const scrolled: string[] = [];
+    let original: typeof Element.prototype.scrollIntoView;
+
+    beforeEach(() => {
+      original = Element.prototype.scrollIntoView;
+      scrolled.length = 0;
+      Element.prototype.scrollIntoView = function (this: Element) {
+        scrolled.push(this.textContent!.trim());
+      };
+    });
+    afterEach(() => (Element.prototype.scrollIntoView = original));
+
+    it('selecting a tab scrolls it into view', async () => {
+      component.selectTab('content');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(scrolled.at(-1)).toBe('Content');
+    });
+  });
+
   describe('footer actions', () => {
     const q = <T extends HTMLElement = HTMLButtonElement>(selector: string) =>
       fixture.nativeElement.querySelector(selector) as T;
