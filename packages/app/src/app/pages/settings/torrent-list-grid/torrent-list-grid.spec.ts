@@ -21,22 +21,24 @@ describe('TorrentListGrid', () => {
   let component: TorrentListGrid;
   let fixture: ComponentFixture<TorrentListGrid>;
 
-  let stateServiceMock: {
-    registerSave: ReturnType<typeof vi.fn>;
-    registerPaneActions: ReturnType<typeof vi.fn>;
-    markDirty: ReturnType<typeof vi.fn>;
-  };
+  let stateServiceMock: { registerPaneActions: ReturnType<typeof vi.fn> };
   let gridSettingsMock: {
     asObservable: ReturnType<typeof vi.fn>;
-    save: ReturnType<typeof vi.fn>;
+    update: ReturnType<typeof vi.fn>;
   };
+  const saved = vi.fn();
+  const flush = () => new Promise<void>((resolve) => setTimeout(resolve));
 
   beforeEach(async () => {
     isPhone.set(false);
-    stateServiceMock = { registerSave: vi.fn(), registerPaneActions: vi.fn(), markDirty: vi.fn() };
+    stateServiceMock = { registerPaneActions: vi.fn() };
+    saved.mockReset();
     gridSettingsMock = {
       asObservable: vi.fn().mockReturnValue(of(DEFAULT_SETTINGS)),
-      save: vi.fn().mockResolvedValue(undefined),
+      update: vi.fn((mutate) => {
+        saved(mutate(DEFAULT_SETTINGS));
+        return Promise.resolve();
+      }),
     };
 
     await TestBed.configureTestingModule({
@@ -68,14 +70,9 @@ describe('TorrentListGrid', () => {
     it('shows the Grid/Cards choice and saves it', async () => {
       expect(choice()).not.toBeNull();
       component.torrentListGridForm.controls.view.setValue('cards');
-      expect(stateServiceMock.markDirty).toHaveBeenCalledWith('torrent-list-grid', true);
+      await flush();
 
-      const save = stateServiceMock.registerSave.mock.calls[0][1] as () => Promise<void>;
-      await save();
-
-      expect(gridSettingsMock.save).toHaveBeenCalledWith(
-        expect.objectContaining({ view: 'cards' }),
-      );
+      expect(saved).toHaveBeenCalledWith(expect.objectContaining({ view: 'cards' }));
     });
 
     it('hides the choice on phone', () => {
@@ -105,13 +102,14 @@ describe('TorrentListGrid', () => {
       expect(ids[2]).toBe('name');
     });
 
-    it('should mark torrent-list-grid as dirty after a drop', () => {
+    it('saves the new order after a drop', async () => {
       component.orderedColumns.set([
         { value: 'name', label: 'Name' },
         { value: 'size', label: 'Size' },
       ]);
       component.drop({ previousIndex: 0, currentIndex: 1 } as any);
-      expect(stateServiceMock.markDirty).toHaveBeenCalledWith('torrent-list-grid', true);
+      await flush();
+      expect(saved).toHaveBeenCalled();
     });
   });
 
@@ -137,7 +135,7 @@ describe('TorrentListGrid', () => {
       expect(ids).toEqual(['name', 'size']);
     });
 
-    it('should be a no-op for an out-of-range index', () => {
+    it('should be a no-op for an out-of-range index', async () => {
       component.orderedColumns.set([
         { value: 'name', label: 'Name' },
         { value: 'size', label: 'Size' },
@@ -145,16 +143,18 @@ describe('TorrentListGrid', () => {
       component.moveUp(5);
       const ids = component.orderedColumns().map((c) => c.value);
       expect(ids).toEqual(['name', 'size']);
-      expect(stateServiceMock.markDirty).not.toHaveBeenCalled();
+      await flush();
+      expect(saved).not.toHaveBeenCalled();
     });
 
-    it('should mark torrent-list-grid as dirty', () => {
+    it('saves the change', async () => {
       component.orderedColumns.set([
         { value: 'name', label: 'Name' },
         { value: 'size', label: 'Size' },
       ]);
       component.moveUp(1);
-      expect(stateServiceMock.markDirty).toHaveBeenCalledWith('torrent-list-grid', true);
+      await flush();
+      expect(saved).toHaveBeenCalled();
     });
   });
 
@@ -180,13 +180,14 @@ describe('TorrentListGrid', () => {
       expect(ids).toEqual(['name', 'size']);
     });
 
-    it('should mark torrent-list-grid as dirty', () => {
+    it('saves the change', async () => {
       component.orderedColumns.set([
         { value: 'name', label: 'Name' },
         { value: 'size', label: 'Size' },
       ]);
       component.moveDown(0);
-      expect(stateServiceMock.markDirty).toHaveBeenCalledWith('torrent-list-grid', true);
+      await flush();
+      expect(saved).toHaveBeenCalled();
     });
   });
 
@@ -212,7 +213,7 @@ describe('TorrentListGrid', () => {
       expect(ids).toEqual(['name', 'size']);
     });
 
-    it('should be a no-op for an out-of-range index', () => {
+    it('should be a no-op for an out-of-range index', async () => {
       component.orderedColumns.set([
         { value: 'name', label: 'Name' },
         { value: 'size', label: 'Size' },
@@ -220,7 +221,8 @@ describe('TorrentListGrid', () => {
       component.moveToTop(5);
       const ids = component.orderedColumns().map((c) => c.value);
       expect(ids).toEqual(['name', 'size']);
-      expect(stateServiceMock.markDirty).not.toHaveBeenCalled();
+      await flush();
+      expect(saved).not.toHaveBeenCalled();
     });
   });
 
@@ -291,9 +293,10 @@ describe('TorrentListGrid', () => {
       });
     });
 
-    it('should mark torrent-list-grid as dirty', () => {
+    it('saves the change', async () => {
       component.restoreDefaults();
-      expect(stateServiceMock.markDirty).toHaveBeenCalledWith('torrent-list-grid', true);
+      await flush();
+      expect(saved).toHaveBeenCalled();
     });
   });
 
@@ -311,10 +314,11 @@ describe('TorrentListGrid', () => {
       expect(ids).toEqual(['name']);
     });
 
-    it('should mark torrent-list-grid as dirty via the columns control valueChanges', () => {
+    it('saves after removing a column', async () => {
       component.torrentListGridForm.patchValue({ columns: ['name', 'size'] });
       component.remove('size');
-      expect(stateServiceMock.markDirty).toHaveBeenCalledWith('torrent-list-grid', true);
+      await flush();
+      expect(saved).toHaveBeenCalled();
     });
   });
 });

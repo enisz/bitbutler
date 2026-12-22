@@ -182,4 +182,20 @@ describe('SavePathSelect', () => {
     expect(focus).toHaveBeenCalledTimes(calls);
     focus.mockRestore();
   });
+
+  it('waits for the blur before marking a path being typed as touched', () => {
+    const touched = vi.fn();
+    component.registerOnTouched(touched);
+    const input = document.createElement('input');
+    document.body.appendChild(input);
+    input.focus();
+    Object.defineProperty(component, 'typeaheadInput', { value: () => ({ nativeElement: input }) });
+
+    component.selectControl.setValue('/down');
+    expect(touched).not.toHaveBeenCalled();
+
+    component.onTypeaheadBlur();
+    expect(touched).toHaveBeenCalledOnce();
+    input.remove();
+  });
 });

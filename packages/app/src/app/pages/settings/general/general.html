@@ -135,6 +135,7 @@
                   class="form-control"
                   id="date-format-custom-pattern"
                   formControlName="customPattern"
+                  (keydown.enter)="$any($event.target).blur()"
                 />
                 <button
                   type="button"

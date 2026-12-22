@@ -37,6 +37,7 @@
                           | translate
                       "
                       formControlName="local"
+                      (keydown.enter)="$any($event.target).blur()"
                     />
 
                     <label for="local_{{ i }}">{{

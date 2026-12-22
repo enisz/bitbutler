@@ -1,4 +1,4 @@
-import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup } from '@angular/forms';
 import { from, switchMap } from 'rxjs';
@@ -6,12 +6,21 @@ import { DEFAULT_SERVER_SETTINGS, ServerSettings } from '../../models/server-set
 import { QbService } from '../../services/qb.service';
 import { ServerSettingsService } from '../../services/server-settings.service';
 import { ServerStoreService } from '../../services/server-store.service';
-import { hasChangedSections } from '../settings-shell/section-changed';
+import { AutoSave, createAutoSave } from '../../utils/auto-save';
+import { injectSaveErrorToast } from '../../utils/save-error-toast';
 import { SettingsStateService } from './settings-state.service';
 
+/** Typed paths are committed on blur, so a half-typed one is never saved. */
+export function createPathMapping(remote: string | null = null, local = '') {
+  return new FormGroup({
+    remote: new FormControl<string | null>(remote, { updateOn: 'blur' }),
+    local: new FormControl(local, { nonNullable: true, updateOn: 'blur' }),
+  });
+}
+
 /**
- * Owns the per-server form shared by the Polling and Path Mappings panes. It reloads (and
- * clears its dirty flag) whenever the current server changes.
+ * Owns the per-server form shared by the Polling and Path Mappings panes. Edits are saved as
+ * they are made; it reloads whenever the current server changes.
  */
 @Injectable()
 export class ServerSettingsFormService {
@@ -31,42 +40,24 @@ export class ServerSettingsFormService {
       foreground: new FormControl(2000, { nonNullable: true }),
       background: new FormControl(5000, { nonNullable: true }),
     }),
-    pathMappings: new FormArray([
-      new FormGroup({
-        remote: new FormControl<string | null>(null),
-        local: new FormControl('', { nonNullable: true }),
-      }),
-    ]),
+    pathMappings: new FormArray([createPathMapping()]),
   });
 
-  private readonly formSnapshot = signal(this.form.getRawValue());
-  /** The last loaded or saved values; panes count as changed when their sections differ. */
-  private readonly baseline = signal(this.form.getRawValue());
-
-  public readonly paneDirty = computed(() => {
-    const current = this.formSnapshot();
-    const baseline = this.baseline();
-    return {
-      polling: hasChangedSections(current, baseline, ['polling']),
-      'path-mappings': hasChangedSections(current, baseline, ['pathMappings']),
-    };
-  });
+  private autoSave!: AutoSave;
 
   constructor() {
-    this.stateService.registerSave('server', () => this.save());
-
     this.stateService.registerPaneActions('polling', {
-      discard: () => this.form.controls.polling.patchValue(this.baseline().polling),
       restoreDefaults: () => this.form.controls.polling.patchValue(DEFAULT_SERVER_SETTINGS.polling),
     });
     this.stateService.registerPaneActions('path-mappings', {
-      discard: () => this.replacePathMappings(this.baseline().pathMappings),
       restoreDefaults: () => this.replacePathMappings(DEFAULT_SERVER_SETTINGS.pathMappings),
     });
 
-    this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      this.formSnapshot.set(this.form.getRawValue());
-      this.stateService.markDirty('server', Object.values(this.paneDirty()).some(Boolean));
+    this.autoSave = createAutoSave({
+      form: this.form,
+      toPayload: (raw) => this.toSettings(raw as ServerSettings),
+      save: () => this.save(),
+      onError: injectSaveErrorToast(),
     });
 
     toObservable(this.serverStoreService.currentServerId)
@@ -87,24 +78,25 @@ export class ServerSettingsFormService {
 
     this.setPathMappings(pathMappings ?? []);
 
-    this.formSnapshot.set(this.form.getRawValue());
-    this.baseline.set(this.formSnapshot());
+    this.autoSave.reset();
     this.loaded.set(true);
-    this.stateService.markDirty('server', false);
     this.loadDefaultRemotePath();
   }
 
-  public async save(): Promise<void> {
-    const raw = this.form.getRawValue() as ServerSettings;
-    const settings: ServerSettings = {
+  private async save(): Promise<void> {
+    await this.serverSettingsService.save(
+      this.toSettings(this.form.getRawValue() as ServerSettings),
+    );
+  }
+
+  // A row without a local path maps nothing; an empty remote path means the server's default.
+  private toSettings(raw: ServerSettings): ServerSettings {
+    return {
       ...raw,
-      pathMappings: raw.pathMappings.map((m) => ({
-        remote: m.remote || this.defaultRemotePath(),
-        local: m.local,
-      })),
+      pathMappings: raw.pathMappings
+        .filter((m) => !!m.local)
+        .map((m) => ({ remote: m.remote || this.defaultRemotePath(), local: m.local })),
     };
-    await this.serverSettingsService.save(settings);
-    this.baseline.set(this.form.getRawValue());
   }
 
   private setPathMappings(mappings: { remote?: string | null; local: string }[]): void {
@@ -112,17 +104,13 @@ export class ServerSettingsFormService {
     mappingsArray.clear({ emitEvent: false });
     const rows = mappings.length ? mappings : [{ remote: '', local: '' }];
     rows.forEach((mapping) => {
-      mappingsArray.push(
-        new FormGroup({
-          remote: new FormControl<string | null>(mapping.remote || null),
-          local: new FormControl(mapping.local, { nonNullable: true }),
-        }),
-        { emitEvent: false },
-      );
+      mappingsArray.push(createPathMapping(mapping.remote || null, mapping.local), {
+        emitEvent: false,
+      });
     });
   }
 
-  // The rows are replaced silently, so announce the change once for the snapshot and dirty flags.
+  // The rows are replaced silently, so announce the change once for it to be saved.
   private replacePathMappings(mappings: { remote?: string | null; local: string }[]): void {
     this.setPathMappings(mappings);
     this.form.updateValueAndValidity();

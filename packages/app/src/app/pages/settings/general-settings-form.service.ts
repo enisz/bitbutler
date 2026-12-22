@@ -1,4 +1,4 @@
-import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormControl, FormGroup } from '@angular/forms';
 import { TranslateService } from '@ngx-translate/core';
@@ -14,10 +14,11 @@ import {
 import { DateFormatService } from '../../services/date-format.service';
 import { GeneralSettingsService } from '../../services/general-settings.service';
 import { ThemeFamily, ThemeMode, ThemeService } from '../../services/theme.service';
-import { hasChangedSections } from '../settings-shell/section-changed';
+import { AutoSave, createAutoSave } from '../../utils/auto-save';
+import { injectSaveErrorToast } from '../../utils/save-error-toast';
 import { SettingsStateService } from './settings-state.service';
 
-// The form sections each pane owns, which is what discarding or restoring its defaults touches.
+// The form sections each pane owns, which is what restoring its defaults touches.
 const PANE_SECTIONS: Record<string, readonly (keyof GeneralSettings)[]> = {
   general: ['behavior', 'savePath', 'language', 'dateFormat'],
   appearance: ['appearance'],
@@ -52,7 +53,10 @@ export class GeneralSettingsFormService {
     }),
     dateFormat: new FormGroup({
       preset: new FormControl<DateFormatPreset>('iso', { nonNullable: true }),
-      customPattern: new FormControl('yyyy-MM-dd HH:mm', { nonNullable: true }),
+      customPattern: new FormControl('yyyy-MM-dd HH:mm', {
+        nonNullable: true,
+        updateOn: 'blur',
+      }),
       firstDayOfWeek: new FormControl<FirstDayOfWeek>('auto', { nonNullable: true }),
     }),
     appearance: new FormGroup({
@@ -89,24 +93,7 @@ export class GeneralSettingsFormService {
   public readonly openAtLoginValue = signal(false);
   public readonly loaded = signal(false);
 
-  /** The last loaded or saved values; panes count as changed when their sections differ. */
-  private readonly baseline = signal(this.form.getRawValue());
-
-  public readonly paneDirty = computed(() => {
-    const current = this.formSnapshot();
-    const baseline = this.baseline();
-    return {
-      general: hasChangedSections(current, baseline, [
-        'behavior',
-        'savePath',
-        'language',
-        'dateFormat',
-      ]),
-      appearance: hasChangedSections(current, baseline, ['appearance']),
-      startup: hasChangedSections(current, baseline, ['startup']),
-      notifications: hasChangedSections(current, baseline, ['notifications']),
-    };
-  });
+  private autoSave!: AutoSave;
 
   constructor() {
     const startupGroup = this.form.controls.startup;
@@ -146,18 +133,22 @@ export class GeneralSettingsFormService {
         .subscribe(() => this.applyMasterSwitch(group));
     }
 
-    this.stateService.registerSave('general', () => this.save());
-
     for (const [paneId, sections] of Object.entries(PANE_SECTIONS)) {
       this.stateService.registerPaneActions(paneId, {
-        discard: () => this.applySections(this.baseline(), sections),
         restoreDefaults: () => this.applySections(DEFAULT_GENERAL_SETTINGS, sections),
       });
     }
 
     this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.formSnapshot.set(this.form.getRawValue());
-      this.stateService.markDirty('general', Object.values(this.paneDirty()).some(Boolean));
+    });
+
+    // Created last, so the dependent control states above are settled before anything is read.
+    this.autoSave = createAutoSave({
+      form: this.form,
+      toPayload: (raw) => raw,
+      save: (changed) => this.save(changed),
+      onError: injectSaveErrorToast(),
     });
 
     void this.load();
@@ -168,30 +159,32 @@ export class GeneralSettingsFormService {
     this.form.patchValue(settings, { emitEvent: false });
     this.applyDependentControlStates(settings);
     this.formSnapshot.set(this.form.getRawValue());
-    this.baseline.set(this.formSnapshot());
+    this.autoSave.reset();
     this.loaded.set(true);
   }
 
-  public async save(): Promise<void> {
+  private async save(changed: Partial<GeneralSettings>): Promise<void> {
     const settings = this.form.getRawValue();
 
     if (!settings.startup.openAtLogin) settings.startup.startMinimized = false;
     if (!settings.behavior.deleteTorrentFile)
       settings.behavior.deleteTorrentFileOnDuplicate = false;
 
-    const newLang = settings.language.language;
-    const currentLang = this.translateService.getCurrentLang();
-
     await this.generalSettingsService.save(settings);
-    await window.bitbutler.electron.setLoginItem({ openAtLogin: settings.startup.openAtLogin });
 
-    if (newLang !== currentLang) {
+    if (changed.startup) {
+      await window.bitbutler.electron.setLoginItem({ openAtLogin: settings.startup.openAtLogin });
+    }
+
+    const newLang = settings.language.language;
+    if (changed.language && newLang !== this.translateService.getCurrentLang()) {
       await firstValueFrom(this.translateService.use(newLang));
     }
 
-    this.themeService.applyFromSettings(settings.appearance.family, settings.appearance.mode);
-    this.dateFormatService.applyFromSettings(settings);
-    this.baseline.set(this.form.getRawValue());
+    if (changed.appearance) {
+      this.themeService.applyFromSettings(settings.appearance.family, settings.appearance.mode);
+    }
+    if (changed.dateFormat) this.dateFormatService.applyFromSettings(settings);
   }
 
   // Patched with events on, so the dependent control states and the dirty flags follow along.

@@ -2396,7 +2396,8 @@
       "error": "Hiba",
       "warning": "Figyelmeztetés",
       "info": "Infó",
-      "notification": "Értesítés"
+      "notification": "Értesítés",
+      "save-setting-failed-title": "Nem sikerült menteni a beállítást"
     }
   },
   "language": {

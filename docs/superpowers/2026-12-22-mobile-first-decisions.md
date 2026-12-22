@@ -36,6 +36,12 @@ Format: decision - reason - cost if wrong.
 - **Task 2:** the toast no longer auto-selects and scrolls to the existing torrent (the modal did); Open Details replaces it, per spec 4.2 - UI_SCROLL_TO_TORRENT now has no emitter - users lose the auto-selection
 - **Task 4:** the phone sweep was done as a template/code review; its visual pass (phone and desktop) joins the headless pass at plan 5 task 8 - no display in the session - layout defects are found later, or not at all if that pass cannot run.
 
+### Plan 5-settings
+
+- **Task 2:** path mapping rows without a local path are not saved - a row is meaningless until it maps to something, and instant save would otherwise store half-filled rows - a remote path typed without a local one is lost on leaving the pane
+- **Task 2:** SavePathSelect marks itself touched on blur (not per keystroke) while the user types in typeahead mode - so updateOn blur controls save once - invalid styling on other typeahead fields appears on blur instead of while typing
+- **Task 2:** status bar and torrent list grid use the same createAutoSave helper (status bar through a mirror FormControl, grid reorder through the columns control) - one queue and one revert path - a failed grid save reverts the form but not the displayed column order
+
 ## Deferred minors
 
 None recorded yet (the final review has not run).

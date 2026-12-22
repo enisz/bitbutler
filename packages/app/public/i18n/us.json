@@ -2397,7 +2397,8 @@
       "error": "Error",
       "warning": "Warning",
       "info": "Info",
-      "notification": "Notification"
+      "notification": "Notification",
+      "save-setting-failed-title": "Failed to Save Setting"
     }
   },
   "language": {

@@ -30,7 +30,7 @@ describe('PathMappings', () => {
         { provide: ElectronService, useValue: electronMock },
         {
           provide: SettingsStateService,
-          useValue: { registerSave: vi.fn(), registerPaneActions: vi.fn(), markDirty: vi.fn() },
+          useValue: { registerPaneActions: vi.fn() },
         },
         { provide: ServerStoreService, useValue: { currentServerId: signal(null) } },
         {

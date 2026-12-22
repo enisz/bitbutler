@@ -120,7 +120,9 @@ export class SavePathSelect implements ControlValueAccessor {
   constructor() {
     this.selectControl.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
       this.onChange(value);
-      this.onTouched();
+      // While the path is being typed, "touched" waits for the blur: that is what commits it
+      // for a control with updateOn: 'blur'.
+      if (!this.isTyping()) this.onTouched();
     });
 
     afterNextRender(() => {
@@ -130,6 +132,15 @@ export class SavePathSelect implements ControlValueAccessor {
         this.typeaheadInput()?.nativeElement.focus();
       }
     });
+  }
+
+  public onTypeaheadBlur(): void {
+    this.onTouched();
+  }
+
+  private isTyping(): boolean {
+    const input = this.typeaheadInput()?.nativeElement;
+    return !!input && input === document.activeElement;
   }
 
   writeValue(value: string | null): void {

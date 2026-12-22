@@ -22,7 +22,7 @@ import {
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { type ColDef, type ColumnState } from 'ag-grid-community';
-import { firstValueFrom, take, tap } from 'rxjs';
+import { take, tap } from 'rxjs';
 import { BbPopover } from '../../../components/bb-popover/bb-popover';
 import { BbSectionCard } from '../../../components/bb-section-card/bb-section-card';
 import { BbSpinner } from '../../../components/bb-spinner/bb-spinner';
@@ -42,6 +42,8 @@ import { PlatformService } from '../../../services/platform.service';
 import { TorrentListGridSettingsService } from '../../../services/torrent-list-grid.settings.service';
 import { TorrentStoreService } from '../../../services/torrent-store.service';
 import { UiFormatService } from '../../../services/ui-format.service';
+import { AutoSave, createAutoSave } from '../../../utils/auto-save';
+import { injectSaveErrorToast } from '../../../utils/save-error-toast';
 import { SettingsStateService } from '../settings-state.service';
 import { SettingsTabComponent } from '../settings.interface';
 
@@ -129,6 +131,7 @@ export class TorrentListGrid implements SettingsTabComponent {
   public faArrowsDownToLine = faArrowsDownToLine;
   public faXmark = faXmark;
   public loaded = signal(false);
+  private readonly autoSave: AutoSave;
 
   constructor() {
     const allDefs: ColDef[] = getGridColDefs(
@@ -142,15 +145,6 @@ export class TorrentListGrid implements SettingsTabComponent {
         .sort((a, b) => a.label.localeCompare(b.label)),
     );
 
-    this.torrentListGridSettingsService
-      .asObservable()
-      .pipe(take(1), takeUntilDestroyed(this.destroyRef))
-      .subscribe((settings) => {
-        this.initializeForm(settings, allDefs);
-        this.loaded.set(true);
-      });
-
-    this.stateService.registerSave('torrent-list-grid', () => this.save());
     this.stateService.registerPaneActions('torrent-list-grid', {
       restoreDefaults: () => this.restoreDefaults(),
     });
@@ -171,9 +165,24 @@ export class TorrentListGrid implements SettingsTabComponent {
         this.orderedColumns.set(updated);
       });
 
-    this.torrentListGridForm.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.stateService.markDirty('torrent-list-grid', true));
+    // After the columns subscription, so the order is settled before it is read.
+    this.autoSave = createAutoSave({
+      form: this.torrentListGridForm,
+      toPayload: (raw) => ({
+        ...raw,
+        columns: this.orderedColumns().map((c) => c.value),
+      }),
+      save: () => this.save(),
+      onError: injectSaveErrorToast(),
+    });
+
+    this.torrentListGridSettingsService
+      .asObservable()
+      .pipe(take(1), takeUntilDestroyed(this.destroyRef))
+      .subscribe((settings) => {
+        this.initializeForm(settings, allDefs);
+        this.loaded.set(true);
+      });
   }
 
   private initializeForm(settings: TorrentListGridSettings, allDefs: ColDef[]) {
@@ -201,21 +210,20 @@ export class TorrentListGrid implements SettingsTabComponent {
           label: allDefs.find((d) => d.colId === c.colId)?.headerName ?? c.colId!,
         })),
     );
+    this.autoSave.reset();
   }
 
   public drop(event: CdkDragDrop<NgSelectColumnItem[]>): void {
     const columns = [...this.orderedColumns()];
     moveItemInArray(columns, event.previousIndex, event.currentIndex);
-    this.orderedColumns.set(columns);
-    this.stateService.markDirty('torrent-list-grid', true);
+    this.setOrder(columns);
   }
 
   public moveUp(index: number): void {
     const columns = [...this.orderedColumns()];
     if (index <= 0 || index >= columns.length) return;
     [columns[index - 1], columns[index]] = [columns[index], columns[index - 1]];
-    this.orderedColumns.set(columns);
-    this.stateService.markDirty('torrent-list-grid', true);
+    this.setOrder(columns);
     this.retainActionFocus('move-up', columns[index - 1].value);
   }
 
@@ -223,8 +231,7 @@ export class TorrentListGrid implements SettingsTabComponent {
     const columns = [...this.orderedColumns()];
     if (index < 0 || index >= columns.length - 1) return;
     [columns[index], columns[index + 1]] = [columns[index + 1], columns[index]];
-    this.orderedColumns.set(columns);
-    this.stateService.markDirty('torrent-list-grid', true);
+    this.setOrder(columns);
     this.retainActionFocus('move-down', columns[index + 1].value);
   }
 
@@ -233,8 +240,7 @@ export class TorrentListGrid implements SettingsTabComponent {
     if (index <= 0 || index >= columns.length) return;
     const [moved] = columns.splice(index, 1);
     columns.unshift(moved);
-    this.orderedColumns.set(columns);
-    this.stateService.markDirty('torrent-list-grid', true);
+    this.setOrder(columns);
     this.retainActionFocus('move-to-top', moved.value);
   }
 
@@ -243,8 +249,7 @@ export class TorrentListGrid implements SettingsTabComponent {
     if (index < 0 || index >= columns.length - 1) return;
     const [moved] = columns.splice(index, 1);
     columns.push(moved);
-    this.orderedColumns.set(columns);
-    this.stateService.markDirty('torrent-list-grid', true);
+    this.setOrder(columns);
     this.retainActionFocus('move-to-bottom', moved.value);
   }
 
@@ -260,7 +265,7 @@ export class TorrentListGrid implements SettingsTabComponent {
     this.retainActionFocus('remove', neighborColId);
   }
 
-  // Fills the whole pane with the defaults, columns and options alike; nothing is saved until Save.
+  // Fills the whole pane with the defaults, columns and options alike, and saves them.
   public restoreDefaults(): void {
     const defaults = DEFAULT_TORRENT_LIST_GRID_SETTINGS;
     const defaultColumnIds = (defaults.columnState ?? []) as string[];
@@ -270,19 +275,15 @@ export class TorrentListGrid implements SettingsTabComponent {
       .filter((c): c is NgSelectColumnItem => !!c);
 
     this.orderedColumns.set(defaultOrdered);
-    this.torrentListGridForm.patchValue(
-      {
-        view: defaults.view,
-        columns: defaultOrdered.map((c) => c.value),
-        pagination: defaults.pagination ?? false,
-        animateRows: defaults.animateRows ?? false,
-        compactRows: defaults.compactRows ?? false,
-        pausePollingOnModal: defaults.pausePollingOnModal ?? false,
-        rowDoubleClickAction: defaults.rowDoubleClickAction,
-      },
-      { emitEvent: false },
-    );
-    this.stateService.markDirty('torrent-list-grid', true);
+    this.torrentListGridForm.patchValue({
+      view: defaults.view,
+      columns: defaultOrdered.map((c) => c.value),
+      pagination: defaults.pagination ?? false,
+      animateRows: defaults.animateRows ?? false,
+      compactRows: defaults.compactRows ?? false,
+      pausePollingOnModal: defaults.pausePollingOnModal ?? false,
+      rowDoubleClickAction: defaults.rowDoubleClickAction,
+    });
   }
 
   /**
@@ -314,8 +315,17 @@ export class TorrentListGrid implements SettingsTabComponent {
     });
   }
 
+  // Reordering goes through the columns control, so it is saved like any other change.
+  private setOrder(columns: NgSelectColumnItem[]): void {
+    this.orderedColumns.set(columns);
+    this.torrentListGridForm.controls.columns.setValue(columns.map((c) => c.value));
+  }
+
   private async save(): Promise<void> {
-    const settings = await firstValueFrom(this.torrentListGridSettingsService.asObservable());
+    await this.torrentListGridSettingsService.update((settings) => this.merge(settings));
+  }
+
+  private merge(settings: TorrentListGridSettings): TorrentListGridSettings {
     const formValue = this.torrentListGridForm.getRawValue();
     const allDefs = getGridColDefs(
       this.uiFormatService,
@@ -357,7 +367,7 @@ export class TorrentListGrid implements SettingsTabComponent {
       }
     });
 
-    await this.torrentListGridSettingsService.save({
+    return {
       ...settings,
       view: formValue.view ?? settings.view,
       pagination: formValue.pagination ?? settings.pagination,
@@ -366,6 +376,6 @@ export class TorrentListGrid implements SettingsTabComponent {
       pausePollingOnModal: formValue.pausePollingOnModal ?? settings.pausePollingOnModal,
       rowDoubleClickAction: formValue.rowDoubleClickAction ?? settings.rowDoubleClickAction,
       columnState: newColumnState,
-    });
+    };
   }
 }

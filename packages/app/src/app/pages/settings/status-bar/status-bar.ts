@@ -7,8 +7,15 @@ import {
   transferArrayItem,
 } from '@angular/cdk/drag-drop';
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  computed,
+  inject,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { FormControl } from '@angular/forms';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -22,6 +29,8 @@ import {
 } from '../../../models/status-bar-settings.model';
 import { PlatformService } from '../../../services/platform.service';
 import { StatusBarSettingsService } from '../../../services/status-bar-settings.service';
+import { createAutoSave } from '../../../utils/auto-save';
+import { injectSaveErrorToast } from '../../../utils/save-error-toast';
 import { SettingsStateService } from '../settings-state.service';
 import { SettingsTabComponent } from '../settings.interface';
 import { StatusBarWidgetPreview } from './widget-preview/widget-preview';
@@ -54,6 +63,7 @@ export class StatusBar implements SettingsTabComponent {
   private statusBarService = inject(StatusBarSettingsService);
   private readonly translateService = inject(TranslateService);
   private readonly stateService = inject(SettingsStateService);
+  private readonly changeDetector = inject(ChangeDetectorRef);
 
   protected readonly isTouch = inject(PlatformService).isTouch;
   protected readonly icons = { faChevronLeft, faChevronRight };
@@ -82,6 +92,17 @@ export class StatusBar implements SettingsTabComponent {
   public left: Widget[] = [];
   public right: Widget[] = [];
 
+  // The widgets are plain arrays for drag and drop; this mirrors them so changes can be saved.
+  private readonly layout = new FormControl<StatusBarSettings>(DEFAULT_STATUS_BAR_SETTINGS, {
+    nonNullable: true,
+  });
+  private readonly autoSave = createAutoSave({
+    form: this.layout,
+    toPayload: (layout) => ({ layout }),
+    save: () => this.statusBarService.save(this.layout.getRawValue()),
+    onError: this.revertingOnError(),
+  });
+
   private settings$ = this.translateService
     .get(this.MASTER_WIDGET_KEYS.map((key) => `pages.settings.tab.status-bar.widget.${key}`))
     .pipe(
@@ -97,13 +118,14 @@ export class StatusBar implements SettingsTabComponent {
         this.available = this.mapIdsToWidgets([...settings.available, ...missing]);
         this.left = this.mapIdsToWidgets(settings.left);
         this.right = this.mapIdsToWidgets(settings.right);
+        this.layout.setValue(this.toLayout(), { emitEvent: false });
+        this.autoSave.reset();
       }),
     );
 
   public readonly settingsLoaded = toSignal(this.settings$, { initialValue: null });
 
   constructor() {
-    this.stateService.registerSave('status-bar', () => this.save());
     this.stateService.registerPaneActions('status-bar', {
       restoreDefaults: () => this.restoreDefaults(),
     });
@@ -119,7 +141,7 @@ export class StatusBar implements SettingsTabComponent {
     this.available = this.mapIdsToWidgets(DEFAULT_STATUS_BAR_SETTINGS.available);
     this.left = this.mapIdsToWidgets(DEFAULT_STATUS_BAR_SETTINGS.left);
     this.right = this.mapIdsToWidgets(DEFAULT_STATUS_BAR_SETTINGS.right);
-    this.stateService.markDirty('status-bar', true);
+    this.persist();
   }
 
   public drop(event: CdkDragDrop<Widget[]>): void {
@@ -133,20 +155,37 @@ export class StatusBar implements SettingsTabComponent {
         event.currentIndex,
       );
     }
-    this.stateService.markDirty('status-bar', true);
+    this.persist();
   }
 
   /** The non-drag way to reorder: one step towards the start (-1) or the end (1). */
   public move(list: Widget[], index: number, step: -1 | 1): void {
     moveItemInArray(list, index, index + step);
-    this.stateService.markDirty('status-bar', true);
+    this.persist();
   }
 
-  private async save(): Promise<void> {
-    await this.statusBarService.save({
+  private persist(): void {
+    this.layout.setValue(this.toLayout());
+  }
+
+  private toLayout(): StatusBarSettings {
+    return {
       available: this.available.map((w) => w.id),
       left: this.left.map((w) => w.id),
       right: this.right.map((w) => w.id),
-    });
+    };
+  }
+
+  // The failed save has already put the control back; the arrays follow it.
+  private revertingOnError(): (error: unknown) => void {
+    const showError = injectSaveErrorToast();
+    return (error) => {
+      const saved = this.layout.getRawValue();
+      this.available = this.mapIdsToWidgets(saved.available);
+      this.left = this.mapIdsToWidgets(saved.left);
+      this.right = this.mapIdsToWidgets(saved.right);
+      this.changeDetector.markForCheck();
+      showError(error);
+    };
   }
 }

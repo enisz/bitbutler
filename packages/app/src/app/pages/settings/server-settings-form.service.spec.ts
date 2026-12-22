@@ -4,17 +4,15 @@ import { FormControl, FormGroup } from '@angular/forms';
 import { QbService } from '../../services/qb.service';
 import { ServerSettingsService } from '../../services/server-settings.service';
 import { ServerStoreService } from '../../services/server-store.service';
+import { ToastService } from '../../services/toast.service';
 import { ServerSettingsFormService } from './server-settings-form.service';
 import { SettingsStateService } from './settings-state.service';
 
 describe('ServerSettingsFormService', () => {
   let service: ServerSettingsFormService;
   let currentServerId: ReturnType<typeof signal<string | null>>;
-  let stateMock: {
-    registerSave: ReturnType<typeof vi.fn>;
-    registerPaneActions: ReturnType<typeof vi.fn>;
-    markDirty: ReturnType<typeof vi.fn>;
-  };
+  let stateMock: { registerPaneActions: ReturnType<typeof vi.fn> };
+  let toastMock: { danger: ReturnType<typeof vi.fn> };
   let serverSettingsMock: {
     reload: ReturnType<typeof vi.fn>;
     save: ReturnType<typeof vi.fn>;
@@ -32,7 +30,8 @@ describe('ServerSettingsFormService', () => {
 
   beforeEach(async () => {
     currentServerId = signal<string | null>('s1');
-    stateMock = { registerSave: vi.fn(), registerPaneActions: vi.fn(), markDirty: vi.fn() };
+    stateMock = { registerPaneActions: vi.fn() };
+    toastMock = { danger: vi.fn() };
     serverSettingsMock = {
       reload: vi.fn().mockResolvedValue(settings(2000)),
       save: vi.fn().mockResolvedValue(undefined),
@@ -44,6 +43,7 @@ describe('ServerSettingsFormService', () => {
         { provide: SettingsStateService, useValue: stateMock },
         { provide: ServerSettingsService, useValue: serverSettingsMock },
         { provide: ServerStoreService, useValue: { currentServerId } },
+        { provide: ToastService, useValue: toastMock },
         {
           provide: QbService,
           useValue: { app: { preferences: vi.fn().mockResolvedValue({ save_path: '/data' }) } },
@@ -52,10 +52,6 @@ describe('ServerSettingsFormService', () => {
     });
     service = TestBed.inject(ServerSettingsFormService);
     await flush();
-  });
-
-  it('registers one save function for the server form', () => {
-    expect(stateMock.registerSave).toHaveBeenCalledWith('server', expect.any(Function));
   });
 
   it('loads the polling intervals and path mappings into the form', () => {
@@ -84,66 +80,84 @@ describe('ServerSettingsFormService', () => {
     expect(service.defaultRemotePath()).toBe('/data');
   });
 
-  it('marks the server form dirty when a control changes', () => {
-    service.form.controls.polling.controls.foreground.setValue(3000);
+  describe('instant save', () => {
+    const mappings = () => serverSettingsMock.save.mock.calls.at(-1)![0].pathMappings;
+    const row = () => service.form.controls.pathMappings.at(0);
 
-    expect(stateMock.markDirty).toHaveBeenCalledWith('server', true);
-  });
+    it('saves a changed polling interval', async () => {
+      service.form.controls.polling.controls.foreground.setValue(3000);
+      await flush();
 
-  it('flags only the pane that owns the edited section, and clears it after save', async () => {
-    expect(service.paneDirty()).toEqual({ polling: false, 'path-mappings': false });
+      expect(serverSettingsMock.save).toHaveBeenCalledOnce();
+      expect(serverSettingsMock.save.mock.calls[0][0].polling.foreground).toBe(3000);
+    });
 
-    service.form.controls.polling.controls.foreground.setValue(3000);
-    expect(service.paneDirty()).toEqual({ polling: true, 'path-mappings': false });
+    it('adding, editing and removing a mapping each save', async () => {
+      const array = service.form.controls.pathMappings;
+      array.push(
+        new FormGroup({
+          remote: new FormControl<string | null>('/extra'),
+          local: new FormControl('E:/extra', { nonNullable: true }),
+        }),
+      );
+      await flush();
+      expect(mappings()).toHaveLength(2);
 
-    await service.save();
-    expect(service.paneDirty()).toEqual({ polling: false, 'path-mappings': false });
+      row().controls.local.setValue('D:/x');
+      await flush();
+      expect(mappings()[0]).toEqual({ remote: '/downloads', local: 'D:/x' });
 
-    service.form.controls.pathMappings.at(0).patchValue({ local: 'E:\\y' });
-    expect(service.paneDirty()).toEqual({ polling: false, 'path-mappings': true });
-  });
+      array.removeAt(1);
+      await flush();
+      expect(mappings()).toEqual([{ remote: '/downloads', local: 'D:/x' }]);
+    });
 
-  it('clears the server dirty flag when a change is reverted by hand', () => {
-    const foreground = service.form.controls.polling.controls.foreground;
-    foreground.setValue(3000);
-    foreground.setValue(2000);
+    it('fills an empty remote path with the default remote path', async () => {
+      row().patchValue({ remote: null, local: 'D:/x' });
+      await flush();
 
-    expect(stateMock.markDirty).toHaveBeenLastCalledWith('server', false);
-  });
+      expect(mappings()).toEqual([{ remote: '/data', local: 'D:/x' }]);
+    });
 
-  it('save fills an empty remote path with the default remote path', async () => {
-    service.form.controls.pathMappings.at(0).patchValue({ remote: null, local: 'D:\\x' });
+    it('does not save a row without a local path', async () => {
+      service.form.controls.pathMappings.push(
+        new FormGroup({
+          remote: new FormControl<string | null>('/extra'),
+          local: new FormControl('', { nonNullable: true }),
+        }),
+      );
+      await flush();
 
-    await service.save();
+      expect(serverSettingsMock.save).not.toHaveBeenCalled();
+    });
 
-    expect(serverSettingsMock.save).toHaveBeenCalledWith(
-      expect.objectContaining({
-        pathMappings: [{ remote: '/data', local: 'D:\\x' }],
-      }),
-    );
-  });
+    it('commits typed paths on blur', () => {
+      expect(row().controls.local.updateOn).toBe('blur');
+      expect(row().controls.remote.updateOn).toBe('blur');
+    });
 
-  it('save keeps a non-empty remote path unchanged', async () => {
-    service.form.controls.pathMappings.at(0).patchValue({ remote: '/custom', local: 'D:/x' });
+    it('a failed save reverts and shows the error toast', async () => {
+      serverSettingsMock.save.mockRejectedValueOnce(new Error('disk full'));
 
-    await service.save();
+      service.form.controls.polling.controls.foreground.setValue(3000);
+      await flush();
 
-    expect(serverSettingsMock.save).toHaveBeenCalledWith(
-      expect.objectContaining({
-        pathMappings: [{ remote: '/custom', local: 'D:/x' }],
-      }),
-    );
-  });
+      expect(service.form.controls.polling.controls.foreground.value).toBe(2000);
+      expect(toastMock.danger).toHaveBeenCalledWith(
+        'disk full',
+        'general.toast.save-setting-failed-title',
+      );
+    });
 
-  it('reloads and clears the dirty flag when the current server changes', async () => {
-    serverSettingsMock.reload.mockResolvedValue(settings(4000));
-    stateMock.markDirty.mockClear();
+    it('reloading for another server saves nothing', async () => {
+      serverSettingsMock.reload.mockResolvedValue(settings(4000));
 
-    currentServerId.set('s2');
-    await flush();
+      currentServerId.set('s2');
+      await flush();
 
-    expect(service.form.controls.polling.controls.foreground.value).toBe(4000);
-    expect(stateMock.markDirty).toHaveBeenLastCalledWith('server', false);
+      expect(service.form.controls.polling.controls.foreground.value).toBe(4000);
+      expect(serverSettingsMock.save).not.toHaveBeenCalled();
+    });
   });
 
   it('ignores the result of an outdated load when a newer one started', async () => {
@@ -161,76 +175,34 @@ describe('ServerSettingsFormService', () => {
     expect(service.form.controls.polling.controls.foreground.value).toBe(9000);
   });
 
-  describe('pane actions', () => {
-    type Actions = { discard: () => void; restoreDefaults: () => void };
-    const actions = (paneId: string): Actions =>
-      stateMock.registerPaneActions.mock.calls.find(([id]) => id === paneId)![1] as Actions;
+  describe('restore defaults', () => {
+    const restore = (paneId: string) =>
+      (
+        stateMock.registerPaneActions.mock.calls.find(([id]) => id === paneId)![1] as {
+          restoreDefaults: () => void;
+        }
+      ).restoreDefaults();
 
-    it('registers discard and restore defaults for the polling and path mappings panes', () => {
-      for (const paneId of ['polling', 'path-mappings']) {
-        expect(actions(paneId).discard).toBeTypeOf('function');
-        expect(actions(paneId).restoreDefaults).toBeTypeOf('function');
-      }
-    });
-
-    it('discards the polling intervals back to the saved ones', () => {
-      service.form.controls.polling.controls.foreground.setValue(9000);
-      expect(service.paneDirty().polling).toBe(true);
-
-      actions('polling').discard();
-
-      expect(service.form.controls.polling.controls.foreground.value).toBe(2000);
-      expect(service.paneDirty().polling).toBe(false);
-    });
-
-    it('restores the default polling intervals and leaves the path mappings alone', () => {
+    it('restores and saves the default polling intervals, leaving the path mappings', async () => {
       service.form.controls.polling.patchValue({ foreground: 9000, background: 12000 });
-      service.form.controls.pathMappings.at(0).controls.local.setValue('D:\\other');
+      await flush();
 
-      actions('polling').restoreDefaults();
+      restore('polling');
+      await flush();
 
-      expect(service.form.controls.polling.getRawValue()).toEqual({
+      expect(serverSettingsMock.save.mock.calls.at(-1)![0].polling).toEqual({
         foreground: 2000,
         background: 5000,
       });
-      expect(service.form.controls.pathMappings.at(0).controls.local.value).toBe('D:\\other');
+      expect(service.form.controls.pathMappings.at(0).controls.local.value).toBe('C:\\dl');
     });
 
-    it('discards edited path mappings back to the saved rows', () => {
-      service.form.controls.pathMappings.at(0).controls.local.setValue('D:\\other');
-      service.form.controls.pathMappings.push(
-        new FormGroup({
-          remote: new FormControl<string | null>('/extra'),
-          local: new FormControl('E:\\extra', { nonNullable: true }),
-        }),
-      );
-      expect(service.paneDirty()['path-mappings']).toBe(true);
-
-      actions('path-mappings').discard();
+    it('restores the default path mappings as one empty row and saves none', async () => {
+      restore('path-mappings');
+      await flush();
 
       expect(service.form.controls.pathMappings.length).toBe(1);
-      expect(service.form.controls.pathMappings.at(0).getRawValue()).toEqual({
-        remote: '/downloads',
-        local: 'C:\\dl',
-      });
-      expect(service.paneDirty()['path-mappings']).toBe(false);
-    });
-
-    it('restores the default path mappings as one empty row, and discard brings the rows back', () => {
-      actions('path-mappings').restoreDefaults();
-
-      expect(service.form.controls.pathMappings.length).toBe(1);
-      expect(service.form.controls.pathMappings.at(0).getRawValue()).toEqual({
-        remote: null,
-        local: '',
-      });
-      expect(service.paneDirty()['path-mappings']).toBe(true);
-      expect(stateMock.markDirty).toHaveBeenLastCalledWith('server', true);
-
-      actions('path-mappings').discard();
-
-      expect(service.form.controls.pathMappings.at(0).getRawValue().local).toBe('C:\\dl');
-      expect(service.paneDirty()['path-mappings']).toBe(false);
+      expect(serverSettingsMock.save.mock.calls.at(-1)![0].pathMappings).toEqual([]);
     });
   });
 });

@@ -7,6 +7,7 @@ import {
 } from '../../../models/status-bar-settings.model';
 import { PlatformService } from '../../../services/platform.service';
 import { StatusBarSettingsService } from '../../../services/status-bar-settings.service';
+import { ToastService } from '../../../services/toast.service';
 import { SettingsStateService } from '../settings-state.service';
 import { StatusBar } from './status-bar';
 
@@ -14,11 +15,9 @@ describe('StatusBar', () => {
   let component: StatusBar;
   let fixture: ComponentFixture<StatusBar>;
 
-  let stateServiceMock: {
-    registerSave: ReturnType<typeof vi.fn>;
-    registerPaneActions: ReturnType<typeof vi.fn>;
-    markDirty: ReturnType<typeof vi.fn>;
-  };
+  let stateServiceMock: { registerPaneActions: ReturnType<typeof vi.fn> };
+  let toastMock: { danger: ReturnType<typeof vi.fn> };
+  const flush = () => new Promise<void>((resolve) => setTimeout(resolve));
   let statusBarServiceMock: {
     asObservable: ReturnType<typeof vi.fn>;
     save: ReturnType<typeof vi.fn>;
@@ -28,7 +27,8 @@ describe('StatusBar', () => {
 
   beforeEach(async () => {
     isTouch.set(false);
-    stateServiceMock = { registerSave: vi.fn(), registerPaneActions: vi.fn(), markDirty: vi.fn() };
+    stateServiceMock = { registerPaneActions: vi.fn() };
+    toastMock = { danger: vi.fn() };
     statusBarSettings$ = new Subject<StatusBarSettings>();
     statusBarServiceMock = {
       asObservable: vi.fn(() => statusBarSettings$.asObservable()),
@@ -40,6 +40,7 @@ describe('StatusBar', () => {
       providers: [
         { provide: SettingsStateService, useValue: stateServiceMock },
         { provide: StatusBarSettingsService, useValue: statusBarServiceMock },
+        { provide: ToastService, useValue: toastMock },
         { provide: PlatformService, useValue: { isTouch, isPhone: signal(false) } },
       ],
       schemas: [NO_ERRORS_SCHEMA],
@@ -86,16 +87,34 @@ describe('StatusBar', () => {
       expect(component.left).toHaveLength(0);
     });
 
-    it('should mark status-bar as dirty after any drop', () => {
-      component.left = [{ id: 'a', label: 'A' }];
+    it('reordering saves on drop', async () => {
+      statusBarSettings$.next({ available: [], left: ['ratio', 'nodes'], right: [] });
       const container = { data: component.left } as any;
       component.drop({
         previousContainer: container,
         container,
         previousIndex: 0,
-        currentIndex: 0,
+        currentIndex: 1,
       } as any);
-      expect(stateServiceMock.markDirty).toHaveBeenCalledWith('status-bar', true);
+      await flush();
+
+      expect(statusBarServiceMock.save).toHaveBeenCalledWith(
+        expect.objectContaining({ left: ['nodes', 'ratio'] }),
+      );
+    });
+
+    it('a failed save puts the widgets back and shows the error toast', async () => {
+      statusBarSettings$.next({ available: [], left: ['ratio', 'nodes'], right: [] });
+      statusBarServiceMock.save.mockRejectedValueOnce(new Error('disk full'));
+
+      component.move(component.left, 1, -1);
+      await flush();
+
+      expect(component.left.map((w) => w.id)).toEqual(['ratio', 'nodes']);
+      expect(toastMock.danger).toHaveBeenCalledWith(
+        'disk full',
+        'general.toast.save-setting-failed-title',
+      );
     });
   });
 
@@ -113,11 +132,10 @@ describe('StatusBar', () => {
     ];
     const ids = () => component.left.map((w) => w.id);
 
-    it('moves an item up and marks the pane dirty', () => {
+    it('moves an item up and saves', () => {
       component.left = letters();
       component.move(component.left, 1, -1);
       expect(ids()).toEqual(['b', 'a', 'c']);
-      expect(stateServiceMock.markDirty).toHaveBeenCalledWith('status-bar', true);
     });
 
     it('moves an item down', () => {
@@ -168,16 +186,11 @@ describe('StatusBar', () => {
       expect(component.right.map((w) => w.id)).toEqual(DEFAULT_STATUS_BAR_SETTINGS.right);
     });
 
-    it('should mark status-bar as dirty', () => {
+    it('saves the restored layout', async () => {
       component.restoreDefaults();
+      await flush();
 
-      expect(stateServiceMock.markDirty).toHaveBeenCalledWith('status-bar', true);
-    });
-
-    it('should not persist the reset - save() is not called', () => {
-      component.restoreDefaults();
-
-      expect(statusBarServiceMock.save).not.toHaveBeenCalled();
+      expect(statusBarServiceMock.save).toHaveBeenCalledOnce();
     });
   });
 

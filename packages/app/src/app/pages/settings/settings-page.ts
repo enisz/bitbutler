@@ -24,18 +24,10 @@ export class SettingsPage implements UnsavedChangesGuardable {
   public readonly config = SETTINGS_PAGE_CONFIG;
   public readonly stateService = inject(SettingsStateService);
 
-  private readonly generalForm = inject(GeneralSettingsFormService);
-  private readonly serverForm = inject(ServerSettingsFormService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly toastService = inject(ToastService);
   private readonly translateService = inject(TranslateService);
-
-  /** Panes that share a form are marked individually, by the sections they own. */
-  public readonly paneDirtyMap = computed<Record<string, boolean>>(() => ({
-    ...this.generalForm.paneDirty(),
-    ...this.serverForm.paneDirty(),
-  }));
 
   private readonly paneParam = toSignal(this.route.paramMap.pipe(map((p) => p.get('pane'))), {
     initialValue: null,
@@ -47,13 +39,6 @@ export class SettingsPage implements UnsavedChangesGuardable {
   });
 
   constructor() {
-    // These panes keep their edits in the component, so discarding rebuilds them from what is saved.
-    for (const paneId of ['status-bar', 'torrent-list-grid'] as const) {
-      this.stateService.registerPaneActions(paneId, {
-        discard: () => this.stateService.rebuildPane(paneId, paneId),
-      });
-    }
-
     // An unknown or missing :pane lands on the first pane, with the URL corrected to match.
     effect(() => {
       if (this.paneParam() !== this.activePaneId()) {

@@ -3,16 +3,15 @@ import { DEFAULT_GENERAL_SETTINGS, GeneralSettings } from '../../models/general-
 import { DateFormatService } from '../../services/date-format.service';
 import { GeneralSettingsService } from '../../services/general-settings.service';
 import { ThemeService } from '../../services/theme.service';
+import { ToastService } from '../../services/toast.service';
 import { GeneralSettingsFormService } from './general-settings-form.service';
 import { SettingsStateService } from './settings-state.service';
 
 describe('GeneralSettingsFormService', () => {
   let service: GeneralSettingsFormService;
-  let stateMock: {
-    registerSave: ReturnType<typeof vi.fn>;
-    registerPaneActions: ReturnType<typeof vi.fn>;
-    markDirty: ReturnType<typeof vi.fn>;
-  };
+  let stateMock: { registerPaneActions: ReturnType<typeof vi.fn> };
+  let toastMock: { danger: ReturnType<typeof vi.fn>; success: ReturnType<typeof vi.fn> };
+  let setLoginItem: ReturnType<typeof vi.fn>;
   let settingsServiceMock: {
     load: ReturnType<typeof vi.fn>;
     save: ReturnType<typeof vi.fn>;
@@ -29,12 +28,16 @@ describe('GeneralSettingsFormService', () => {
         { provide: GeneralSettingsService, useValue: settingsServiceMock },
         { provide: DateFormatService, useValue: dateFormatMock },
         { provide: ThemeService, useValue: themeMock },
+        { provide: ToastService, useValue: toastMock },
       ],
     });
 
   beforeEach(async () => {
     persisted = structuredClone(DEFAULT_GENERAL_SETTINGS);
-    stateMock = { registerSave: vi.fn(), registerPaneActions: vi.fn(), markDirty: vi.fn() };
+    stateMock = { registerPaneActions: vi.fn() };
+    toastMock = { danger: vi.fn(), success: vi.fn() };
+    setLoginItem = vi.fn().mockResolvedValue(undefined);
+    (window as any).bitbutler.electron.setLoginItem = setLoginItem;
     settingsServiceMock = {
       load: vi.fn().mockImplementation(() => Promise.resolve(structuredClone(persisted))),
       save: vi.fn().mockResolvedValue(undefined),
@@ -47,9 +50,7 @@ describe('GeneralSettingsFormService', () => {
     await service.load();
   });
 
-  it('registers one save function for the general form', () => {
-    expect(stateMock.registerSave).toHaveBeenCalledWith('general', expect.any(Function));
-  });
+  const flush = () => new Promise<void>((resolve) => setTimeout(resolve));
 
   it('is not loaded before load() resolves and loaded afterwards', async () => {
     TestBed.resetTestingModule();
@@ -62,66 +63,67 @@ describe('GeneralSettingsFormService', () => {
     expect(fresh.loaded()).toBe(true);
   });
 
-  it('patches the persisted values into the form without marking it dirty', async () => {
-    persisted.appearance.family = 'aurora';
-    stateMock.markDirty.mockClear();
+  describe('instant save', () => {
+    it('loading the stored values saves nothing', async () => {
+      persisted.appearance.family = 'aurora';
 
-    await service.load();
+      await service.load();
+      await flush();
 
-    expect(service.form.getRawValue().appearance.family).toBe('aurora');
-    expect(stateMock.markDirty).not.toHaveBeenCalled();
-  });
-
-  it('marks the general form dirty when a control changes', () => {
-    service.form.controls.language.controls.language.setValue('hu');
-
-    expect(stateMock.markDirty).toHaveBeenCalledWith('general', true);
-  });
-
-  describe('paneDirty', () => {
-    it('is clean after load', () => {
-      expect(Object.values(service.paneDirty()).some(Boolean)).toBe(false);
+      expect(service.form.getRawValue().appearance.family).toBe('aurora');
+      expect(settingsServiceMock.save).not.toHaveBeenCalled();
     });
 
-    it('flags only the pane that owns the edited section', () => {
+    it('changing a switch saves immediately', async () => {
+      service.form.controls.behavior.controls.automaticUpdate.setValue(false);
+      await flush();
+
+      expect(settingsServiceMock.save).toHaveBeenCalledOnce();
+      expect(settingsServiceMock.save.mock.calls[0][0].behavior.automaticUpdate).toBe(false);
+    });
+
+    it('a text field saves on blur', () => {
+      const customPattern = service.form.controls.dateFormat.controls.customPattern;
+      expect(customPattern.updateOn).toBe('blur');
+    });
+
+    it('applies only the side effects of the changed section', async () => {
+      service.form.controls.dateFormat.controls.preset.setValue('custom');
+      await flush();
+
+      expect(dateFormatMock.applyFromSettings).toHaveBeenCalledOnce();
+      expect(themeMock.applyFromSettings).not.toHaveBeenCalled();
+      expect(setLoginItem).not.toHaveBeenCalled();
+    });
+
+    it('applies the theme and the login item when those change', async () => {
       service.form.controls.appearance.controls.family.setValue('aurora');
-
-      expect(service.paneDirty()).toEqual({
-        general: false,
-        appearance: true,
-        startup: false,
-        notifications: false,
-      });
-    });
-
-    it('clears the pane when the value is changed back', () => {
-      const language = service.form.controls.language.controls.language;
-      language.setValue('hu');
-      expect(service.paneDirty().general).toBe(true);
-
-      language.setValue(persisted.language.language);
-
-      expect(service.paneDirty().general).toBe(false);
-    });
-
-    it('clears after save and when the value is reverted', async () => {
       service.form.controls.startup.controls.openAtLogin.setValue(true);
-      await service.save();
-      expect(service.paneDirty().startup).toBe(false);
+      await flush();
 
-      service.form.controls.notifications.controls.os.controls.errors.setValue(false);
-      expect(service.paneDirty().notifications).toBe(true);
-      service.form.controls.notifications.controls.os.controls.errors.setValue(true);
-      expect(service.paneDirty().notifications).toBe(false);
+      expect(themeMock.applyFromSettings).toHaveBeenCalledWith('aurora', 'system');
+      expect(setLoginItem).toHaveBeenCalledWith({ openAtLogin: true });
     });
-  });
 
-  it('clears the general dirty flag when a change is reverted by hand', () => {
-    const language = service.form.controls.language.controls.language;
-    language.setValue('hu');
-    language.setValue(persisted.language.language);
+    it('a failed save reverts and shows the error toast', async () => {
+      settingsServiceMock.save.mockRejectedValueOnce(new Error('disk full'));
 
-    expect(stateMock.markDirty).toHaveBeenLastCalledWith('general', false);
+      service.form.controls.behavior.controls.automaticUpdate.setValue(false);
+      await flush();
+
+      expect(service.form.controls.behavior.controls.automaticUpdate.value).toBe(true);
+      expect(toastMock.danger).toHaveBeenCalledWith(
+        'disk full',
+        'general.toast.save-setting-failed-title',
+      );
+    });
+
+    it('no success toast is shown', async () => {
+      service.form.controls.behavior.controls.automaticUpdate.setValue(false);
+      await flush();
+
+      expect(toastMock.success).not.toHaveBeenCalled();
+    });
   });
 
   it('keeps startMinimized disabled until openAtLogin is on', () => {
@@ -133,41 +135,6 @@ describe('GeneralSettingsFormService', () => {
     openAtLogin.setValue(false);
     expect(startMinimized.disabled).toBe(true);
     expect(startMinimized.value).toBe(false);
-  });
-
-  it('save writes the whole settings object once and applies theme and date format', async () => {
-    service.form.controls.dateFormat.controls.preset.setValue('custom');
-    service.form.controls.dateFormat.controls.customPattern.setValue('dd/MM/yyyy');
-
-    await service.save();
-
-    expect(settingsServiceMock.save).toHaveBeenCalledOnce();
-    expect(settingsServiceMock.save).toHaveBeenCalledWith(
-      expect.objectContaining({
-        dateFormat: { preset: 'custom', customPattern: 'dd/MM/yyyy', firstDayOfWeek: 'auto' },
-      }),
-    );
-    expect(dateFormatMock.applyFromSettings).toHaveBeenCalledWith(
-      expect.objectContaining({
-        dateFormat: { preset: 'custom', customPattern: 'dd/MM/yyyy', firstDayOfWeek: 'auto' },
-      }),
-    );
-    expect(themeMock.applyFromSettings).toHaveBeenCalledWith(
-      persisted.appearance.family,
-      persisted.appearance.mode,
-    );
-  });
-
-  it('save forces startMinimized off when openAtLogin is off', async () => {
-    service.form.controls.startup.controls.openAtLogin.setValue(false);
-
-    await service.save();
-
-    expect(settingsServiceMock.save).toHaveBeenCalledWith(
-      expect.objectContaining({
-        startup: expect.objectContaining({ openAtLogin: false, startMinimized: false }),
-      }),
-    );
   });
 
   describe('startup form controls', () => {
@@ -253,114 +220,33 @@ describe('GeneralSettingsFormService', () => {
     });
   });
 
-  describe('save with firstDayOfWeek', () => {
-    it('persists the selected firstDayOfWeek value', async () => {
-      service.form.controls.dateFormat.controls.firstDayOfWeek.setValue('sunday');
+  describe('restore defaults', () => {
+    const restore = (paneId: string) =>
+      (
+        stateMock.registerPaneActions.mock.calls.find(([id]) => id === paneId)![1] as {
+          restoreDefaults: () => void;
+        }
+      ).restoreDefaults();
 
-      await service.save();
-
-      expect(dateFormatMock.applyFromSettings).toHaveBeenCalledWith(
-        expect.objectContaining({
-          dateFormat: expect.objectContaining({ firstDayOfWeek: 'sunday' }),
-        }),
-      );
-    });
-  });
-
-  describe('pane actions', () => {
-    type Actions = { discard: () => void; restoreDefaults: () => void };
-    const actions = (paneId: string): Actions =>
-      stateMock.registerPaneActions.mock.calls.find(([id]) => id === paneId)![1] as Actions;
-
-    it('registers discard and restore defaults for the four panes that share the form', () => {
-      for (const paneId of ['general', 'appearance', 'startup', 'notifications']) {
-        expect(actions(paneId).discard).toBeTypeOf('function');
-        expect(actions(paneId).restoreDefaults).toBeTypeOf('function');
-      }
-    });
-
-    it('discards only the sections of its own pane', () => {
-      service.form.controls.appearance.controls.family.setValue('aurora');
-      service.form.controls.language.controls.language.setValue('hu');
-
-      actions('appearance').discard();
-
-      expect(service.form.getRawValue().appearance.family).toBe('bitbutler');
-      expect(service.form.getRawValue().language.language).toBe('hu');
-      expect(service.paneDirty().appearance).toBe(false);
-      expect(service.paneDirty().general).toBe(true);
-    });
-
-    it('discards every section of the general pane', () => {
-      service.form.controls.language.controls.language.setValue('hu');
-      service.form.controls.dateFormat.controls.preset.setValue('custom' as never);
-      service.form.controls.behavior.controls.automaticUpdate.setValue(false);
-
-      actions('general').discard();
-
-      const value = service.form.getRawValue();
-      expect(value.language.language).toBe('us');
-      expect(value.dateFormat.preset).toBe('iso');
-      expect(value.behavior.automaticUpdate).toBe(true);
-      expect(service.paneDirty().general).toBe(false);
-    });
-
-    it('discards back to the last saved values, not the defaults', async () => {
-      persisted.appearance.family = 'aurora';
-      await service.load();
-      service.form.controls.appearance.controls.family.setValue('bitbutler');
-
-      actions('appearance').discard();
-
-      expect(service.form.getRawValue().appearance.family).toBe('aurora');
-    });
-
-    it('keeps the dependent controls consistent after discarding the startup pane', () => {
-      const { openAtLogin, startMinimized } = service.form.controls.startup.controls;
-      openAtLogin.setValue(true);
-      startMinimized.setValue(true);
-
-      actions('startup').discard();
-
-      expect(openAtLogin.value).toBe(false);
-      expect(startMinimized.value).toBe(false);
-      expect(startMinimized.disabled).toBe(true);
-      expect(service.paneDirty().startup).toBe(false);
-    });
-
-    it('restores the defaults into the pane, leaving it dirty and the other panes alone', async () => {
+    it('restores only the sections of its own pane and saves them', async () => {
       persisted.appearance.family = 'aurora';
       persisted.startup.openAtLogin = true;
       await service.load();
-      stateMock.markDirty.mockClear();
 
-      actions('appearance').restoreDefaults();
+      restore('appearance');
+      await flush();
 
       expect(service.form.getRawValue().appearance.family).toBe('bitbutler');
       expect(service.form.getRawValue().startup.openAtLogin).toBe(true);
-      expect(service.paneDirty().appearance).toBe(true);
-      expect(stateMock.markDirty).toHaveBeenLastCalledWith('general', true);
-    });
-
-    it('lets discard undo a restore of the defaults', async () => {
-      persisted.appearance.family = 'aurora';
-      await service.load();
-
-      actions('appearance').restoreDefaults();
-      actions('appearance').discard();
-
-      expect(service.form.getRawValue().appearance.family).toBe('aurora');
-      expect(service.paneDirty().appearance).toBe(false);
+      expect(settingsServiceMock.save.mock.calls[0][0].appearance.family).toBe('bitbutler');
     });
 
     it('re-enables a switched-off notification group when its defaults come back', async () => {
       persisted.notifications.os.enabled = false;
       await service.load();
-      expect(service.form.controls.notifications.controls.os.controls.finished.disabled).toBe(true);
 
-      actions('notifications').restoreDefaults();
+      restore('notifications');
 
-      expect(service.form.controls.notifications.controls.os.controls.enabled.value).toBe(true);
       expect(service.form.controls.notifications.controls.os.controls.finished.enabled).toBe(true);
     });
   });
