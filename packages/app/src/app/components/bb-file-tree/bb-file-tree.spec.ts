@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TorrentFileEntry } from '@bitbutler/shared';
 import { ConfirmService } from '../../services/confirm.service';
+import { FakeResizeObserver } from '../../test-utils/fake-resize-observer';
 import { BbFileTree, BbFileTreeNode, FileTreeSaveEvent } from './bb-file-tree';
 
 const makeFile = (path: string, priority = 1, length = 1000): TorrentFileEntry => ({
@@ -645,6 +646,66 @@ describe('BbFileTree', () => {
       const visible = component.visibleNodes();
       expect(visible).toContain(dirNode);
       expect(visible).not.toContain(alphaNode);
+    });
+  });
+
+  describe('row layout by width', () => {
+    let restore: () => void;
+    let height: ReturnType<typeof vi.spyOn>;
+
+    beforeEach(() => {
+      restore = FakeResizeObserver.install();
+      // jsdom has no layout; the virtual scroller renders nothing into a 0px viewport.
+      height = vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(600);
+      fixture = TestBed.createComponent(BbFileTree);
+      component = fixture.componentInstance;
+      fixture.componentRef.setInput('files', [makeFile('dir/a.txt')]);
+      fixture.componentRef.setInput('allowEdit', true);
+      fixture.componentRef.setInput('expandAll', true);
+      fixture.detectChanges();
+    });
+
+    afterEach(() => {
+      height.mockRestore();
+      restore();
+    });
+
+    const settle = async (width: number) => {
+      FakeResizeObserver.resizeAll(width);
+      fixture.detectChanges();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      fixture.detectChanges();
+    };
+    const q = (selector: string) => fixture.nativeElement.querySelector(selector) as HTMLElement;
+
+    it('wide rows are one line with 36px items', async () => {
+      await settle(900);
+      expect(component.itemSize()).toBe(36);
+      expect(component.indentPx()).toBe(24);
+      expect(q('.bb-row--file')).not.toBeNull();
+      expect(q('.bb-row__line1')).toBeNull();
+    });
+
+    it('narrow rows are two lines with 56px items and 12px indent', async () => {
+      await settle(400);
+      expect(component.itemSize()).toBe(56);
+      expect(component.indentPx()).toBe(12);
+      expect(q('.bb-row--file .bb-row__line1 .bb-name')).not.toBeNull();
+      const second = q('.bb-row--file .bb-row__line2');
+      expect(second.querySelector('.bb-size')).not.toBeNull();
+      expect(second.querySelector('app-bb-progress')).not.toBeNull();
+      expect(second.querySelector('.bb-pill')).not.toBeNull();
+    });
+
+    it('narrow edit mode uses 72px items with the select on line two', async () => {
+      await settle(400);
+      component.enterEditMode();
+      await settle(400);
+      expect(component.itemSize()).toBe(72);
+      expect(q('.bb-row--file .bb-row__line1 app-bb-checkbox')).not.toBeNull();
+      expect(q('.bb-row--file .bb-row__line1 .bb-input')).not.toBeNull();
+      expect(q('.bb-row--file .bb-row__line2 ng-select')).not.toBeNull();
+      expect(q('.bb-row--dir .bb-row__line2 ng-select')).not.toBeNull();
     });
   });
 });

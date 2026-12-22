@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   computed,
   effect,
   inject,
@@ -37,6 +38,7 @@ import { INVALID_FILENAME_CHARS } from '../../app.const';
 import { BbTooltip } from '../../directives/bb-tooltip';
 import { FilesizePipe } from '../../pipes/filesize-pipe';
 import { ConfirmService } from '../../services/confirm.service';
+import { isNarrow, observeWidth } from '../../utils/observe-width';
 import { BbProgress } from '../bb-progress/bb-progress';
 import { BbCheckbox } from '../form-controls/bb-checkbox/bb-checkbox';
 import { getFileIcon } from './file-icon';
@@ -55,6 +57,9 @@ export type FileTreeSaveEvent = {
 };
 
 export type FileTreeStats = { totalSize: number; selectedSize: number };
+
+/** Below this width a row takes two lines. */
+const NARROW_BELOW = 560;
 
 @Component({
   selector: 'app-bb-file-tree',
@@ -75,6 +80,10 @@ export type FileTreeStats = { totalSize: number; selectedSize: number };
   templateUrl: './bb-file-tree.html',
   styleUrl: './bb-file-tree.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '[class.bb-tree--narrow]': 'narrow()',
+    '[style.--bb-indent.px]': 'indentPx()',
+  },
 })
 export class BbFileTree {
   readonly files = input.required<TorrentFileEntry[]>();
@@ -89,6 +98,13 @@ export class BbFileTree {
   readonly statsChange = output<FileTreeStats>();
 
   public editMode = signal(false);
+  public readonly narrow = isNarrow(observeWidth(inject(ElementRef)), NARROW_BELOW);
+  // Two-line rows in edit mode hold a text input and a select, one above the other.
+  public readonly itemSize = computed(() => {
+    if (!this.narrow()) return 36;
+    return this.editMode() ? 72 : 56;
+  });
+  public readonly indentPx = computed(() => (this.narrow() ? 12 : 24));
   public nameControls = new Map<string, FormControl<string>>();
   private originalFiles: TorrentFileEntry[] = [];
   private autoEditTriggered = false;
