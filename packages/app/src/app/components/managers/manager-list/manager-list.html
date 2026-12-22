@@ -1,0 +1,40 @@
+<input
+  type="search"
+  class="form-control form-control-sm bb-manager-search"
+  [placeholder]="'components.manager-list.search' | translate"
+  [attr.aria-label]="'components.manager-list.search' | translate"
+  [value]="filterText()"
+  (input)="filterText.set($any($event.target).value)"
+/>
+
+@if (visible().length === 0) {
+  <div class="bb-manager-empty">{{ 'components.manager-list.empty' | translate }}</div>
+}
+
+<cdk-virtual-scroll-viewport
+  class="bb-manager-viewport"
+  role="listbox"
+  aria-multiselectable="true"
+  tabindex="0"
+  [itemSize]="itemSize()"
+  (keydown.delete)="deleteKey.emit()"
+>
+  <div
+    *cdkVirtualFor="let item of visible(); trackBy: key"
+    class="bb-manager-item"
+    role="option"
+    [class.bb-manager-item--selected]="isSelected(item)"
+    [attr.aria-selected]="isSelected(item)"
+    [style.height.px]="itemSize()"
+    bbLongPress
+    [bbLongPressEnabled]="isTouchDevice()"
+    (bbLongPress)="onLongPress(item)"
+    (click)="onClick(item, $event)"
+    (dblclick)="onDoubleClick(item)"
+    (contextmenu)="onContextMenu(item, $event)"
+  >
+    <ng-container
+      *ngTemplateOutlet="row() ?? null; context: { $implicit: item, narrow: narrow() }"
+    ></ng-container>
+  </div>
+</cdk-virtual-scroll-viewport>

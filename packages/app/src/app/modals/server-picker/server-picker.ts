@@ -38,6 +38,7 @@ export class ServerPicker {
 
   protected manage(): void {
     this.activeModal.close();
-    this.commandBus.emit({ type: 'UI_MANAGE_SERVERS' });
+    // Navigation is ignored while a modal is open, so wait for this one to be gone.
+    setTimeout(() => this.commandBus.emit({ type: 'UI_MANAGE_SERVERS' }));
   }
 }

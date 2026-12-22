@@ -435,6 +435,13 @@ export class UiCommandHandlerService {
         }
 
         case 'UI_MANAGE_SERVERS': {
+          // Settings need a session; the login page has the dialog instead.
+          if (!this.router.url.startsWith('/login')) {
+            if (this.modalService.hasOpenModals()) break;
+            await this.router.navigate(['/pages', 'settings', 'servers']);
+            break;
+          }
+
           const { ManageServers } = await import('../modals/manage-servers/manage-servers');
           if (this.isModalOpen(ManageServers)) break;
           const manageServersModalRef = this.modalLauncher.open(ManageServers, {

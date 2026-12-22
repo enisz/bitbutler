@@ -1,0 +1,32 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.bb-manager-viewport {
+  height: var(--bb-manager-list-height, min(480px, 55dvh));
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+}
+
+.bb-manager-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--bs-border-color) 60%, transparent);
+  cursor: pointer;
+  user-select: none;
+
+  &--selected {
+    background: color-mix(in srgb, var(--bb-accent) 14%, transparent);
+    box-shadow: inset 2px 0 0 0 var(--bb-accent);
+  }
+}
+
+.bb-manager-empty {
+  color: var(--bb-control-placeholder);
+  font-size: 0.85rem;
+}

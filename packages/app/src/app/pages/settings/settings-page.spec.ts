@@ -83,7 +83,9 @@ describe('SettingsPage', () => {
       .filter((e): e is SettingsPaneDef => e.kind === 'pane');
 
     for (const pane of panes) {
-      expect(!!pane.hasDefaults).toBe(!pane.requiresPreferences && pane.storage !== 'none');
+      const hasNothingToRestore =
+        pane.requiresPreferences || pane.storage === 'none' || pane.id === 'servers';
+      expect(!!pane.hasDefaults).toBe(!hasNothingToRestore);
     }
   });
 

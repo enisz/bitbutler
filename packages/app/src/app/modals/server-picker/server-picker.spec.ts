@@ -63,9 +63,13 @@ describe('ServerPicker', () => {
     expect(modal.close).toHaveBeenCalled();
   });
 
-  it('Manage servers emits UI_MANAGE_SERVERS and closes', () => {
+  // Navigation is ignored while a modal is open, so the command waits for the sheet to go.
+  it('Manage servers closes, then emits UI_MANAGE_SERVERS', async () => {
     fixture.nativeElement.querySelector('[data-testid="manage-servers"]').click();
-    expect(emit).toHaveBeenCalledWith({ type: 'UI_MANAGE_SERVERS' });
     expect(modal.close).toHaveBeenCalled();
+    expect(emit).not.toHaveBeenCalled();
+
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(emit).toHaveBeenCalledWith({ type: 'UI_MANAGE_SERVERS' });
   });
 });

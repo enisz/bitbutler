@@ -842,15 +842,6 @@
           "title": "Szerver törlése",
           "message": "Biztosan törölni szeretnéd a \"{{ name }}\" szervert?",
           "message-plural": "Biztosan törölni szeretnél {{ count }} szervert?"
-        },
-        "column": {
-          "name": "Név",
-          "host": "Host",
-          "port": "Port",
-          "protocol": "Protokoll",
-          "username": "Felhasználónév",
-          "default": "Alapértelmezett",
-          "id": "Azonosító"
         }
       },
       "export-configuration": {
@@ -1259,6 +1250,17 @@
         "weeks": "Hét",
         "months": "Hónap",
         "years": "Év"
+      }
+    },
+    "manager-list": {
+      "search": "Keresés",
+      "empty": "Nincs megjeleníthető elem."
+    },
+    "servers-manager": {
+      "default-badge": "Alapértelmezett",
+      "button": {
+        "set-default": "Alapértelmezett",
+        "unset-default": "Nem alapértelmezett"
       }
     }
   },
@@ -1958,6 +1960,10 @@
         "about": {
           "title": "Névjegy",
           "description": "Verzió, kiadási adatok és a projekt hivatkozásai."
+        },
+        "servers": {
+          "title": "Szerverek",
+          "description": "Az eszközön mentett qBittorrent szerverek."
         }
       },
       "nav": {
@@ -1968,7 +1974,8 @@
           "current-server": "Aktuális szerver: {{name}}",
           "data": "Adatok",
           "help": "Súgó",
-          "session": "Munkamenet"
+          "session": "Munkamenet",
+          "servers": "Szerverek"
         },
         "pane": {
           "appearance": {

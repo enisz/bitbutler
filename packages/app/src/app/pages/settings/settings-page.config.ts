@@ -17,6 +17,7 @@ import {
   faRightFromBracket,
   faRightLeft,
   faRotate,
+  faServer,
   faTableList,
   faUpload,
   faWindowMinimize,
@@ -96,6 +97,23 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             hideOnPhone: true,
             hasDefaults: true,
             loadComponent: () => import('./status-bar/status-bar').then((m) => m.StatusBar),
+          },
+        ],
+      },
+      {
+        labelKey: 'pages.settings.nav.group.servers',
+        entries: [
+          {
+            kind: 'pane',
+            id: 'servers',
+            labelKey: 'pages.settings.tab.servers.title',
+            descriptionKey: 'pages.settings.tab.servers.description',
+            icon: faServer,
+            storage: 'device',
+            loadComponent: () =>
+              import('../../components/managers/servers-manager/servers-manager').then(
+                (m) => m.ServersManager,
+              ),
           },
         ],
       },

@@ -1,0 +1,38 @@
+@if (loading()) {
+  <app-bb-spinner></app-bb-spinner>
+} @else {
+  <app-bb-manager-list
+    [items]="sorted()"
+    [trackBy]="trackBy"
+    [filterFn]="matches"
+    [(selected)]="selected"
+    (edit)="onEdit($event)"
+    (contextMenu)="onContextMenu($event)"
+    (deleteKey)="deleteSelected()"
+  >
+    <ng-template let-server let-narrow="narrow">
+      <span
+        class="bb-orb"
+        [class.bb-orb--active]="isActiveServer(server.id)"
+        [title]="
+          isActiveServer(server.id)
+            ? ('components.modals.manage-servers.tooltip.active' | translate)
+            : ''
+        "
+      ></span>
+      <span class="bb-server" [class.bb-server--narrow]="narrow">
+        <span class="bb-server__name">{{ server.name || server.host }}</span>
+        <span class="bb-server__url">{{ url(server) }}</span>
+      </span>
+      @if (server.auto_login) {
+        <span class="badge text-bg-secondary ms-auto">
+          {{ 'components.servers-manager.default-badge' | translate }}
+        </span>
+      }
+    </ng-template>
+  </app-bb-manager-list>
+}
+
+<app-bb-action-bar [actions]="actions()">
+  <ng-content select="[barEnd]" ngProjectAs="[barEnd]" />
+</app-bb-action-bar>

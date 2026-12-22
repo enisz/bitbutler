@@ -150,7 +150,7 @@ describe('UiCommandHandlerService', () => {
           useValue: { asObservable: vi.fn().mockReturnValue(gridSettings$.asObservable()) },
         },
         { provide: ConfirmService, useValue: { confirm: confirmServiceConfirm } },
-        { provide: Router, useValue: { navigate: routerNavigate } },
+        { provide: Router, useValue: { navigate: routerNavigate, url: '/pages/torrent-list' } },
         {
           provide: QbPollingService,
           useValue: mockPollingService,
@@ -284,6 +284,24 @@ describe('UiCommandHandlerService', () => {
     commands$.next({ type: 'UI_OPEN_QB_SETTINGS' });
     await flushPromises();
 
+    expect(routerNavigate).not.toHaveBeenCalled();
+  });
+
+  it('navigates to the servers pane for UI_MANAGE_SERVERS', async () => {
+    commands$.next({ type: 'UI_MANAGE_SERVERS' });
+    await flushPromises();
+
+    expect(routerNavigate).toHaveBeenCalledWith(['/pages', 'settings', 'servers']);
+    expect(mockModalService.open).not.toHaveBeenCalled();
+  });
+
+  it('opens the servers dialog for UI_MANAGE_SERVERS on the login page', async () => {
+    (TestBed.inject(Router) as any).url = '/login';
+
+    commands$.next({ type: 'UI_MANAGE_SERVERS' });
+    await flushPromises();
+
+    expect(mockModalService.open).toHaveBeenCalled();
     expect(routerNavigate).not.toHaveBeenCalled();
   });
 

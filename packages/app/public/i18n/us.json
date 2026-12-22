@@ -842,15 +842,6 @@
           "title": "Delete Server",
           "message": "Are you sure you want to delete the server \"{{ name }}\"?",
           "message-plural": "Are you sure you want to delete {{ count }} servers?"
-        },
-        "column": {
-          "name": "Name",
-          "host": "Host",
-          "port": "Port",
-          "protocol": "Protocol",
-          "username": "Username",
-          "default": "Default",
-          "id": "ID"
         }
       },
       "export-configuration": {
@@ -1259,6 +1250,17 @@
         "weeks": "Weeks",
         "months": "Months",
         "years": "Years"
+      }
+    },
+    "manager-list": {
+      "search": "Search",
+      "empty": "Nothing to show."
+    },
+    "servers-manager": {
+      "default-badge": "Default",
+      "button": {
+        "set-default": "Set default",
+        "unset-default": "Unset default"
       }
     }
   },
@@ -1958,6 +1960,10 @@
         "about": {
           "title": "About",
           "description": "Version, release details and project links."
+        },
+        "servers": {
+          "title": "Servers",
+          "description": "The qBittorrent servers this device knows about."
         }
       },
       "nav": {
@@ -1968,7 +1974,8 @@
           "current-server": "Current server: {{name}}",
           "data": "Data",
           "help": "Help",
-          "session": "Session"
+          "session": "Session",
+          "servers": "Servers"
         },
         "pane": {
           "appearance": {

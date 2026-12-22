@@ -7,6 +7,7 @@ export const SETTINGS_PANE_IDS = [
   'notifications',
   'torrent-list',
   'status-bar',
+  'servers',
   'polling',
   'path-mappings',
   'about',
