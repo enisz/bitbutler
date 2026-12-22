@@ -40,7 +40,7 @@ Format: decision - reason - cost if wrong.
 
 - **Task 2:** path mapping rows without a local path are not saved - a row is meaningless until it maps to something, and instant save would otherwise store half-filled rows - a remote path typed without a local one is lost on leaving the pane
 - **Task 2:** SavePathSelect marks itself touched on blur (not per keystroke) while the user types in typeahead mode - so updateOn blur controls save once - invalid styling on other typeahead fields appears on blur instead of while typing
-- **Task 2:** status bar and torrent list grid use the same createAutoSave helper (status bar through a mirror FormControl, grid reorder through the columns control) - one queue and one revert path - a failed grid save reverts the form but not the displayed column order
+- **Task 2:** status bar and torrent list grid use the same createAutoSave helper (status bar through a mirror FormControl, grid reorder through the columns control) - one queue and one revert path - none found
 
 ## Deferred minors
 

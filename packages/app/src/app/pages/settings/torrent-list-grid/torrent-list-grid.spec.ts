@@ -113,6 +113,21 @@ describe('TorrentListGrid', () => {
     });
   });
 
+  it('a failed save puts the column order back', async () => {
+    component.columns.set([
+      { value: 'name', label: 'Name' },
+      { value: 'size', label: 'Size' },
+    ]);
+    component.torrentListGridForm.controls.columns.setValue(['name', 'size']);
+    await flush();
+    gridSettingsMock.update.mockRejectedValueOnce(new Error('disk full'));
+
+    component.moveDown(0);
+    await flush();
+
+    expect(component.orderedColumns().map((c) => c.value)).toEqual(['name', 'size']);
+  });
+
   describe('moveUp', () => {
     it('should swap the item with its predecessor', () => {
       component.orderedColumns.set([

@@ -173,7 +173,7 @@ export class TorrentListGrid implements SettingsTabComponent {
         columns: this.orderedColumns().map((c) => c.value),
       }),
       save: () => this.save(),
-      onError: injectSaveErrorToast(),
+      onError: this.revertingOnError(),
     });
 
     this.torrentListGridSettingsService
@@ -313,6 +313,20 @@ export class TorrentListGrid implements SettingsTabComponent {
         }
       }
     });
+  }
+
+  // The failed save has already put the form back; the column list follows it.
+  private revertingOnError(): (error: unknown) => void {
+    const showError = injectSaveErrorToast();
+    return (error) => {
+      const ids = this.torrentListGridForm.controls.columns.value ?? [];
+      this.orderedColumns.set(
+        ids
+          .map((id) => this.columns().find((c) => c.value === id))
+          .filter((c): c is NgSelectColumnItem => !!c),
+      );
+      showError(error);
+    };
   }
 
   // Reordering goes through the columns control, so it is saved like any other change.
