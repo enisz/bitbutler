@@ -112,12 +112,21 @@ describe('TransferLimit', () => {
     });
   });
 
-  describe('registerOnTouched', () => {
-    it('should call onTouched when form value changes', () => {
-      const onTouched = vi.fn();
-      component.registerOnTouched(onTouched);
-      component.form.patchValue({ downloadLimit: 512 });
-      expect(onTouched).toHaveBeenCalled();
-    });
+  describe('registerOnTouched', () => {});
+
+  it('marks a typed value touched on blur or Enter, not on every keystroke', () => {
+    const touched = vi.fn();
+    component.registerOnTouched(touched);
+    component.setDownloadMode('custom');
+    fixture.detectChanges();
+    touched.mockClear();
+
+    component.form.controls.downloadLimit.setValue(15);
+    expect(touched).not.toHaveBeenCalled();
+
+    const input = fixture.nativeElement.querySelector('input[type="number"]') as HTMLInputElement;
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    input.dispatchEvent(new Event('blur'));
+    expect(touched).toHaveBeenCalledTimes(2);
   });
 });

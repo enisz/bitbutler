@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BbSectionCard } from '../../../components/bb-section-card/bb-section-card';
 import { BbRadio } from '../../../components/form-controls/bb-radio-group/bb-radio';
@@ -9,10 +9,16 @@ import { BbRadioGroup } from '../../../components/form-controls/bb-radio-group/b
 import { BbOptionText } from '../../../directives/bb-option-text';
 import { RatioLimitPipe } from '../../../pipes/ratio-limit-pipe';
 import { TimeLimitPipe } from '../../../pipes/time-limit-pipe';
-import { QbService } from '../../../services/qb.service';
-import { ServerStoreService } from '../../../services/server-store.service';
+import { createPreferencesAutoSave } from '../preferences-auto-save';
 import { QbSettingsStateService } from '../qb-settings-state.service';
 import { QbSettingsTabComponent } from '../qb-settings.interface';
+
+// qBittorrent uses -1 for "unlimited"; anything lower, or an empty field, is not sent.
+const numberOptions = {
+  nonNullable: true as const,
+  updateOn: 'blur' as const,
+  validators: [Validators.required, Validators.min(-1)],
+};
 
 @Component({
   selector: 'app-qb-settings-seeding-ratios',
@@ -32,17 +38,23 @@ import { QbSettingsTabComponent } from '../qb-settings.interface';
 })
 export class SeedingRatios implements QbSettingsTabComponent, OnInit {
   private readonly stateService = inject(QbSettingsStateService);
-  private readonly qbService = inject(QbService);
-  private readonly serverStoreService = inject(ServerStoreService);
   private readonly destroyRef = inject(DestroyRef);
 
   public form = new FormGroup({
     max_ratio_enabled: new FormControl<boolean>(false, { nonNullable: true }),
-    max_ratio: new FormControl<number>(0, { nonNullable: true }),
+    max_ratio: new FormControl<number>(0, numberOptions),
     max_ratio_act: new FormControl<number>(0, { nonNullable: true }),
     max_seeding_time_enabled: new FormControl<boolean>(false, { nonNullable: true }),
-    max_seeding_time: new FormControl<number>(0, { nonNullable: true }),
+    max_seeding_time: new FormControl<number>(0, numberOptions),
   });
+
+  private readonly autoSave = createPreferencesAutoSave(this.form, (raw) => ({
+    max_ratio_enabled: raw.max_ratio_enabled,
+    max_ratio: raw.max_ratio,
+    max_ratio_act: raw.max_ratio_act,
+    max_seeding_time_enabled: raw.max_seeding_time_enabled,
+    max_seeding_time: raw.max_seeding_time,
+  }));
 
   public ngOnInit(): void {
     const prefs = this.stateService.preferences();
@@ -60,8 +72,8 @@ export class SeedingRatios implements QbSettingsTabComponent, OnInit {
       this.updateRatioState(prefs.max_ratio_enabled);
       this.updateSeedingTimeState(prefs.max_seeding_time_enabled);
     }
-
-    this.stateService.registerSave('seeding-ratios', () => this.save());
+    // What was just loaded is the saved state.
+    this.autoSave.reset();
 
     this.form.controls.max_ratio_enabled.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -70,10 +82,6 @@ export class SeedingRatios implements QbSettingsTabComponent, OnInit {
     this.form.controls.max_seeding_time_enabled.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((enabled) => this.updateSeedingTimeState(enabled));
-
-    this.form.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.stateService.markDirty('seeding-ratios', true));
   }
 
   private updateRatioState(enabled: boolean): void {
@@ -102,16 +110,5 @@ export class SeedingRatios implements QbSettingsTabComponent, OnInit {
     } else {
       control.disable({ emitEvent: false });
     }
-  }
-
-  private async save(): Promise<void> {
-    const v = this.form.getRawValue();
-    await this.qbService.app.setPreferences(this.serverStoreService.currentServerId()!, {
-      max_ratio_enabled: v.max_ratio_enabled,
-      max_ratio: v.max_ratio,
-      max_ratio_act: v.max_ratio_act,
-      max_seeding_time_enabled: v.max_seeding_time_enabled,
-      max_seeding_time: v.max_seeding_time,
-    });
   }
 }

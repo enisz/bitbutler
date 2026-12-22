@@ -2,6 +2,7 @@ import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { QbService } from '../../../services/qb.service';
 import { ServerStoreService } from '../../../services/server-store.service';
+import { ToastService } from '../../../services/toast.service';
 import { QbSettingsStateService } from '../qb-settings-state.service';
 import { Storage } from './storage';
 
@@ -21,17 +22,18 @@ describe('Storage', () => {
   let component: Storage;
   let fixture: ComponentFixture<Storage>;
   let qbServiceMock: { app: { setPreferences: ReturnType<typeof vi.fn> } };
+  let toastMock: { danger: ReturnType<typeof vi.fn> };
+  const flush = () => new Promise<void>((resolve) => setTimeout(resolve));
   let stateServiceMock: {
     preferences: ReturnType<typeof signal<any>>;
-    registerSave: ReturnType<typeof vi.fn>;
-    markDirty: ReturnType<typeof vi.fn>;
+    setPreferences: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(async () => {
+    toastMock = { danger: vi.fn() };
     stateServiceMock = {
       preferences: signal(MOCK_PREFS),
-      registerSave: vi.fn(),
-      markDirty: vi.fn(),
+      setPreferences: vi.fn(),
     };
 
     qbServiceMock = { app: { setPreferences: vi.fn().mockResolvedValue(undefined) } };
@@ -41,6 +43,7 @@ describe('Storage', () => {
       providers: [
         { provide: QbSettingsStateService, useValue: stateServiceMock },
         { provide: QbService, useValue: qbServiceMock },
+        { provide: ToastService, useValue: toastMock },
         { provide: ServerStoreService, useValue: { currentServerId: signal('server-1') } },
       ],
       schemas: [NO_ERRORS_SCHEMA],
@@ -53,10 +56,6 @@ describe('Storage', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should register a save function on init', () => {
-    expect(stateServiceMock.registerSave).toHaveBeenCalledWith('storage', expect.any(Function));
   });
 
   it('should patch form from preferences on init', () => {
@@ -76,23 +75,13 @@ describe('Storage', () => {
     expect(v.save_path_changed_tmm_enabled).toBe(true);
   });
 
-  it('should include the TMM preferences when saving', async () => {
-    component.form.controls.auto_tmm_enabled.setValue(true);
-    await (component as any).save();
-    expect(qbServiceMock.app.setPreferences).toHaveBeenCalledWith(
-      'server-1',
-      expect.objectContaining({
-        auto_tmm_enabled: true,
-        torrent_changed_tmm_enabled: true,
-        category_changed_tmm_enabled: false,
-        save_path_changed_tmm_enabled: true,
-      }),
-    );
-  });
+  it('sends a changed TMM preference under its own name', async () => {
+    component.form.controls.category_changed_tmm_enabled.setValue(true);
+    await flush();
 
-  it('should mark dirty when form value changes', () => {
-    component.form.controls.save_path.setValue('/new/path');
-    expect(stateServiceMock.markDirty).toHaveBeenCalledWith('storage', true);
+    expect(qbServiceMock.app.setPreferences).toHaveBeenCalledExactlyOnceWith('server-1', {
+      category_changed_tmm_enabled: true,
+    });
   });
 
   it('should disable temp_path when temp_path_enabled is false', () => {
@@ -117,5 +106,37 @@ describe('Storage', () => {
   it('should expose hasContentLayout as false when torrent_content_layout is not in prefs', () => {
     stateServiceMock.preferences.set({ save_path: '/tmp' });
     expect(component.hasContentLayout()).toBe(false);
+  });
+
+  it('changing a field sends only that preference via setPreferences', async () => {
+    component.form.controls.save_path.setValue('/elsewhere');
+    await flush();
+
+    expect(qbServiceMock.app.setPreferences).toHaveBeenCalledExactlyOnceWith('server-1', {
+      save_path: '/elsewhere',
+    });
+  });
+
+  it('text fields save on blur', () => {
+    expect(component.form.controls.save_path.updateOn).toBe('blur');
+    expect(component.form.controls.temp_path.updateOn).toBe('blur');
+  });
+
+  it('never sends an empty save path', async () => {
+    component.form.controls.save_path.setValue('');
+    await flush();
+
+    expect(qbServiceMock.app.setPreferences).not.toHaveBeenCalled();
+  });
+
+  it('a failed request reverts the field and shows the error toast', async () => {
+    const before = component.form.controls.save_path.value;
+    qbServiceMock.app.setPreferences.mockRejectedValueOnce(new Error('nope'));
+
+    component.form.controls.save_path.setValue('/elsewhere');
+    await flush();
+
+    expect(component.form.controls.save_path.value).toBe(before);
+    expect(toastMock.danger).toHaveBeenCalled();
   });
 });

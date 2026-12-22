@@ -8,15 +8,21 @@ import {
   inject,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BbSectionCard } from '../../../components/bb-section-card/bb-section-card';
 import { BbSwitch } from '../../../components/form-controls/bb-switch/bb-switch';
 import { BbOptionText } from '../../../directives/bb-option-text';
-import { QbService } from '../../../services/qb.service';
-import { ServerStoreService } from '../../../services/server-store.service';
+import { createPreferencesAutoSave } from '../preferences-auto-save';
 import { QbSettingsStateService } from '../qb-settings-state.service';
 import { QbSettingsTabComponent } from '../qb-settings.interface';
+
+// qBittorrent uses -1 for "unlimited"; anything lower, or an empty field, is not sent.
+const numberOptions = {
+  nonNullable: true as const,
+  updateOn: 'blur' as const,
+  validators: [Validators.required, Validators.min(-1)],
+};
 
 @Component({
   selector: 'app-qb-settings-queue-limits',
@@ -34,8 +40,6 @@ import { QbSettingsTabComponent } from '../qb-settings.interface';
 })
 export class QueueLimits implements QbSettingsTabComponent, OnInit {
   private readonly stateService = inject(QbSettingsStateService);
-  private readonly qbService = inject(QbService);
-  private readonly serverStoreService = inject(ServerStoreService);
   private readonly destroyRef = inject(DestroyRef);
 
   public readonly hasAddToTop = computed(
@@ -44,11 +48,19 @@ export class QueueLimits implements QbSettingsTabComponent, OnInit {
 
   public form = new FormGroup({
     queueing_enabled: new FormControl<boolean>(false, { nonNullable: true }),
-    max_active_downloads: new FormControl<number>(5, { nonNullable: true }),
-    max_active_uploads: new FormControl<number>(5, { nonNullable: true }),
-    max_active_torrents: new FormControl<number>(10, { nonNullable: true }),
+    max_active_downloads: new FormControl<number>(5, numberOptions),
+    max_active_uploads: new FormControl<number>(5, numberOptions),
+    max_active_torrents: new FormControl<number>(10, numberOptions),
     add_to_top_of_queue: new FormControl<boolean>(false, { nonNullable: true }),
   });
+
+  private readonly autoSave = createPreferencesAutoSave(this.form, (raw) => ({
+    queueing_enabled: raw.queueing_enabled,
+    max_active_downloads: raw.max_active_downloads,
+    max_active_uploads: raw.max_active_uploads,
+    max_active_torrents: raw.max_active_torrents,
+    add_to_top_of_queue: raw.add_to_top_of_queue,
+  }));
 
   public ngOnInit(): void {
     const prefs = this.stateService.preferences();
@@ -65,16 +77,12 @@ export class QueueLimits implements QbSettingsTabComponent, OnInit {
       );
       this.updateQueueingState(prefs.queueing_enabled);
     }
-
-    this.stateService.registerSave('queue-limits', () => this.save());
+    // What was just loaded is the saved state.
+    this.autoSave.reset();
 
     this.form.controls.queueing_enabled.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((enabled) => this.updateQueueingState(enabled));
-
-    this.form.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.stateService.markDirty('queue-limits', true));
   }
 
   private updateQueueingState(enabled: boolean): void {
@@ -86,16 +94,5 @@ export class QueueLimits implements QbSettingsTabComponent, OnInit {
     subControls.forEach((c) =>
       enabled ? c.enable({ emitEvent: false }) : c.disable({ emitEvent: false }),
     );
-  }
-
-  private async save(): Promise<void> {
-    const v = this.form.getRawValue();
-    await this.qbService.app.setPreferences(this.serverStoreService.currentServerId()!, {
-      queueing_enabled: v.queueing_enabled,
-      max_active_downloads: v.max_active_downloads,
-      max_active_uploads: v.max_active_uploads,
-      max_active_torrents: v.max_active_torrents,
-      add_to_top_of_queue: v.add_to_top_of_queue,
-    });
   }
 }

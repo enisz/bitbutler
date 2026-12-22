@@ -2,6 +2,7 @@ import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { QbService } from '../../../services/qb.service';
 import { ServerStoreService } from '../../../services/server-store.service';
+import { ToastService } from '../../../services/toast.service';
 import { QbSettingsStateService } from '../qb-settings-state.service';
 import { SeedingRatios } from './seeding-ratios';
 
@@ -16,17 +17,20 @@ const MOCK_PREFS: any = {
 describe('SeedingRatios', () => {
   let component: SeedingRatios;
   let fixture: ComponentFixture<SeedingRatios>;
+  let toastMock: { danger: ReturnType<typeof vi.fn> };
+  const flush = () => new Promise<void>((resolve) => setTimeout(resolve));
+  let qbMock: { app: { setPreferences: ReturnType<typeof vi.fn> } };
   let stateServiceMock: {
     preferences: ReturnType<typeof signal<any>>;
-    registerSave: ReturnType<typeof vi.fn>;
-    markDirty: ReturnType<typeof vi.fn>;
+    setPreferences: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(async () => {
+    toastMock = { danger: vi.fn() };
+    qbMock = { app: { setPreferences: vi.fn().mockResolvedValue(undefined) } };
     stateServiceMock = {
       preferences: signal(MOCK_PREFS),
-      registerSave: vi.fn(),
-      markDirty: vi.fn(),
+      setPreferences: vi.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -35,8 +39,9 @@ describe('SeedingRatios', () => {
         { provide: QbSettingsStateService, useValue: stateServiceMock },
         {
           provide: QbService,
-          useValue: { app: { setPreferences: vi.fn().mockResolvedValue(undefined) } },
+          useValue: qbMock,
         },
+        { provide: ToastService, useValue: toastMock },
         { provide: ServerStoreService, useValue: { currentServerId: signal('server-1') } },
       ],
       schemas: [NO_ERRORS_SCHEMA],
@@ -51,13 +56,6 @@ describe('SeedingRatios', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should register a save function on init', () => {
-    expect(stateServiceMock.registerSave).toHaveBeenCalledWith(
-      'seeding-ratios',
-      expect.any(Function),
-    );
-  });
-
   it('should patch form from preferences on init', () => {
     const v = component.form.getRawValue();
     expect(v.max_ratio_enabled).toBe(true);
@@ -65,11 +63,6 @@ describe('SeedingRatios', () => {
     expect(v.max_ratio_act).toBe(0);
     expect(v.max_seeding_time_enabled).toBe(true);
     expect(v.max_seeding_time).toBe(1440);
-  });
-
-  it('should mark dirty when form value changes', () => {
-    component.form.controls.max_ratio.setValue(3.5);
-    expect(stateServiceMock.markDirty).toHaveBeenCalledWith('seeding-ratios', true);
   });
 
   it('should disable max_ratio but keep the action while the seeding time limit is on', () => {
@@ -90,5 +83,31 @@ describe('SeedingRatios', () => {
   it('should disable max_seeding_time when max_seeding_time_enabled is false', () => {
     component.form.controls.max_seeding_time_enabled.setValue(false);
     expect(component.form.controls.max_seeding_time.disabled).toBe(true);
+  });
+
+  it('changing a field sends only that preference via setPreferences', async () => {
+    const enabled = component.form.controls.max_ratio_enabled.value;
+    component.form.controls.max_ratio_enabled.setValue(!enabled);
+    await flush();
+
+    expect(qbMock.app.setPreferences).toHaveBeenCalledExactlyOnceWith('server-1', {
+      max_ratio_enabled: !enabled,
+    });
+  });
+
+  it('number fields save on blur', () => {
+    expect(component.form.controls.max_ratio.updateOn).toBe('blur');
+    expect(component.form.controls.max_seeding_time.updateOn).toBe('blur');
+  });
+
+  it('a failed request reverts the field and shows the error toast', async () => {
+    const before = component.form.controls.max_ratio_enabled.value;
+    qbMock.app.setPreferences.mockRejectedValueOnce(new Error('nope'));
+
+    component.form.controls.max_ratio_enabled.setValue(!before);
+    await flush();
+
+    expect(component.form.controls.max_ratio_enabled.value).toBe(before);
+    expect(toastMock.danger).toHaveBeenCalled();
   });
 });

@@ -2,6 +2,7 @@ import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { QbService } from '../../../services/qb.service';
 import { ServerStoreService } from '../../../services/server-store.service';
+import { ToastService } from '../../../services/toast.service';
 import { QbSettingsStateService } from '../qb-settings-state.service';
 import { Bandwidth } from './bandwidth';
 
@@ -21,19 +22,20 @@ const MOCK_PREFS: any = {
 describe('Bandwidth', () => {
   let component: Bandwidth;
   let fixture: ComponentFixture<Bandwidth>;
+  let toastMock: { danger: ReturnType<typeof vi.fn> };
+  const flush = () => new Promise<void>((resolve) => setTimeout(resolve));
   let stateServiceMock: {
     preferences: ReturnType<typeof signal<any>>;
-    registerSave: ReturnType<typeof vi.fn>;
-    markDirty: ReturnType<typeof vi.fn>;
+    setPreferences: ReturnType<typeof vi.fn>;
   };
   let qbMock: { app: { setPreferences: ReturnType<typeof vi.fn> } };
   let serverStoreMock: { currentServerId: ReturnType<typeof signal<string>> };
 
   beforeEach(async () => {
+    toastMock = { danger: vi.fn() };
     stateServiceMock = {
       preferences: signal(MOCK_PREFS),
-      registerSave: vi.fn(),
-      markDirty: vi.fn(),
+      setPreferences: vi.fn(),
     };
     qbMock = { app: { setPreferences: vi.fn().mockResolvedValue(undefined) } };
     serverStoreMock = { currentServerId: signal('server-1') };
@@ -43,6 +45,7 @@ describe('Bandwidth', () => {
       providers: [
         { provide: QbSettingsStateService, useValue: stateServiceMock },
         { provide: QbService, useValue: qbMock },
+        { provide: ToastService, useValue: toastMock },
         { provide: ServerStoreService, useValue: serverStoreMock },
       ],
       schemas: [NO_ERRORS_SCHEMA],
@@ -57,17 +60,12 @@ describe('Bandwidth', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should register a save function on init', () => {
-    expect(stateServiceMock.registerSave).toHaveBeenCalledWith('bandwidth', expect.any(Function));
-  });
-
   it('should patch form from preferences on init (converting bytes to KiB/s)', () => {
     expect(component.form.getRawValue().limits).toEqual({ downloadLimit: 5000, uploadLimit: 1000 });
     expect(component.form.getRawValue().altLimits).toEqual({ downloadLimit: 100, uploadLimit: 50 });
   });
 
   it('should load a 0 limit as no limit and save it back as 0', async () => {
-    stateServiceMock.registerSave.mockClear();
     stateServiceMock.preferences.set({ ...MOCK_PREFS, up_limit: 0 });
     const freshFixture = TestBed.createComponent(Bandwidth);
     freshFixture.detectChanges();
@@ -75,13 +73,11 @@ describe('Bandwidth', () => {
 
     expect(fresh.form.getRawValue().limits.uploadLimit).toBeNull();
 
-    const save = stateServiceMock.registerSave.mock.calls[0][1] as () => Promise<void>;
-    await save();
+    fresh.form.controls.limits.setValue({ downloadLimit: 1, uploadLimit: null });
+    await flush();
 
-    expect(qbMock.app.setPreferences).toHaveBeenCalledWith(
-      'server-1',
-      expect.objectContaining({ dl_limit: 5000 * 1024, up_limit: 0 }),
-    );
+    // up_limit is still 0 on the server, so it is not sent again
+    expect(qbMock.app.setPreferences).toHaveBeenCalledWith('server-1', { dl_limit: 1024 });
   });
 
   it('should patch scheduler fields from preferences', () => {
@@ -92,11 +88,6 @@ describe('Bandwidth', () => {
     expect(v.schedule_to_hour).toBe(20);
     expect(v.schedule_to_min).toBe(30);
     expect(v.scheduler_days).toBe(1);
-  });
-
-  it('should mark dirty when form value changes', () => {
-    component.form.controls.limits.setValue({ downloadLimit: 9999, uploadLimit: null });
-    expect(stateServiceMock.markDirty).toHaveBeenCalledWith('bandwidth', true);
   });
 
   it('should expose hasScheduler as true when scheduler_enabled is in prefs', () => {
@@ -113,5 +104,56 @@ describe('Bandwidth', () => {
     expect(component.form.controls.schedule_from_hour.disabled).toBe(true);
     expect(component.form.controls.schedule_to_hour.disabled).toBe(true);
     expect(component.form.controls.scheduler_days.disabled).toBe(true);
+  });
+
+  it('changing a field sends only that preference via setPreferences', async () => {
+    component.form.controls.scheduler_days.setValue(2);
+    await flush();
+
+    expect(qbMock.app.setPreferences).toHaveBeenCalledExactlyOnceWith('server-1', {
+      scheduler_days: 2,
+    });
+    expect(stateServiceMock.setPreferences).toHaveBeenCalledWith(
+      expect.objectContaining({ scheduler_days: 2 }),
+    );
+  });
+
+  it('sends a changed limit in bytes, and 0 for no limit', async () => {
+    component.form.controls.limits.setValue({ downloadLimit: 10, uploadLimit: null });
+    await flush();
+
+    expect(qbMock.app.setPreferences).toHaveBeenCalledExactlyOnceWith('server-1', {
+      dl_limit: 10240,
+      up_limit: 0,
+    });
+  });
+
+  it('number fields save on blur', () => {
+    expect(component.form.controls.limits.updateOn).toBe('blur');
+    expect(component.form.controls.altLimits.updateOn).toBe('blur');
+  });
+
+  it('keeps the scheduler sub-fields disabled and unsent while the scheduler is off', async () => {
+    component.form.controls.scheduler_enabled.setValue(false);
+    await flush();
+
+    expect(component.form.controls.schedule_from_hour.disabled).toBe(true);
+    expect(component.form.controls.scheduler_days.disabled).toBe(true);
+    expect(qbMock.app.setPreferences).toHaveBeenCalledExactlyOnceWith('server-1', {
+      scheduler_enabled: false,
+    });
+  });
+
+  it('a failed request reverts the field and shows the error toast', async () => {
+    qbMock.app.setPreferences.mockRejectedValueOnce(new Error('nope'));
+
+    component.form.controls.scheduler_days.setValue(2);
+    await flush();
+
+    expect(component.form.controls.scheduler_days.value).toBe(1);
+    expect(toastMock.danger).toHaveBeenCalledWith(
+      'nope',
+      'general.toast.save-setting-failed-title',
+    );
   });
 });

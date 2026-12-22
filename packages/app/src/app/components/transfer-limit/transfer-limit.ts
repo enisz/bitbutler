@@ -82,12 +82,14 @@ export class TransferLimit implements ControlValueAccessor {
     this.uploadMode.set(mode);
     this.syncControl(this.form.controls.uploadLimit, mode);
     this.emitChange();
+    this.touch();
   }
 
   public setDownloadMode(mode: TransferLimitMode): void {
     this.downloadMode.set(mode);
     this.syncControl(this.form.controls.downloadLimit, mode);
     this.emitChange();
+    this.touch();
   }
 
   private syncControl(control: FormControl<number | null>, mode: TransferLimitMode): void {
@@ -104,6 +106,10 @@ export class TransferLimit implements ControlValueAccessor {
       downloadLimit:
         this.downloadMode() === 'custom' ? this.form.controls.downloadLimit.value : null,
     });
+  }
+
+  /** A typed value is committed here, which is what a control with updateOn: 'blur' waits for. */
+  public touch(): void {
     this.onTouched();
   }
 

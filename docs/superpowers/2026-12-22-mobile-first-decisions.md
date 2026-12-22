@@ -41,6 +41,8 @@ Format: decision - reason - cost if wrong.
 - **Task 2:** path mapping rows without a local path are not saved - a row is meaningless until it maps to something, and instant save would otherwise store half-filled rows - a remote path typed without a local one is lost on leaving the pane
 - **Task 2:** SavePathSelect marks itself touched on blur (not per keystroke) while the user types in typeahead mode - so updateOn blur controls save once - invalid styling on other typeahead fields appears on blur instead of while typing
 - **Task 2:** status bar and torrent list grid use the same createAutoSave helper (status bar through a mirror FormControl, grid reorder through the columns control) - one queue and one revert path - none found
+- **Task 3:** TransferLimit marks itself touched on blur, Enter or mode change instead of on every keystroke - so typing 1500 sends one request - touched/invalid styling in modals using it appears later
+- **Task 3:** queue and seeding number fields reject empty and below -1 (qBittorrent's unlimited) and save_path/temp_path reject empty; one invalid field holds back saves for its whole pane until fixed - spec says invalid values are not sent - a toggle flipped next to an invalid field is not saved until the field is corrected
 
 ## Deferred minors
 

@@ -32,6 +32,8 @@
                 type="number"
                 class="form-control"
                 formControlName="max_ratio"
+                (keydown.enter)="$any($event.target).blur()"
+                [class.is-invalid]="form.controls.max_ratio.invalid"
                 min="0"
                 step="0.1"
                 aria-labelledby="max-ratio-label"
@@ -71,6 +73,8 @@
                   type="number"
                   class="form-control"
                   formControlName="max_seeding_time"
+                  (keydown.enter)="$any($event.target).blur()"
+                  [class.is-invalid]="form.controls.max_seeding_time.invalid"
                   min="0"
                   aria-labelledby="max-seeding-time-label"
                 />

@@ -8,15 +8,14 @@ import {
   inject,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BbSectionCard } from '../../../components/bb-section-card/bb-section-card';
 import { BbRadio } from '../../../components/form-controls/bb-radio-group/bb-radio';
 import { BbRadioGroup } from '../../../components/form-controls/bb-radio-group/bb-radio-group';
 import { BbSwitch } from '../../../components/form-controls/bb-switch/bb-switch';
 import { BbOptionText } from '../../../directives/bb-option-text';
-import { QbService } from '../../../services/qb.service';
-import { ServerStoreService } from '../../../services/server-store.service';
+import { createPreferencesAutoSave } from '../preferences-auto-save';
 import { QbSettingsStateService } from '../qb-settings-state.service';
 import { QbSettingsTabComponent } from '../qb-settings.interface';
 
@@ -38,8 +37,6 @@ import { QbSettingsTabComponent } from '../qb-settings.interface';
 })
 export class Storage implements QbSettingsTabComponent, OnInit {
   private readonly stateService = inject(QbSettingsStateService);
-  private readonly qbService = inject(QbService);
-  private readonly serverStoreService = inject(ServerStoreService);
   private readonly destroyRef = inject(DestroyRef);
 
   public readonly hasTempPath = computed(
@@ -51,9 +48,17 @@ export class Storage implements QbSettingsTabComponent, OnInit {
   );
 
   public form = new FormGroup({
-    save_path: new FormControl<string>('', { nonNullable: true }),
+    save_path: new FormControl<string>('', {
+      nonNullable: true,
+      updateOn: 'blur',
+      validators: Validators.required,
+    }),
     temp_path_enabled: new FormControl<boolean>(false, { nonNullable: true }),
-    temp_path: new FormControl<string>('', { nonNullable: true }),
+    temp_path: new FormControl<string>('', {
+      nonNullable: true,
+      updateOn: 'blur',
+      validators: Validators.required,
+    }),
     incomplete_files_ext: new FormControl<boolean>(false, { nonNullable: true }),
     torrent_content_layout: new FormControl<string>('Original', { nonNullable: true }),
     auto_tmm_enabled: new FormControl<boolean>(false, { nonNullable: true }),
@@ -61,6 +66,18 @@ export class Storage implements QbSettingsTabComponent, OnInit {
     category_changed_tmm_enabled: new FormControl<boolean>(false, { nonNullable: true }),
     save_path_changed_tmm_enabled: new FormControl<boolean>(false, { nonNullable: true }),
   });
+
+  private readonly autoSave = createPreferencesAutoSave(this.form, (raw) => ({
+    save_path: raw.save_path,
+    temp_path_enabled: raw.temp_path_enabled,
+    temp_path: raw.temp_path,
+    incomplete_files_ext: raw.incomplete_files_ext,
+    torrent_content_layout: raw.torrent_content_layout,
+    auto_tmm_enabled: raw.auto_tmm_enabled,
+    torrent_changed_tmm_enabled: raw.torrent_changed_tmm_enabled,
+    category_changed_tmm_enabled: raw.category_changed_tmm_enabled,
+    save_path_changed_tmm_enabled: raw.save_path_changed_tmm_enabled,
+  }));
 
   public ngOnInit(): void {
     const prefs = this.stateService.preferences();
@@ -81,16 +98,12 @@ export class Storage implements QbSettingsTabComponent, OnInit {
       );
       this.updateTempPathState(prefs.temp_path_enabled);
     }
-
-    this.stateService.registerSave('storage', () => this.save());
+    // What was just loaded is the saved state.
+    this.autoSave.reset();
 
     this.form.controls.temp_path_enabled.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((enabled) => this.updateTempPathState(enabled));
-
-    this.form.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.stateService.markDirty('storage', true));
   }
 
   private updateTempPathState(enabled: boolean): void {
@@ -99,20 +112,5 @@ export class Storage implements QbSettingsTabComponent, OnInit {
     } else {
       this.form.controls.temp_path.disable({ emitEvent: false });
     }
-  }
-
-  private async save(): Promise<void> {
-    const v = this.form.getRawValue();
-    await this.qbService.app.setPreferences(this.serverStoreService.currentServerId()!, {
-      save_path: v.save_path,
-      temp_path_enabled: v.temp_path_enabled,
-      temp_path: v.temp_path,
-      incomplete_files_ext: v.incomplete_files_ext,
-      torrent_content_layout: v.torrent_content_layout,
-      auto_tmm_enabled: v.auto_tmm_enabled,
-      torrent_changed_tmm_enabled: v.torrent_changed_tmm_enabled,
-      category_changed_tmm_enabled: v.category_changed_tmm_enabled,
-      save_path_changed_tmm_enabled: v.save_path_changed_tmm_enabled,
-    });
   }
 }
