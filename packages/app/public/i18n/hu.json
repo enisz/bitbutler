@@ -1562,6 +1562,21 @@
           "tags": "Címkék",
           "save-paths": "Mentési útvonalak"
         }
+      },
+      "cards": {
+        "loading": "Torrentek betöltése…",
+        "empty": "Még nincsenek torrentek.",
+        "no-matches": "Egy torrent sem felel meg a szűrőknek.",
+        "state": {
+          "downloading": "Letöltés",
+          "seeding": "Feltöltés",
+          "paused": "Szüneteltetve",
+          "stalled": "Elakadt",
+          "queued": "Várakozik",
+          "checking": "Ellenőrzés",
+          "error": "Hiba",
+          "other": "Ismeretlen"
+        }
       }
     },
     "settings": {

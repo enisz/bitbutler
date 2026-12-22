@@ -1562,6 +1562,21 @@
           "tags": "Tags",
           "save-paths": "Save Paths"
         }
+      },
+      "cards": {
+        "loading": "Loading torrents…",
+        "empty": "No torrents yet.",
+        "no-matches": "No torrents match the current filters.",
+        "state": {
+          "downloading": "Downloading",
+          "seeding": "Seeding",
+          "paused": "Paused",
+          "stalled": "Stalled",
+          "queued": "Queued",
+          "checking": "Checking",
+          "error": "Error",
+          "other": "Unknown"
+        }
       }
     },
     "settings": {
