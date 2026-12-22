@@ -41,13 +41,15 @@ import { LoadingOverlay } from '../../../pages/main/grid/overlays/loading-overla
 import { NoRowOverlay } from '../../../pages/main/grid/overlays/no-row-overlay/no-row-overlay';
 import { ContextMenuService } from '../../../services/context-menu.service';
 import { ThemeService } from '../../../services/theme.service';
+import { TorrentListStateService } from '../../../services/torrent-list-state.service';
 import { TrackersGridSettingsService } from '../../../services/trackers-grid.settings.service';
 import { TorrentDetailsDataService } from '../torrent-details-data.service';
 import { TorrentDetailTabComponent } from '../torrent-details.interface';
+import { TrackersList } from './trackers-list/trackers-list';
 
 @Component({
   selector: 'app-trackers',
-  imports: [AgGridAngular],
+  imports: [AgGridAngular, TrackersList],
   templateUrl: './trackers.html',
   styleUrl: './trackers.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -61,6 +63,10 @@ export class Trackers implements TorrentDetailTabComponent, OnInit {
   private readonly gridContextMenuService = inject(GridContextMenuService);
   private readonly trackersGridSettingsService = inject(TrackersGridSettingsService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly view = inject(TorrentListStateService).view;
+
+  // The tab follows the torrent list: where that shows cards, a wide grid does not fit either.
+  protected readonly asCards = computed(() => this.view() === 'cards');
 
   private readonly saveState$ = new Subject<void>();
   private gridApi: GridApi | null = null;

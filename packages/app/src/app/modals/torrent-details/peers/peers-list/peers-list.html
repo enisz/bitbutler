@@ -1,0 +1,60 @@
+@if (peers().length === 0) {
+  @if (loading()) {
+    <div class="bb-list-message" data-testid="peers-loading">
+      {{ 'components.modals.torrent-details.peers.grid-options.loading.message' | translate }}
+    </div>
+  } @else {
+    <div class="bb-list-message" data-testid="peers-empty">
+      {{ 'components.modals.torrent-details.peers.grid-options.no-rows.message' | translate }}
+    </div>
+  }
+} @else {
+  @for (peer of peers(); track trackById($index, peer)) {
+    <div class="bb-peer-card" data-testid="peer-card">
+      <div class="bb-peer-card__header">
+        @if (peer.country_code) {
+          <span
+            class="fi fi-{{ peer.country_code.toLowerCase() }} bb-peer-card__flag"
+            data-testid="peer-country"
+            [bbTooltip]="peer.country ?? ''"
+            [disableTooltip]="!peer.country"
+          ></span>
+        }
+        <div class="bb-peer-card__addr">{{ address(peer) }}</div>
+        <div class="bb-peer-card__client">{{ peer.client }}</div>
+      </div>
+      <div class="bb-peer-card__stats">
+        @for (stat of stats; track stat.field) {
+          <div class="bb-stat" data-testid="peer-stat">
+            <fa-icon class="bb-stat__icon" [icon]="stat.icon" />
+            <span class="bb-stat__value">{{ statValue(peer, stat.field) }}</span>
+            <span class="bb-stat__label">{{
+              'components.modals.torrent-details.peers.col-def.' + stat.field | translate
+            }}</span>
+          </div>
+        }
+      </div>
+      @if (peer.flags) {
+        <div
+          class="bb-peer-card__flags"
+          data-testid="peer-flags"
+          [bbTooltip]="flagsTip"
+          [disableTooltip]="activeFlags(peer).length === 0"
+        >
+          {{ peer.flags }}
+        </div>
+        <ng-template #flagsTip>
+          <div class="bb-flags-tip" data-testid="peer-flags-tip">
+            @for (flag of activeFlags(peer); track flag.flag) {
+              <div class="bb-flags-tip__entry">
+                <span class="bb-flags-tip__flag">{{ flag.flag }}</span>
+                <span class="bb-flags-tip__name">{{ flag.label | translate }}</span>
+                <div class="bb-flags-tip__desc">{{ flag.description | translate }}</div>
+              </div>
+            }
+          </div>
+        </ng-template>
+      }
+    </div>
+  }
+}
