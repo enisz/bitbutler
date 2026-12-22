@@ -1114,6 +1114,7 @@ export function getGridOptions(
     setIsRestoringGridState: (v: boolean) => void;
     setHasLoadedInitialState: (v: boolean) => void;
     queueSave: () => void;
+    onSorted: (colId: string, sort: 'asc' | 'desc' | null) => void;
     updateInViewCount: () => void;
     getLatestFilters: () => typeof GRID_FILTER_INITIAL.external;
     getIsApplyingFilterFromService: () => boolean;
@@ -1239,7 +1240,16 @@ export function getGridOptions(
     onColumnMoved: opts.queueSave,
     onColumnPinned: opts.queueSave,
     onColumnVisible: opts.queueSave,
-    onSortChanged: opts.queueSave,
+    onSortChanged: (e) => {
+      opts.queueSave();
+      if (opts.getIsRestoringGridState()) return;
+      // The first sorted column is the one the cards view can follow.
+      const [primary] = e.api
+        .getColumnState()
+        .filter((column) => column.sort)
+        .sort((a, b) => (a.sortIndex ?? 0) - (b.sortIndex ?? 0));
+      if (primary) opts.onSorted(primary.colId, primary.sort ?? null);
+    },
     onRowDataUpdated: opts.updateInViewCount,
     onFirstDataRendered: opts.updateInViewCount,
 

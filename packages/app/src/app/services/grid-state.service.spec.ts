@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import { GridStateService } from './grid-state.service';
 import { TorrentListGridSettingsService } from './torrent-list-grid.settings.service';
 
@@ -20,6 +20,11 @@ describe('GridStateService', () => {
     mockGridSettingsService = {
       asObservable: vi.fn().mockReturnValue(of(makePrefs())),
       save: vi.fn().mockResolvedValue(undefined),
+      // Mirrors the real queue: read the latest settings, save what the mutator returns.
+      update: vi.fn(async (mutate: (current: unknown) => unknown) => {
+        const current = await firstValueFrom(mockGridSettingsService.asObservable());
+        await mockGridSettingsService.save(mutate(current));
+      }),
     };
 
     mockApi = {

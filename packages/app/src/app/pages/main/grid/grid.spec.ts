@@ -14,6 +14,7 @@ import { QbPollingService } from '../../../services/qb-polling.service';
 import { SelectionStoreService } from '../../../services/selection-store.service';
 import { ThemeService } from '../../../services/theme.service';
 import { TorrentListGridSettingsService } from '../../../services/torrent-list-grid.settings.service';
+import { TorrentListStateService } from '../../../services/torrent-list-state.service';
 import { UiFormatService } from '../../../services/ui-format.service';
 import { GridContextMenuService } from './context-menu/grid-context-menu.service';
 import { Grid } from './grid';
@@ -51,9 +52,13 @@ describe('Grid', () => {
     setByHashes: ReturnType<typeof vi.fn>;
   };
   let contextMenuServiceMock: { open: ReturnType<typeof vi.fn> };
+  let settings$: Subject<unknown>;
+  let listStateMock: { syncFromGrid: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
     commandsSubject = new Subject<any>();
+    settings$ = new Subject<unknown>();
+    listStateMock = { syncFromGrid: vi.fn() };
 
     keyboardNavServiceMock = {
       onKeyUp: vi.fn(),
@@ -119,9 +124,10 @@ describe('Grid', () => {
         },
         {
           provide: TorrentListGridSettingsService,
-          useValue: { asObservable: vi.fn().mockReturnValue(new Subject().asObservable()) },
+          useValue: { asObservable: vi.fn().mockReturnValue(settings$.asObservable()) },
         },
         { provide: ElectronService, useValue: { openPath: vi.fn() } },
+        { provide: TorrentListStateService, useValue: listStateMock },
         {
           provide: QbPollingService,
           useValue: { pause: vi.fn().mockReturnValue(Symbol()), resume: vi.fn() },
@@ -160,6 +166,37 @@ describe('Grid', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('list sort sync', () => {
+    const fakeApi = (columns: object[]) => ({
+      getColumnState: vi.fn().mockReturnValue(columns),
+      applyColumnState: vi.fn(),
+      setGridOption: vi.fn(),
+    });
+
+    it('sorting the grid by size updates the list sort', () => {
+      const api = fakeApi([
+        { colId: 'name', sort: 'asc', sortIndex: 1 },
+        { colId: 'size', sort: 'desc', sortIndex: 0 },
+      ]);
+      component.gridOptions.onSortChanged!({ api } as never);
+      expect(listStateMock.syncFromGrid).toHaveBeenCalledWith('size', 'desc');
+    });
+
+    it('a cleared grid sort is not synced', () => {
+      component.gridOptions.onSortChanged!({ api: fakeApi([{ colId: 'name' }]) } as never);
+      expect(listStateMock.syncFromGrid).not.toHaveBeenCalled();
+    });
+
+    it('a list sort change sorts the grid column', () => {
+      const api = fakeApi([]);
+      (component as unknown as { api: unknown }).api = api;
+      const columnState = [{ colId: 'name', sort: 'asc' }];
+      settings$.next({ columnState: null });
+      settings$.next({ columnState, pinnedTopHashes: [], pinnedBottomHashes: [] });
+      expect(api.applyColumnState).toHaveBeenCalledWith({ state: columnState, applyOrder: true });
+    });
   });
 
   it('currentTheme should return dark theme when effectiveMode is dark', () => {

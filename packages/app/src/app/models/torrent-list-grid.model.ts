@@ -1,5 +1,26 @@
 import type { ColumnState, FilterModel } from 'ag-grid-community';
 
+export type TorrentListView = 'grid' | 'cards';
+
+/** What the cards view can sort by; each is also a grid column id. */
+export const CARD_SORT_KEYS = [
+  'added_on',
+  'name',
+  'size',
+  'progress',
+  'dlspeed',
+  'upspeed',
+  'ratio',
+  'last_activity',
+] as const;
+
+export type CardSortKey = (typeof CARD_SORT_KEYS)[number];
+
+export interface TorrentListSort {
+  key: CardSortKey;
+  desc: boolean;
+}
+
 export type RowDoubleClickAction = 'SAVE_PATH' | 'DETAILS' | 'NONE' | 'INLINE_EDIT';
 
 export interface TorrentListGridSettings {
@@ -12,6 +33,8 @@ export interface TorrentListGridSettings {
   pinnedTopHashes: string[];
   pinnedBottomHashes: string[];
   pausePollingOnModal: boolean;
+  view: TorrentListView;
+  listSort: TorrentListSort;
 }
 
 export const DEFAULT_TORRENT_LIST_GRID_SETTINGS: TorrentListGridSettings = {
@@ -36,4 +59,6 @@ export const DEFAULT_TORRENT_LIST_GRID_SETTINGS: TorrentListGridSettings = {
   pinnedTopHashes: [],
   pinnedBottomHashes: [],
   pausePollingOnModal: false,
+  view: 'grid',
+  listSort: { key: 'added_on', desc: true },
 };

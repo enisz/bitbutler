@@ -36,6 +36,7 @@ import { QbPollingService } from '../../../services/qb-polling.service';
 import { SelectionStoreService } from '../../../services/selection-store.service';
 import { ThemeService } from '../../../services/theme.service';
 import { TorrentListGridSettingsService } from '../../../services/torrent-list-grid.settings.service';
+import { TorrentListStateService } from '../../../services/torrent-list-state.service';
 import { TorrentStoreService } from '../../../services/torrent-store.service';
 import { UiFormatService } from '../../../services/ui-format.service';
 import { getTrackers, normalizeTracker } from '../tracker.utils';
@@ -75,6 +76,7 @@ export class Grid implements AfterViewInit {
   private readonly gridViewStoreService = inject(GridViewStoreService);
   private readonly commandBusService = inject(CommandBusService);
   private readonly torrentListGridSettingsService = inject(TorrentListGridSettingsService);
+  private readonly torrentListStateService = inject(TorrentListStateService);
   private readonly translateService = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly keyboardNavService = inject(GridKeyboardNavService);
@@ -127,6 +129,7 @@ export class Grid implements AfterViewInit {
         setIsRestoringGridState: (v) => (this.isRestoringGridState = v),
         setHasLoadedInitialState: (v) => (this.hasLoadedInitialState = v),
         queueSave: this.queueSave,
+        onSorted: (colId, sort) => this.torrentListStateService.syncFromGrid(colId, sort),
         updateInViewCount: this.updateInViewCount,
         getLatestFilters: () => this.filterService.external(),
         getIsApplyingFilterFromService: () => this.isApplyingFilterFromService,
