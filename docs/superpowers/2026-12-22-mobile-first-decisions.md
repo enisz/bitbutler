@@ -142,7 +142,7 @@ Deferred minors fixed: 1 (Transfer sheet shows speeds next to limits, and free s
 
 RED checks done by mutation: plan 1 task 9 (action bar overflow, disabled, danger) and plan 2 task 7 (view choice) tests fail when the code is broken.
 
-Still open: minors 4, 7, 8, 9, 11, 12, 14-17, 19; hard-coded English details tab labels; a visual pass of today's changes.
+Still open: minors 4, 7, 8, 9, 12, 14-17, 19. Done on 2026-12-23/24: the details tab labels come from the language files, minor 11 by the file tree redesign (below), the details footer drops Close and spreads its actions, and the owner's visual pass of the details view.
 
 Security review finding (after `cb704b9`), fixed: the delete dialog read the selection only on confirm, so a duplicate add selecting another torrent while the dialog was open would have deleted that one. `UI_TORRENT_DELETE_REQUEST` now pins the hashes at request time for the dialog and for `TORRENT_DELETE_CONFIRM`; after a delete only the deleted torrents leave the selection.
 
