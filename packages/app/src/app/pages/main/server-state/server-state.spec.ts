@@ -2,10 +2,12 @@ import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { CommandBusService } from '../../../services/command-bus.service';
+import { FilterService } from '../../../services/filter.service';
 import { GridViewStoreService } from '../../../services/grid-view-store.service';
 import { QbPollingService } from '../../../services/qb-polling.service';
 import { SelectionStoreService } from '../../../services/selection-store.service';
 import { StatusBarSettingsService } from '../../../services/status-bar-settings.service';
+import { TorrentListStateService } from '../../../services/torrent-list-state.service';
 import { ServerState } from './server-state';
 
 describe('ServerState', () => {
@@ -14,6 +16,8 @@ describe('ServerState', () => {
   let commandBusEmit: ReturnType<typeof vi.fn>;
   let selectedSignal: ReturnType<typeof signal<any[]>>;
   let filteredCountSignal: ReturnType<typeof signal<number>>;
+  let view: ReturnType<typeof signal<'grid' | 'cards'>>;
+  let filtered: ReturnType<typeof signal<any[]>>;
   let onPoll$: Subject<void>;
   let isPaused$: BehaviorSubject<boolean>;
   let linkState: ReturnType<typeof signal<'connected' | 'reconnecting'>>;
@@ -30,6 +34,8 @@ describe('ServerState', () => {
     commandBusEmit = vi.fn();
     selectedSignal = signal<any[]>([]);
     filteredCountSignal = signal<number>(0);
+    view = signal<'grid' | 'cards'>('grid');
+    filtered = signal<any[]>([{}, {}, {}]);
     onPoll$ = new Subject<void>();
     isPaused$ = new BehaviorSubject<boolean>(false);
     linkState = signal<'connected' | 'reconnecting'>('connected');
@@ -41,6 +47,8 @@ describe('ServerState', () => {
       imports: [ServerState],
       providers: [
         { provide: SelectionStoreService, useValue: { selected: selectedSignal } },
+        { provide: TorrentListStateService, useValue: { view } },
+        { provide: FilterService, useValue: { filtered } },
         { provide: GridViewStoreService, useValue: { filteredCount: filteredCountSignal } },
         {
           provide: StatusBarSettingsService,
@@ -351,6 +359,21 @@ describe('ServerState', () => {
       filteredCountSignal.set(42);
       fixture.detectChanges();
       expect(component.filteredCount()).toBe(42);
+    });
+  });
+
+  describe('selection widget total', () => {
+    it('the selection widget uses the grid count in grid view', () => {
+      filteredCountSignal.set(7);
+      expect(component.filteredCount()).toBe(7);
+    });
+
+    it('the selection widget counts the shown cards in cards view', () => {
+      view.set('cards');
+      filteredCountSignal.set(7);
+      expect(component.filteredCount()).toBe(3);
+      filtered.set([{}]);
+      expect(component.filteredCount()).toBe(1);
     });
   });
 
