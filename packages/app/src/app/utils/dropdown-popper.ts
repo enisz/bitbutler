@@ -1,8 +1,16 @@
-import { type Modifier, type Options, detectOverflow } from '@popperjs/core';
+import { type Modifier, type Options, type Placement, detectOverflow } from '@popperjs/core';
 
 const MARGIN = 8;
 
-/** Limits a menu's height to the room on the side it opens, so it scrolls instead of overflowing. */
+const opposite = (placement: Placement): Placement =>
+  (placement.startsWith('top')
+    ? placement.replace('top', 'bottom')
+    : placement.replace('bottom', 'top')) as Placement;
+
+/**
+ * Limits a menu's height to the room on the side it opens, so it scrolls instead of overflowing.
+ * A menu that fits on neither side opens on the roomier one.
+ */
 export function fitToViewportModifier(
   detect: typeof detectOverflow = detectOverflow,
 ): Partial<Modifier<'bbFitToViewport', object>> {
@@ -12,10 +20,27 @@ export function fitToViewportModifier(
     phase: 'main',
     requires: ['flip'],
     fn({ state }) {
-      const upward = state.placement.startsWith('top');
-      const overflow = detect(state);
       const height = state.rects.popper.height;
-      const available = Math.max(0, height - overflow[upward ? 'top' : 'bottom'] - MARGIN);
+      const room = (placement: Placement) =>
+        height -
+        detect(state, { placement })[placement.startsWith('top') ? 'top' : 'bottom'] -
+        MARGIN;
+      const available = Math.max(0, room(state.placement));
+
+      // `flip` keeps the preferred side when neither fits, however little room that one has.
+      const data = state.modifiersData['bbFitToViewport'];
+      if (/^(top|bottom)/.test(state.placement) && !data?.['switched'] && available < height) {
+        const other = opposite(state.placement);
+        if (room(other) > available) {
+          data['switched'] = true;
+          state.placement = other;
+          state.modifiersData['flip']!['_skip'] = true;
+          state.reset = true;
+          return;
+        }
+      }
+
+      const upward = state.placement.startsWith('top');
 
       state.styles['popper'] = {
         ...state.styles['popper'],
