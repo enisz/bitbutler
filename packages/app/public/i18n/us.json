@@ -2331,7 +2331,8 @@
     },
     "duplicate-torrent": {
       "title": "Torrent Already Exists",
-      "delete-failed-title": "Failed to Delete Torrent File"
+      "delete-failed-title": "Failed to Delete Torrent File",
+      "nothing-added": "Nothing was added."
     }
   },
   "utils": {},

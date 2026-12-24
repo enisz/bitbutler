@@ -18,7 +18,11 @@ export class DuplicateTorrentNoticeService {
     const shownName =
       name || (hash ? (this.torrentStoreService.torrentsMap().get(hash)?.name ?? '') : '');
 
-    this.toastService.showText(shownName ? `"${shownName}"` : '', {
+    const message = shownName
+      ? `"${shownName}"`
+      : this.translateService.instant('services.duplicate-torrent.nothing-added');
+
+    this.toastService.showText(message, {
       type: 'warning',
       title: this.translateService.instant('services.duplicate-torrent.title'),
       actions: hash

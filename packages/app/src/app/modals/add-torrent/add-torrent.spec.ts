@@ -490,6 +490,29 @@ describe('AddTorrent', () => {
       expect(mockActiveModal.close).toHaveBeenCalledWith(true);
     });
 
+    it('link mode enqueues one job per link', async () => {
+      const torrentsAddSpy = enqueueSpy().mockClear();
+      const hash = 'ABCDEF0123456789ABCDEF0123456789ABCDEF01';
+      const magnet = `magnet:?xt=urn:btih:${hash}&dn=Alpha`;
+      const url = 'https://example.com/b.torrent';
+
+      component.switchInputMode('link');
+      component.addForm.controls.linkGroup.controls.magnetLinks.setValue(`${magnet}\n${url}`);
+      fixture.detectChanges();
+
+      await component.handleSubmit({ preventDefault: () => {} } as unknown as SubmitEvent);
+
+      expect(torrentsAddSpy).toHaveBeenCalledTimes(2);
+      const [first, second] = torrentsAddSpy.mock.calls.map(([payload]) => payload);
+      expect(first.add.urls).toEqual([magnet]);
+      expect(first.infoHash).toBe(hash.toLowerCase());
+      expect(first.displayName).toBe('Alpha');
+      expect(second.add.urls).toEqual([url]);
+      expect(second.add.options).toEqual(first.add.options);
+      expect(second).not.toHaveProperty('infoHash');
+      expect(second).not.toHaveProperty('displayName');
+    });
+
     it('should enqueue the file add with the draft hash and source path, and consume the draft', async () => {
       const generalSettingsService = TestBed.inject(GeneralSettingsService) as any;
       generalSettingsService.load.mockResolvedValue({ behavior: { deleteTorrentFile: true } });
@@ -897,6 +920,20 @@ describe('AddTorrent', () => {
         expect.objectContaining({ folder: '/downloads' }),
       );
       expect(mockActiveModal.close).toHaveBeenCalledWith(true);
+    });
+
+    it('folder mode passes the hash of each entry', async () => {
+      component.switchInputMode('folder' as any);
+      (component.addForm as any).controls.folderGroup.controls.folder.setValue('/downloads');
+      stubSelectedFolderEntries([
+        { path: '/downloads/a.torrent', name: 'A', hash: 'abc' },
+        { path: '/downloads/b.torrent', name: 'B', hash: null },
+      ]);
+
+      await component.handleSubmit({ preventDefault: () => {} } as unknown as SubmitEvent);
+
+      expect(enqueueSpy().mock.calls[0][0].infoHash).toBe('abc');
+      expect(enqueueSpy().mock.calls[1][0].infoHash).toBeUndefined();
     });
 
     it('handleSubmit should ask main to delete each added file when deleteTorrentFile is enabled', async () => {

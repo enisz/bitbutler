@@ -43,6 +43,7 @@ import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { ToastService } from '../../services/toast.service';
 import { TorrentAddQueueService } from '../../services/torrent-add-queue.service';
+import { parseMagnet } from '../../utils/magnet';
 import { AddTorrentFiles } from './files/files';
 import { AddTorrentGeneral } from './general/general';
 import { AddTorrentLimits } from './limits/limits';
@@ -378,10 +379,16 @@ export class AddTorrent implements OnInit {
 
     try {
       if (this.inputMode() === 'link') {
-        await this.torrentAddQueueService.enqueue({
-          serverId,
-          add: { urls: this.getMagnetLinks(), torrents: [], options: sharedOptions },
-        });
+        // One job per link, so a link already on the server is reported on its own.
+        for (const link of this.getMagnetLinks()) {
+          const { infoHash, name } = parseMagnet(link);
+          await this.torrentAddQueueService.enqueue({
+            serverId,
+            add: { urls: [link], torrents: [], options: sharedOptions },
+            ...(infoHash && { infoHash }),
+            ...(name && { displayName: name }),
+          });
+        }
       } else if (this.inputMode() === 'folder') {
         const entries = this.getSelectedFolderEntries();
         const generalSettings = await this.generalSettingsService.load();
@@ -394,6 +401,7 @@ export class AddTorrent implements OnInit {
               options: { ...sharedOptions, rename: entry.name },
             },
             displayName: entry.name,
+            infoHash: entry.hash ?? undefined,
             originalPath: entry.path,
             deleteOriginalOnSuccess: generalSettings.behavior.deleteTorrentFile,
           });

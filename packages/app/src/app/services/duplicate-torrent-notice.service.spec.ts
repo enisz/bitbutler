@@ -58,6 +58,11 @@ describe('DuplicateTorrentNoticeService', () => {
     expect(showText.mock.calls[0][0]).toBe('"From Store"');
   });
 
+  it('a duplicate without a name says nothing was added', () => {
+    service.show(null, '');
+    expect(showText.mock.calls[0][0]).toBe('services.duplicate-torrent.nothing-added');
+  });
+
   it('the action opens the torrent details', () => {
     service.show('abc', 'Movie');
     const [action] = options().actions;
