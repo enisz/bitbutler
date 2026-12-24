@@ -31,6 +31,7 @@ describe('ServersManager', () => {
   let update: ReturnType<typeof vi.fn>;
   let pickAndImport: ReturnType<typeof vi.fn>;
   let info: ReturnType<typeof vi.fn>;
+  let refresh: ReturnType<typeof vi.fn>;
 
   const action = (id: string) => manager.actions().find((a) => a.id === id);
   const actionIds = () => manager.actions().map((a) => a.id);
@@ -53,13 +54,14 @@ describe('ServersManager', () => {
     update = vi.fn().mockResolvedValue(true);
     pickAndImport = vi.fn();
     info = vi.fn();
+    refresh = vi.fn().mockResolvedValue(undefined);
 
     TestBed.configureTestingModule({
       imports: [ServersManager],
       providers: [
         {
           provide: ServerStoreService,
-          useValue: { servers, currentServerId, loading: signal(false), select: vi.fn() },
+          useValue: { servers, currentServerId, loading: signal(false), select: vi.fn(), refresh },
         },
         { provide: PlatformService, useValue: { isPhone, isTouch: signal(false) } },
         { provide: TranslateService, useFactory: mockTranslateService },
@@ -77,6 +79,10 @@ describe('ServersManager', () => {
     fixture = TestBed.createComponent(ServersManager);
     manager = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  it('loads the server list when it opens', () => {
+    expect(refresh).toHaveBeenCalledTimes(1);
   });
 
   it('lists name and URL sorted by name', () => {

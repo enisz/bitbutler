@@ -132,6 +132,11 @@ export class ServersManager {
     ];
   });
 
+  constructor() {
+    // Only the login and the main page load the list otherwise, so settings could show it empty.
+    void this.serverStoreService.refresh();
+  }
+
   public url(server: ServerRecord): string {
     return `${server.protocol}://${server.host}:${server.port}`;
   }
