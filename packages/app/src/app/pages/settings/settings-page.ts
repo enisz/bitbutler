@@ -8,8 +8,8 @@ import {
   untracked,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
-import { map } from 'rxjs';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { filter, map, startWith } from 'rxjs';
 import { AppCommand } from '../../models/command.model';
 import { CommandBusService } from '../../services/command-bus.service';
 import { ConfirmService } from '../../services/confirm.service';
@@ -51,9 +51,15 @@ export class SettingsPage {
   public readonly preferencesStatus = signal<SettingsPageStatus>('loading');
   private loadToken = 0;
 
-  private readonly paneParam = toSignal(this.route.paramMap.pipe(map((p) => p.get('pane'))), {
-    initialValue: null,
-  });
+  // The pane is the child route's, which changes while this page stays.
+  private readonly paneParam = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      startWith(null),
+      map(() => this.route.snapshot.firstChild?.paramMap.get('pane') ?? null),
+    ),
+    { initialValue: null },
+  );
 
   public readonly activePaneId = computed(
     () => SETTINGS_PANE_IDS.find((paneId) => paneId === this.paneParam()) ?? null,

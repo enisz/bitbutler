@@ -154,6 +154,22 @@ describe('SettingsShell', () => {
     expect(query('.bb-settings__pane-back')).not.toBeNull();
   });
 
+  it('keeps the menu scroll position after a pane is closed', async () => {
+    await create({ activePaneId: null });
+    await resize(600);
+    const nav = query('.bb-settings__nav')!;
+    nav.scrollTop = 120;
+    nav.dispatchEvent(new Event('scroll'));
+
+    fixture.componentRef.setInput('activePaneId', 'one');
+    await settle();
+    nav.scrollTop = 0; // what a browser does to a hidden element
+    fixture.componentRef.setInput('activePaneId', null);
+    await settle();
+
+    expect(nav.scrollTop).toBe(120);
+  });
+
   it('a list pane fills the height on narrow, so its action bar sits at the bottom', async () => {
     await create({ activePaneId: 'list' });
     await resize(600);

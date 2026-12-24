@@ -12,7 +12,7 @@
       <h1 class="bb-settings__title">{{ config().titleKey | translate }}</h1>
     </div>
 
-    <nav class="bb-settings__nav">
+    <nav #nav class="bb-settings__nav" (scroll)="onNavScroll($event)">
       @for (group of groups(); track group.labelKey) {
         <div class="bb-settings__group">
           <div class="bb-settings__group-label">

@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
+import { ActivatedRoute, NavigationEnd, Router, convertToParamMap } from '@angular/router';
+import { Subject } from 'rxjs';
 import { CommandBusService } from '../../services/command-bus.service';
 import { ConfirmService } from '../../services/confirm.service';
 import { QbService } from '../../services/qb.service';
@@ -16,7 +16,8 @@ import { SettingsStateService } from './settings-state.service';
 import { SETTINGS_PANE_IDS } from './settings.interface';
 
 describe('SettingsPage', () => {
-  let paramMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
+  let child: { paramMap: ReturnType<typeof convertToParamMap> };
+  let events: Subject<NavigationEnd>;
   let navigate: ReturnType<typeof vi.fn>;
   let confirm: ReturnType<typeof vi.fn>;
   let emit: ReturnType<typeof vi.fn>;
@@ -30,13 +31,20 @@ describe('SettingsPage', () => {
     await new Promise((resolve) => setTimeout(resolve));
   };
 
+  const goTo = (pane: string | null): void => {
+    child.paramMap = convertToParamMap(pane ? { pane } : {});
+    const url = pane ? `/pages/settings/${pane}` : '/pages/settings';
+    events.next(new NavigationEnd(1, url, url));
+  };
+
   const createPage = (pane: string | null): SettingsPage => {
-    paramMap$.next(convertToParamMap(pane ? { pane } : {}));
+    goTo(pane);
     return TestBed.runInInjectionContext(() => new SettingsPage());
   };
 
   beforeEach(() => {
-    paramMap$ = new BehaviorSubject(convertToParamMap({}));
+    child = { paramMap: convertToParamMap({}) };
+    events = new Subject();
     navigate = vi.fn().mockResolvedValue(true);
     confirm = vi.fn().mockResolvedValue(true);
     emit = vi.fn();
@@ -51,8 +59,8 @@ describe('SettingsPage', () => {
         { provide: QbSettingsStateService, useValue: qbState },
         { provide: GeneralSettingsFormService, useValue: {} },
         { provide: ServerSettingsFormService, useValue: {} },
-        { provide: Router, useValue: { navigate } },
-        { provide: ActivatedRoute, useValue: { paramMap: paramMap$.asObservable() } },
+        { provide: Router, useValue: { navigate, events } },
+        { provide: ActivatedRoute, useValue: { snapshot: { firstChild: child } } },
         { provide: ConfirmService, useValue: { confirm } },
         { provide: CommandBusService, useValue: { emit } },
         { provide: QbService, useValue: { app: { preferences } } },
@@ -92,6 +100,15 @@ describe('SettingsPage', () => {
   it('uses the pane from the route, and none without one', () => {
     expect(createPage('appearance').activePaneId()).toBe('appearance');
     expect(createPage(null).activePaneId()).toBeNull();
+  });
+
+  it('follows the pane of the URL while it stays open', () => {
+    const page = createPage(null);
+
+    goTo('appearance');
+    expect(page.activePaneId()).toBe('appearance');
+    goTo(null);
+    expect(page.activePaneId()).toBeNull();
   });
 
   it('rewrites the URL to the menu when the pane is unknown', async () => {

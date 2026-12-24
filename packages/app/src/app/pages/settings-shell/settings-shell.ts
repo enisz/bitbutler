@@ -4,6 +4,7 @@ import {
   Component,
   ElementRef,
   Type,
+  afterRenderEffect,
   computed,
   effect,
   inject,
@@ -93,6 +94,9 @@ export class SettingsShell {
   public readonly loadedComponents = signal<ReadonlyMap<string, Type<unknown>>>(new Map());
 
   private readonly content = viewChild<ElementRef<HTMLElement>>('content');
+  private readonly nav = viewChild<ElementRef<HTMLElement>>('nav');
+  // A browser drops the scroll position of a hidden element, so the menu's is kept here.
+  private navScrollTop = 0;
 
   constructor() {
     effect(() => {
@@ -104,6 +108,15 @@ export class SettingsShell {
       const element = this.content()?.nativeElement;
       if (element) element.scrollTop = 0;
     });
+
+    afterRenderEffect(() => {
+      const nav = this.nav()?.nativeElement;
+      if (nav && this.narrow() && !this.activePane()) nav.scrollTop = this.navScrollTop;
+    });
+  }
+
+  protected onNavScroll(event: Event): void {
+    this.navScrollTop = (event.target as HTMLElement).scrollTop;
   }
 
   private async loadPanes(panes: SettingsPaneDef[]): Promise<void> {
