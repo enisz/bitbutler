@@ -10,11 +10,6 @@
   </button>
   <div class="bb-top__title">
     <div class="bb-top__server" data-testid="phone-server-name">{{ serverName() }}</div>
-    @if (freeSpace(); as size) {
-      <small class="bb-top__free" data-testid="phone-free-space">
-        {{ 'pages.main.shell.free-space' | translate: { size } }}
-      </small>
-    }
   </div>
   <button
     type="button"

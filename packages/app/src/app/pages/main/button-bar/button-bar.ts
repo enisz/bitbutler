@@ -13,29 +13,22 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { faAngular } from '@fortawesome/free-brands-svg-icons';
 import {
   faArrowDown,
   faArrowUp,
   faArrowsDownToLine,
   faArrowsUpToLine,
-  faAtom,
-  faChevronDown,
-  faFolderTree,
   faGear,
   faPause,
   faPlay,
   faPlayCircle,
   faPlus,
   faSearch,
-  faServer,
-  faSliders,
   faStopCircle,
-  faTags,
   faTrashCan,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
-import { NgbDropdownModule, NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { BbTooltip } from '../../../directives/bb-tooltip';
@@ -43,26 +36,17 @@ import { CommandBusService } from '../../../services/command-bus.service';
 import { FilterService } from '../../../services/filter.service';
 import { SelectionStoreService } from '../../../services/selection-store.service';
 import { TorrentStoreService } from '../../../services/torrent-store.service';
-import { fitToViewport } from '../../../utils/dropdown-popper';
 import { ToolbarEntry } from './button-bar.menu';
 
 @Component({
   selector: 'app-button-bar',
   standalone: true,
-  imports: [
-    CommonModule,
-    FontAwesomeModule,
-    ReactiveFormsModule,
-    NgbDropdownModule,
-    BbTooltip,
-    TranslatePipe,
-  ],
+  imports: [CommonModule, FontAwesomeModule, ReactiveFormsModule, BbTooltip, TranslatePipe],
   templateUrl: './button-bar.html',
   styleUrl: './button-bar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ButtonBar implements OnInit {
-  protected readonly fitToViewport = fitToViewport;
   private readonly selectionStore = inject(SelectionStoreService);
   private readonly filterService = inject(FilterService);
   private readonly commandBusService = inject(CommandBusService);
@@ -76,7 +60,7 @@ export class ButtonBar implements OnInit {
   private searchInputRef?: ElementRef<HTMLInputElement>;
 
   public compact = false;
-  public icons = { faChevronDown, faSearch, faXmark };
+  public icons = { faSearch, faXmark };
   public readonly selected = this.selectionStore.selected;
   public readonly hasSelection = computed(() => this.selected().length > 0);
   public searchForm: FormGroup = new FormGroup({
@@ -167,64 +151,13 @@ export class ButtonBar implements OnInit {
         variant: 'info',
         disabled: !this.hasSelection(),
       },
-    ];
-  });
-
-  readonly toolGroups = computed<ToolbarEntry[]>(() => {
-    return [
-      {
-        kind: 'group',
-        id: 'settings',
-        label: 'pages.main.button-bar.button.settings-group',
-        icon: faGear,
-        variant: 'default',
-        items: [
-          {
-            kind: 'action',
-            id: 'settings.open',
-            label: 'pages.main.button-bar.button.settings',
-            icon: faAngular,
-            variant: 'default',
-          },
-          {
-            kind: 'action',
-            id: 'qb-settings.open',
-            label: 'pages.main.button-bar.button.qb-settings',
-            icon: faAtom,
-            variant: 'default',
-          },
-        ],
-      },
       { kind: 'divider' },
       {
-        kind: 'group',
-        id: 'manage',
-        label: 'general.button.manage',
-        icon: faSliders,
+        kind: 'action',
+        id: 'settings.open',
+        label: 'pages.main.button-bar.button.settings',
+        icon: faGear,
         variant: 'default',
-        items: [
-          {
-            kind: 'action',
-            id: 'manage.servers',
-            label: 'pages.main.button-bar.button.manage-servers',
-            icon: faServer,
-            variant: 'default',
-          },
-          {
-            kind: 'action',
-            id: 'manage.tags',
-            label: 'pages.main.button-bar.button.manage-tags',
-            icon: faTags,
-            variant: 'default',
-          },
-          {
-            kind: 'action',
-            id: 'manage.categories',
-            label: 'pages.main.button-bar.button.manage-categories',
-            icon: faFolderTree,
-            variant: 'default',
-          },
-        ],
       },
     ];
   });
@@ -296,20 +229,8 @@ export class ButtonBar implements OnInit {
       case 'control.pauseAll':
         this.commandBusService.emit({ type: 'TORRENT_PAUSE_ALL' });
         break;
-      case 'qb-settings.open':
-        this.commandBusService.emit({ type: 'UI_OPEN_QB_SETTINGS' });
-        break;
       case 'settings.open':
         this.commandBusService.emit({ type: 'UI_OPEN_SETTINGS' });
-        break;
-      case 'manage.servers':
-        this.commandBusService.emit({ type: 'UI_MANAGE_SERVERS' });
-        break;
-      case 'manage.tags':
-        this.commandBusService.emit({ type: 'UI_MANAGE_TAGS' });
-        break;
-      case 'manage.categories':
-        this.commandBusService.emit({ type: 'UI_MANAGE_CATEGORIES' });
         break;
       case 'new.addTorrent':
         this.commandBusService.emit({ type: 'UI_ADD_TORRENT' });
@@ -333,7 +254,6 @@ export class ButtonBar implements OnInit {
 
   public trackBy(_i: number, e: ToolbarEntry): string {
     if (e.kind === 'action') return `a:${e.id}`;
-    if (e.kind === 'group') return `g:${e.id}`;
     return `d:${_i}`;
   }
 

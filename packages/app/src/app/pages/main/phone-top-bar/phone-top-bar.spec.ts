@@ -45,14 +45,14 @@ describe('PhoneTopBar', () => {
     fixture.detectChanges();
   });
 
-  it('shows the server name and, once known, the free space', () => {
-    expect(q('phone-server-name').textContent).toContain('Home');
-    expect(q('phone-free-space')).toBeNull();
-
+  // The free space is in the status bar at the bottom.
+  it('shows the server name without the free space', () => {
     state.set({ free_space_on_disk: 1024 });
     fixture.detectChanges();
 
-    expect(q('phone-free-space')).not.toBeNull();
+    expect(q('phone-server-name').textContent).toContain('Home');
+    expect(q('phone-free-space')).toBeNull();
+    expect(fixture.nativeElement.textContent).not.toContain('1 KiB');
   });
 
   it('the hamburger asks for the drawer', () => {

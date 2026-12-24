@@ -9,7 +9,7 @@ export type ToolbarVariant =
   | 'warning'
   | 'danger';
 
-export type ToolbarEntry = ToolbarAction | ToolbarDivider | ToolbarGroup;
+export type ToolbarEntry = ToolbarAction | ToolbarDivider;
 
 export interface ToolbarAction {
   kind: 'action';
@@ -22,14 +22,4 @@ export interface ToolbarAction {
 
 export interface ToolbarDivider {
   kind: 'divider';
-}
-
-export interface ToolbarGroup {
-  kind: 'group';
-  id: string;
-  label: string;
-  icon?: IconDefinition;
-  disabled?: boolean;
-  variant?: ToolbarVariant;
-  items: ToolbarAction[];
 }

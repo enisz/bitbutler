@@ -1307,12 +1307,7 @@
           "up": "Fel",
           "down": "Le",
           "bottom": "Legalulra",
-          "settings-group": "Beállítások",
-          "manage-servers": "Szerverek",
-          "manage-tags": "Cimkék",
-          "manage-categories": "Kategóriák",
-          "settings": "BitButler",
-          "qb-settings": "qBittorrent"
+          "settings": "Beállítások"
         },
         "search-form": {
           "search": "Keresés..."
@@ -1609,8 +1604,7 @@
         "close": "Bezárás",
         "settings": "Beállítások",
         "search": "Torrentek keresése",
-        "add": "Torrent hozzáadása",
-        "free-space": "{{size}} szabad"
+        "add": "Torrent hozzáadása"
       },
       "transfer": {
         "title": "Átvitel",

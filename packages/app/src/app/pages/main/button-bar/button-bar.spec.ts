@@ -79,9 +79,17 @@ describe('ButtonBar', () => {
     it('should return d:index for divider entries', () => {
       expect(component.trackBy(3, { kind: 'divider' } as any)).toBe('d:3');
     });
+  });
 
-    it('should return g:id for group entries', () => {
-      expect(component.trackBy(0, { kind: 'group', id: 'new' } as any)).toBe('g:new');
+  describe('entries', () => {
+    it('ends with a divider and the Settings button, after the queue buttons', () => {
+      const ids = component.entries().map((e) => (e.kind === 'action' ? e.id : e.kind));
+      expect(ids.slice(-3)).toEqual(['queue.moveBottom', 'divider', 'settings.open']);
+    });
+
+    it('has no settings or manage menus', () => {
+      const ids = component.entries().map((e) => (e.kind === 'action' ? e.id : e.kind));
+      expect(ids.filter((id) => id.startsWith('manage.') || id === 'qb-settings.open')).toEqual([]);
     });
   });
 

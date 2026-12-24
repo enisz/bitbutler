@@ -1307,12 +1307,7 @@
           "up": "Up",
           "down": "Down",
           "bottom": "Bottom",
-          "settings-group": "Settings",
-          "settings": "BitButler",
-          "qb-settings": "qBittorrent",
-          "manage-servers": "Servers",
-          "manage-tags": "Tags",
-          "manage-categories": "Categories"
+          "settings": "Settings"
         },
         "search-form": {
           "search": "Search..."
@@ -1609,8 +1604,7 @@
         "close": "Close",
         "settings": "Settings",
         "search": "Search torrents",
-        "add": "Add torrent",
-        "free-space": "{{size}} free"
+        "add": "Add torrent"
       },
       "transfer": {
         "title": "Transfer",
