@@ -142,7 +142,26 @@ Deferred minors fixed: 1 (Transfer sheet shows speeds next to limits, and free s
 
 RED checks done by mutation: plan 1 task 9 (action bar overflow, disabled, danger) and plan 2 task 7 (view choice) tests fail when the code is broken.
 
-Still open: minors 4, 7, 8, 9, 12, 14-17, 19. Done on 2026-12-23/24: the details tab labels come from the language files, minor 11 by the file tree redesign (below), the details footer drops Close and spreads its actions, and the owner's visual pass of the details view.
+Still open: minor 14 and `viewport-fit=cover` (for the future Capacitor issue, owner decision), and the items under "Not covered". Done on 2026-12-23/24: the details tab labels come from the language files, minor 11 by the file tree redesign (below), the details footer drops Close and spreads its actions, and the owner's visual pass of the details view.
+
+Part 6 (2026-12-24 plan), minors fixed:
+
+- 4: in cards view the Selection widget counts the filtered cards.
+- 7: one `settings` route with componentless children, so the page stays alive between menu and pane; the shell also keeps the menu scroll position.
+- 8: a pointer click or Enter switches servers, arrow keys and Space only move the choice. Enter also calls `preventDefault`, or the same key press would reopen the picker from the button that gets the focus back (seen in Electron).
+- 9: folder adds pass the info hash; magnet links are one job each, with hash and name read from the link; a duplicate without a name says "Nothing was added."
+- 12: a menu that fits on neither side opens on the roomier one (checked with real Popper in Electron: 54 px before, 404 px after).
+- 15: the phone footer test now opens the More sheet.
+- 16: the sort timing bound is 500 ms and only catches a quadratic sort.
+- 17: the servers manager loads the server list itself.
+- 19: the grid gets its rows in `init` and transactions tolerate missing rows. Not yet confirmed in the real app: open the list, go to Settings and back with the console open; `AG Grid: error #4` should be gone.
+
+RED checks by mutation for plan 2 task 5 and plan 3 tasks 1-2: every named test failed, none had to be fixed.
+
+Self-review of part 6 (no fresh reviewer), deferred:
+
+- Two `.torrent` files with the same hash in one folder add are merged by the add queue: the second gets no notice and its source file stays.
+- A screen reader "activate" on a server row only checks the radio; Enter is needed to switch.
 
 Security review finding (after `cb704b9`), fixed: the delete dialog read the selection only on confirm, so a duplicate add selecting another torrent while the dialog was open would have deleted that one. `UI_TORRENT_DELETE_REQUEST` now pins the hashes at request time for the dialog and for `TORRENT_DELETE_CONFIRM`; after a delete only the deleted torrents leave the selection.
 
