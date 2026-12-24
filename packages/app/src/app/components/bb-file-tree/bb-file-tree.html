@@ -24,92 +24,54 @@
       / {{ totalSize() | fileSize }}
     }
   </div>
-  @if (allowEdit()) {
-    <div class="button-bar ms-2">
+  <div class="button-bar ms-2">
+    <button
+      type="button"
+      class="btn btn-sm btn-link text-secondary"
+      [bbTooltip]="'components.bb-file-tree.toolbar.expand-all' | translate"
+      singleLine
+      placement="top"
+      (click)="expandAllNodes()"
+    >
+      <fa-icon [icon]="icon.faCircleChevronDown"></fa-icon>
+    </button>
+    <button
+      type="button"
+      class="btn btn-sm btn-link text-secondary"
+      [bbTooltip]="'components.bb-file-tree.toolbar.collapse-all' | translate"
+      singleLine
+      placement="top"
+      (click)="collapseAllNodes()"
+    >
+      <fa-icon [icon]="icon.faCircleChevronUp"></fa-icon>
+    </button>
+  </div>
+  <div class="bb-tree-filter">
+    <div class="input-group input-group-sm bb-search">
+      <span class="input-group-text bb-search__addon" aria-hidden="true">
+        <fa-icon [icon]="icon.faMagnifyingGlass"></fa-icon>
+      </span>
+      <input
+        #filterInput
+        type="text"
+        class="form-control bb-search__input"
+        [placeholder]="'components.bb-file-tree.filter.placeholder' | translate"
+        [value]="filterText()"
+        (input)="onFilterInput(filterInput.value)"
+      />
       <button
         type="button"
-        class="btn btn-sm btn-link text-secondary"
-        [bbTooltip]="'components.bb-file-tree.toolbar.expand-all' | translate"
+        class="input-group-text bb-search__addon bb-search__clear"
+        [class.bb-search__clear--hidden]="!filterText()"
+        [bbTooltip]="'general.button.clear' | translate"
         singleLine
         placement="top"
-        (click)="expandAllNodes()"
+        (click)="clearFilter()"
       >
-        <fa-icon [icon]="icon.faCircleChevronDown"></fa-icon>
+        <fa-icon [icon]="icon.faX"></fa-icon>
       </button>
-      <button
-        type="button"
-        class="btn btn-sm btn-link text-secondary"
-        [bbTooltip]="'components.bb-file-tree.toolbar.collapse-all' | translate"
-        singleLine
-        placement="top"
-        (click)="collapseAllNodes()"
-      >
-        <fa-icon [icon]="icon.faCircleChevronUp"></fa-icon>
-      </button>
-      @if (!editMode()) {
-        <button
-          type="button"
-          class="btn btn-sm btn-link text-secondary"
-          [bbTooltip]="'general.button.edit' | translate"
-          singleLine
-          placement="top"
-          [disabled]="hasNoMatches()"
-          (click)="enterEditMode()"
-        >
-          <fa-icon [icon]="icon.faEdit"></fa-icon>
-        </button>
-      } @else {
-        <button
-          type="button"
-          class="btn btn-sm btn-link text-success"
-          [bbTooltip]="'general.button.save' | translate"
-          singleLine
-          placement="top"
-          (click)="saveEdit()"
-        >
-          <fa-icon [icon]="icon.faCheck"></fa-icon>
-        </button>
-        <button
-          type="button"
-          class="btn btn-sm btn-link text-danger"
-          [bbTooltip]="'general.button.cancel' | translate"
-          singleLine
-          placement="top"
-          (click)="cancelEdit()"
-        >
-          <fa-icon [icon]="icon.faX"></fa-icon>
-        </button>
-      }
     </div>
-    <div class="bb-tree-filter">
-      <div class="input-group input-group-sm bb-search">
-        <span class="input-group-text bb-search__addon" aria-hidden="true">
-          <fa-icon [icon]="icon.faMagnifyingGlass"></fa-icon>
-        </span>
-        <input
-          #filterInput
-          type="text"
-          class="form-control bb-search__input"
-          [placeholder]="'components.bb-file-tree.filter.placeholder' | translate"
-          [value]="filterText()"
-          [disabled]="editMode()"
-          (input)="onFilterInput(filterInput.value)"
-        />
-        <button
-          type="button"
-          class="input-group-text bb-search__addon bb-search__clear"
-          [class.bb-search__clear--hidden]="!filterText()"
-          [disabled]="editMode()"
-          [bbTooltip]="'general.button.clear' | translate"
-          singleLine
-          placement="top"
-          (click)="clearFilter()"
-        >
-          <fa-icon [icon]="icon.faX"></fa-icon>
-        </button>
-      </div>
-    </div>
-  }
+  </div>
 </div>
 
 @if (hasNoMatches()) {
@@ -117,226 +79,150 @@
     {{ 'components.bb-file-tree.filter.no-match' | translate }}
   </p>
 } @else {
-  <cdk-virtual-scroll-viewport [itemSize]="itemSize()" class="bb-file-tree">
-    <div *cdkVirtualFor="let node of visibleNodes(); trackBy: trackByPath" class="bb-node">
-      @if (node.kind === 'dir') {
-        <div
-          class="bb-row bb-row--dir cursor-pointer"
-          [class.bb-row--skipped]="isFolderEmpty(node)"
-          [style.--node-depth]="getNodeDepth(node)"
-          [style.height.px]="itemSize()"
-          (click)="toggle(node)"
-        >
-          @if (narrow()) {
-            <div class="bb-row__line1">
-              <ng-container
-                *ngTemplateOutlet="dirMain; context: { $implicit: node }"
-              ></ng-container>
-            </div>
-            @if (editMode()) {
-              <div class="bb-row__line2">
-                <ng-container
-                  *ngTemplateOutlet="dirMeta; context: { $implicit: node }"
-                ></ng-container>
-              </div>
-            }
+  <cdk-virtual-scroll-viewport class="bb-file-tree" role="tree" aria-multiselectable="true">
+    <div
+      *cdkVirtualFor="let node of visibleNodes(); trackBy: trackByPath; let i = index"
+      class="bb-node"
+      [style.height.px]="sizes()[i]"
+    >
+      <div
+        class="bb-row"
+        role="treeitem"
+        [class.bb-row--dir]="node.kind === 'dir'"
+        [class.bb-row--file]="node.kind === 'file'"
+        [class.bb-row--selected]="isSelected(node)"
+        [class.bb-row--skipped]="!isIncluded(node)"
+        [attr.aria-selected]="isSelected(node)"
+        [attr.aria-expanded]="node.kind === 'dir' ? isExpanded(node) : null"
+        [attr.data-path]="node.fullPath"
+        [style.--node-depth]="getNodeDepth(node)"
+        bbLongPress
+        [bbLongPressEnabled]="isTouch()"
+        (bbLongPress)="onLongPress(node)"
+        (click)="onRowClick(node, $event)"
+        (contextmenu)="onContextMenu(node, $event)"
+      >
+        <div class="bb-row__head">
+          @if (node.kind === 'dir') {
+            <button
+              type="button"
+              class="bb-toggle"
+              data-testid="tree-toggle"
+              [attr.aria-label]="
+                (isExpanded(node)
+                  ? 'components.bb-file-tree.collapse'
+                  : 'components.bb-file-tree.expand'
+                ) | translate
+              "
+              (click)="$event.stopPropagation(); toggle(node)"
+            >
+              <span class="bb-caret" [class.bb-caret--open]="isExpanded(node)"></span>
+            </button>
+          } @else if (!narrow()) {
+            <!-- Lines a wide file row up with its folder; a file card starts at its edge. -->
+            <span class="bb-spacer"></span>
+          }
+
+          <app-bb-checkbox
+            class="bb-row__check"
+            [checked]="isIncluded(node)"
+            [mixed]="isPartlyIncluded(node)"
+            (click)="$event.stopPropagation()"
+            (checkedChange)="onCheckboxChange(node, $event)"
+          />
+
+          @if (node.kind === 'dir') {
+            <fa-icon
+              class="bb-icon bb-icon--dir"
+              [icon]="isExpanded(node) ? icon.faFolderOpen : icon.faFolder"
+            ></fa-icon>
           } @else {
-            <ng-container *ngTemplateOutlet="dirMain; context: { $implicit: node }"></ng-container>
-            @if (editMode()) {
-              <ng-container
-                *ngTemplateOutlet="dirMeta; context: { $implicit: node }"
-              ></ng-container>
-            }
+            <fa-icon class="bb-icon bb-icon--file" [icon]="getFileIcon(node.name)"></fa-icon>
+          }
+
+          @if (narrow()) {
+            <span class="bb-name">{{ node.name }}</span>
+          } @else {
+            <span
+              class="bb-name"
+              [bbTooltip]="node.name"
+              singleLine
+              overflowOnly
+              placement="top"
+              [openDelay]="500"
+              >{{ node.name }}</span
+            >
+          }
+
+          @if (!narrow() && showMeta()) {
+            <ng-container *ngTemplateOutlet="meta; context: { $implicit: node }"></ng-container>
           }
         </div>
-      } @else {
-        <div
-          class="bb-row bb-row--file"
-          [class.bb-row--skipped]="node.file?.priority === 0"
-          [style.--node-depth]="getNodeDepth(node)"
-          [style.height.px]="itemSize()"
-        >
-          @if (narrow()) {
-            <div class="bb-row__line1">
-              <ng-container
-                *ngTemplateOutlet="fileMain; context: { $implicit: node }"
-              ></ng-container>
-            </div>
-            <div class="bb-row__line2">
-              <ng-container
-                *ngTemplateOutlet="fileMeta; context: { $implicit: node }"
-              ></ng-container>
-            </div>
-          } @else {
-            <ng-container *ngTemplateOutlet="fileMain; context: { $implicit: node }"></ng-container>
-            <ng-container *ngTemplateOutlet="fileMeta; context: { $implicit: node }"></ng-container>
+
+        @if (narrow() && showMeta()) {
+          @if (!hideProgress()) {
+            <app-bb-progress
+              class="bb-row__progress"
+              mode="compact"
+              variant="secondary"
+              [progress]="progressOf(node)"
+            ></app-bb-progress>
           }
-        </div>
-      }
+          <div class="bb-row__meta">
+            <ng-container *ngTemplateOutlet="meta; context: { $implicit: node }"></ng-container>
+          </div>
+        }
+      </div>
     </div>
   </cdk-virtual-scroll-viewport>
 }
 
-<!-- The parts of a row. A wide row shows them on one line, a narrow one on two. -->
-<ng-template #dirMain let-node>
-  <button type="button" class="bb-toggle" (click)="$event.stopPropagation(); toggle(node)">
-    <span class="bb-caret" [class.bb-caret--open]="isExpanded(node)"></span>
-  </button>
-
-  @if (editMode()) {
-    <app-bb-checkbox
-      class="bb-row__check"
-      [checked]="isFolderSelected(node)"
-      [mixed]="isFolderIndeterminate(node)"
-      (click)="$event.stopPropagation()"
-      (checkedChange)="toggleFolderSelection(node, $event)"
-    />
-  }
-
-  <fa-icon
-    class="bb-icon bb-icon--dir"
-    [icon]="isExpanded(node) ? icon.faFolderOpen : icon.faFolder"
-  ></fa-icon>
-
-  @if (!editMode()) {
-    <span class="bb-name">{{ node.name }}</span>
-  } @else {
-    <div class="bb-input-wrapper">
-      <input
-        class="bb-input"
-        [class.bb-input--invalid]="getControl(node).invalid && getControl(node).dirty"
-        [formControl]="getControl(node)"
-        (click)="$event.stopPropagation()"
-        (keydown.enter)="onRenameEnter($event)"
-        (keydown.escape)="onEscapeInInput($event)"
-      />
-      @if (getControl(node).invalid && getControl(node).dirty) {
-        <fa-icon
-          class="bb-input-error-icon"
-          [icon]="icon.faCircleExclamation"
-          [bbTooltip]="getControlError(getControl(node))"
-          singleLine
-          variant="danger"
-          placement="top"
-        />
-      }
-    </div>
-  }
-</ng-template>
-
-<ng-template #dirMeta let-node>
-  <div class="bb-meta">
-    <ng-select
-      class="bb-select-compact"
-      [items]="priorityOptions"
-      bindValue="value"
-      bindLabel="label"
-      [searchable]="false"
-      [clearable]="false"
-      [ngModel]="getDominantFolderPriority(node)"
-      (ngModelChange)="setFolderPriority(node, $event)"
-      (click)="$event.stopPropagation()"
-    ></ng-select>
-  </div>
-</ng-template>
-
-<ng-template #fileMain let-node>
-  <span class="bb-spacer"></span>
-
-  @if (editMode()) {
-    @if (node.file; as f) {
-      <app-bb-checkbox
-        class="bb-row__check"
-        [checked]="f.priority !== 0"
-        (checkedChange)="toggleFileSelection(f, $event)"
-      />
-    }
-  }
-
-  <fa-icon class="bb-icon bb-icon--file" [icon]="getFileIcon(node.name)"></fa-icon>
-
-  @if (!editMode()) {
-    <span
-      class="bb-name"
-      [bbTooltip]="node.name"
+@if (selectionCount() > 0) {
+  <div class="bb-tree-selection" data-testid="tree-selection">
+    <span class="bb-tree-selection__count">{{
+      'components.bb-file-tree.selection.count' | translate: { count: selectionCount() }
+    }}</span>
+    <button
+      type="button"
+      class="btn btn-sm btn-link bb-tree-selection__clear"
+      [bbTooltip]="'components.bb-file-tree.selection.clear' | translate"
       singleLine
-      overflowOnly
       placement="top"
-      [openDelay]="500"
-      >{{ node.name }}</span
+      [attr.aria-label]="'components.bb-file-tree.selection.clear' | translate"
+      (click)="clearSelection()"
     >
-  } @else {
-    <div class="bb-input-wrapper">
-      <input
-        class="bb-input"
-        [class.bb-input--invalid]="getControl(node).invalid && getControl(node).dirty"
-        [formControl]="getControl(node)"
-        (keydown.enter)="onRenameEnter($event)"
-        (keydown.escape)="onEscapeInInput($event)"
-      />
-      @if (getControl(node).invalid && getControl(node).dirty) {
-        <fa-icon
-          class="bb-input-error-icon"
-          [icon]="icon.faCircleExclamation"
-          [bbTooltip]="getControlError(getControl(node))"
-          singleLine
-          variant="danger"
-          placement="top"
-        />
-      }
-    </div>
-  }
-</ng-template>
+      <fa-icon [icon]="icon.faXmark"></fa-icon>
+    </button>
+    <app-bb-action-bar
+      class="bb-tree-selection__actions"
+      [actions]="actions()"
+      [maxVisible]="narrow() ? 3 : null"
+    />
+  </div>
+}
 
-<ng-template #fileMeta let-node>
-  @if (showMeta() && node.file; as f) {
-    <div class="bb-meta">
-      <span class="bb-size">{{ f.length | fileSize }}</span>
-
-      @if (!editMode()) {
-        @if (!hideProgress() && f.priority !== 0) {
-          <app-bb-progress [progress]="f.progress" variant="secondary"></app-bb-progress>
-        }
-        @if (f.priority !== 0) {
-          <span
-            class="bb-pill"
-            [ngClass]="{
-              'bb-pill--normal': f.priority === 1,
-              'bb-pill--high': f.priority === 6,
-              'bb-pill--max': f.priority === 7,
-            }"
-            >{{
-              (f.priority === 7
-                ? 'components.bb-file-tree.priority-option.max'
-                : f.priority === 6
-                  ? 'components.bb-file-tree.priority-option.high'
-                  : 'components.bb-file-tree.priority-option.normal'
-              ) | translate
-            }}</span
-          >
-        } @else {
-          <span class="bb-pill bb-pill--skipped">{{
-            'components.bb-file-tree.priority-option.skipped' | translate
-          }}</span>
-        }
-      } @else {
-        @if (f.priority !== 0) {
-          <ng-select
-            class="bb-select-compact"
-            [items]="priorityOptions"
-            bindValue="value"
-            bindLabel="label"
-            [searchable]="false"
-            [clearable]="false"
-            [(ngModel)]="f.priority"
-            (ngModelChange)="onFilePriorityChange()"
-          ></ng-select>
-        } @else {
-          <span class="bb-skipped-label">{{
-            'components.bb-file-tree.priority-option.skipped' | translate
-          }}</span>
-        }
+<!-- Priority, size and progress. One line at the end of a wide row, the last line of a card. -->
+<ng-template #meta let-node>
+  <span class="bb-meta">
+    <span
+      class="bb-pill"
+      [class.bb-pill--normal]="priorityOf(node) === 1"
+      [class.bb-pill--high]="priorityOf(node) === 6"
+      [class.bb-pill--max]="priorityOf(node) === 7"
+      [class.bb-pill--skipped]="priorityOf(node) === 0"
+      >{{ priorityKey(priorityOf(node)) | translate }}</span
+    >
+    @if (!narrow() && !hideProgress()) {
+      <app-bb-progress variant="secondary" [progress]="progressOf(node)"></app-bb-progress>
+    }
+    <span class="bb-size">
+      @if (!hideProgress()) {
+        {{ doneOf(node) | fileSize }} /
       }
-    </div>
-  }
+      {{ sizeOf(node) | fileSize }}
+    </span>
+    @if (narrow() && !hideProgress()) {
+      <span class="bb-percent">{{ progressOf(node) * 100 | number: '1.0-1' }}%</span>
+    }
+  </span>
 </ng-template>

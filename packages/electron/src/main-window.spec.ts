@@ -4,6 +4,9 @@ const mockApp = vi.hoisted(() => ({ isPackaged: false, getAppPath: () => '/app' 
 const mockShellOpenExternal = vi.hoisted(() => vi.fn());
 const mockOnHeadersReceived = vi.hoisted(() => vi.fn());
 const mockWindowOpenHandler = vi.hoisted(() => vi.fn());
+const mockScreen = vi.hoisted(() => ({
+  getDisplayMatching: vi.fn(() => ({ workArea: { x: 0, y: 0, width: 1920, height: 1040 } })),
+}));
 
 const mockWebContents = vi.hoisted(() => ({
   on: vi.fn(),
@@ -27,6 +30,10 @@ const MockBrowserWindow = vi.hoisted(() =>
       isFullScreen: vi.fn(() => false),
       isDestroyed: vi.fn(() => false),
       getSize: vi.fn(() => [600, 750]),
+      getBounds: vi.fn(() => ({ x: 0, y: 0, width: 600, height: 750 })),
+      getContentSize: vi.fn(() => [600, 700]),
+      setContentSize: vi.fn(),
+      setPosition: vi.fn(),
     };
   }),
 );
@@ -34,6 +41,7 @@ const MockBrowserWindow = vi.hoisted(() =>
 vi.mock('electron', () => ({
   BrowserWindow: MockBrowserWindow,
   app: mockApp,
+  screen: mockScreen,
   session: { defaultSession: { webRequest: { onHeadersReceived: mockOnHeadersReceived } } },
   shell: { openExternal: mockShellOpenExternal },
 }));
@@ -89,6 +97,31 @@ describe('createMainWindow', () => {
       vi.stubEnv('BB_WINDOW_MODE', 'watch');
       const { getWindowMode } = await import('./main-window.js');
       expect(getWindowMode()).toBe('desktop');
+    });
+
+    it('shrinks a device window taller than the work area and moves it to its top', async () => {
+      const { fitToWorkArea } = await import('./main-window.js');
+      const window = {
+        getBounds: () => ({ x: 100, y: 50, width: 412, height: 1200 }),
+        getContentSize: () => [412, 1140],
+        setContentSize: vi.fn(),
+        setPosition: vi.fn(),
+      };
+      fitToWorkArea(window as never);
+      expect(window.setContentSize).toHaveBeenCalledWith(412, 980);
+      expect(window.setPosition).toHaveBeenCalledWith(100, 0);
+    });
+
+    it('leaves a window that fits the work area alone', async () => {
+      const { fitToWorkArea } = await import('./main-window.js');
+      const window = {
+        getBounds: () => ({ x: 0, y: 0, width: 412, height: 1000 }),
+        getContentSize: () => [412, 940],
+        setContentSize: vi.fn(),
+        setPosition: vi.fn(),
+      };
+      fitToWorkArea(window as never);
+      expect(window.setContentSize).not.toHaveBeenCalled();
     });
 
     it('getWindowMode returns desktop when packaged', async () => {

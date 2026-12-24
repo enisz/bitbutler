@@ -1,30 +1,71 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TorrentFileEntry } from '@bitbutler/shared';
-import { ConfirmService } from '../../services/confirm.service';
+import { TranslateModule } from '@ngx-translate/core';
+import { ContextMenuService } from '../../services/context-menu.service';
+import { ModalLauncherService } from '../../services/modal-launcher.service';
+import { PlatformService } from '../../services/platform.service';
 import { FakeResizeObserver } from '../../test-utils/fake-resize-observer';
-import { BbFileTree, BbFileTreeNode, FileTreeSaveEvent } from './bb-file-tree';
+import { BbFileTree, BbFileTreeNode, FileTreeChange } from './bb-file-tree';
 
-const makeFile = (path: string, priority = 1, length = 1000): TorrentFileEntry => ({
+const makeFile = (path: string, priority = 1, length = 1000, progress = 0): TorrentFileEntry => ({
   path,
   priority,
   length,
+  progress,
 });
+
+const click = (mods: Partial<MouseEvent> = {}) =>
+  ({ ctrlKey: false, metaKey: false, shiftKey: false, ...mods }) as MouseEvent;
 
 describe('BbFileTree', () => {
   let component: BbFileTree;
   let fixture: ComponentFixture<BbFileTree>;
-  let mockConfirmService: { confirm: ReturnType<typeof vi.fn> };
+  let isTouch: ReturnType<typeof signal<boolean>>;
+  let contextMenu: { openAt: ReturnType<typeof vi.fn> };
+  let renameResult: Promise<unknown>;
+  let modalLauncher: { open: ReturnType<typeof vi.fn> };
+  let changes: FileTreeChange[];
+
+  const node = (path: string): BbFileTreeNode => {
+    let found: BbFileTreeNode | undefined;
+    const walk = (nodes: BbFileTreeNode[]) =>
+      nodes.forEach((n) => {
+        if (n.fullPath === path) found = n;
+        if (n.children) walk(n.children);
+      });
+    walk(component.data);
+    if (!found) throw new Error(`no node ${path}`);
+    return found;
+  };
+  const selected = () => [...component.selectedPaths()].sort();
+  const setFiles = (files: TorrentFileEntry[]) => {
+    fixture.componentRef.setInput('files', files);
+    fixture.detectChanges();
+  };
 
   beforeEach(async () => {
-    mockConfirmService = { confirm: vi.fn().mockResolvedValue(true) };
+    isTouch = signal(false);
+    contextMenu = { openAt: vi.fn() };
+    renameResult = Promise.reject(new Error('dismissed'));
+    renameResult.catch(() => {});
+    modalLauncher = {
+      open: vi.fn(() => ({ componentInstance: {}, result: renameResult, setInput: vi.fn() })),
+    };
 
     await TestBed.configureTestingModule({
-      imports: [BbFileTree],
-      providers: [{ provide: ConfirmService, useValue: mockConfirmService }],
+      imports: [BbFileTree, TranslateModule.forRoot()],
+      providers: [
+        { provide: PlatformService, useValue: { isTouch, isPhone: () => false } },
+        { provide: ContextMenuService, useValue: contextMenu },
+        { provide: ModalLauncherService, useValue: modalLauncher },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(BbFileTree);
     component = fixture.componentInstance;
+    changes = [];
+    component.changed.subscribe((e) => changes.push(e));
     fixture.componentRef.setInput('files', []);
     fixture.detectChanges();
   });
@@ -103,308 +144,267 @@ describe('BbFileTree', () => {
     });
   });
 
-  describe('isFolderSelected / isFolderEmpty / isFolderIndeterminate', () => {
-    let dirNode: BbFileTreeNode;
+  describe('folder state', () => {
+    beforeEach(() => setFiles([makeFile('dir/a.txt', 6, 100, 1), makeFile('dir/b.txt', 6, 300)]));
 
-    beforeEach(() => {
-      const f1 = makeFile('dir/a.txt', 1);
-      const f2 = makeFile('dir/b.txt', 1);
-      dirNode = {
-        name: 'dir',
-        fullPath: 'dir',
-        kind: 'dir',
-        children: [
-          { name: 'a.txt', fullPath: 'dir/a.txt', kind: 'file', file: f1 },
-          { name: 'b.txt', fullPath: 'dir/b.txt', kind: 'file', file: f2 },
-        ],
-      };
+    it('sums the size and the downloaded part of its files', () => {
+      expect(component.sizeOf(node('dir'))).toBe(400);
+      expect(component.doneOf(node('dir'))).toBe(100);
+      expect(component.progressOf(node('dir'))).toBe(0.25);
     });
 
-    it('should mark folder as selected when all files have priority > 0', () => {
-      expect(component.isFolderSelected(dirNode)).toBe(true);
+    it('shows the priority its files share', () => {
+      expect(component.priorityOf(node('dir'))).toBe(6);
     });
 
-    it('should mark folder as empty when all files have priority 0', () => {
-      dirNode.children![0].file!.priority = 0;
-      dirNode.children![1].file!.priority = 0;
-      expect(component.isFolderEmpty(dirNode)).toBe(true);
+    it('shows normal for mixed priorities and skipped when nothing is downloaded', () => {
+      setFiles([makeFile('dir/a.txt', 6), makeFile('dir/b.txt', 7)]);
+      expect(component.priorityOf(node('dir'))).toBe(1);
+      setFiles([makeFile('dir/a.txt', 0), makeFile('dir/b.txt', 0)]);
+      expect(component.priorityOf(node('dir'))).toBe(0);
+      expect(component.isIncluded(node('dir'))).toBe(false);
     });
 
-    it('should mark folder as indeterminate when some files have priority 0', () => {
-      dirNode.children![0].file!.priority = 0;
-      expect(component.isFolderIndeterminate(dirNode)).toBe(true);
+    it('is partly included when only some of its files are downloaded', () => {
+      setFiles([makeFile('dir/a.txt', 0), makeFile('dir/b.txt', 1)]);
+      expect(component.isIncluded(node('dir'))).toBe(true);
+      expect(component.isPartlyIncluded(node('dir'))).toBe(true);
     });
   });
 
-  describe('getDominantFolderPriority', () => {
-    it('should return 1 when no files have priority > 0', () => {
-      const node: BbFileTreeNode = {
-        name: 'dir',
-        fullPath: 'dir',
-        kind: 'dir',
-        children: [{ name: 'f', fullPath: 'dir/f', kind: 'file', file: makeFile('dir/f', 0) }],
-      };
-      expect(component.getDominantFolderPriority(node)).toBe(1);
-    });
-
-    it('should return the common priority when all files share it', () => {
-      const node: BbFileTreeNode = {
-        name: 'dir',
-        fullPath: 'dir',
-        kind: 'dir',
-        children: [
-          { name: 'a', fullPath: 'dir/a', kind: 'file', file: makeFile('dir/a', 6) },
-          { name: 'b', fullPath: 'dir/b', kind: 'file', file: makeFile('dir/b', 6) },
-        ],
-      };
-      expect(component.getDominantFolderPriority(node)).toBe(6);
-    });
-
-    it('should return 1 when files have mixed priorities', () => {
-      const node: BbFileTreeNode = {
-        name: 'dir',
-        fullPath: 'dir',
-        kind: 'dir',
-        children: [
-          { name: 'a', fullPath: 'dir/a', kind: 'file', file: makeFile('dir/a', 1) },
-          { name: 'b', fullPath: 'dir/b', kind: 'file', file: makeFile('dir/b', 6) },
-        ],
-      };
-      expect(component.getDominantFolderPriority(node)).toBe(1);
+  describe('does not change the files it was given', () => {
+    it('keeps the input objects as they were', () => {
+      const files = [makeFile('a.txt', 1)];
+      setFiles(files);
+      component.selectAll();
+      component.setPriority(7);
+      expect(files[0].priority).toBe(1);
     });
   });
 
-  describe('enterEditMode / cancelEdit / saveEdit', () => {
+  describe('selection with a mouse', () => {
     beforeEach(() => {
-      fixture.componentRef.setInput('files', [makeFile('a.txt'), makeFile('b.txt')]);
-      fixture.detectChanges();
+      setFiles([
+        makeFile('dir/a.txt'),
+        makeFile('dir/b.txt'),
+        makeFile('c.txt'),
+        makeFile('d.txt'),
+      ]);
+      component.expandAllNodes();
     });
 
-    it('should set editMode to true on enterEditMode', () => {
-      component.enterEditMode();
-      expect(component.editMode()).toBe(true);
+    it('a click selects only that row', () => {
+      component.onRowClick(node('c.txt'), click());
+      component.onRowClick(node('d.txt'), click());
+      expect(selected()).toEqual(['d.txt']);
     });
 
-    it('should emit editModeChange(true) on enterEditMode', () => {
-      const spy = vi.fn();
-      component.editModeChange.subscribe(spy);
-      component.enterEditMode();
-      expect(spy).toHaveBeenCalledWith(true);
+    it('a click on a folder selects it and toggles it', () => {
+      component.onRowClick(node('dir'), click());
+      expect(selected()).toEqual(['dir']);
+      expect(component.isExpanded(node('dir'))).toBe(false);
     });
 
-    it('should set editMode to false on cancelEdit', async () => {
-      component.enterEditMode();
-      await component.cancelEdit();
-      expect(component.editMode()).toBe(false);
+    it('Ctrl click adds and removes a row without toggling a folder', () => {
+      component.onRowClick(node('c.txt'), click());
+      component.onRowClick(node('dir'), click({ ctrlKey: true }));
+      expect(selected()).toEqual(['c.txt', 'dir']);
+      expect(component.isExpanded(node('dir'))).toBe(true);
+      component.onRowClick(node('c.txt'), click({ ctrlKey: true }));
+      expect(selected()).toEqual(['dir']);
     });
 
-    it('should emit editModeChange(false) on cancelEdit', async () => {
-      component.enterEditMode();
-      const spy = vi.fn();
-      component.editModeChange.subscribe(spy);
-      await component.cancelEdit();
-      expect(spy).toHaveBeenCalledWith(false);
+    it('Shift click selects the visible rows from the last clicked one', () => {
+      component.onRowClick(node('dir/b.txt'), click());
+      component.onRowClick(node('d.txt'), click({ shiftKey: true }));
+      expect(selected()).toEqual(['c.txt', 'd.txt', 'dir/b.txt']);
     });
 
-    it('should emit saved event on saveEdit', () => {
-      component.enterEditMode();
-      const spy = vi.fn();
-      component.saved.subscribe(spy);
-      component.saveEdit();
-      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ files: expect.any(Array) }));
+    it('a right click on an unselected row selects it and opens the menu', () => {
+      component.onRowClick(node('c.txt'), click());
+      const event = { clientX: 5, clientY: 6, preventDefault: vi.fn() } as unknown as MouseEvent;
+      component.onContextMenu(node('d.txt'), event);
+      expect(selected()).toEqual(['d.txt']);
+      expect(contextMenu.openAt).toHaveBeenCalledWith(5, 6, expect.anything());
     });
 
-    it('should set editMode to false on saveEdit', () => {
-      component.enterEditMode();
-      component.saveEdit();
-      expect(component.editMode()).toBe(false);
+    it('a right click on a selected row keeps the selection', () => {
+      component.onRowClick(node('c.txt'), click());
+      component.onRowClick(node('d.txt'), click({ ctrlKey: true }));
+      const event = { clientX: 0, clientY: 0, preventDefault: vi.fn() } as unknown as MouseEvent;
+      component.onContextMenu(node('d.txt'), event);
+      expect(selected()).toEqual(['c.txt', 'd.txt']);
     });
   });
 
-  describe('saveEdit renames', () => {
+  describe('selection on touch', () => {
     beforeEach(() => {
-      fixture.componentRef.setInput('files', [makeFile('dir/a.txt'), makeFile('dir/b.txt')]);
-      fixture.detectChanges();
+      isTouch.set(true);
+      setFiles([makeFile('dir/a.txt'), makeFile('c.txt'), makeFile('d.txt')]);
     });
 
-    it('should emit empty renames when no files were renamed', () => {
-      component.enterEditMode();
-      const spy = vi.fn();
-      component.saved.subscribe(spy);
-      component.saveEdit();
-      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ renames: [] }));
+    it('a tap on a file does nothing', () => {
+      component.onRowClick(node('c.txt'), click());
+      expect(selected()).toEqual([]);
     });
 
-    it('should emit genesis-to-current rename when a file is renamed', () => {
-      component.enterEditMode();
-      const fileNode = component.data[0].children![0];
-      fileNode.name = 'z.txt';
-      component.onFileNameChange(fileNode);
-
-      const spy = vi.fn();
-      component.saved.subscribe(spy);
-      component.saveEdit();
-
-      expect(spy).toHaveBeenCalledWith(
-        expect.objectContaining({
-          renames: [{ oldPath: 'dir/a.txt', newPath: 'dir/z.txt' }],
-        }),
-      );
+    it('a tap on a folder expands it without selecting it', () => {
+      component.onRowClick(node('dir'), click());
+      expect(selected()).toEqual([]);
+      expect(component.isExpanded(node('dir'))).toBe(true);
     });
 
-    it('should trim leading/trailing whitespace from a renamed file before saving', () => {
-      component.enterEditMode();
-      const fileNode = component.data[0].children![0];
-      component.getControl(fileNode).setValue('  z.txt  ');
-
-      const spy = vi.fn();
-      component.saved.subscribe(spy);
-      component.saveEdit();
-
-      expect(spy).toHaveBeenCalledWith(
-        expect.objectContaining({
-          renames: [{ oldPath: 'dir/a.txt', newPath: 'dir/z.txt' }],
-        }),
-      );
+    it('a long press selects, then taps add and remove rows', () => {
+      component.onLongPress(node('c.txt'));
+      expect(component.selectionMode()).toBe(true);
+      component.onRowClick(node('d.txt'), click());
+      component.onRowClick(node('dir'), click());
+      expect(selected()).toEqual(['c.txt', 'd.txt', 'dir']);
+      expect(component.isExpanded(node('dir'))).toBe(false);
+      component.onRowClick(node('c.txt'), click());
+      expect(selected()).toEqual(['d.txt', 'dir']);
     });
 
-    it('should emit correct rename after two edit sessions (multi-session bug)', () => {
-      fixture.componentRef.setInput('files', [makeFile('a.txt')]);
-      fixture.detectChanges();
-
-      component.enterEditMode();
-      const node = component.data[0];
-      node.name = 'xxx.txt';
-      component.onFileNameChange(node);
-      component.saveEdit();
-
-      component.enterEditMode();
-      node.name = 'yyy.txt';
-      component.onFileNameChange(node);
-
-      const spy = vi.fn();
-      component.saved.subscribe(spy);
-      component.saveEdit();
-
-      expect(spy).toHaveBeenCalledWith(
-        expect.objectContaining({
-          renames: [{ oldPath: 'a.txt', newPath: 'yyy.txt' }],
-        }),
-      );
-    });
-
-    it('should emit one rename per file when a folder is renamed', () => {
-      component.enterEditMode();
-      const folderNode = component.data[0];
-      folderNode.name = 'newdir';
-      component.onFolderNameChange(folderNode);
-
-      const spy = vi.fn();
-      component.saved.subscribe(spy);
-      component.saveEdit();
-
-      const event = spy.mock.calls[0][0] as FileTreeSaveEvent;
-      expect(event.renames).toHaveLength(2);
-      expect(event.renames).toEqual(
-        expect.arrayContaining([
-          { oldPath: 'dir/a.txt', newPath: 'newdir/a.txt' },
-          { oldPath: 'dir/b.txt', newPath: 'newdir/b.txt' },
-        ]),
-      );
+    it('does not open the context menu, as the long press already selects', () => {
+      const event = { clientX: 0, clientY: 0, preventDefault: vi.fn() } as unknown as MouseEvent;
+      component.onContextMenu(node('c.txt'), event);
+      expect(contextMenu.openAt).not.toHaveBeenCalled();
+      expect(event.preventDefault).toHaveBeenCalled();
     });
   });
 
-  describe('sessionDirty', () => {
-    beforeEach(() => {
-      fixture.componentRef.setInput('files', [makeFile('dir/a.txt'), makeFile('dir/b.txt')]);
+  describe('selection actions', () => {
+    beforeEach(() => setFiles([makeFile('dir/a.txt'), makeFile('c.txt'), makeFile('d.txt')]));
+
+    it('select all and invert act on the visible rows', () => {
+      component.selectAll();
+      expect(selected()).toEqual(['c.txt', 'd.txt', 'dir']);
+      component.onRowClick(node('c.txt'), click());
+      component.invertSelection();
+      expect(selected()).toEqual(['d.txt', 'dir']);
+    });
+
+    it('drops selected rows the filter hides', () => {
+      component.selectAll();
+      component.onFilterInput('c.t');
       fixture.detectChanges();
-      component.enterEditMode();
+      expect(selected()).toEqual(['c.txt']);
     });
 
-    it('should be false after enterEditMode', () => {
-      expect((component as any).sessionDirty).toBe(false);
+    it('clear empties the selection', () => {
+      component.selectAll();
+      component.clearSelection();
+      expect(selected()).toEqual([]);
     });
 
-    it('should be true after onFileNameChange', () => {
-      const fileNode = component.data[0].children![0];
-      fileNode.name = 'z.txt';
-      component.onFileNameChange(fileNode);
-      expect((component as any).sessionDirty).toBe(true);
+    it('rename is enabled for exactly one selected row', () => {
+      const rename = () => component.actions().find((a) => a.id === 'rename')!;
+      expect(rename().disabled).toBe(true);
+      component.onRowClick(node('c.txt'), click());
+      expect(rename().disabled).toBe(false);
+      component.onRowClick(node('d.txt'), click({ ctrlKey: true }));
+      expect(rename().disabled).toBe(true);
+      expect(rename().titleKey).toBe('components.bb-file-tree.action.rename-one-only');
     });
 
-    it('should be true after onFolderNameChange', () => {
-      const folderNode = component.data[0];
-      folderNode.name = 'other';
-      component.onFolderNameChange(folderNode);
-      expect((component as any).sessionDirty).toBe(true);
-    });
-
-    it('should be true after toggleFileSelection', () => {
-      const fileNode = component.data[0].children![0];
-      component.toggleFileSelection(fileNode.file!, false);
-      expect((component as any).sessionDirty).toBe(true);
-    });
-
-    it('should be true after toggleFolderSelection', () => {
-      const folderNode = component.data[0];
-      component.toggleFolderSelection(folderNode, false);
-      expect((component as any).sessionDirty).toBe(true);
-    });
-
-    it('should be true after setFolderPriority', () => {
-      component.setFolderPriority(component.data[0], 6);
-      expect((component as any).sessionDirty).toBe(true);
-    });
-
-    it('should reset to false on the next enterEditMode', () => {
-      const fileNode = component.data[0].children![0];
-      fileNode.name = 'z.txt';
-      component.onFileNameChange(fileNode);
-      expect((component as any).sessionDirty).toBe(true);
-
-      component.saveEdit();
-      component.enterEditMode();
-      expect((component as any).sessionDirty).toBe(false);
+    it('priority is disabled with nothing selected', () => {
+      expect(component.actions().find((a) => a.id === 'priority')!.disabled).toBe(true);
     });
   });
 
-  describe('cancelEdit confirm guard', () => {
-    beforeEach(() => {
-      fixture.componentRef.setInput('files', [makeFile('a.txt')]);
-      fixture.detectChanges();
-      component.enterEditMode();
+  describe('changes', () => {
+    beforeEach(() => setFiles([makeFile('dir/a.txt'), makeFile('dir/b.txt'), makeFile('c.txt')]));
+
+    it('a priority on a folder applies to all its files and is reported at once', () => {
+      component.onRowClick(node('dir'), click());
+      component.setPriority(7);
+      expect(changes).toHaveLength(1);
+      expect(changes[0].files.map((f) => [f.path, f.priority])).toEqual([
+        ['dir/a.txt', 7],
+        ['dir/b.txt', 7],
+        ['c.txt', 1],
+      ]);
+      expect(changes[0].renames).toEqual([]);
     });
 
-    it('should skip confirm and cancel immediately when session is not dirty', async () => {
-      await component.cancelEdit();
-      expect(mockConfirmService.confirm).not.toHaveBeenCalled();
-      expect(component.editMode()).toBe(false);
+    it('"do not download" is priority 0 and unticks the checkbox', () => {
+      component.onRowClick(node('c.txt'), click());
+      component.setPriority(0);
+      expect(component.isIncluded(node('c.txt'))).toBe(false);
+      expect(component.downloadCount()).toBe(2);
     });
 
-    it('should show confirm when session is dirty', async () => {
-      const node = component.data[0];
-      node.name = 'z.txt';
-      component.onFileNameChange(node);
-
-      mockConfirmService.confirm.mockResolvedValue(true);
-      await component.cancelEdit();
-
-      expect(mockConfirmService.confirm).toHaveBeenCalledWith(
-        'components.bb-file-tree.confirm.cancel.title',
-        'components.bb-file-tree.confirm.cancel.message',
-      );
-      expect(component.editMode()).toBe(false);
+    it('the checkbox skips a folder and brings back its priority', () => {
+      component.onRowClick(node('dir'), click());
+      component.setPriority(6);
+      component.onCheckboxChange(node('dir'), false);
+      expect(component.priorityOf(node('dir'))).toBe(0);
+      component.onCheckboxChange(node('dir'), true);
+      expect(component.priorityOf(node('dir'))).toBe(6);
+      expect(changes).toHaveLength(3);
     });
 
-    it('should not cancel when user declines the confirm', async () => {
-      const node = component.data[0];
-      node.name = 'z.txt';
-      component.onFileNameChange(node);
+    it('the checkbox on a file downloads it at normal priority', () => {
+      component.onCheckboxChange(node('c.txt'), false);
+      component.onCheckboxChange(node('c.txt'), true);
+      expect(changes[1].files.find((f) => f.path === 'c.txt')!.priority).toBe(1);
+    });
 
-      mockConfirmService.confirm.mockResolvedValue(false);
-      await component.cancelEdit();
+    it('reports the new stats after a change', () => {
+      const stats: unknown[] = [];
+      component.statsChange.subscribe((s) => stats.push(s));
+      component.onCheckboxChange(node('c.txt'), false);
+      expect(stats).toEqual([{ totalSize: 3000, selectedSize: 2000 }]);
+    });
+  });
 
-      expect(component.editMode()).toBe(true);
+  describe('rename', () => {
+    beforeEach(() => setFiles([makeFile('dir/a.txt'), makeFile('dir/b.txt'), makeFile('c.txt')]));
+
+    const renameTo = async (path: string, name: string) => {
+      renameResult = Promise.resolve(name);
+      // Ctrl so a folder is selected without toggling it.
+      component.clearSelection();
+      component.onRowClick(node(path), click({ ctrlKey: true }));
+      await component.renameSelected();
+    };
+
+    it('asks with the name and the names next to it', async () => {
+      await renameTo('dir/a.txt', 'z.txt');
+      const ref = modalLauncher.open.mock.results[0].value;
+      expect(ref.componentInstance).toBeDefined();
+      expect(changes[0].renames).toEqual([{ oldPath: 'dir/a.txt', newPath: 'dir/z.txt' }]);
+      expect(changes[0].files.map((f) => f.path)).toContain('dir/z.txt');
+      expect(selected()).toEqual(['dir/z.txt']);
+    });
+
+    it('renaming a folder renames every file in it and keeps it expanded', async () => {
+      component.expandAllNodes();
+      await renameTo('dir', 'new');
+      expect(changes[0].renames).toEqual([
+        { oldPath: 'dir/a.txt', newPath: 'new/a.txt' },
+        { oldPath: 'dir/b.txt', newPath: 'new/b.txt' },
+      ]);
+      expect(component.isExpanded(node('new'))).toBe(true);
+      expect(component.visibleNodes().map((n) => n.fullPath)).toContain('new/a.txt');
+    });
+
+    it('reports renames from the paths the files came in with', async () => {
+      await renameTo('c.txt', 'x.txt');
+      await renameTo('x.txt', 'y.txt');
+      expect(changes[1].renames).toEqual([{ oldPath: 'c.txt', newPath: 'y.txt' }]);
+    });
+
+    it('does nothing when the dialog is dismissed', async () => {
+      component.onRowClick(node('c.txt'), click());
+      await component.renameSelected();
+      expect(changes).toEqual([]);
+    });
+
+    it('does not open the dialog with more than one row selected', async () => {
+      component.selectAll();
+      await component.renameSelected();
+      expect(modalLauncher.open).not.toHaveBeenCalled();
     });
   });
 
@@ -649,7 +649,7 @@ describe('BbFileTree', () => {
     });
   });
 
-  describe('row layout by width', () => {
+  describe('layout by width', () => {
     let restore: () => void;
     let height: ReturnType<typeof vi.spyOn>;
 
@@ -659,8 +659,10 @@ describe('BbFileTree', () => {
       height = vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(600);
       fixture = TestBed.createComponent(BbFileTree);
       component = fixture.componentInstance;
-      fixture.componentRef.setInput('files', [makeFile('dir/a.txt')]);
-      fixture.componentRef.setInput('allowEdit', true);
+      fixture.componentRef.setInput('files', [
+        makeFile('dir/a.txt'),
+        makeFile(`dir/${'Very.Long.File.Name.'.repeat(8)}mkv`),
+      ]);
       fixture.componentRef.setInput('expandAll', true);
       fixture.detectChanges();
     });
@@ -678,34 +680,46 @@ describe('BbFileTree', () => {
     };
     const q = (selector: string) => fixture.nativeElement.querySelector(selector) as HTMLElement;
 
-    it('wide rows are one line with 36px items', async () => {
+    it('wide rows are one line of 36px with the meta at the end', async () => {
       await settle(900);
-      expect(component.itemSize()).toBe(36);
-      expect(component.indentPx()).toBe(24);
-      expect(q('.bb-row--file')).not.toBeNull();
-      expect(q('.bb-row__line1')).toBeNull();
+      expect(component.sizes()).toEqual([36, 36, 36]);
+      expect(q('.bb-row--file .bb-row__head .bb-meta')).not.toBeNull();
+      expect(q('.bb-row__meta')).toBeNull();
+      expect(q('.bb-row--file .bb-spacer')).not.toBeNull();
     });
 
-    it('narrow rows are two lines with 56px items and 12px indent', async () => {
+    it('narrow cards grow with the name and put progress and meta under it', async () => {
       await settle(400);
-      expect(component.itemSize()).toBe(56);
-      expect(component.indentPx()).toBe(12);
-      expect(q('.bb-row--file .bb-row__line1 .bb-name')).not.toBeNull();
-      const second = q('.bb-row--file .bb-row__line2');
-      expect(second.querySelector('.bb-size')).not.toBeNull();
-      expect(second.querySelector('app-bb-progress')).not.toBeNull();
-      expect(second.querySelector('.bb-pill')).not.toBeNull();
+      const [, short, long] = component.sizes();
+      expect(long).toBeGreaterThan(short);
+      expect(q('.bb-row--file .bb-row__progress')).not.toBeNull();
+      expect(q('.bb-row--file .bb-row__meta .bb-pill')).not.toBeNull();
+      expect(q('.bb-row--file .bb-spacer')).toBeNull();
     });
 
-    it('narrow edit mode uses 72px items with the select on line two', async () => {
-      await settle(400);
-      component.enterEditMode();
-      await settle(400);
-      expect(component.itemSize()).toBe(72);
-      expect(q('.bb-row--file .bb-row__line1 app-bb-checkbox')).not.toBeNull();
-      expect(q('.bb-row--file .bb-row__line1 .bb-input')).not.toBeNull();
-      expect(q('.bb-row--file .bb-row__line2 ng-select')).not.toBeNull();
-      expect(q('.bb-row--dir .bb-row__line2 ng-select')).not.toBeNull();
+    it('shows the selection bar only while something is selected', async () => {
+      await settle(900);
+      expect(q('[data-testid="tree-selection"]')).toBeNull();
+      component.selectAll();
+      fixture.detectChanges();
+      expect(q('[data-testid="tree-selection"]').textContent).toContain(
+        'components.bb-file-tree.selection.count',
+      );
+    });
+
+    it('a click on a row selects it', async () => {
+      await settle(900);
+      (q('.bb-row--file') as HTMLElement).click();
+      fixture.detectChanges();
+      expect(q('.bb-row--file').classList).toContain('bb-row--selected');
+    });
+
+    it('the chevron toggles a folder without selecting it', async () => {
+      await settle(900);
+      q('[data-testid="tree-toggle"]').click();
+      fixture.detectChanges();
+      expect(component.selectionCount()).toBe(0);
+      expect(component.visibleNodes()).toHaveLength(1);
     });
   });
 });

@@ -1,0 +1,57 @@
+<div class="modal-header">
+  <h5 class="modal-title">
+    {{
+      (kind() === 'dir'
+        ? 'components.modals.rename-file.title-folder'
+        : 'components.modals.rename-file.title-file'
+      ) | translate
+    }}
+  </h5>
+  <button
+    type="button"
+    class="btn-close"
+    [attr.aria-label]="'general.button.close' | translate"
+    (click)="activeModal.dismiss()"
+  ></button>
+</div>
+<div class="modal-body">
+  <form (submit)="$event.preventDefault(); submit()">
+    <div class="form-floating">
+      <input
+        type="text"
+        class="form-control"
+        id="rename-file-name"
+        placeholder="Name"
+        [class.is-invalid]="errorKey()"
+        [formControl]="control"
+        autofocus
+      />
+      <label for="rename-file-name">{{ 'components.modals.rename-file.name' | translate }}</label>
+      @if (errorKey(); as key) {
+        <div class="invalid-feedback" data-testid="rename-error">{{ key | translate }}</div>
+      }
+    </div>
+  </form>
+</div>
+<div class="modal-footer">
+  <button
+    type="button"
+    class="btn btn-primary btn-sm btn-split"
+    data-testid="rename-save"
+    [disabled]="!canSave()"
+    (click)="submit()"
+  >
+    <bb-btn-content
+      [icon]="icons.faFloppyDisk"
+      [text]="'general.button.save' | translate"
+      position="end"
+    ></bb-btn-content>
+  </button>
+  <button type="button" class="btn btn-sm btn-split" (click)="activeModal.dismiss()">
+    <bb-btn-content
+      [icon]="icons.faXmark"
+      [text]="'general.button.cancel' | translate"
+      position="end"
+    ></bb-btn-content>
+  </button>
+</div>

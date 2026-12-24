@@ -165,8 +165,6 @@ export class UiCommandHandlerService {
             kind: 'page',
             scrollable: true,
             centered: false,
-            beforeDismiss: () =>
-              (torrentDetailsModalRef.componentInstance as GuardableModal).canDeactivate(),
           });
           setModalInput(torrentDetailsModalRef, 'hash', command.hash);
           torrentDetailsModalRef.result.catch(() => {});
@@ -402,12 +400,9 @@ export class UiCommandHandlerService {
             kind: 'page',
             scrollable: true,
             centered: false,
-            beforeDismiss: () =>
-              (contentModalRef.componentInstance as GuardableModal).canDeactivate(),
           });
           setModalInput(contentModalRef, 'hash', command.hash);
           setModalInput(contentModalRef, 'tabToOpen', 'content');
-          setModalInput(contentModalRef, 'context', { editMode: true });
           contentModalRef.result.catch(() => {});
           break;
         }

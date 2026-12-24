@@ -183,9 +183,6 @@
             "link-mode": "Nem elérhető link hozzáadásakor.",
             "folder-mode": "Nem elérhető, ha egyszerre több torrentet ad hozzá egy mappából.",
             "no-files": "Még nem érhető el fájllista."
-          },
-          "issue": {
-            "edit-in-progress": "Fejezd be a fájllista szerkesztését, mielőtt hozzáadod a torrentet."
           }
         }
       },
@@ -247,17 +244,13 @@
         "skipped": "Kihagy",
         "normal": "Normál",
         "high": "Magas",
-        "max": "Maximum"
-      },
-      "confirm": {
-        "cancel": {
-          "title": "Változtatások elvetése",
-          "message": "Nem mentett változtatásaid vannak. Biztosan elveted őket?"
-        }
+        "max": "Maximum",
+        "do-not-download": "Ne töltse le"
       },
       "validation": {
         "required": "A név nem lehet üres",
-        "pattern": "A név érvénytelen karaktereket tartalmaz (< > : \" / \\ | ? *)"
+        "pattern": "A név érvénytelen karaktereket tartalmaz (< > : \" / \\ | ? *)",
+        "taken": "Ezen a helyen már van ilyen nevű fájl vagy mappa"
       },
       "filter": {
         "placeholder": "Fájlok és mappák szűrése",
@@ -266,6 +259,19 @@
       "toolbar": {
         "expand-all": "Összes kibontása",
         "collapse-all": "Összes összecsukása"
+      },
+      "expand": "Kibontás",
+      "collapse": "Összecsukás",
+      "selection": {
+        "count": "{{count}} kijelölve",
+        "clear": "Kijelölés törlése"
+      },
+      "action": {
+        "priority": "Prioritás",
+        "rename": "Átnevezés",
+        "rename-one-only": "Átnevezéshez egyetlen fájlt vagy mappát jelölj ki.",
+        "select-all": "Összes kijelölése",
+        "invert": "Kijelölés megfordítása"
       }
     },
     "bb-popover": {},
@@ -766,7 +772,13 @@
           }
         },
         "hash": "Hash",
-        "added": "Hozzáadva"
+        "added": "Hozzáadva",
+        "tab": {
+          "general": "Általános",
+          "trackers": "Trackerek",
+          "peers": "Peerek",
+          "content": "Tartalom"
+        }
       },
       "update-available": {
         "title": "Frissítés elérhető",
@@ -1154,8 +1166,12 @@
         "unsaved-title": "Mentetlen változtatások",
         "unsaved-message": "Mentetlen változtatásaid vannak. Biztosan elhagyod?",
         "btn-leave": "Elhagyás",
-        "btn-stay": "Maradás",
-        "unsaved-indicator": "Mentetlen változtatások"
+        "btn-stay": "Maradás"
+      },
+      "rename-file": {
+        "title-file": "Fájl átnevezése",
+        "title-folder": "Mappa átnevezése",
+        "name": "Név"
       }
     },
     "transfer-limit": {

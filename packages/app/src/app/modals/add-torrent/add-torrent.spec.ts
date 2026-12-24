@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import type { TorrentDraft } from '@bitbutler/shared';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { of } from 'rxjs';
-import { FileTreeSaveEvent } from '../../components/bb-file-tree/bb-file-tree';
+import { FileTreeChange } from '../../components/bb-file-tree/bb-file-tree';
 import { DEFAULT_GENERAL_SETTINGS } from '../../models/general-settings.model';
 import { AddTorrentSettingsService } from '../../services/add-torrent-settings.service';
 import { CommandBusService } from '../../services/command-bus.service';
@@ -142,16 +142,6 @@ describe('AddTorrent', () => {
 
       expect(component.canSubmit()).toBe(true);
     });
-
-    it('should return false when the file tree is in edit mode even if the form is otherwise valid', () => {
-      component.switchInputMode('link');
-      component.addForm.controls.linkGroup.controls.magnetLinks.setValue(
-        'magnet:?xt=urn:btih:abcdef',
-      );
-      component.treeInEditMode.set(true);
-
-      expect(component.canSubmit()).toBe(false);
-    });
   });
 
   describe('rename validator (via form)', () => {
@@ -231,15 +221,6 @@ describe('AddTorrent', () => {
 
       expect(component.tabIssues().general).toBe('components.add-torrent.feedback.add-failed');
     });
-
-    it('should report a files tab issue while the file tree is in edit mode', () => {
-      component.treeInEditMode.set(true);
-
-      expect(component.tabIssues().files).toBe(
-        'components.add-torrent.tab.files.issue.edit-in-progress',
-      );
-      expect(component.hasActiveWarnings()).toBe(true);
-    });
   });
 
   describe('filesTabDisabled / filesTabDisabledReason', () => {
@@ -308,14 +289,14 @@ describe('AddTorrent', () => {
     });
   });
 
-  describe('onTreeSaved', () => {
-    it('should store the saved file tree state', () => {
-      const event: FileTreeSaveEvent = {
+  describe('onTreeChanged', () => {
+    it('should store the latest file tree state', () => {
+      const event: FileTreeChange = {
         files: [{ path: 'file1.txt', length: 100, priority: 0 }],
         renames: [{ oldPath: 'old.txt', newPath: 'new.txt' }],
       };
 
-      component.onTreeSaved(event);
+      component.onTreeChanged(event);
 
       expect((component as any).savedFileState).toEqual(event);
     });
@@ -387,7 +368,7 @@ describe('AddTorrent', () => {
           { path: 'subtitle.srt', length: 10, priority: 0 },
           { path: 'readme.txt', length: 5, priority: 1 },
         ],
-      } as FileTreeSaveEvent;
+      } as FileTreeChange;
 
       expect(build()).toEqual({
         renames: [{ oldPath: 'old.txt', newPath: 'new.txt' }],
@@ -673,18 +654,6 @@ describe('AddTorrent', () => {
         'magnet:?xt=urn:btih:abcdef',
       );
       expect(component.addForm.controls.linkGroup.controls.rename.value).toBe('renamed-magnet');
-    });
-
-    it('should reset treeInEditMode and clear the files tab issue when switching modes', () => {
-      component.treeInEditMode.set(true);
-      expect(component.tabIssues().files).toBe(
-        'components.add-torrent.tab.files.issue.edit-in-progress',
-      );
-
-      component.handleInputModeChange('link');
-
-      expect(component.treeInEditMode()).toBe(false);
-      expect(component.tabIssues().files).toBeUndefined();
     });
   });
 

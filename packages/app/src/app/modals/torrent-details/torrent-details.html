@@ -47,15 +47,7 @@
             [class.active]="activeTabId() === tab.id"
             (click)="selectTab(tab.id)"
           >
-            {{ tab.label }}
-            @if (tab.id === 'content' && guardService.isDirty()) {
-              <fa-icon
-                [icon]="icon.faAsterisk"
-                [size]="'2xs'"
-                class="ms-2"
-                [bbTooltip]="'components.modals.guard.unsaved-indicator' | translate"
-              ></fa-icon>
-            }
+            {{ tab.labelKey | translate }}
           </button>
         </li>
       }
@@ -65,7 +57,7 @@
   <button
     type="button"
     class="btn-close"
-    aria-label="Close"
+    [attr.aria-label]="'general.button.close' | translate"
     (click)="activeModal.dismiss()"
   ></button>
 </div>

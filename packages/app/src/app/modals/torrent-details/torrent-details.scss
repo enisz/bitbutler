@@ -64,6 +64,16 @@
   }
 }
 
+// Full screen (phone): the Content tab takes the whole body, so the file tree and its selection
+// bar reach the bottom. The other tabs keep their natural height and scroll with the body.
+:host-context(.modal-fullscreen) .bb-tab-panels:has(> .bb-tab-panel--active > app-content) {
+  height: 100%;
+
+  > .bb-tab-panel--active {
+    height: 100%;
+  }
+}
+
 .bb-modal-header .btn-close {
   flex-shrink: 0;
 }

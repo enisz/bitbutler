@@ -4,7 +4,8 @@ export type TorrentDetailTabId = 'general' | 'trackers' | 'peers' | 'content';
 
 export interface Tab {
   id: TorrentDetailTabId;
-  label: string;
+  /** Translation key of the tab title. */
+  labelKey: string;
   loadComponent: () => Promise<Type<TorrentDetailTabComponent>>;
 }
 

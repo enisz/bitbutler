@@ -10,10 +10,6 @@
     [files]="content()"
     [expandAll]="true"
     [showMeta]="true"
-    [allowEdit]="true"
-    [startInEditMode]="startInEditMode()"
-    (saved)="onSaved($event)"
-    (editModeChange)="onEditModeChange($event)"
-  >
-  </app-bb-file-tree>
+    (changed)="onChanged($event)"
+  ></app-bb-file-tree>
 }

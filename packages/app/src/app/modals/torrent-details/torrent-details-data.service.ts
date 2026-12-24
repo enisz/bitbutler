@@ -39,9 +39,7 @@ export interface MergedTorrent {
 }
 
 /** Arbitrary per-open context passed to the modal (e.g. to request a specific tab behavior). */
-export interface TorrentDetailsContext {
-  editMode?: boolean;
-}
+export type TorrentDetailsContext = Record<string, unknown>;
 
 @Injectable()
 export class TorrentDetailsDataService {

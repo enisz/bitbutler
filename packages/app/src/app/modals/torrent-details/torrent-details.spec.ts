@@ -5,8 +5,6 @@ import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { TimeagoIntl, provideTimeago } from 'ngx-timeago';
 import { Subject } from 'rxjs';
 import { CommandBusService } from '../../services/command-bus.service';
-import { ConfirmService } from '../../services/confirm.service';
-import { ModalGuardService } from '../../services/modal-guard.service';
 import { PlatformService } from '../../services/platform.service';
 import { ToastService } from '../../services/toast.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
@@ -96,7 +94,6 @@ describe('TorrentDetails', () => {
           provide: CommandBusService,
           useValue: { commands$: commands$.asObservable(), emit: vi.fn() },
         },
-        { provide: ConfirmService, useValue: { confirm: vi.fn().mockResolvedValue(true) } },
         { provide: Clipboard, useValue: { copy: vi.fn() } },
         { provide: ToastService, useValue: { info: vi.fn(), danger: vi.fn() } },
         provideTimeago({ intl: { provide: TimeagoIntl, useClass: TimeagoIntl } }),
@@ -105,7 +102,6 @@ describe('TorrentDetails', () => {
       .overrideComponent(TorrentDetails, {
         set: {
           providers: [
-            ModalGuardService,
             { provide: TorrentDetailsDataService, useValue: mockDataService },
             { provide: TorrentDetailsActionsService, useValue: mockActionsService },
           ],
@@ -124,6 +120,15 @@ describe('TorrentDetails', () => {
 
   it('should have 4 tabs defined', () => {
     expect(component.tabs).toHaveLength(4);
+  });
+
+  it('takes the tab labels from the language files', () => {
+    expect(component.tabs.map((tab) => tab.labelKey)).toEqual([
+      'components.modals.torrent-details.tab.general',
+      'components.modals.torrent-details.tab.trackers',
+      'components.modals.torrent-details.tab.peers',
+      'components.modals.torrent-details.tab.content',
+    ]);
   });
 
   it('should default to the general tab', () => {
@@ -157,14 +162,6 @@ describe('TorrentDetails', () => {
       fixture.componentRef.setInput('tabToOpen', 'content');
       await component.ngOnInit();
       expect(mockDataService.selectTab).toHaveBeenCalledWith('content');
-    });
-  });
-
-  describe('canDeactivate', () => {
-    it('should return true without confirmation when guard is not dirty', async () => {
-      component.guardService.isDirty.set(false);
-      const result = await component.canDeactivate();
-      expect(result).toBe(true);
     });
   });
 
@@ -225,7 +222,7 @@ describe('TorrentDetails', () => {
       component.selectTab('content');
       fixture.detectChanges();
       await fixture.whenStable();
-      expect(scrolled.at(-1)).toBe('Content');
+      expect(scrolled.at(-1)).toBe('components.modals.torrent-details.tab.content');
     });
   });
 

@@ -58,6 +58,18 @@
     flex: 1 1 0;
     min-width: 0;
   }
+
+  .bb-action {
+    width: 100%;
+    min-width: 0;
+    padding-inline: 4px;
+
+    > span {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
 }
 
 .bb-action-bar__end {

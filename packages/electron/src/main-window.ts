@@ -1,4 +1,4 @@
-import { BrowserWindow, app, session, shell } from 'electron';
+import { BrowserWindow, app, screen, session, shell } from 'electron';
 import fs from 'node:fs';
 import { join } from 'node:path';
 
@@ -42,6 +42,20 @@ const WINDOW_OPTIONS = {
     maximizable: false,
   },
 } as const;
+
+/**
+ * Shrinks a device-sized dev window that is taller than the screen's work area (a laptop with
+ * display scaling), so its bottom is not hidden under the taskbar. Keeps the width.
+ */
+export function fitToWorkArea(window: BrowserWindow): void {
+  const area = screen.getDisplayMatching(window.getBounds()).workArea;
+  const bounds = window.getBounds();
+  const overflow = bounds.height - area.height;
+  if (overflow <= 0) return;
+  const [width, height] = window.getContentSize();
+  window.setContentSize(width, height - overflow);
+  window.setPosition(bounds.x, area.y);
+}
 
 function firstExistingPath(paths: string[]): string | null {
   for (const p of paths) {
@@ -99,6 +113,8 @@ export function createMainWindow(): BrowserWindow {
       preload: join(appPath, 'packages', 'electron', 'dist', 'preload.js'),
     },
   });
+
+  if (getWindowMode() !== 'desktop') fitToWorkArea(mainWindow);
 
   if (isDev) {
     mainWindow.loadURL('http://localhost:4200');

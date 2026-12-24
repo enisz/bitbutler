@@ -1,6 +1,6 @@
-import { ScrollingModule } from '@angular/cdk/scrolling';
+import { ScrollingModule, VIRTUAL_SCROLL_STRATEGY } from '@angular/cdk/scrolling';
 import { NestedTreeControl } from '@angular/cdk/tree';
-import { CommonModule } from '@angular/common';
+import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -11,37 +11,51 @@ import {
   input,
   output,
   signal,
+  untracked,
 } from '@angular/core';
-import {
-  AbstractControl,
-  FormControl,
-  FormsModule,
-  ReactiveFormsModule,
-  ValidationErrors,
-} from '@angular/forms';
 import { TorrentFileEntry } from '@bitbutler/shared';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import {
-  faCheck,
+  faAnglesUp,
+  faBan,
+  faCheckDouble,
   faCircleChevronDown,
   faCircleChevronUp,
-  faCircleExclamation,
-  faEdit,
+  faCircleHalfStroke,
+  faExclamation,
   faFolder,
   faFolderOpen,
   faMagnifyingGlass,
+  faMinus,
+  faPenToSquare,
+  faSliders,
   faX,
+  faXmark,
 } from '@fortawesome/free-solid-svg-icons';
-import { NgSelectComponent } from '@ng-select/ng-select';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { INVALID_FILENAME_CHARS } from '../../app.const';
+import { TranslatePipe } from '@ngx-translate/core';
 import { BbTooltip } from '../../directives/bb-tooltip';
+import { LongPressDirective } from '../../directives/long-press';
+import { ContextMenuEntry } from '../../pages/main/grid/context-menu/context-menu.types';
 import { FilesizePipe } from '../../pipes/filesize-pipe';
-import { ConfirmService } from '../../services/confirm.service';
+import { ContextMenuService } from '../../services/context-menu.service';
+import { ModalLauncherService } from '../../services/modal-launcher.service';
+import { PlatformService } from '../../services/platform.service';
+import { setModalInput } from '../../utils/modal-input';
 import { isNarrow, observeWidth } from '../../utils/observe-width';
+import { BbActionBar } from '../bb-action-bar/bb-action-bar';
+import { BbAction } from '../bb-action-bar/bb-action-bar.model';
 import { BbProgress } from '../bb-progress/bb-progress';
 import { BbCheckbox } from '../form-controls/bb-checkbox/bb-checkbox';
 import { getFileIcon } from './file-icon';
+import {
+  MeasureText,
+  ROW_HEIGHT,
+  VariableSizeScrollStrategy,
+  canvasMeasure,
+  cardHeight,
+  cardNameWidth,
+  lineCount,
+} from './file-tree-layout';
 
 export type BbFileTreeNode = {
   name: string;
@@ -51,88 +65,134 @@ export type BbFileTreeNode = {
   file?: TorrentFileEntry;
 };
 
-export type FileTreeSaveEvent = {
+/** Every file with its current priority and path, plus the renames since the files came in. */
+export type FileTreeChange = {
   files: TorrentFileEntry[];
   renames: { oldPath: string; newPath: string }[];
 };
 
 export type FileTreeStats = { totalSize: number; selectedSize: number };
 
-/** Below this width a row takes two lines. */
-const NARROW_BELOW = 560;
+/** What a folder sums up to, for its row. */
+export type FolderSummary = {
+  size: number;
+  done: number;
+  files: number;
+  included: number;
+  /** The one priority all included files share, 1 when they differ or none is included. */
+  priority: number;
+};
 
+export const FILE_PRIORITY = { skip: 0, normal: 1, high: 6, max: 7 } as const;
+
+/** Below this width a row becomes a card. */
+const NARROW_BELOW = 560;
+/** Room the scrollbar may take from a card. */
+const SCROLLBAR_PX = 12;
+
+const PRIORITY_KEYS: Record<number, string> = {
+  0: 'components.bb-file-tree.priority-option.skipped',
+  1: 'components.bb-file-tree.priority-option.normal',
+  6: 'components.bb-file-tree.priority-option.high',
+  7: 'components.bb-file-tree.priority-option.max',
+};
+
+/**
+ * The files of a torrent as a tree. Rows are selected like the torrent cards (click, Ctrl/Shift
+ * with a mouse, long press then taps on touch) and the selection is acted on from an action bar
+ * or the context menu. Every change is reported at once through `changed`; there is no edit mode.
+ */
 @Component({
   selector: 'app-bb-file-tree',
-  standalone: true,
   imports: [
-    BbCheckbox,
     ScrollingModule,
-    FormsModule,
-    ReactiveFormsModule,
+    NgTemplateOutlet,
+    DecimalPipe,
     FilesizePipe,
     BbProgress,
     BbTooltip,
+    BbCheckbox,
+    BbActionBar,
+    LongPressDirective,
     FontAwesomeModule,
     TranslatePipe,
-    CommonModule,
-    NgSelectComponent,
+  ],
+  providers: [
+    { provide: VIRTUAL_SCROLL_STRATEGY, useFactory: () => new VariableSizeScrollStrategy() },
   ],
   templateUrl: './bb-file-tree.html',
   styleUrl: './bb-file-tree.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.bb-tree--narrow]': 'narrow()',
-    '[style.--bb-indent.px]': 'indentPx()',
+    '(keydown.escape)': 'clearSelection()',
   },
 })
 export class BbFileTree {
   readonly files = input.required<TorrentFileEntry[]>();
-  readonly allowEdit = input(false);
-  readonly startInEditMode = input(false);
   readonly expandAll = input(false);
   readonly showMeta = input(true);
   readonly hideProgress = input(false);
 
-  readonly saved = output<FileTreeSaveEvent>();
-  readonly editModeChange = output<boolean>();
+  readonly changed = output<FileTreeChange>();
   readonly statsChange = output<FileTreeStats>();
 
-  public editMode = signal(false);
-  public readonly narrow = isNarrow(observeWidth(inject(ElementRef)), NARROW_BELOW);
-  // Two-line rows in edit mode hold a text input and a select, one above the other.
-  public readonly itemSize = computed(() => {
-    if (!this.narrow()) return 36;
-    return this.editMode() ? 72 : 56;
-  });
-  public readonly indentPx = computed(() => (this.narrow() ? 12 : 24));
-  public nameControls = new Map<string, FormControl<string>>();
-  private originalFiles: TorrentFileEntry[] = [];
-  private autoEditTriggered = false;
-  private sessionDirty = false;
-  private folderPriorityMemory = new Map<string, number>();
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly contextMenu = inject(ContextMenuService);
+  private readonly modalLauncher = inject(ModalLauncherService);
+  private readonly scrollStrategy = inject(VIRTUAL_SCROLL_STRATEGY) as VariableSizeScrollStrategy;
+  public readonly isTouch = inject(PlatformService).isTouch;
+
+  private readonly width = observeWidth(this.host);
+  public readonly narrow = isNarrow(this.width, NARROW_BELOW);
 
   public treeControl = new NestedTreeControl<BbFileTreeNode>((n) => n.children ?? []);
   public data: BbFileTreeNode[] = [];
-  private dataVersion = signal(0);
-  private expansionVersion = signal(0);
-  private readonly translateService = inject(TranslateService);
-  private readonly confirmService = inject(ConfirmService);
+  private readonly dataVersion = signal(0);
+  private readonly expansionVersion = signal(0);
+  private folderPriorityMemory = new Map<string, number>();
 
-  public filterText = signal('');
+  public readonly filterText = signal('');
 
-  public visiblePaths = computed<Set<string> | null>(() => {
+  public readonly selectedPaths = signal<ReadonlySet<string>>(new Set());
+  public readonly selectionCount = computed(() => this.selectedPaths().size);
+  /** Touch only: something is selected, so taps change the selection. */
+  public readonly selectionMode = computed(() => this.isTouch() && this.selectionCount() > 0);
+  private anchorPath: string | null = null;
+
+  public readonly totalFiles = signal(0);
+  public readonly allFolders = signal(0);
+  public readonly totalFolders = signal(0);
+  public readonly totalSize = signal(0);
+  public readonly selectedSize = signal(0);
+  public readonly downloadCount = signal(0);
+
+  public readonly icon = {
+    faCircleChevronDown,
+    faCircleChevronUp,
+    faMagnifyingGlass,
+    faFolder,
+    faFolderOpen,
+    faX,
+    faXmark,
+  };
+  public readonly getFileIcon = getFileIcon;
+  public readonly priorityKey = (priority: number | undefined) =>
+    PRIORITY_KEYS[priority ?? 1] ?? PRIORITY_KEYS[1];
+
+  public readonly visiblePaths = computed<Set<string> | null>(() => {
     this.dataVersion();
     const query = this.filterText().trim().toLowerCase();
     if (!query) return null;
     return computeVisiblePaths(this.data, query);
   });
 
-  public hasNoMatches = computed(() => {
+  public readonly hasNoMatches = computed(() => {
     if (!this.filterText().trim()) return false;
     return (this.visiblePaths()?.size ?? 0) === 0;
   });
 
-  public visibleNodes = computed<BbFileTreeNode[]>(() => {
+  public readonly visibleNodes = computed<BbFileTreeNode[]>(() => {
     this.dataVersion();
     this.expansionVersion();
     const visiblePaths = this.visiblePaths();
@@ -150,313 +210,401 @@ export class BbFileTree {
     return result;
   });
 
-  public totalFiles = signal(0);
-  public allFolders = signal(0);
-  public totalFolders = signal(0);
-  public totalSize = signal(0);
-  public selectedSize = signal(0);
-  public downloadCount = signal(0);
+  /** Sums for every folder, keyed by its path. */
+  public readonly folders = computed<Map<string, FolderSummary>>(() => {
+    this.dataVersion();
+    const result = new Map<string, FolderSummary>();
+    for (const node of this.data) if (node.kind === 'dir') summarize(node, result);
+    return result;
+  });
 
-  readonly priorityOptions = [
-    {
-      value: 1,
-      label: this.translateService.instant('components.bb-file-tree.priority-option.normal'),
-    },
-    {
-      value: 6,
-      label: this.translateService.instant('components.bb-file-tree.priority-option.high'),
-    },
-    {
-      value: 7,
-      label: this.translateService.instant('components.bb-file-tree.priority-option.max'),
-    },
-  ];
+  private measure: MeasureText | null = null;
 
-  public icon = {
-    faEdit,
-    faCheck,
-    faX,
-    faCircleExclamation,
-    faCircleChevronDown,
-    faCircleChevronUp,
-    faMagnifyingGlass,
-    faFolder,
-    faFolderOpen,
-  };
+  /** Height of every visible node, in the order of `visibleNodes`. */
+  public readonly sizes = computed<number[]>(() => {
+    const nodes = this.visibleNodes();
+    if (!this.narrow()) return nodes.map(() => ROW_HEIGHT);
+    const width = this.width() - SCROLLBAR_PX;
+    const withProgress = !this.hideProgress();
+    const measure = (this.measure ??= canvasMeasure(this.nameFont()));
+    return nodes.map((node) =>
+      cardHeight(
+        lineCount(
+          node.name,
+          cardNameWidth(width, this.getNodeDepth(node), node.kind === 'file'),
+          measure,
+        ),
+        withProgress,
+      ),
+    );
+  });
 
-  public getFileIcon = getFileIcon;
+  public readonly actions = computed<BbAction[]>(() => {
+    const count = this.selectionCount();
+    return [
+      {
+        id: 'priority',
+        labelKey: 'components.bb-file-tree.action.priority',
+        icon: faSliders,
+        disabled: count === 0,
+        groups: [
+          {
+            id: 'priorities',
+            actions: [
+              this.priorityAction('skip', faBan, FILE_PRIORITY.skip),
+              this.priorityAction('normal', faMinus, FILE_PRIORITY.normal),
+              this.priorityAction('high', faAnglesUp, FILE_PRIORITY.high),
+              this.priorityAction('max', faExclamation, FILE_PRIORITY.max),
+            ],
+          },
+        ],
+      },
+      {
+        id: 'rename',
+        labelKey: 'components.bb-file-tree.action.rename',
+        icon: faPenToSquare,
+        disabled: count !== 1,
+        titleKey: count > 1 ? 'components.bb-file-tree.action.rename-one-only' : undefined,
+        run: () => void this.renameSelected(),
+      },
+      {
+        id: 'select-all',
+        labelKey: 'components.bb-file-tree.action.select-all',
+        icon: faCheckDouble,
+        run: () => this.selectAll(),
+      },
+      {
+        id: 'invert',
+        labelKey: 'components.bb-file-tree.action.invert',
+        icon: faCircleHalfStroke,
+        run: () => this.invertSelection(),
+      },
+    ];
+  });
 
   trackByPath = (_index: number, node: BbFileTreeNode): string => node.fullPath;
 
   constructor() {
     effect(() => {
-      if (this.editMode()) return;
-
       const files = this.files();
-      const expandedPaths = new Set<string>();
-      this.treeControl.expansionModel.selected.forEach((node) => expandedPaths.add(node.fullPath));
+      untracked(() => this.load(files));
+    });
 
-      if (this.data.length > 0) {
-        const fileMap = new Map<string, TorrentFileEntry>();
-        for (const f of files) {
-          fileMap.set(normalizePath(f.path), f);
-        }
-        const updated = this.updateNodeFiles(this.data, fileMap);
-        if (updated === files.length) {
-          this.data = [...this.data];
-          this.dataVersion.update((v) => v + 1);
-          this.totalFiles.set(files.length);
-          this.calculateStats();
-          return;
-        }
-      }
+    effect(() => this.scrollStrategy.setSizes(this.sizes()));
 
-      const result = buildTree(files);
-      this.data = result.nodes;
-      this.dataVersion.update((v) => v + 1);
-      this.totalFiles.set(files.length);
-
-      this.calculateStats();
-
-      if (this.expandAll()) {
-        this.expandAllNodes();
-      } else {
-        this.restoreExpansionState(this.data, expandedPaths);
-      }
-
-      if (this.startInEditMode() && !this.autoEditTriggered && this.data.length > 0) {
-        this.autoEditTriggered = true;
-        this.enterEditMode();
+    // A selected row the filter hides must not be acted on.
+    effect(() => {
+      const visible = this.visiblePaths();
+      if (visible === null) return;
+      const selected = untracked(() => this.selectedPaths());
+      if ([...selected].some((path) => !visible.has(path))) {
+        this.selectedPaths.set(new Set([...selected].filter((path) => visible.has(path))));
       }
     });
   }
 
-  private restoreNodeNames(nodes: BbFileTreeNode[]): void {
-    for (const node of nodes) {
-      if (node.kind === 'file' && node.file) {
-        const normalized = normalizePath(node.file.path);
-        const slash = normalized.lastIndexOf('/');
-        node.name = slash >= 0 ? normalized.slice(slash + 1) : normalized;
-        node.fullPath = normalized;
-      } else if (node.kind === 'dir') {
-        const slash = node.fullPath.lastIndexOf('/');
-        node.name = slash >= 0 ? node.fullPath.slice(slash + 1) : node.fullPath;
-        this.restoreNodeNames(node.children ?? []);
+  // ── Loading ────────────────────────────────────────────────────────────────
+
+  private load(input: TorrentFileEntry[]): void {
+    // Copies: the tree changes priorities and names, the host's objects stay as they came.
+    const files = input.map((f) => ({ ...f }));
+
+    if (this.data.length > 0) {
+      const byPath = new Map(files.map((f) => [normalizePath(f.path), f]));
+      if (updateNodeFiles(this.data, byPath) === files.length) {
+        this.dataVersion.update((v) => v + 1);
+        this.totalFiles.set(files.length);
+        this.calculateStats();
+        return;
       }
     }
-  }
 
-  private updateNodeFiles(nodes: BbFileTreeNode[], fileMap: Map<string, TorrentFileEntry>): number {
-    let count = 0;
-    for (const node of nodes) {
-      if (node.kind === 'file') {
-        const newFile = fileMap.get(node.fullPath);
-        if (!newFile) return -1;
-        node.file = newFile;
-        count++;
-      } else {
-        const childCount = this.updateNodeFiles(node.children ?? [], fileMap);
-        if (childCount === -1) return -1;
-        count += childCount;
-      }
-    }
-    return count;
-  }
-
-  public enterEditMode(): void {
-    this.sessionDirty = false;
-    this.originalFiles = structuredClone(this.files());
-    this.folderPriorityMemory.clear();
-    this.buildFormControls(this.data);
-    this.editMode.set(true);
-    this.editModeChange.emit(true);
-  }
-
-  private buildFormControls(nodes: BbFileTreeNode[]): void {
-    this.nameControls = new Map<string, FormControl<string>>();
-    this.addControlsForNodes(nodes);
-  }
-
-  private addControlsForNodes(nodes: BbFileTreeNode[]): void {
-    for (const node of nodes) {
-      this.nameControls.set(
-        node.fullPath,
-        new FormControl(node.name, {
-          nonNullable: true,
-          validators: [trimmedFilenameValidator],
-        }),
-      );
-      if (node.children) this.addControlsForNodes(node.children);
-    }
-  }
-
-  private applyControlValues(nodes: BbFileTreeNode[]): void {
-    for (const node of nodes) {
-      const control = this.nameControls.get(node.fullPath);
-      if (control) node.name = control.value.trim();
-      if (node.children) this.applyControlValues(node.children);
-    }
-  }
-
-  private hasInvalidControls(): boolean {
-    return Array.from(this.nameControls.values()).some((c) => c.invalid);
-  }
-
-  public getControl(node: BbFileTreeNode): FormControl<string> {
-    return this.nameControls.get(node.fullPath)!;
-  }
-
-  public getControlError(control: FormControl<string>): string {
-    if (control.hasError('required')) {
-      return this.translateService.instant('components.bb-file-tree.validation.required');
-    }
-    if (control.hasError('pattern')) {
-      return this.translateService.instant('components.bb-file-tree.validation.pattern');
-    }
-    return '';
-  }
-
-  public async cancelEdit(): Promise<void> {
-    const isDirty =
-      this.sessionDirty || Array.from(this.nameControls.values()).some((c) => c.dirty);
-    if (isDirty) {
-      const confirmed = await this.confirmService.confirm(
-        'components.bb-file-tree.confirm.cancel.title',
-        'components.bb-file-tree.confirm.cancel.message',
-      );
-      if (!confirmed) return;
-    }
-    this.restoreNodeNames(this.data);
-    const files = this.files();
-    for (let i = 0; i < this.originalFiles.length && i < files.length; i++) {
-      files[i].priority = this.originalFiles[i].priority;
-    }
-    const expandedPaths = new Set<string>();
-    this.treeControl.expansionModel.selected.forEach((n) => expandedPaths.add(n.fullPath));
-    const result = buildTree(files);
-    this.data = result.nodes;
+    const expandedPaths = new Set(this.treeControl.expansionModel.selected.map((n) => n.fullPath));
+    this.data = buildTree(files);
     this.dataVersion.update((v) => v + 1);
     this.totalFiles.set(files.length);
     this.calculateStats();
+    this.pruneSelection();
+
     if (this.expandAll()) this.expandAllNodes();
     else this.restoreExpansionState(this.data, expandedPaths);
-    this.nameControls.clear();
-    this.originalFiles = [];
-    this.folderPriorityMemory.clear();
-    this.sessionDirty = false;
-    this.editMode.set(false);
-    this.editModeChange.emit(false);
   }
 
-  public saveEdit(): void {
-    if (this.hasInvalidControls()) {
-      this.nameControls.forEach((c) => c.markAsDirty());
+  // ── Row values ─────────────────────────────────────────────────────────────
+
+  /** A file that is downloaded, or a folder with at least one such file. */
+  public isIncluded(node: BbFileTreeNode): boolean {
+    if (node.kind === 'file') return node.file?.priority !== 0;
+    return (this.folders().get(node.fullPath)?.included ?? 0) > 0;
+  }
+
+  public isPartlyIncluded(node: BbFileTreeNode): boolean {
+    const summary = node.kind === 'dir' ? this.folders().get(node.fullPath) : undefined;
+    return !!summary && summary.included > 0 && summary.included < summary.files;
+  }
+
+  /** A folder shows the priority its included files share, or skipped when none is included. */
+  public priorityOf(node: BbFileTreeNode): number {
+    if (node.kind === 'file') return node.file?.priority ?? FILE_PRIORITY.normal;
+    const summary = this.folders().get(node.fullPath);
+    return summary?.included ? summary.priority : FILE_PRIORITY.skip;
+  }
+
+  public sizeOf(node: BbFileTreeNode): number {
+    if (node.kind === 'file') return Number(node.file?.length) || 0;
+    return this.folders().get(node.fullPath)?.size ?? 0;
+  }
+
+  public doneOf(node: BbFileTreeNode): number {
+    if (node.kind === 'file') return this.sizeOf(node) * (node.file?.progress ?? 0);
+    return this.folders().get(node.fullPath)?.done ?? 0;
+  }
+
+  /** 0 to 1. */
+  public progressOf(node: BbFileTreeNode): number {
+    if (node.kind === 'file') return node.file?.progress ?? 0;
+    const size = this.sizeOf(node);
+    return size > 0 ? this.doneOf(node) / size : 0;
+  }
+
+  // ── Selection ──────────────────────────────────────────────────────────────
+
+  public isSelected(node: BbFileTreeNode): boolean {
+    return this.selectedPaths().has(node.fullPath);
+  }
+
+  public onRowClick(node: BbFileTreeNode, event: MouseEvent): void {
+    if (this.isTouch()) {
+      if (this.selectionMode()) this.toggleSelected(node);
+      else if (node.kind === 'dir') this.toggle(node);
       return;
     }
-    this.applyControlValues(this.data);
-    const files = this.flatten(this.data, '');
-    const renames = this.collectRenames(this.data, '');
-    this.saved.emit({ files, renames });
-    this.nameControls.clear();
-    this.originalFiles = [];
-    this.folderPriorityMemory.clear();
-    this.sessionDirty = false;
-    this.editMode.set(false);
-    this.editModeChange.emit(false);
+    if (event.shiftKey && this.selectRange(node)) return;
+    if (event.ctrlKey || event.metaKey) {
+      this.toggleSelected(node);
+    } else {
+      this.selectedPaths.set(new Set([node.fullPath]));
+      if (node.kind === 'dir') this.toggle(node);
+    }
+    this.anchorPath = node.fullPath;
   }
 
+  public onLongPress(node: BbFileTreeNode): void {
+    if (this.selectionMode()) this.toggleSelected(node);
+    else this.selectedPaths.set(new Set([node.fullPath]));
+    this.anchorPath = node.fullPath;
+  }
+
+  public onContextMenu(node: BbFileTreeNode, event: MouseEvent): void {
+    event.preventDefault();
+    // Touch devices raise this on a long press, which already selects.
+    if (this.isTouch()) return;
+    if (!this.isSelected(node)) {
+      this.selectedPaths.set(new Set([node.fullPath]));
+      this.anchorPath = node.fullPath;
+    }
+    this.contextMenu.openAt(event.clientX, event.clientY, { items: this.menuEntries() });
+  }
+
+  public selectAll(): void {
+    this.selectedPaths.set(new Set(this.visibleNodes().map((n) => n.fullPath)));
+  }
+
+  public invertSelection(): void {
+    const selected = this.selectedPaths();
+    this.selectedPaths.set(
+      new Set(
+        this.visibleNodes()
+          .map((n) => n.fullPath)
+          .filter((path) => !selected.has(path)),
+      ),
+    );
+  }
+
+  public clearSelection(): void {
+    if (this.selectionCount() > 0) this.selectedPaths.set(new Set());
+  }
+
+  private toggleSelected(node: BbFileTreeNode): void {
+    const next = new Set(this.selectedPaths());
+    if (!next.delete(node.fullPath)) next.add(node.fullPath);
+    this.selectedPaths.set(next);
+  }
+
+  private selectRange(node: BbFileTreeNode): boolean {
+    const nodes = this.visibleNodes();
+    const from = nodes.findIndex((n) => n.fullPath === this.anchorPath);
+    const to = nodes.indexOf(node);
+    if (from < 0 || to < 0) return false;
+    const range = nodes.slice(Math.min(from, to), Math.max(from, to) + 1);
+    this.selectedPaths.set(new Set(range.map((n) => n.fullPath)));
+    return true;
+  }
+
+  private selectedNodes(): BbFileTreeNode[] {
+    const selected = this.selectedPaths();
+    const result: BbFileTreeNode[] = [];
+    walkNodes(this.data, (node) => {
+      if (selected.has(node.fullPath)) result.push(node);
+    });
+    return result;
+  }
+
+  private pruneSelection(): void {
+    const existing = new Set<string>();
+    walkNodes(this.data, (node) => existing.add(node.fullPath));
+    const selected = this.selectedPaths();
+    if ([...selected].some((path) => !existing.has(path))) {
+      this.selectedPaths.set(new Set([...selected].filter((path) => existing.has(path))));
+    }
+  }
+
+  // ── Changes ────────────────────────────────────────────────────────────────
+
+  /** Sets the priority of every selected file and of every file in a selected folder. */
+  public setPriority(priority: number): void {
+    const nodes = this.selectedNodes();
+    if (nodes.length === 0) return;
+    for (const node of nodes) {
+      forEachFile(node, (f) => (f.priority = priority));
+      if (node.kind === 'dir') this.folderPriorityMemory.delete(node.fullPath);
+    }
+    this.commit();
+  }
+
+  /** The checkbox: downloads a file or folder or skips it, remembering a folder's priority. */
+  public onCheckboxChange(node: BbFileTreeNode, checked: boolean): void {
+    if (node.kind === 'file') {
+      if (node.file) node.file.priority = checked ? FILE_PRIORITY.normal : FILE_PRIORITY.skip;
+    } else if (checked) {
+      const restored = this.folderPriorityMemory.get(node.fullPath) ?? FILE_PRIORITY.normal;
+      forEachFile(node, (f) => (f.priority = restored));
+    } else {
+      this.folderPriorityMemory.set(node.fullPath, this.folders().get(node.fullPath)!.priority);
+      forEachFile(node, (f) => (f.priority = FILE_PRIORITY.skip));
+    }
+    this.commit();
+  }
+
+  /** Asks for a new name for the one selected file or folder. */
+  public async renameSelected(): Promise<void> {
+    const [node] = this.selectedNodes();
+    if (!node || this.selectionCount() !== 1) return;
+
+    const { RenameFile } = await import('../../modals/rename-file/rename-file');
+    const ref = this.modalLauncher.open(RenameFile, { kind: 'confirm' });
+    setModalInput(ref, 'name', node.name);
+    setModalInput(ref, 'kind', node.kind);
+    setModalInput(
+      ref,
+      'siblingNames',
+      this.siblingsOf(node).map((n) => n.name),
+    );
+
+    let name: string;
+    try {
+      name = await ref.result;
+    } catch {
+      return; // dismissed
+    }
+    if (!name || name === node.name) return;
+
+    node.name = name;
+    this.renamePaths(node, parentPath(node.fullPath));
+    this.selectedPaths.set(new Set([node.fullPath]));
+    this.anchorPath = node.fullPath;
+    this.commit();
+  }
+
+  private commit(): void {
+    this.dataVersion.update((v) => v + 1);
+    this.calculateStats();
+    this.changed.emit({ files: flatten(this.data, ''), renames: collectRenames(this.data, '') });
+  }
+
+  /** Gives a renamed node and everything under it their new paths, keeping folders expanded. */
+  private renamePaths(node: BbFileTreeNode, parent: string): void {
+    const wasExpanded = node.kind === 'dir' && this.treeControl.isExpanded(node);
+    if (wasExpanded) this.treeControl.collapse(node);
+    node.fullPath = parent ? `${parent}/${node.name}` : node.name;
+    for (const child of node.children ?? []) this.renamePaths(child, node.fullPath);
+    if (wasExpanded) this.treeControl.expand(node);
+  }
+
+  private siblingsOf(node: BbFileTreeNode): BbFileTreeNode[] {
+    const parent = parentPath(node.fullPath);
+    let siblings = this.data;
+    if (parent) {
+      walkNodes(this.data, (n) => {
+        if (n.fullPath === parent) siblings = n.children ?? [];
+      });
+    }
+    return siblings.filter((n) => n !== node);
+  }
+
+  // ── Menus ──────────────────────────────────────────────────────────────────
+
+  private priorityAction(id: string, icon: BbAction['icon'], priority: number): BbAction {
+    return {
+      id: `priority-${id}`,
+      labelKey:
+        priority === FILE_PRIORITY.skip
+          ? 'components.bb-file-tree.priority-option.do-not-download'
+          : PRIORITY_KEYS[priority],
+      icon,
+      run: () => this.setPriority(priority),
+    };
+  }
+
+  /** The action bar's actions as context menu entries. */
+  private menuEntries(): ContextMenuEntry[] {
+    const toItem = (action: BbAction): ContextMenuEntry =>
+      action.groups
+        ? {
+            kind: 'submenu',
+            id: action.id,
+            label: action.labelKey,
+            icon: action.icon,
+            disabled: action.disabled,
+            children: action.groups.flatMap((group) => group.actions.map(toItem)),
+          }
+        : {
+            kind: 'item',
+            id: action.id,
+            label: action.labelKey,
+            icon: action.icon,
+            disabled: action.disabled,
+            tooltip: action.titleKey,
+            action: () => action.run?.(),
+          };
+    const [priority, rename, ...selection] = this.actions();
+    return [toItem(priority), toItem(rename), { kind: 'divider' }, ...selection.map(toItem)];
+  }
+
+  // ── Stats ──────────────────────────────────────────────────────────────────
+
   calculateStats(): void {
-    const files = this.data.flatMap((n) => this.getNestedFiles(n));
+    const files: TorrentFileEntry[] = [];
+    walkNodes(this.data, (node) => {
+      if (node.file) files.push(node.file);
+    });
     this.totalSize.set(files.reduce((acc, f) => acc + (Number(f.length) || 0), 0));
     this.selectedSize.set(
       files.reduce((acc, f) => acc + (f.priority !== 0 ? Number(f.length) || 0 : 0), 0),
     );
     this.downloadCount.set(files.filter((f) => f.priority !== 0).length);
-    this.allFolders.set(this.countFolders(this.data));
-    this.totalFolders.set(this.countActiveFolders(this.data));
+    let folders = 0;
+    let activeFolders = 0;
+    for (const summary of untracked(() => this.folders()).values()) {
+      folders++;
+      if (summary.included > 0) activeFolders++;
+    }
+    this.allFolders.set(folders);
+    this.totalFolders.set(activeFolders);
     this.statsChange.emit({ totalSize: this.totalSize(), selectedSize: this.selectedSize() });
   }
 
-  private countFolders(nodes: BbFileTreeNode[]): number {
-    let count = 0;
-    for (const node of nodes) {
-      if (node.kind === 'dir') {
-        count++;
-        count += this.countFolders(node.children ?? []);
-      }
-    }
-    return count;
-  }
-
-  private countActiveFolders(nodes: BbFileTreeNode[]): number {
-    let count = 0;
-    for (const node of nodes) {
-      if (node.kind === 'dir') {
-        if (this.getNestedFiles(node).some((f) => f.priority !== 0)) count++;
-        count += this.countActiveFolders(node.children ?? []);
-      }
-    }
-    return count;
-  }
-
-  toggleFolderSelection(node: BbFileTreeNode, checked: boolean): void {
-    if (checked) {
-      const restored = this.folderPriorityMemory.get(node.fullPath) ?? 1;
-      this.updateRecursive(node, (f) => (f.priority = restored));
-    } else {
-      this.folderPriorityMemory.set(node.fullPath, this.getDominantFolderPriority(node));
-      this.updateRecursive(node, (f) => (f.priority = 0));
-    }
-    this.sessionDirty = true;
-    this.calculateStats();
-  }
-
-  setFolderPriority(node: BbFileTreeNode, priority: number): void {
-    this.updateRecursive(node, (f) => {
-      if (f.priority !== 0) f.priority = priority;
-    });
-    this.sessionDirty = true;
-    this.calculateStats();
-  }
-
-  private updateRecursive(node: BbFileTreeNode, action: (f: TorrentFileEntry) => void): void {
-    if (node.file) action(node.file);
-    node.children?.forEach((child) => this.updateRecursive(child, action));
-  }
-
-  toggleFileSelection(f: TorrentFileEntry, checked: boolean): void {
-    f.priority = checked ? 1 : 0;
-    this.sessionDirty = true;
-    this.calculateStats();
-  }
-
-  onFilePriorityChange(): void {
-    this.sessionDirty = true;
-    this.calculateStats();
-  }
-
-  onFileNameChange(node: BbFileTreeNode): void {
-    this.sessionDirty = true;
-    const control = this.nameControls.get(node.fullPath);
-    if (control) control.setValue(node.name);
-  }
-
-  onFolderNameChange(node: BbFileTreeNode): void {
-    this.sessionDirty = true;
-    const control = this.nameControls.get(node.fullPath);
-    if (control) control.setValue(node.name);
-  }
-
-  onRenameEnter(event: Event): void {
-    event.preventDefault();
-    this.saveEdit();
-  }
-
-  async onEscapeInInput(event: Event): Promise<void> {
-    event.stopPropagation();
-    event.preventDefault();
-    await this.cancelEdit();
-  }
+  // ── Expansion and filter ───────────────────────────────────────────────────
 
   onFilterInput(value: string): void {
     this.filterText.set(value);
@@ -475,74 +623,10 @@ export class BbFileTree {
   getNodeDepth = (node: BbFileTreeNode): number =>
     node.fullPath ? node.fullPath.split('/').length - 1 : 0;
 
-  private flatten(nodes: BbFileTreeNode[], parentPath: string): TorrentFileEntry[] {
-    let result: TorrentFileEntry[] = [];
-    for (const node of nodes) {
-      const currentPath = parentPath ? `${parentPath}/${node.name}` : node.name;
-      if (node.kind === 'file' && node.file) {
-        result.push({ ...node.file, path: currentPath });
-      }
-      if (node.children) result = result.concat(this.flatten(node.children, currentPath));
-    }
-    return result;
-  }
-
-  private collectRenames(
-    nodes: BbFileTreeNode[],
-    parentPath: string,
-  ): { oldPath: string; newPath: string }[] {
-    const result: { oldPath: string; newPath: string }[] = [];
-    for (const node of nodes) {
-      const currentPath = parentPath ? `${parentPath}/${node.name}` : node.name;
-      if (node.kind === 'file' && node.file) {
-        const genesisPath = normalizePath(node.file.path);
-        if (genesisPath !== currentPath) {
-          result.push({ oldPath: genesisPath, newPath: currentPath });
-        }
-      }
-      if (node.children) result.push(...this.collectRenames(node.children, currentPath));
-    }
-    return result;
-  }
-
-  isFolderSelected(node: BbFileTreeNode): boolean {
-    const files = this.getNestedFiles(node);
-    return files.length > 0 && files.every((f) => f.priority !== 0);
-  }
-
-  isFolderEmpty(node: BbFileTreeNode): boolean {
-    const files = this.getNestedFiles(node);
-    return files.length > 0 && files.every((f) => f.priority === 0);
-  }
-
-  isFolderIndeterminate(node: BbFileTreeNode): boolean {
-    const files = this.getNestedFiles(node);
-    return files.some((f) => f.priority !== 0) && files.some((f) => f.priority === 0);
-  }
-
-  getDominantFolderPriority(node: BbFileTreeNode): number {
-    const files = this.getNestedFiles(node).filter((f) => f.priority !== 0);
-    if (files.length === 0) return 1;
-    const first = files[0].priority ?? 1;
-    return files.every((f) => f.priority === first) ? first : 1;
-  }
-
-  private getNestedFiles(node: BbFileTreeNode): TorrentFileEntry[] {
-    let res: TorrentFileEntry[] = [];
-    if (node.file) res.push(node.file);
-    node.children?.forEach((c) => (res = res.concat(this.getNestedFiles(c))));
-    return res;
-  }
-
   expandAllNodes(): void {
-    const stack = [...this.data];
-    while (stack.length) {
-      const n = stack.pop()!;
-      if (n.children?.length) {
-        this.treeControl.expand(n);
-        stack.push(...n.children);
-      }
-    }
+    walkNodes(this.data, (node) => {
+      if (node.children?.length) this.treeControl.expand(node);
+    });
     this.expansionVersion.update((v) => v + 1);
   }
 
@@ -552,68 +636,137 @@ export class BbFileTree {
   }
 
   private restoreExpansionState(nodes: BbFileTreeNode[], expandedPaths: Set<string>): void {
-    if (nodes && expandedPaths.size > 0) {
-      this.restoreExpansionStateRecursive(nodes, expandedPaths);
-    }
+    walkNodes(nodes, (node) => {
+      if (node.children?.length && expandedPaths.has(node.fullPath)) this.treeControl.expand(node);
+    });
     this.expansionVersion.update((v) => v + 1);
   }
 
-  private restoreExpansionStateRecursive(
-    nodes: BbFileTreeNode[],
-    expandedPaths: Set<string>,
-  ): void {
-    for (const node of nodes) {
-      if (node.children?.length && expandedPaths.has(node.fullPath)) {
-        this.treeControl.expand(node);
-        this.restoreExpansionStateRecursive(node.children, expandedPaths);
-      }
-    }
-  }
-}
+  // ── Layout ─────────────────────────────────────────────────────────────────
 
-function trimmedFilenameValidator(control: AbstractControl<string>): ValidationErrors | null {
-  const trimmed = (control.value ?? '').trim();
-  if (!trimmed) return { required: true };
-  if (!INVALID_FILENAME_CHARS.test(trimmed)) return { pattern: true };
-  return null;
+  /** The font the card names are set in (see `.bb-name` in the scss), for measuring them. */
+  private nameFont(): string {
+    const root = typeof document !== 'undefined' ? document.documentElement : null;
+    const rem = root ? parseFloat(getComputedStyle(root).fontSize) || 16 : 16;
+    const family = getComputedStyle(this.host.nativeElement).fontFamily || 'sans-serif';
+    return `${0.9 * rem}px ${family}`;
+  }
 }
 
 function normalizePath(path: string | undefined): string {
   return (path ?? '').replace(/\\/g, '/').replace(/\/+$/, '').replace(/^\/+/, '');
 }
 
-function buildTree(files: TorrentFileEntry[]): { nodes: BbFileTreeNode[]; folderCount: number } {
+function parentPath(path: string): string {
+  const slash = path.lastIndexOf('/');
+  return slash >= 0 ? path.slice(0, slash) : '';
+}
+
+function walkNodes(nodes: BbFileTreeNode[], visit: (node: BbFileTreeNode) => void): void {
+  for (const node of nodes) {
+    visit(node);
+    if (node.children) walkNodes(node.children, visit);
+  }
+}
+
+function forEachFile(node: BbFileTreeNode, action: (f: TorrentFileEntry) => void): void {
+  if (node.file) action(node.file);
+  node.children?.forEach((child) => forEachFile(child, action));
+}
+
+function summarize(node: BbFileTreeNode, result: Map<string, FolderSummary>): FolderSummary {
+  const summary: FolderSummary = { size: 0, done: 0, files: 0, included: 0, priority: 1 };
+  const priorities = new Set<number>();
+  forEachFile(node, (f) => {
+    const length = Number(f.length) || 0;
+    summary.size += length;
+    summary.done += length * (f.progress ?? 0);
+    summary.files++;
+    if (f.priority !== 0) {
+      summary.included++;
+      priorities.add(f.priority ?? 1);
+    }
+  });
+  if (priorities.size === 1) summary.priority = [...priorities][0];
+  result.set(node.fullPath, summary);
+  node.children?.forEach((child) => {
+    if (child.kind === 'dir') summarize(child, result);
+  });
+  return summary;
+}
+
+function updateNodeFiles(nodes: BbFileTreeNode[], byPath: Map<string, TorrentFileEntry>): number {
+  let count = 0;
+  for (const node of nodes) {
+    if (node.kind === 'file') {
+      const file = byPath.get(node.fullPath);
+      if (!file) return -1;
+      node.file = file;
+      count++;
+    } else {
+      const inner = updateNodeFiles(node.children ?? [], byPath);
+      if (inner === -1) return -1;
+      count += inner;
+    }
+  }
+  return count;
+}
+
+function flatten(nodes: BbFileTreeNode[], parent: string): TorrentFileEntry[] {
+  const result: TorrentFileEntry[] = [];
+  for (const node of nodes) {
+    const path = parent ? `${parent}/${node.name}` : node.name;
+    if (node.kind === 'file' && node.file) result.push({ ...node.file, path });
+    if (node.children) result.push(...flatten(node.children, path));
+  }
+  return result;
+}
+
+/** From each file's path as it came in to its path now. */
+function collectRenames(
+  nodes: BbFileTreeNode[],
+  parent: string,
+): { oldPath: string; newPath: string }[] {
+  const result: { oldPath: string; newPath: string }[] = [];
+  for (const node of nodes) {
+    const path = parent ? `${parent}/${node.name}` : node.name;
+    if (node.kind === 'file' && node.file) {
+      const original = normalizePath(node.file.path);
+      if (original !== path) result.push({ oldPath: original, newPath: path });
+    }
+    if (node.children) result.push(...collectRenames(node.children, path));
+  }
+  return result;
+}
+
+function buildTree(files: TorrentFileEntry[]): BbFileTreeNode[] {
   const root: BbFileTreeNode = { name: '', fullPath: '', kind: 'dir', children: [] };
-  const dirMap = new Map<string, BbFileTreeNode>();
-  dirMap.set('', root);
+  const dirs = new Map<string, BbFileTreeNode>([['', root]]);
   for (const f of files) {
     const normalized = normalizePath(f.path);
     if (!normalized) continue;
     if (f.priority === undefined || f.priority === null) f.priority = 1;
     const parts = normalized.split('/');
-    let currentPath = '';
+    let path = '';
     let parent = root;
     for (let i = 0; i < parts.length; i++) {
       const part = parts[i];
-      const isLast = i === parts.length - 1;
-      currentPath = currentPath ? `${currentPath}/${part}` : part;
-      if (isLast) {
-        parent.children ??= [];
-        parent.children.push({ name: part, fullPath: currentPath, kind: 'file', file: f });
+      path = path ? `${path}/${part}` : part;
+      if (i === parts.length - 1) {
+        parent.children!.push({ name: part, fullPath: path, kind: 'file', file: f });
       } else {
-        let dir = dirMap.get(currentPath);
+        let dir = dirs.get(path);
         if (!dir) {
-          dir = { name: part, fullPath: currentPath, kind: 'dir', children: [] };
-          dirMap.set(currentPath, dir);
-          parent.children ??= [];
-          parent.children.push(dir);
+          dir = { name: part, fullPath: path, kind: 'dir', children: [] };
+          dirs.set(path, dir);
+          parent.children!.push(dir);
         }
         parent = dir;
       }
     }
   }
   sortTree(root);
-  return { nodes: root.children ?? [], folderCount: dirMap.size - 1 };
+  return root.children ?? [];
 }
 
 function sortTree(node: BbFileTreeNode): void {
@@ -627,24 +780,19 @@ function sortTree(node: BbFileTreeNode): void {
 
 function computeVisiblePaths(nodes: BbFileTreeNode[], query: string): Set<string> {
   const visible = new Set<string>();
-  for (const node of nodes) {
-    markVisible(node, query, visible);
-  }
+  for (const node of nodes) markVisible(node, query, visible);
   return visible;
 }
 
 function markVisible(node: BbFileTreeNode, query: string, visible: Set<string>): boolean {
   const selfMatches = node.name.toLowerCase().includes(query);
-
   let childVisible = false;
   for (const child of node.children ?? []) {
     if (markVisible(child, query, visible)) childVisible = true;
   }
-
   if (selfMatches || childVisible) {
     visible.add(node.fullPath);
     return true;
   }
-
   return false;
 }

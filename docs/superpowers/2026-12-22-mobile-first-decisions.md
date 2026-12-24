@@ -157,3 +157,33 @@ Next steps, in order:
 3. Only when the owner says implementation is accepted: remove `docs/` in its own commit `#397: removed spec and plan`, then open the PR with the `bb-issue-pr` skill (`Fixes #397`).
 
 Notes for the agent: specs, plans and this file are the context - read this file first, then the spec. Owner writes in Hungarian. When editing files with Python on Windows, write with `newline='\n'`: the repo is LF and text-mode writes add CRLF.
+
+## File tree redesign (owner request, 2026-12-23)
+
+Why: long file names cannot be read on touch, and the tree's own Edit/Save/Cancel mode differs from how the rest of the app works (selection + action bar, instant changes). Inspired by qBitController's Files tab.
+
+Decided by the owner:
+
+- **Layout by width, as today:** narrow (< 560px) = cards, the name wraps over as many lines as it needs, then progress bar, then "priority - done / size - %". Wide = plain dense one-line rows (no card frame), selection shown like the manager lists.
+- **Interaction = the cards model:**
+  - touch: tap on a file does nothing, tap on a folder expands/collapses, the chevron always toggles; long press selects and starts selection mode, then taps toggle;
+  - mouse (as VS Code's explorer): a click selects; on a folder it also expands/collapses, like a tap. Ctrl/Shift click only changes the selection (never toggles), so several folders can be picked without the tree jumping. Right click opens the same actions as a context menu. No double click action.
+- **Checkbox stays** (include/exclude), in both hosts; priority also offers "Do not download" (priority 0), the two stay in sync as today.
+- **Actions, on the selection, applied at once:** priority (Do not download / Normal / High / Maximum), rename (one file or folder only; disabled for more), select all, invert selection, clear selection. A folder's priority applies to every file in it.
+- **Edit mode goes away:** no Edit/Save/Cancel, no unsaved-changes guard on the Content tab, no inline rename inputs. Rename opens a small dialog with the name validation of today (`INVALID_FILENAME_CHARS`, not empty).
+
+Builder's calls:
+
+- The tree keeps one output for both hosts, emitted after every action with the full `{ files, renames }` (today's `FileTreeSaveEvent`): details saves it at once (`saveFileChanges`), add torrent stores it in the draft as today. `editModeChange`, `allowEdit`, `startInEditMode` and the details `editMode` context go.
+- Selection bar: inside the tree, at its bottom, an `app-bb-action-bar` shown while something is selected (header line "N selected" with clear), so both hosts get it without wiring.
+- Variable card heights on narrow: a custom `VirtualScrollStrategy` with per-node heights. Names wrap anywhere (`word-break: break-all`), so the line count is computed from per-character widths (`CanvasRenderingContext2D.measureText`, the tree's font) and the available width (container width - indent - icon/checkbox); recomputed on width change. Wide rows keep the fixed 36px.
+- Filter, expand all and collapse all stay in the toolbar.
+
+Implemented (not yet committed, no visual pass yet):
+
+- `bb-file-tree` rewritten: output `changed: FileTreeChange` (renamed from `FileTreeSaveEvent`) plus `statsChange`; inputs `files`, `expandAll`, `showMeta`, `hideProgress`. The tree works on copies of the input files.
+- `file-tree-layout.ts`: `VariableSizeScrollStrategy`, `lineCount`, `cardHeight`, `cardNameWidth`, `canvasMeasure`. The `CARD` constants must stay in step with the narrow styles in `bb-file-tree.scss` (commented there).
+- New `modals/rename-file` dialog: rejects empty names, `INVALID_FILENAME_CHARS` and a name already used next to it (new `validation.taken` string).
+- A selected row the filter hides is dropped from the selection. Escape clears it. On touch the context menu is suppressed (the long press selects).
+- Removed: the add-torrent "finish editing" files-tab issue and its strings, the `bb-file-tree.confirm` strings, `treeInEditMode`, the Content tab dirty guard, the `editMode` details context (`TorrentDetailsContext` is now a plain record) and `UI_RENAME_FILES` passing it.
+- Folder rows show the summed size, downloaded part and progress, and the priority their included files share (Normal when mixed, Skipped when none).

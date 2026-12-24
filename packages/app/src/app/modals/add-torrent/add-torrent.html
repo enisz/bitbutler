@@ -78,8 +78,7 @@
         @if (!filesTabDisabled()) {
           <app-add-torrent-files
             [draft]="effectiveDraft()"
-            (saved)="onTreeSaved($event)"
-            (editModeChange)="treeInEditMode.set($event)"
+            (changed)="onTreeChanged($event)"
             (statsChange)="fileStats.set($event)"
           ></app-add-torrent-files>
         }

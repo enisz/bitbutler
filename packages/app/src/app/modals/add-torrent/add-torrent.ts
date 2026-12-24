@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
   HostListener,
   OnInit,
   computed,
@@ -26,7 +25,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { merge, scan } from 'rxjs';
 import { INVALID_FILENAME_CHARS } from '../../app.const';
 import { BbBtnContent } from '../../components/bb-btn-content/bb-btn-content';
-import { FileTreeSaveEvent, FileTreeStats } from '../../components/bb-file-tree/bb-file-tree';
+import { FileTreeChange, FileTreeStats } from '../../components/bb-file-tree/bb-file-tree';
 import { ShareLimitValue } from '../../components/share-limit/share-limit';
 import { TransferLimitValue } from '../../components/transfer-limit/transfer-limit';
 import { AutofocusDirective } from '../../directives/autofocus';
@@ -96,7 +95,6 @@ export class AddTorrent implements OnInit {
   private readonly torrentAddQueueService = inject(TorrentAddQueueService);
 
   private readonly generalTab = viewChild(AddTorrentGeneral);
-  private readonly addButton = viewChild<ElementRef<HTMLButtonElement>>('addButton');
 
   public pending = this.openFilesService.pendingDrafts;
   public queueCount = computed(() => this.pending().length);
@@ -105,10 +103,9 @@ export class AddTorrent implements OnInit {
   public manualDraft = signal<TorrentDraft | null>(null);
   public inputMode = signal<'file' | 'link' | 'folder'>('file');
   public showTree = signal(false);
-  public treeInEditMode = signal(false);
   public fileStats = signal<FileTreeStats | null>(null);
   public freeSpace = signal<number>(0);
-  private savedFileState: FileTreeSaveEvent | null = null;
+  private savedFileState: FileTreeChange | null = null;
 
   private selectedTorrentFile = signal<SelectedTorrentInput | null>(null);
   public initialQueueCount = signal(0);
@@ -191,12 +188,6 @@ export class AddTorrent implements OnInit {
       );
     } else if (formErrors?.['addFailed']) {
       issues.general = this.translateService.instant('components.add-torrent.feedback.add-failed');
-    }
-
-    if (this.treeInEditMode()) {
-      issues.files = this.translateService.instant(
-        'components.add-torrent.tab.files.issue.edit-in-progress',
-      );
     }
 
     return issues;
@@ -319,11 +310,8 @@ export class AddTorrent implements OnInit {
     }
   }
 
-  public onTreeSaved(event: FileTreeSaveEvent): void {
+  public onTreeChanged(event: FileTreeChange): void {
     this.savedFileState = event;
-    // Enter-to-save leaves focus on the now-read-only rename input; move it to the modal's
-    // primary action so the whole add-torrent flow stays keyboard-only.
-    this.addButton()?.nativeElement.focus();
   }
 
   public selectTab(tabId: AddTorrentTabId): void {
@@ -500,9 +488,6 @@ export class AddTorrent implements OnInit {
 
   public switchInputMode(mode: 'file' | 'link' | 'folder'): void {
     this.inputMode.set(mode);
-    if (this.treeInEditMode()) {
-      this.treeInEditMode.set(false);
-    }
   }
 
   public handleInputModeChange(mode: 'file' | 'link' | 'folder'): void {

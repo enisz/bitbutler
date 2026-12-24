@@ -135,24 +135,45 @@
   color: var(--bb-control-placeholder);
 }
 
+.bb-node {
+  box-sizing: border-box;
+}
+
 .bb-row {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.1rem 0.75rem 0.1rem calc(var(--node-depth, 0) * var(--bb-indent, 24px) + 0.75rem);
+  flex-direction: column;
+  height: 100%;
   box-sizing: border-box;
+  padding: 0 0.75rem 0 calc(var(--node-depth, 0) * var(--bb-indent, 24px) + 0.75rem);
   transition: background 0.1s ease;
-  border: none !important;
-  border-bottom: none !important;
+  cursor: default;
+  user-select: none;
+  -webkit-touch-callout: none;
 
   &:hover {
     background: var(--bb-hover-list-item-bg);
   }
 
-  &--skipped {
-    opacity: 0.4;
-    filter: grayscale(0.8);
+  &--selected,
+  &--selected:hover {
+    background: color-mix(in srgb, var(--bb-accent) 14%, transparent);
   }
+
+  &--skipped {
+    .bb-name,
+    .bb-icon,
+    .bb-meta {
+      opacity: 0.5;
+    }
+  }
+}
+
+.bb-row__head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 100%;
+  min-width: 0;
 }
 
 .bb-toggle {
@@ -181,6 +202,15 @@
   }
 }
 
+.bb-spacer {
+  width: 1.5rem;
+  flex-shrink: 0;
+}
+
+.bb-row__check {
+  flex-shrink: 0;
+}
+
 .bb-icon {
   font-size: 1rem;
   line-height: 1;
@@ -201,53 +231,11 @@
 
 .bb-name {
   flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 0.9rem;
-  cursor: default;
-  padding-left: 0.25rem;
-}
-
-.bb-input-wrapper {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.bb-input {
-  flex: 1;
-  min-width: 0;
-  background: var(--bb-control-bg);
-  border: 1px solid var(--bb-control-border);
-  border-radius: 6px;
-  color: var(--bb-control-text);
-  font-size: 0.85rem;
-  padding: 2px 8px;
-  outline: none;
-
-  &:focus {
-    border-color: var(--bb-control-focus-border);
-    box-shadow: 0 0 0 2px var(--bb-control-focus-ring);
-  }
-
-  &--invalid {
-    border-color: var(--bs-danger);
-
-    &:focus {
-      border-color: var(--bs-danger);
-      box-shadow: 0 0 0 2px color-mix(in srgb, var(--bs-danger) 25%, transparent);
-    }
-  }
-}
-
-.bb-input-error-icon {
-  color: var(--bs-danger);
-  font-size: 0.85rem;
-  flex-shrink: 0;
-  cursor: default;
 }
 
 .bb-meta {
@@ -257,7 +245,6 @@
   font-size: 0.8rem;
   margin-left: auto;
   flex-shrink: 0;
-  min-width: 180px;
   justify-content: flex-end;
 }
 
@@ -297,54 +284,56 @@
   }
 }
 
-.bb-spacer {
-  width: 1.5rem;
-  flex-shrink: 0;
-}
-
 .bb-size {
-  min-width: 65px;
+  min-width: 130px;
   text-align: right;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
   color: var(--bb-control-placeholder);
 }
 
-.bb-row__check {
-  margin-right: 0.25rem;
-}
-
-.bb-skipped-label {
-  font-size: 0.8125rem;
+.bb-percent {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
   color: var(--bb-control-placeholder);
-  font-style: italic;
-  min-width: 60px;
-  text-align: center;
-}
-
-.bb-row--dir {
-  &.cursor-pointer {
-    cursor: pointer;
-  }
-
-  .bb-name {
-    cursor: pointer;
-  }
-}
-
-.bb-row--skipped {
-  .bb-name,
-  .bb-icon,
-  .bb-size {
-    opacity: 0.5;
-  }
 }
 
 app-bb-progress {
   width: 100px;
 }
 
-// Narrow: name on the first line, size, progress and priority (or the select) on the second.
+// The selection and its actions, under the list.
+.bb-tree-selection {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.4rem 0.5rem 0.4rem 0.75rem;
+  border-top: 1px solid var(--bs-border-color);
+  background: var(--bb-control-bg);
+  flex-shrink: 0;
+
+  &__count {
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+
+  &__clear {
+    color: var(--bs-secondary-color);
+  }
+
+  &__actions {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+}
+
+// Narrow: every node is a card, the name wraps over as many lines as it needs, then the progress
+// and the meta line. Keep these sizes in step with CARD in file-tree-layout.ts: the virtual
+// scroller works out each card's height from them.
 :host(.bb-tree--narrow) {
+  --bb-indent: 12px;
+
   .bb-tree-stats,
   .bb-tree-total-size {
     font-size: 0.8rem;
@@ -358,44 +347,81 @@ app-bb-progress {
     flex: 1 1 140px;
   }
 
-  .bb-row {
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: center;
-    gap: 2px;
+  .bb-node {
+    padding-bottom: 6px; // CARD.gap
   }
 
-  .bb-row__line1,
-  .bb-row__line2 {
+  .bb-row {
+    margin-left: calc(var(--node-depth, 0) * var(--bb-indent));
+    padding: 8px 10px; // CARD.paddingY, CARD.paddingX
+    border-radius: var(--bb-control-radius);
+    background: var(--bb-control-bg);
+
+    &--selected {
+      background: color-mix(in srgb, var(--bb-accent) 14%, var(--bb-control-bg));
+    }
+  }
+
+  // CARD.lead: toggle, checkbox and icon at 22px each, with the three 6px gaps up to the name.
+  // A file card has no chevron (CARD.noToggle).
+  .bb-row__head {
+    align-items: flex-start;
+    gap: 6px;
+    height: auto;
+  }
+
+  .bb-toggle,
+  .bb-spacer,
+  .bb-row__check,
+  .bb-icon {
+    width: 22px;
+    height: 20px; // CARD.nameLine
+  }
+
+  .bb-row__check {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
-    min-width: 0;
+    overflow: hidden;
   }
 
-  // Lines up under the name, past the toggle and the icon.
-  .bb-row__line2 {
-    padding-left: 3.6rem;
+  .bb-name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+    line-height: 20px; // CARD.nameLine
+    overflow: visible;
+  }
+
+  .bb-row__progress {
+    display: block;
+    width: auto;
+    height: 6px;
+    margin-top: 4px; // CARD.progress = 4 + 6
+  }
+
+  .bb-row__meta {
+    display: flex;
+    height: 18px;
+    margin-top: 4px; // CARD.meta = 4 + 18
+    line-height: 18px;
   }
 
   .bb-meta {
     flex: 1 1 auto;
     min-width: 0;
     margin-left: 0;
+    gap: 0.5rem;
     justify-content: flex-start;
+  }
+
+  .bb-pill {
+    min-width: 0;
+    padding: 0 6px;
+    line-height: 16px;
   }
 
   .bb-size {
     min-width: 0;
-  }
-
-  app-bb-progress {
-    flex: 1 1 0;
-    width: auto;
-    min-width: 0;
-  }
-
-  .bb-select-compact {
-    min-width: 130px;
+    text-align: left;
   }
 }

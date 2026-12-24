@@ -183,9 +183,6 @@
             "link-mode": "Not available when adding by link.",
             "folder-mode": "Not available when adding multiple torrents from a folder.",
             "no-files": "No file list available yet."
-          },
-          "issue": {
-            "edit-in-progress": "Finish editing the file list before adding the torrent."
           }
         }
       },
@@ -247,17 +244,13 @@
         "skipped": "Skipped",
         "normal": "Normal",
         "high": "High",
-        "max": "Max"
-      },
-      "confirm": {
-        "cancel": {
-          "title": "Discard changes",
-          "message": "You have unsaved changes. Are you sure you want to discard them?"
-        }
+        "max": "Max",
+        "do-not-download": "Do not download"
       },
       "validation": {
         "required": "Name cannot be empty",
-        "pattern": "Name contains invalid characters (< > : \" / \\ | ? *)"
+        "pattern": "Name contains invalid characters (< > : \" / \\ | ? *)",
+        "taken": "Another file or folder here already has this name"
       },
       "filter": {
         "placeholder": "Filter files and folders",
@@ -266,6 +259,19 @@
       "toolbar": {
         "expand-all": "Expand all",
         "collapse-all": "Collapse all"
+      },
+      "expand": "Expand",
+      "collapse": "Collapse",
+      "selection": {
+        "count": "{{count}} selected",
+        "clear": "Clear selection"
+      },
+      "action": {
+        "priority": "Priority",
+        "rename": "Rename",
+        "rename-one-only": "Select a single file or folder to rename it.",
+        "select-all": "Select all",
+        "invert": "Invert selection"
       }
     },
     "bb-popover": {},
@@ -766,7 +772,13 @@
           }
         },
         "hash": "Hash",
-        "added": "Added"
+        "added": "Added",
+        "tab": {
+          "general": "General",
+          "trackers": "Trackers",
+          "peers": "Peers",
+          "content": "Content"
+        }
       },
       "update-available": {
         "title": "Update Available",
@@ -1154,8 +1166,12 @@
         "unsaved-title": "Unsaved changes",
         "unsaved-message": "You have unsaved changes. Leave anyway?",
         "btn-leave": "Leave",
-        "btn-stay": "Stay",
-        "unsaved-indicator": "Unsaved changes"
+        "btn-stay": "Stay"
+      },
+      "rename-file": {
+        "title-file": "Rename File",
+        "title-folder": "Rename Folder",
+        "name": "Name"
       }
     },
     "transfer-limit": {

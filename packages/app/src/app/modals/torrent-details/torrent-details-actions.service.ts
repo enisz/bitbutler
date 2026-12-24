@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { TorrentFileEntry } from '@bitbutler/shared';
 import { TranslateService } from '@ngx-translate/core';
-import { FileTreeSaveEvent } from '../../components/bb-file-tree/bb-file-tree';
+import { FileTreeChange } from '../../components/bb-file-tree/bb-file-tree';
 import { CommandBusService } from '../../services/command-bus.service';
 import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
@@ -331,7 +331,7 @@ export class TorrentDetailsActionsService {
   }
 
   public async saveFileChanges(
-    event: FileTreeSaveEvent,
+    event: FileTreeChange,
     originalContent: TorrentFileEntry[],
   ): Promise<void> {
     const serverId = this.serverStoreService.currentServerId();
