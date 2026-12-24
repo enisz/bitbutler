@@ -45,6 +45,17 @@ describe('TouchContextMenuDirective', () => {
     vi.useRealTimers();
   });
 
+  // A prevented pointerdown suppresses the mousedown that follows it, and the grid's keyboard
+  // navigation and the focus both rely on that mousedown.
+  it.each([true, false])('does not prevent the default of a pointerdown (touch: %s)', (touch) => {
+    isTouch.set(touch);
+    setup();
+    const event = new MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0 });
+    inner.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(false);
+  });
+
   it('opens the context menu at the pressed point after a long press on touch devices', () => {
     setup();
     press(inner, 'pointerdown', 40, 80);

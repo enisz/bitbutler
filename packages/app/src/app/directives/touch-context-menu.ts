@@ -14,9 +14,11 @@ const NATIVE_GRACE_MS = 200;
   selector: '[bbTouchContextMenu]',
   standalone: true,
   hostDirectives: [{ directive: LongPressDirective, inputs: ['bbLongPressEnabled'] }],
+  // Methods, not assignments: a handler expression that evaluates to `false` makes Angular
+  // prevent the event's default, and a prevented pointerdown suppresses the mousedown after it.
   host: {
-    '(pointerdown)': 'nativeSeen = false',
-    '(contextmenu)': 'nativeSeen = true',
+    '(pointerdown)': 'onPointerDown()',
+    '(contextmenu)': 'onNativeContextMenu()',
   },
 })
 export class TouchContextMenuDirective {
@@ -25,6 +27,14 @@ export class TouchContextMenuDirective {
   private readonly isTouch = inject(PlatformService).isTouch;
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private timer: ReturnType<typeof setTimeout> | null = null;
+
+  protected onPointerDown(): void {
+    this.nativeSeen = false;
+  }
+
+  protected onNativeContextMenu(): void {
+    this.nativeSeen = true;
+  }
 
   constructor() {
     const subscription = inject(LongPressDirective, { self: true }).bbLongPress.subscribe((press) =>
