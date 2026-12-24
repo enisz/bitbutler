@@ -8,7 +8,7 @@ import { BbAction } from './bb-action-bar.model';
 
 @Component({
   template: `
-    <app-bb-action-bar [actions]="actions()" [maxVisible]="maxVisible()">
+    <app-bb-action-bar [actions]="actions()" [maxVisible]="maxVisible()" [spread]="spread()">
       <button barEnd type="button" class="end">Close</button>
     </app-bb-action-bar>
   `,
@@ -18,6 +18,7 @@ import { BbAction } from './bb-action-bar.model';
 class HostComponent {
   readonly actions = signal<BbAction[]>([]);
   readonly maxVisible = signal<number | null>(null);
+  readonly spread = signal(false);
 }
 
 describe('BbActionBar', () => {
@@ -156,6 +157,21 @@ describe('BbActionBar', () => {
         h.textContent?.trim(),
       ),
     ).toEqual(['files']);
+  });
+
+  it('shares the full width on a phone or when spread, not otherwise', () => {
+    render(six());
+    expect(bar().classList).not.toContain('bb-action-bar--spread');
+
+    fixture.componentInstance.spread.set(true);
+    fixture.detectChanges();
+    expect(bar().classList).toContain('bb-action-bar--spread');
+    expect(ids()).toEqual(['a', 'b', 'c', 'd', 'e', 'f']);
+
+    fixture.componentInstance.spread.set(false);
+    isPhone.set(true);
+    fixture.detectChanges();
+    expect(bar().classList).toContain('bb-action-bar--spread');
   });
 
   it('projects barEnd content at the end', () => {

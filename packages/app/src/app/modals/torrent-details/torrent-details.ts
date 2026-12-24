@@ -15,16 +15,13 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { faXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { TimeagoPipe } from 'ngx-timeago';
 import { filter } from 'rxjs';
 import { BbActionBar } from '../../components/bb-action-bar/bb-action-bar';
-import { BbBtnContent } from '../../components/bb-btn-content/bb-btn-content';
 import { variantForTorrentState } from '../../components/bb-progress/torrent-state-variant';
 import { BbSpinner } from '../../components/bb-spinner/bb-spinner';
-import { AutofocusDirective } from '../../directives/autofocus';
 import { BbTooltip } from '../../directives/bb-tooltip';
 import { AppCommand, TorrentCommand } from '../../models/command.model';
 import { Torrent } from '../../models/torrent.model';
@@ -49,11 +46,9 @@ import { Tab, TorrentDetailTabComponent, TorrentDetailTabId } from './torrent-de
     CommonModule,
     BbSpinner,
     NgComponentOutlet,
-    AutofocusDirective,
     BbTooltip,
     TranslatePipe,
     FontAwesomeModule,
-    BbBtnContent,
     BbActionBar,
     FilesizePipe,
     TimeagoPipe,
@@ -76,10 +71,6 @@ export class TorrentDetails implements OnInit {
   private readonly clipboard = inject(Clipboard);
   private readonly toastService = inject(ToastService);
   private readonly translateService = inject(TranslateService);
-
-  public readonly icon = {
-    faXmark,
-  };
 
   private readonly platform = inject(PlatformService);
   public readonly isPhone = this.platform.isPhone;

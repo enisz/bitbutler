@@ -29,7 +29,7 @@ function moreAction(hidden: BbAction[]): BbAction {
 }
 
 /**
- * A row of icon-over-label buttons. Actions that do not fit go behind More. Submenus open as a
+ * A row of icon-over-label buttons. On a phone, or with `spread`, they share the full width. Actions that do not fit go behind More. Submenus open as a
  * bottom sheet on a phone and as a dropup elsewhere. `[barEnd]` content sits at the right end.
  */
 @Component({
@@ -42,6 +42,8 @@ function moreAction(hidden: BbAction[]): BbAction {
 export class BbActionBar {
   public readonly actions = input.required<BbAction[]>();
   public readonly maxVisible = input<number | null>(null);
+  /** Equal shares of the full width everywhere, as on a phone. */
+  public readonly spread = input(false);
 
   private readonly platform = inject(PlatformService);
 

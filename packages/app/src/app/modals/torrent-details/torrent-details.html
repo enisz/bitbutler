@@ -1,4 +1,6 @@
-<div class="modal-header bb-modal-header">
+<!-- ngbAutofocus: the dialog opens with the header focused, not the hash chip. Tab and Escape work
+     from there. -->
+<div class="modal-header bb-modal-header" ngbAutofocus tabindex="-1">
   <div class="bb-modal-header__text">
     <div class="d-flex align-items-center gap-3 min-w-0">
       @if (!isPhone()) {
@@ -79,21 +81,6 @@
 </div>
 
 <div class="modal-footer">
-  <app-bb-action-bar class="flex-grow-1" [actions]="footerActions()">
-    @if (!isPhone()) {
-      <button
-        barEnd
-        type="button"
-        class="btn btn-sm btn-split"
-        (click)="activeModal.dismiss()"
-        autofocus
-      >
-        <bb-btn-content
-          [icon]="icon.faXmark"
-          [text]="'general.button.close' | translate"
-          position="end"
-        ></bb-btn-content>
-      </button>
-    }
-  </app-bb-action-bar>
+  <!-- The header's X and Escape close the dialog; the footer only holds the actions. -->
+  <app-bb-action-bar class="flex-grow-1" [actions]="footerActions()" [spread]="true" />
 </div>

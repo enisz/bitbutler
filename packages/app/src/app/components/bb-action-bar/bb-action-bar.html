@@ -1,4 +1,9 @@
-<div class="bb-action-bar" [class.bb-action-bar--phone]="isPhone()" role="toolbar">
+<div
+  class="bb-action-bar"
+  [class.bb-action-bar--phone]="isPhone()"
+  [class.bb-action-bar--spread]="spread() || isPhone()"
+  role="toolbar"
+>
   @for (action of visible(); track action.id) {
     @if (action.groups && !isPhone()) {
       <div

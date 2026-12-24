@@ -74,6 +74,11 @@
   }
 }
 
+// Holds the focus when the dialog opens, see the template; nothing to show for it.
+.bb-modal-header:focus {
+  outline: none;
+}
+
 .bb-modal-header .btn-close {
   flex-shrink: 0;
 }

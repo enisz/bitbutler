@@ -239,10 +239,16 @@ describe('TorrentDetails', () => {
       fixture.detectChanges();
     };
 
-    it('desktop footer shows five groups and Delete, with Close at the end', () => {
+    it('opens with the header focused, so the hash chip is not highlighted', () => {
+      const header = q('.modal-header');
+      expect(header.hasAttribute('ngbAutofocus')).toBe(true);
+      expect(header.getAttribute('tabindex')).toBe('-1');
+    });
+
+    it('desktop footer shows five groups and Delete over the full width, with no Close', () => {
       expect(barIds()).toEqual(['control', 'files', 'manage', 'transfer', 'maintenance', 'delete']);
-      q('.modal-footer .bb-action-bar__end button').click();
-      expect(mockActiveModal.dismiss).toHaveBeenCalled();
+      expect(q('.modal-footer .bb-action-bar--spread')).not.toBeNull();
+      expect(q('.modal-footer .bb-action-bar__end button')).toBeNull();
     });
 
     it('phone footer shows Start, Stop, Delete, More and no Close', () => {
