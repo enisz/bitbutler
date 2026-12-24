@@ -404,6 +404,127 @@ describe('TorrentCardList', () => {
     });
   });
 
+  describe('keyboard navigation with a mouse', () => {
+    // jsdom has no scrolling.
+    beforeEach(() => {
+      Element.prototype.scrollTo = vi.fn();
+    });
+
+    const five = () => {
+      load(['k1', 'k2', 'k3', 'k4', 'k5'].map((hash) => makeTorrent(hash)));
+      return create().componentInstance;
+    };
+    const press = (code: string, init: KeyboardEventInit = {}, target: EventTarget = window) => {
+      const event = new KeyboardEvent('keydown', {
+        code,
+        key: code,
+        cancelable: true,
+        bubbles: true,
+        ...init,
+      });
+      target.dispatchEvent(event);
+      return event;
+    };
+    const order = (list: TorrentCardList) => list.items().map((t) => t.hash);
+
+    it('moves the selection down and up from the clicked card', () => {
+      const list = five();
+      const [first, second, third] = order(list);
+      list.onClick(get(first), click());
+
+      const down = press('ArrowDown');
+      press('ArrowDown');
+      expect(down.defaultPrevented).toBe(true);
+      expect(selection.selectedHashes()).toEqual([third]);
+
+      press('ArrowUp');
+      expect(selection.selectedHashes()).toEqual([second]);
+    });
+
+    it('starts from the first card, or the last when moving up, when nothing is selected', () => {
+      const list = five();
+      press('ArrowDown');
+      expect(selection.selectedHashes()).toEqual([order(list)[0]]);
+
+      selection.clear();
+      press('ArrowUp');
+      expect(selection.selectedHashes()).toEqual([order(list)[4]]);
+    });
+
+    it('Shift extends the range from the anchor and shrinks it back', () => {
+      const list = five();
+      const [, second, third, fourth] = order(list);
+      list.onClick(get(second), click());
+
+      press('ArrowDown', { shiftKey: true });
+      press('ArrowDown', { shiftKey: true });
+      expect(selection.selectedHashes().sort()).toEqual([second, third, fourth].sort());
+
+      press('ArrowUp', { shiftKey: true });
+      expect(selection.selectedHashes().sort()).toEqual([second, third].sort());
+    });
+
+    it('continues a Shift+click range from the anchor', () => {
+      const list = five();
+      const [first, second, third, fourth] = order(list);
+      list.onClick(get(first), click());
+      list.onClick(get(third), click({ shiftKey: true }));
+
+      press('ArrowDown', { shiftKey: true });
+      expect(selection.selectedHashes().sort()).toEqual([first, second, third, fourth].sort());
+    });
+
+    it('Home and End jump to the first and the last card', () => {
+      const list = five();
+      list.onClick(get(order(list)[2]), click());
+
+      press('End');
+      expect(selection.selectedHashes()).toEqual([order(list)[4]]);
+      press('Home');
+      expect(selection.selectedHashes()).toEqual([order(list)[0]]);
+    });
+
+    it('PageDown moves at least one card', () => {
+      const list = five();
+      list.onClick(get(order(list)[0]), click());
+
+      press('PageDown');
+      expect(selection.selectedHashes()).not.toEqual([order(list)[0]]);
+    });
+
+    it('Ctrl+A selects every visible card', () => {
+      const list = five();
+      const event = press('KeyA', { ctrlKey: true, key: 'a' });
+
+      expect(event.defaultPrevented).toBe(true);
+      expect(selection.selectedHashes().sort()).toEqual(order(list).sort());
+    });
+
+    it('leaves Ctrl+arrows to the queue hotkeys', () => {
+      const list = five();
+      list.onClick(get(order(list)[0]), click());
+
+      press('ArrowDown', { ctrlKey: true });
+      expect(selection.selectedHashes()).toEqual([order(list)[0]]);
+    });
+
+    it('does nothing while typing, with Alt, or on touch devices', () => {
+      const list = five();
+      list.onClick(get(order(list)[0]), click());
+      const input = document.createElement('input');
+      document.body.appendChild(input);
+
+      const typed = press('ArrowDown', {}, input);
+      press('ArrowDown', { altKey: true });
+      isTouch.set(true);
+      press('ArrowDown');
+
+      expect(typed.defaultPrevented).toBe(false);
+      expect(selection.selectedHashes()).toEqual([order(list)[0]]);
+      input.remove();
+    });
+  });
+
   it('handles the list hotkeys, as the grid does', () => {
     load([makeTorrent('h1')]);
     create();

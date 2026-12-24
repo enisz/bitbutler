@@ -13,6 +13,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faCheck, faEllipsis } from '@fortawesome/free-solid-svg-icons';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 import { filter, firstValueFrom } from 'rxjs';
 import { BbProgress } from '../../../../components/bb-progress/bb-progress';
@@ -110,7 +111,7 @@ export function etaLabel(torrent: Pick<Torrent, 'eta'>): string {
   ],
   providers: [GridKeyboardNavService],
   host: {
-    '(window:keydown)': 'keyboardNav.onKeyDown($event)',
+    '(window:keydown)': 'onKeyDown($event)',
     '(window:keyup)': 'keyboardNav.onKeyUp($event)',
   },
   templateUrl: './torrent-card-list.html',
@@ -126,6 +127,7 @@ export class TorrentCardList implements OnDestroy {
   private readonly contextMenu = inject(ContextMenuService);
   private readonly torrentMenu = inject(GridContextMenuService);
   private readonly settingsService = inject(TorrentListGridSettingsService);
+  private readonly modalService = inject(NgbModal);
 
   // The grid's hotkeys; without a grid, rename opens its dialog.
   protected readonly keyboardNav = inject(GridKeyboardNavService);
@@ -143,8 +145,10 @@ export class TorrentCardList implements OnDestroy {
   public readonly selectionMode = this.listState.selectionMode;
   private readonly selectedSet = computed(() => new Set(this.selectionStore.selectedHashes()));
 
-  /** Where a Shift+click range starts. */
+  /** Where a Shift+click or Shift+arrow range starts. */
   private anchorHash: string | null = null;
+  /** The card the arrow keys move from: the last clicked or reached one. */
+  private leadHash: string | null = null;
 
   // Torrents that leave the list (deleted elsewhere, or hidden by a filter) must not stay
   // selected: a bulk action only touches what the user can see. The selection must also point at
@@ -175,6 +179,7 @@ export class TorrentCardList implements OnDestroy {
       if (index < 0) return;
       this.selectionStore.setByHashes([hash]);
       this.anchorHash = hash;
+      this.leadHash = hash;
       this.viewport()?.scrollToIndex(index);
     });
 
@@ -204,10 +209,56 @@ export class TorrentCardList implements OnDestroy {
       else this.openDetails(torrent);
       return;
     }
+    this.leadHash = torrent.hash;
     if (event.shiftKey && this.selectRange(torrent)) return;
     if (event.ctrlKey || event.metaKey) this.toggle(torrent);
     else this.selectionStore.set(torrent);
     this.anchorHash = torrent.hash;
+  }
+
+  /**
+   * The list hotkeys, and on desktop the operating system like navigation the grid has: arrows,
+   * Shift+arrows, Home/End, PageUp/PageDown and Ctrl+A. Ctrl+arrows stay the queue hotkeys.
+   */
+  public onKeyDown(event: KeyboardEvent): void {
+    this.keyboardNav.onKeyDown(event);
+    if (event.defaultPrevented || this.isTouch() || this.modalService.hasOpenModals()) return;
+    if (event.altKey || isKeyboardOwner(event.target)) return;
+
+    const ctrl = event.ctrlKey || event.metaKey;
+    if (ctrl && !event.shiftKey && event.code === 'KeyA') {
+      event.preventDefault();
+      this.selectAll();
+      return;
+    }
+    if (ctrl && !event.shiftKey) return;
+
+    const items = this.items();
+    const selected = this.selectedSet();
+    const leadIndex = selected.size === 0 ? -1 : this.leadIndex(items, selected);
+    const next =
+      leadIndex < 0
+        ? edgeIndex(event.code, items.length)
+        : nextIndex(event.code, leadIndex, items.length, this.pageSize());
+    if (next === null || next === leadIndex) return;
+
+    event.preventDefault();
+    const target = items[next];
+    if (event.shiftKey && leadIndex >= 0) {
+      let from = items.findIndex((t) => t.hash === this.anchorHash);
+      if (from < 0) {
+        from = leadIndex;
+        this.anchorHash = items[leadIndex].hash;
+      }
+      const range = items.slice(Math.min(from, next), Math.max(from, next) + 1);
+      const kept = ctrl ? this.selectionStore.selected().filter((t) => !range.includes(t)) : [];
+      this.selectionStore.set([...kept, ...range]);
+    } else {
+      this.selectionStore.set(target);
+      this.anchorHash = target.hash;
+    }
+    this.leadHash = target.hash;
+    this.scrollIntoView(next);
   }
 
   public async onDoubleClick(torrent: Torrent): Promise<void> {
@@ -236,6 +287,7 @@ export class TorrentCardList implements OnDestroy {
     if (!this.isSelected(torrent.hash)) {
       this.selectionStore.set(torrent);
       this.anchorHash = torrent.hash;
+      this.leadHash = torrent.hash;
     }
     const entries = await this.torrentMenu.buildTorrentMenu({
       row: torrent,
@@ -269,6 +321,33 @@ export class TorrentCardList implements OnDestroy {
 
   private openDetails(torrent: Torrent): void {
     this.commandBus.emit({ type: 'UI_OPEN_TORRENT_DETAILS', hash: torrent.hash });
+  }
+
+  /** The lead card if it is still selected and visible, otherwise the last selected one. */
+  private leadIndex(items: Torrent[], selected: Set<string>): number {
+    if (this.leadHash && selected.has(this.leadHash)) {
+      const index = items.findIndex((t) => t.hash === this.leadHash);
+      if (index >= 0) return index;
+    }
+    for (let i = items.length - 1; i >= 0; i--) if (selected.has(items[i].hash)) return i;
+    return -1;
+  }
+
+  private pageSize(): number {
+    const height = this.viewport()?.getViewportSize() ?? 0;
+    return Math.max(1, Math.floor(height / this.itemSize()));
+  }
+
+  /** Scrolls only as far as needed to show the card, like a file list does. */
+  private scrollIntoView(index: number): void {
+    const viewport = this.viewport();
+    if (!viewport) return;
+    const size = this.itemSize();
+    const top = index * size;
+    const scrollTop = viewport.measureScrollOffset('top');
+    const height = viewport.getViewportSize();
+    if (top < scrollTop) viewport.scrollToOffset(top);
+    else if (top + size > scrollTop + height) viewport.scrollToOffset(top + size - height);
   }
 
   /** False when there is no visible anchor to start the range from. */
@@ -318,3 +397,41 @@ export class TorrentCardList implements OnDestroy {
     return (torrent.ratio ?? 0).toFixed(2);
   }
 }
+
+/** Typing in a field, or using a menu, a list or tabs: those own the arrow keys. */
+function isKeyboardOwner(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return (
+    ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) ||
+    target.isContentEditable ||
+    target.closest('[role="menu"], [role="listbox"], [role="tablist"]') !== null
+  );
+}
+
+/** The card to start from when nothing is selected: the first, or the last going backwards. */
+function edgeIndex(code: string, count: number): number | null {
+  if (count === 0 || !NAV_KEYS.has(code)) return null;
+  return code === 'ArrowUp' || code === 'PageUp' || code === 'End' ? count - 1 : 0;
+}
+
+function nextIndex(code: string, lead: number, count: number, page: number): number | null {
+  const clamp = (i: number) => Math.max(0, Math.min(i, count - 1));
+  switch (code) {
+    case 'ArrowDown':
+      return clamp(lead + 1);
+    case 'ArrowUp':
+      return clamp(lead - 1);
+    case 'PageDown':
+      return clamp(lead + page);
+    case 'PageUp':
+      return clamp(lead - page);
+    case 'Home':
+      return 0;
+    case 'End':
+      return count - 1;
+    default:
+      return null;
+  }
+}
+
+const NAV_KEYS = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End']);
