@@ -14,6 +14,15 @@ describe('ServerPicker', () => {
   const radios = () =>
     Array.from(fixture.nativeElement.querySelectorAll('input[type="radio"]')) as HTMLInputElement[];
 
+  // jsdom's click() sends detail 0, which is what a keyboard activation looks like.
+  const pointerClick = (el: HTMLElement) =>
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+  const pressEnter = (el: HTMLElement) => {
+    const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    el.dispatchEvent(event);
+    return event;
+  };
+
   beforeEach(() => {
     emit.mockReset();
     modal.close.mockReset();
@@ -51,14 +60,38 @@ describe('ServerPicker', () => {
   });
 
   it('choosing another server emits UI_SERVER_SWITCH and closes', () => {
-    radios()[0].click();
+    pointerClick(radios()[0]);
     expect(emit).toHaveBeenCalledTimes(1);
     expect(emit).toHaveBeenCalledWith({ type: 'UI_SERVER_SWITCH', id: 'a' });
     expect(modal.close).toHaveBeenCalled();
   });
 
   it('choosing the active server only closes', () => {
-    radios()[1].click();
+    pointerClick(radios()[1]);
+    expect(emit).not.toHaveBeenCalled();
+    expect(modal.close).toHaveBeenCalled();
+  });
+
+  it('arrow keys move the choice without switching or closing', () => {
+    radios()[0].click();
+    expect(emit).not.toHaveBeenCalled();
+    expect(modal.close).not.toHaveBeenCalled();
+  });
+
+  it('Enter chooses the focused server', () => {
+    pressEnter(radios()[0]);
+    expect(emit).toHaveBeenCalledTimes(1);
+    expect(emit).toHaveBeenCalledWith({ type: 'UI_SERVER_SWITCH', id: 'a' });
+    expect(modal.close).toHaveBeenCalled();
+  });
+
+  // Closing gives the focus back to the trigger, which the same Enter would then press.
+  it('Enter does not carry over to the button that opened the picker', () => {
+    expect(pressEnter(radios()[0]).defaultPrevented).toBe(true);
+  });
+
+  it('Enter on the active server only closes', () => {
+    pressEnter(radios()[1]);
     expect(emit).not.toHaveBeenCalled();
     expect(modal.close).toHaveBeenCalled();
   });

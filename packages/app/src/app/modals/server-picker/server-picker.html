@@ -18,6 +18,7 @@
         [label]="server.name"
         [sub]="server.url"
         (click)="choose($event, server.id)"
+        (keydown.enter)="$event.preventDefault(); confirm(server.id)"
       />
     }
   </app-bb-radio-group>

@@ -29,8 +29,13 @@ export class ServerPicker {
   );
 
   // Clicks, not value changes: choosing the server that is already selected must close too.
-  protected choose(event: Event, id: string): void {
-    if (!(event.target instanceof HTMLInputElement)) return;
+  // Arrow keys and Space on a radio group also fire click, with detail 0; only a pointer chooses.
+  protected choose(event: MouseEvent, id: string): void {
+    if (!(event.target instanceof HTMLInputElement) || event.detail === 0) return;
+    this.confirm(id);
+  }
+
+  protected confirm(id: string): void {
     // Re-selecting the active server must not emit: the switch handler reconnects.
     if (id !== this.currentServerId()) this.commandBus.emit({ type: 'UI_SERVER_SWITCH', id });
     this.activeModal.close();
