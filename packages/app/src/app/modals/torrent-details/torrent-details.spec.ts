@@ -266,6 +266,13 @@ describe('TorrentDetails', () => {
         'pages.main.selection.stop',
         'general.button.delete',
       ]);
+
+      q('[data-action-id="more"]').click();
+      fixture.detectChanges();
+      const sheetLabel = (id: string) =>
+        document.querySelector(`[data-menu-action-id="${id}"]`)!.textContent;
+      expect(sheetLabel('resume')).toContain('components.modals.torrent-details.general.resume');
+      expect(sheetLabel('pause')).toContain('components.modals.torrent-details.general.pause');
     });
 
     it('delete button calls actionsService.deleteTorrent', () => {
@@ -299,7 +306,7 @@ describe('TorrentDetails', () => {
       });
     });
 
-    it('header X dismisses, so the dirty guard runs', () => {
+    it('header X dismisses the dialog', () => {
       phone();
       q('.modal-header .btn-close').click();
       expect(mockActiveModal.dismiss).toHaveBeenCalled();

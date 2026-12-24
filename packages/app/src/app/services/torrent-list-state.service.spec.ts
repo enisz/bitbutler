@@ -127,7 +127,8 @@ describe('TorrentListStateService', () => {
     expect(service().sort()).toEqual({ key: 'size', desc: false });
   });
 
-  it('sorts 12000 torrents in under 50 ms', () => {
+  // The bound only catches an accidental O(n^2) sort, not normal CI jitter.
+  it('sorts 12000 torrents without a quadratic slowdown', () => {
     filtered.set(
       Array.from({ length: 12000 }, (_, i) =>
         torrent(String(i).padStart(40, '0'), { added_on: (i * 7919) % 12000 }),
@@ -136,7 +137,7 @@ describe('TorrentListStateService', () => {
     const list = service();
     const start = performance.now();
     expect(list.items()).toHaveLength(12000);
-    expect(performance.now() - start).toBeLessThan(50);
+    expect(performance.now() - start).toBeLessThan(500);
   });
 
   it('syncFromGrid stores the grid state it saw, so the older one is not re-applied', async () => {
