@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Fix the deferred minors 4, 8, 9, 15, 16 and 17 of the decisions file, and prove by mutation that the tests written without a RED run (plan 2 task 5, plan 3 tasks 1-2) can fail.
+**Goal:** Fix the deferred minors 4, 7, 8, 9, 12, 15, 16, 17 and 19 of the decisions file, and prove by mutation that the tests written without a RED run (plan 2 task 5, plan 3 tasks 1-2) can fail.
 
-**Architecture:** Six small, independent fixes in the Angular renderer (`packages/app`), each with its own tests, plus one verification-only task. No IPC or main-process change.
+**Architecture:** Nine small, independent fixes in the Angular renderer (`packages/app`), each with its own tests, plus one verification-only task. No IPC or main-process change. Minor 14 and `viewport-fit=cover` are out of scope: they only matter in a future Capacitor build (owner decision, 2026-12-24).
 
 **Tech Stack:** Angular 22 (zoneless, signals), Vitest via `ng test`, ngx-translate, ng-bootstrap.
 
@@ -28,6 +28,7 @@
 - A magnet link with a base32 `btih` (32 characters): it is matched to the torrent in the list like a hex one. (Task 3, test `reads a base32 btih as lowercase hex`.)
 - Several magnet links in one add, some already on the server: each duplicate gets its own toast; the new ones are added. (Task 3, test `link mode enqueues one job per link`.)
 - Keyboard user in the server picker: arrow keys move the choice without switching servers; Enter switches. (Task 2 tests.)
+- Narrow window, Settings: open a pane, go back - the menu is where it was scrolled to and the qBittorrent preferences are not fetched again. (Task 7 tests.)
 - Cards view with a filter that hides some torrents: the Selection widget shows "selected / shown" for the cards, not the grid's last count. (Task 1 test.)
 
 ---
@@ -166,11 +167,84 @@ Specs: `packages/app/src/app/modals/torrent-details/torrent-details-footer.model
   - Remove `[spread]="true"` from the footer bar → `desktop footer shows five groups and Delete over the full width, with no Close` fails.
 - [ ] **Step 3:** If any test stayed green under its mutation, fix that test so it fails, run the spec green, and commit `#397: make <test> catch <mutation>`. Otherwise no commit.
 
-### Task 7: Record the outcome
+### Task 7: Narrow settings keeps its page between menu and pane (minor 7)
+
+`app.routes.ts` has two sibling routes, `settings` and `settings/:pane`, both loading `SettingsPage`. Angular treats them as different routes, so going from the menu (`/pages/settings`) to a pane (`/pages/settings/general`) and back destroys and rebuilds the page: the qBittorrent preferences are fetched again (`loadPreferences` runs in the constructor effect) and the menu loses its scroll position. On top of that the shell hides the menu with `d-none` on a narrow window, and a browser drops the scroll position of a `display: none` element, so the menu needs its scroll position kept by hand even when the page survives.
+
+Decision: one `settings` route with componentless children, so `SettingsPage` stays alive and reads the pane from its child route; the shell remembers the menu's scroll position.
+
+**Files:**
+
+- Create: `packages/app/src/app/pages/settings/settings.routes.ts`, `packages/app/src/app/pages/settings/settings.routes.spec.ts`
+- Modify: `packages/app/src/app/app.routes.ts`, `packages/app/src/app/pages/settings/settings-page.ts`, `packages/app/src/app/pages/settings-shell/settings-shell.ts`, `settings-shell.html`
+- Test: `packages/app/src/app/pages/settings/settings-page.spec.ts`, `packages/app/src/app/pages/settings-shell/settings-shell.spec.ts`
+
+**Interfaces:**
+
+- Produces: `export const SETTINGS_CHILD_ROUTES: Routes = [{ path: '', children: [] }, { path: 'torrent-list-grid', redirectTo: 'torrent-list' }, { path: ':pane', children: [] }]` in `settings.routes.ts`. `app.routes.ts` replaces the `settings`, `settings/torrent-list-grid` and `settings/:pane` entries with one `{ path: 'settings', loadComponent: SettingsPage (as today), children: SETTINGS_CHILD_ROUTES }`; the two `qb-settings` redirects stay as they are.
+- Produces: `SettingsPage.paneParam` reads `route.snapshot.firstChild?.paramMap.get('pane') ?? null`, re-read on every `NavigationEnd` from `Router.events` (`toSignal(router.events.pipe(filter(e => e instanceof NavigationEnd), startWith(null), map(...)), { initialValue: null })` - `requireSync` is not needed). Everything else in `SettingsPage` stays.
+- Produces: `SettingsShell` keeps `private navScrollTop = 0`, updated from the `(scroll)` event of the `.bb-settings__nav` element (add `#nav` to it), and restores `nav.scrollTop = navScrollTop` with `afterRenderEffect` when `activePane()` turns `null` on a narrow window.
+
+- [ ] **Step 1: Write the failing route test** `settings.routes.spec.ts`: with `provideRouter([{ path: 'settings', component: StubPage, children: SETTINGS_CHILD_ROUTES }])` and `RouterTestingHarness`, navigate to `/settings`, keep the routed component instance, navigate to `/settings/general`, then back to `/settings`; test `keeps the same page between the menu and a pane` - all three instances are the same object (`toBe`). Second test `redirects the old torrent-list-grid pane`: navigating to `/settings/torrent-list-grid` ends at URL `/settings/torrent-list`.
+- [ ] **Step 2: Run** → FAIL (module missing). **Step 3: Create** `settings.routes.ts` and use it in `app.routes.ts`. **Step 4: Run** → PASS.
+- [ ] **Step 5: Update `settings-page.spec.ts`:** the `ActivatedRoute` mock becomes `{ snapshot: { firstChild: { paramMap } } }` with a mutable `paramMap`, and the `Router` mock gets `events: new Subject()`; the helper that today pushes into `paramMap$` sets the child's `paramMap` and emits `new NavigationEnd(1, url, url)`. All existing tests must keep their assertions. Run → FAIL until Step 6.
+- [ ] **Step 6: Implement** the `paneParam` change in `settings-page.ts`. Run the spec → PASS.
+- [ ] **Step 7: Write the failing shell test** in `settings-shell.spec.ts` (narrow layout, as the existing narrow tests set it up): `keeps the menu scroll position after a pane is closed` - set `nav.scrollTop = 120` and dispatch a `scroll` event on it, open a pane, set `nav.scrollTop = 0` (what a browser does to a hidden element), close the pane, `await fixture.whenStable()` → `nav.scrollTop` is `120`.
+- [ ] **Step 8: Run** → FAIL. **Step 9: Implement** per Interfaces. **Step 10: Run** → PASS.
+- [ ] **Step 11: Run** `npm test`, `npm run lint`. **Commit** `#397: settings keeps its page and menu scroll between menu and pane`.
+
+### Task 8: Dropdowns open on the roomier side when neither fits (minor 12)
+
+`fitToViewportModifier` (`utils/dropdown-popper.ts`) caps a menu's height to the room on the side Popper's `flip` chose. When the menu fits on neither side, `flip` keeps the preferred placement even if that side has only a few pixels, so the menu opens very short.
+
+Decision: after `flip`, if the menu does not fit on the chosen side and the opposite side has more room, switch to the opposite side once per update; the height cap then applies there as today.
+
+**Files:**
+
+- Modify: `packages/app/src/app/utils/dropdown-popper.ts`
+- Test: `packages/app/src/app/utils/dropdown-popper.spec.ts`
+
+**Interfaces:**
+
+- Consumes: Popper's `detectOverflow(state, { placement })`, which measures the overflow as if the popper were at that placement.
+- Produces: inside `fn`: `room(placement) = rects.popper.height - overflow[side] - MARGIN`, with `overflow = detect(state, { placement })` and `side = 'top'` for `top*` placements, else `'bottom'`. When `room(current) < rects.popper.height` and `room(opposite) > room(current)` and `state.modifiersData.bbFitToViewport.switched` is not set: set `switched = true`, `state.placement = opposite` (same alignment: `top-start` ↔ `bottom-start`, `top` ↔ `bottom`, `top-end` ↔ `bottom-end`), `state.modifiersData.flip._skip = true` (so `flip` does not put it back), `state.reset = true`, and return. Otherwise behave as today. Only `top*`/`bottom*` placements are handled; other placements behave as today.
+
+- [ ] **Step 1: Write the failing tests** (the existing tests pass a fake `detect`; give it the `(state, options)` signature and answer per `options?.placement ?? state.placement`):
+  - `switches to the roomier side when the menu fits on neither`: placement `bottom-start`, popper height 400, bottom room 60, top room 300 → `state.placement` becomes `top-start`, `state.reset` is `true`, `state.modifiersData.flip._skip` is `true`.
+  - `stays on its side when the other side is not roomier`: bottom room 300, top room 60, height 400 → placement unchanged, `reset` not set, max-height `300px`-based as today.
+  - `switches at most once per update`: with `switched` already set in `modifiersData.bbFitToViewport`, the same input as the first test → placement unchanged.
+- [ ] **Step 2: Run** → the new tests FAIL. **Step 3: Implement.** **Step 4: Run** → PASS (old tests included).
+- [ ] **Step 5: Run** `npm test`, `npm run lint`. **Commit** `#397: dropdowns open on the roomier side when neither side fits`.
+
+### Task 9: No "Could not find row" on returning to the list (minor 19)
+
+AG Grid error #4 is "Could not find row id=...", raised when a transaction updates or removes a row id the grid does not have (`lookupNode` in AG Grid's client-side row model). `GridPinService.init(api)` (`pages/main/grid/grid-pin.service.ts`) only stores the api; the grid gets its rows from an `effect`, which runs at the next change detection. A `delta$` emission in between is applied as an incremental transaction against an empty grid, so its updates and removes hit missing rows - most likely when the torrent list page is opened again and polling starts.
+
+Decision: seed the rows at once in `init`, and make the incremental transaction tolerate rows the grid does not have.
+
+**Files:**
+
+- Modify: `packages/app/src/app/pages/main/grid/grid-pin.service.ts`
+- Test: `packages/app/src/app/pages/main/grid/grid-pin.service.spec.ts`
+
+**Interfaces:**
+
+- Produces: `init(api)` sets the api and calls `resyncFromFullList(api, torrentStore.torrentsArray(), pinnedTopHashes(), pinnedBottomHashes())` straight away (inside `untracked`); the existing effect stays for pin changes.
+- Produces: in `applyIncrementalDelta`, a main-grid `update` or `remove` whose hash `api.getRowNode(hash)` does not find is turned into an `add` (update) or dropped (remove); an `add` whose hash the grid already has becomes an `update`.
+
+- [ ] **Step 1: Write the failing tests** (add `getRowNode: vi.fn((id) => rows.has(id) ? {} : undefined)` to the `api` mock, with a `rows` set the test controls):
+  - `seeds the rows in init, before a delta can arrive`: `torrentsArray.set([a, b])`, `service.init(api)` without `TestBed.tick()` → `setGridOption` was called with `('rowData', [a, b])`.
+  - `turns an update of a missing row into an add and drops a missing remove`: `rows = {'a'}`; delta `{ add: [], update: [a, c], remove: [d] }` → `applyTransaction` called with `{ add: [c], update: [a], remove: [] }`.
+  - `turns an add of an existing row into an update`: `rows = {'a'}`; delta `{ add: [a], update: [], remove: [] }` → `{ add: [], update: [a], remove: [] }`.
+- [ ] **Step 2: Run** → the new tests FAIL. **Step 3: Implement.** **Step 4: Run** → PASS (existing tests too; update the mock in them if `getRowNode` is now called).
+- [ ] **Step 5: Run** `npm test`, `npm run lint`. **Commit** `#397: seed the grid rows at once and tolerate missing rows in transactions`.
+- [ ] **Step 6: Tell the owner** to check in the real app against a real server: torrent list → Settings → back, with the console open; error #4 should be gone. If it still shows, note it in Task 10 as not fixed.
+
+### Task 10: Record the outcome
 
 **Files:**
 
 - Modify: `docs/superpowers/2026-12-22-mobile-first-decisions.md`
 
-- [ ] **Step 1:** Under "Owner review and follow-up fixes", add a paragraph "Part 6 (2026-12-24 plan)": minors 4, 8, 9, 15, 16, 17 fixed (one line each, what changed); RED checks done for plan 2 task 5 and plan 3 tasks 1-2, and which tests had to be fixed (or "none"). Update the "Still open" line to: minors 7, 12, 14, 19 (to become separate issues), and the items under "Not covered".
+- [ ] **Step 1:** Under "Owner review and follow-up fixes", add a paragraph "Part 6 (2026-12-24 plan)": minors 4, 7, 8, 9, 12, 15, 16, 17 and 19 fixed (one line each, what changed; for 19 whether the owner's check confirmed it); RED checks done for plan 2 task 5 and plan 3 tasks 1-2, and which tests had to be fixed (or "none"). Update the "Still open" line to: minor 14 and `viewport-fit=cover` (for the future Capacitor issue, owner decision), and the items under "Not covered".
 - [ ] **Step 2: Run** `npm test` and `npm run lint` once more (both green), then **commit** `#397: record part 6 outcome`. Tell the owner the branch is ready to push.
