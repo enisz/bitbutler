@@ -59,7 +59,6 @@ export class TorrentListStateService {
   public readonly sort = computed(() => this.settings().listSort, {
     equal: (a, b) => a.key === b.key && a.desc === b.desc,
   });
-  public readonly compact = computed(() => this.settings().compactRows);
 
   public readonly items = computed<Torrent[]>(() => {
     const { key, desc } = this.sort();

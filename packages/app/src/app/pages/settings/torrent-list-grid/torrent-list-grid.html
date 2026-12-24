@@ -47,14 +47,16 @@
             [sub]="'pages.settings.tab.torrent-list-grid.popover.pagination.sub' | translate"
           />
         }
-        <app-bb-switch
-          inputId="compactRows"
-          formControlName="compactRows"
-          [label]="
-            'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.compact-rows' | translate
-          "
-          [sub]="'pages.settings.tab.torrent-list-grid.popover.compact-rows.sub' | translate"
-        />
+        @if (gridShown()) {
+          <app-bb-switch
+            inputId="compactRows"
+            formControlName="compactRows"
+            [label]="
+              'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.compact-rows' | translate
+            "
+            [sub]="'pages.settings.tab.torrent-list-grid.popover.compact-rows.sub' | translate"
+          />
+        }
         <app-bb-switch
           inputId="pausePollingOnModal"
           formControlName="pausePollingOnModal"

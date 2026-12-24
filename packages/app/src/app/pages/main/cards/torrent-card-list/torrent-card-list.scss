@@ -25,8 +25,7 @@
   touch-action: pan-y;
 }
 
-.bb-card,
-.bb-row {
+.bb-card {
   height: 100%;
   box-sizing: border-box;
   border-radius: 10px;
@@ -43,21 +42,15 @@
 }
 
 .bb-item--selected {
-  .bb-card,
-  .bb-row {
+  .bb-card {
     border-color: var(--bb-accent);
   }
 }
 
-.bb-card__top,
-.bb-row {
+.bb-card__top {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-.bb-row {
-  padding: 0 10px;
 }
 
 .bb-name {
@@ -77,19 +70,6 @@
   color: var(--bb-control-placeholder);
   line-height: 1.2;
   white-space: nowrap;
-}
-
-.bb-dot {
-  flex: 0 0 8px;
-  width: 8px;
-  height: 8px;
-  border-radius: 99px;
-}
-
-.bb-pct {
-  flex: 0 0 auto;
-  font-size: 0.72rem;
-  color: var(--bb-control-placeholder);
 }
 
 .bb-check {

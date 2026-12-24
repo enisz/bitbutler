@@ -90,15 +90,15 @@ describe('TorrentListGrid', () => {
 
   describe('grid-only options', () => {
     const gridOnly = () =>
-      ['#animateRows', '#pagination', '.column-drop-list'].filter((selector) =>
+      ['#animateRows', '#pagination', '#compactRows', '.column-drop-list'].filter((selector) =>
         fixture.nativeElement.querySelector(selector.replace(/^#(.*)/, '[inputid="$1"]')),
       );
 
     it('shows them in grid view', () => {
-      expect(gridOnly()).toHaveLength(3);
+      expect(gridOnly()).toHaveLength(4);
     });
 
-    it('hides column, pagination and animate options in cards view', () => {
+    it('hides column, pagination, animate and compact options in cards view', () => {
       component.torrentListGridForm.controls.view.setValue('cards');
       fixture.detectChanges();
 

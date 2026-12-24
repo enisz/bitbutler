@@ -76,11 +76,6 @@ describe('TorrentListStateService', () => {
     expect(service().view()).toBe('cards');
   });
 
-  it('exposes compactRows', () => {
-    settings$.next({ ...stored, compactRows: true });
-    expect(service().compact()).toBe(true);
-  });
-
   it('sorts by name ascending with hash tie-break', async () => {
     filtered.set([
       torrent('3', { name: 'beta' }),

@@ -35,7 +35,6 @@ import { GridKeyboardNavService } from '../../grid/grid-keyboard-nav.service';
 import { withoutGridOnly } from '../card-more.utils';
 
 export const CARD_ITEM_SIZE = 96;
-export const ROW_ITEM_SIZE = 44;
 
 /** qBittorrent reports this ETA when it cannot estimate one. */
 const ETA_INFINITE = 8640000;
@@ -136,8 +135,7 @@ export class TorrentCardList implements OnDestroy {
   public readonly isTouch = inject(PlatformService).isTouch;
 
   public readonly items = this.listState.items;
-  public readonly compact = this.listState.compact;
-  public readonly itemSize = computed(() => (this.compact() ? ROW_ITEM_SIZE : CARD_ITEM_SIZE));
+  public readonly itemSize = CARD_ITEM_SIZE;
   public readonly isPrimed = this.torrentStore.isPrimed;
   public readonly totalCount = this.torrentStore.totalCount;
   public readonly hasSearch = computed(() => this.filterService.external().search.length > 0);
@@ -335,14 +333,14 @@ export class TorrentCardList implements OnDestroy {
 
   private pageSize(): number {
     const height = this.viewport()?.getViewportSize() ?? 0;
-    return Math.max(1, Math.floor(height / this.itemSize()));
+    return Math.max(1, Math.floor(height / this.itemSize));
   }
 
   /** Scrolls only as far as needed to show the card, like a file list does. */
   private scrollIntoView(index: number): void {
     const viewport = this.viewport();
     if (!viewport) return;
-    const size = this.itemSize();
+    const size = this.itemSize;
     const top = index * size;
     const scrollTop = viewport.measureScrollOffset('top');
     const height = viewport.getViewportSize();

@@ -15,13 +15,7 @@ import { SelectionStoreService } from '../../../../services/selection-store.serv
 import { TorrentListGridSettingsService } from '../../../../services/torrent-list-grid.settings.service';
 import { TorrentStoreService } from '../../../../services/torrent-store.service';
 import { GridContextMenuService } from '../../grid/context-menu/grid-context-menu.service';
-import {
-  CARD_ITEM_SIZE,
-  ROW_ITEM_SIZE,
-  TorrentCardList,
-  etaLabel,
-  stateKind,
-} from './torrent-card-list';
+import { CARD_ITEM_SIZE, TorrentCardList, etaLabel, stateKind } from './torrent-card-list';
 
 function makeTorrent(hash: string, patch: Partial<Torrent> = {}): Torrent {
   return {
@@ -343,13 +337,14 @@ describe('TorrentCardList', () => {
     });
   });
 
-  it('uses the card height normally and the row height in compact mode', () => {
-    const fixture = create();
-    expect(fixture.componentInstance.itemSize()).toBe(CARD_ITEM_SIZE);
-
+  // Compact rows are a grid option; the cards have no compact form.
+  it('keeps the card height with compact rows on', () => {
     setSettings({ compactRows: true });
+    const fixture = create();
     TestBed.tick();
-    expect(fixture.componentInstance.itemSize()).toBe(ROW_ITEM_SIZE);
+
+    expect(fixture.componentInstance.itemSize).toBe(CARD_ITEM_SIZE);
+    expect(fixture.nativeElement.querySelector('.bb-row')).toBeNull();
   });
 
   it('shows a loading message until the store is primed', () => {
