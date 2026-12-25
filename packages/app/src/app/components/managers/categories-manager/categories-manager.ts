@@ -120,7 +120,7 @@ export class CategoriesManager implements OnInit {
 
   public async openNew(): Promise<void> {
     const { CategoryEditor } = await import('../../../modals/category-editor/category-editor');
-    const ref = this.modalLauncher.open(CategoryEditor, { kind: 'form', size: 'md' });
+    const ref = this.modalLauncher.open(CategoryEditor, { kind: 'dialog' });
     setModalInput(
       ref,
       'existingNames',
@@ -136,7 +136,7 @@ export class CategoriesManager implements OnInit {
 
   public async openEdit(category: CategoryEntry): Promise<void> {
     const { CategoryEditor } = await import('../../../modals/category-editor/category-editor');
-    const ref = this.modalLauncher.open(CategoryEditor, { kind: 'form', size: 'md' });
+    const ref = this.modalLauncher.open(CategoryEditor, { kind: 'dialog' });
     setModalInput(ref, 'category', { name: category.name, savePath: category.savePath });
     try {
       await ref.result;

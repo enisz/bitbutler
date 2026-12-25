@@ -4,10 +4,11 @@ import { PlatformService } from './platform.service';
 
 /**
  * - `confirm`: small and centered everywhere
+ * - `dialog`: one or two fields; a dialog everywhere, small and centered on a phone
  * - `form`: a dialog, full screen on a phone
  * - `page`: a large dialog, full screen on a phone
  */
-export type ModalKind = 'confirm' | 'form' | 'page';
+export type ModalKind = 'confirm' | 'dialog' | 'form' | 'page';
 
 export type ModalLaunchOptions = Omit<NgbModalOptions, 'size' | 'fullscreen'> & {
   kind: ModalKind;
@@ -17,6 +18,7 @@ export type ModalLaunchOptions = Omit<NgbModalOptions, 'size' | 'fullscreen'> & 
 
 const DEFAULT_SIZES: Record<ModalKind, 'md' | 'lg' | 'xl'> = {
   confirm: 'md',
+  dialog: 'md',
   form: 'lg',
   page: 'xl',
 };
@@ -32,11 +34,12 @@ export class ModalLauncherService {
   }
 
   optionsFor({ kind, size, ...options }: ModalLaunchOptions): NgbModalOptions {
+    const phone = this.platform.isPhone();
     return {
       ...options,
-      ...(kind === 'confirm' ? { centered: true } : {}),
+      ...(kind === 'confirm' || (kind === 'dialog' && phone) ? { centered: true } : {}),
       size: size ?? DEFAULT_SIZES[kind],
-      fullscreen: kind !== 'confirm' && this.platform.isPhone(),
+      fullscreen: (kind === 'form' || kind === 'page') && phone,
     };
   }
 }

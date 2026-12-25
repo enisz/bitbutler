@@ -108,7 +108,7 @@ export class TagsManager implements OnInit {
 
   public async openNew(): Promise<void> {
     const { TagEditor } = await import('../../../modals/tag-editor/tag-editor');
-    const ref = this.modalLauncher.open(TagEditor, { kind: 'form', size: 'md' });
+    const ref = this.modalLauncher.open(TagEditor, { kind: 'dialog' });
     setModalInput(ref, 'existingNames', this.tagNames());
     try {
       await ref.result;

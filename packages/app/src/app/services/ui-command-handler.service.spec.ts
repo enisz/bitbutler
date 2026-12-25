@@ -6,6 +6,7 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { CommandBusService } from './command-bus.service';
 import { ConfirmService } from './confirm.service';
 import { ElectronService } from './electron.service';
+import { ModalLauncherService } from './modal-launcher.service';
 import { PathService } from './path.service';
 import { PlatformService } from './platform.service';
 import { QbPollingService } from './qb-polling.service';
@@ -612,6 +613,25 @@ describe('UiCommandHandlerService', () => {
     await flushPromises();
     expect(mockModalService.open).toHaveBeenCalled();
     expect(setInputSpy).toHaveBeenCalledWith('pathType', 'download');
+  });
+
+  // One or two fields: a small dialog, not a full screen page on a phone.
+  it.each([
+    [{ type: 'UI_RENAME_TORRENT', torrent: { hash: 'abc' } }, 'md'],
+    [{ type: 'UI_SET_SAVE_PATH', torrent: { hash: 'abc' } }, 'lg'],
+    [{ type: 'UI_SET_DOWNLOAD_PATH', torrent: { hash: 'abc' } }, 'lg'],
+    [{ type: 'UI_SET_TORRENT_TAGS', torrent: { hash: 'abc' } }, 'md'],
+    [{ type: 'UI_SET_TORRENT_CATEGORY', torrent: { hash: 'abc' } }, 'md'],
+  ])('opens %o as a dialog', async (command, size) => {
+    const open = vi.spyOn(TestBed.inject(ModalLauncherService), 'optionsFor');
+    commands$.next(command as never);
+    await flushPromises();
+
+    expect(open).toHaveBeenCalledWith(expect.objectContaining({ kind: 'dialog' }));
+    expect(mockModalService.open).toHaveBeenCalledWith(
+      expect.any(Function),
+      expect.objectContaining({ size, fullscreen: false }),
+    );
   });
 
   describe('UI_SERVER_SWITCH', () => {

@@ -199,7 +199,7 @@ export class UiCommandHandlerService {
           if (this.isModalOpen(RenameTorrent)) break;
 
           const renameModalRef = this.modalLauncher.open(RenameTorrent, {
-            kind: 'form',
+            kind: 'dialog',
             centered: true,
           });
 
@@ -214,7 +214,8 @@ export class UiCommandHandlerService {
           if (this.isModalOpen(SetPath)) break;
 
           const setPathModalRef = this.modalLauncher.open(SetPath, {
-            kind: 'form',
+            kind: 'dialog',
+            size: 'lg',
             centered: true,
           });
 
@@ -234,7 +235,8 @@ export class UiCommandHandlerService {
           if (this.isModalOpen(SetPath)) break;
 
           const setPathModalRef = this.modalLauncher.open(SetPath, {
-            kind: 'form',
+            kind: 'dialog',
+            size: 'lg',
             centered: true,
           });
 
@@ -284,7 +286,7 @@ export class UiCommandHandlerService {
         case 'UI_SET_TORRENT_TAGS': {
           const { SetTorrentTags } = await import('../modals/set-torrent-tags/set-torrent-tags');
           if (this.isModalOpen(SetTorrentTags)) break;
-          const setTagsModalRef = this.modalLauncher.open(SetTorrentTags, { kind: 'form' });
+          const setTagsModalRef = this.modalLauncher.open(SetTorrentTags, { kind: 'dialog' });
           setModalInput(setTagsModalRef, 'torrent', command.torrent);
           setModalInput(
             setTagsModalRef,
@@ -299,7 +301,9 @@ export class UiCommandHandlerService {
           const { SetTorrentCategory } =
             await import('../modals/set-torrent-category/set-torrent-category');
           if (this.isModalOpen(SetTorrentCategory)) break;
-          const setCategoryModalRef = this.modalLauncher.open(SetTorrentCategory, { kind: 'form' });
+          const setCategoryModalRef = this.modalLauncher.open(SetTorrentCategory, {
+            kind: 'dialog',
+          });
           setModalInput(setCategoryModalRef, 'torrent', command.torrent);
           setModalInput(
             setCategoryModalRef,

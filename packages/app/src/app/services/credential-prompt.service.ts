@@ -31,7 +31,7 @@ export class CredentialPromptService {
   // args and let the saved credentials be used instead.
   public async resolve(server: PromptableServer): Promise<ResolvedCredentials | null> {
     const { CredentialPrompt } = await import('../modals/credential-prompt/credential-prompt');
-    const credModalRef = this.modalLauncher.open(CredentialPrompt, { kind: 'form', size: 'md' });
+    const credModalRef = this.modalLauncher.open(CredentialPrompt, { kind: 'dialog' });
     setModalInput(credModalRef, 'serverName', server.name);
     setModalInput(credModalRef, 'serverUrl', `${server.protocol}://${server.host}:${server.port}`);
     setModalInput(credModalRef, 'prefillUsername', server.username);

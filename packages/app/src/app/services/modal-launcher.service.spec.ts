@@ -34,6 +34,20 @@ describe('ModalLauncherService', () => {
     }
   });
 
+  it('dialog is md on desktop and a small centered dialog on phone', () => {
+    expect(service.optionsFor({ kind: 'dialog' })).toMatchObject({
+      size: 'md',
+      fullscreen: false,
+    });
+    expect(service.optionsFor({ kind: 'dialog' }).centered).toBeUndefined();
+
+    isPhone.set(true);
+    expect(service.optionsFor({ kind: 'dialog' })).toMatchObject({
+      centered: true,
+      fullscreen: false,
+    });
+  });
+
   it('form is lg and not fullscreen on desktop', () => {
     expect(service.optionsFor({ kind: 'form' })).toMatchObject({ size: 'lg', fullscreen: false });
   });
@@ -50,7 +64,7 @@ describe('ModalLauncherService', () => {
   });
 
   it('size overrides the default desktop size', () => {
-    for (const kind of ['confirm', 'form', 'page'] as ModalKind[]) {
+    for (const kind of ['confirm', 'dialog', 'form', 'page'] as ModalKind[]) {
       expect(service.optionsFor({ kind, size: 'sm' }).size).toBe('sm');
     }
   });
