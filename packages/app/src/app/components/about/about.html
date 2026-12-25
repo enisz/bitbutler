@@ -5,7 +5,12 @@
 <div class="modal-footer justify-content-between">
   <app-about-links />
 
-  <button type="button" class="btn btn-sm btn-split" (click)="activeModal.close()" autofocus>
+  <button
+    type="button"
+    class="btn btn-sm btn-outline-secondary btn-split"
+    (click)="activeModal.close()"
+    autofocus
+  >
     <bb-btn-content
       [icon]="icons.faXmark"
       [text]="'general.button.close' | translate"

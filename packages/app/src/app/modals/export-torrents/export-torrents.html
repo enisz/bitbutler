@@ -339,7 +339,11 @@
 
 <div class="modal-footer">
   @if (isRunning()) {
-    <button type="button" class="btn btn-sm btn-split" (click)="cancelExport()">
+    <button
+      type="button"
+      class="btn btn-sm btn-outline-secondary btn-split"
+      (click)="cancelExport()"
+    >
       <bb-btn-content
         [icon]="icons.faXmark"
         [text]="'general.button.cancel' | translate"
@@ -385,7 +389,12 @@
       </button>
     }
     @if (phase() === 'idle') {
-      <button type="button" class="btn btn-sm btn-split" (click)="close()" autofocus>
+      <button
+        type="button"
+        class="btn btn-sm btn-outline-secondary btn-split"
+        (click)="close()"
+        autofocus
+      >
         <bb-btn-content
           [icon]="icons.faXmark"
           [text]="'general.button.cancel' | translate"
@@ -393,7 +402,12 @@
         ></bb-btn-content>
       </button>
     } @else {
-      <button type="button" class="btn btn-sm btn-split" (click)="close()" autofocus>
+      <button
+        type="button"
+        class="btn btn-sm btn-outline-secondary btn-split"
+        (click)="close()"
+        autofocus
+      >
         <bb-btn-content
           [icon]="icons.faXmark"
           [text]="'general.button.close' | translate"

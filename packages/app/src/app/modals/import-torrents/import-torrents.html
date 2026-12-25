@@ -437,7 +437,11 @@
 
 <div class="modal-footer">
   @if (isRunning()) {
-    <button type="button" class="btn btn-sm btn-split" (click)="cancelImport()">
+    <button
+      type="button"
+      class="btn btn-sm btn-outline-secondary btn-split"
+      (click)="cancelImport()"
+    >
       <bb-btn-content
         [icon]="icons.faXmark"
         [text]="'general.button.cancel' | translate"
@@ -445,7 +449,12 @@
       ></bb-btn-content>
     </button>
   } @else if (isDone()) {
-    <button type="button" class="btn btn-sm btn-split" (click)="close()" autofocus>
+    <button
+      type="button"
+      class="btn btn-sm btn-outline-secondary btn-split"
+      (click)="close()"
+      autofocus
+    >
       <bb-btn-content
         [icon]="icons.faXmark"
         [text]="'general.button.close' | translate"
@@ -460,7 +469,12 @@
         position="end"
       ></bb-btn-content>
     </button>
-    <button type="button" class="btn btn-sm btn-split" (click)="close()" autofocus>
+    <button
+      type="button"
+      class="btn btn-sm btn-outline-secondary btn-split"
+      (click)="close()"
+      autofocus
+    >
       <bb-btn-content
         [icon]="icons.faXmark"
         [text]="'general.button.close' | translate"
@@ -480,7 +494,12 @@
         position="end"
       ></bb-btn-content>
     </button>
-    <button type="button" class="btn btn-sm btn-split" (click)="close()" autofocus>
+    <button
+      type="button"
+      class="btn btn-sm btn-outline-secondary btn-split"
+      (click)="close()"
+      autofocus
+    >
       <bb-btn-content
         [icon]="icons.faXmark"
         [text]="'general.button.cancel' | translate"

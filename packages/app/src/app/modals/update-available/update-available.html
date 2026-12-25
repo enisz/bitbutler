@@ -130,7 +130,11 @@
         }
       </div>
 
-      <button type="button" class="btn btn-sm btn-split" (click)="cancelDownload()">
+      <button
+        type="button"
+        class="btn btn-sm btn-outline-secondary btn-split"
+        (click)="cancelDownload()"
+      >
         <bb-btn-content
           [icon]="icons.faXmark"
           [text]="'general.button.cancel' | translate"
@@ -157,14 +161,22 @@
       }
 
       <div class="bb-ua-footer-actions">
-        <button type="button" class="btn btn-sm btn-split" (click)="skipVersions()">
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-secondary btn-split"
+          (click)="skipVersions()"
+        >
           <bb-btn-content
             [icon]="icons.faForward"
             [text]="'components.modals.update-available.button.skip-versions' | translate"
             position="end"
           ></bb-btn-content>
         </button>
-        <button type="button" class="btn btn-sm btn-split" (click)="viewAllReleases()">
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-secondary btn-split"
+          (click)="viewAllReleases()"
+        >
           <bb-btn-content
             [icon]="icons.faArrowUpRightFromSquare"
             [text]="'components.modals.update-available.button.view-releases' | translate"
@@ -173,7 +185,7 @@
         </button>
         <button
           type="button"
-          class="btn btn-sm btn-split"
+          class="btn btn-sm btn-outline-secondary btn-split"
           (click)="activeModal.close('close')"
           autofocus
         >

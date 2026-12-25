@@ -48,7 +48,11 @@
       position="end"
     ></bb-btn-content>
   </button>
-  <button type="button" class="btn btn-sm btn-split" (click)="activeModal.dismiss()">
+  <button
+    type="button"
+    class="btn btn-sm btn-outline-secondary btn-split"
+    (click)="activeModal.dismiss()"
+  >
     <bb-btn-content
       [icon]="icon.faXmark"
       [text]="'general.button.cancel' | translate"

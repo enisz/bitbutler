@@ -10,7 +10,12 @@
 
 <div class="modal-body">
   <app-servers-manager [hideConnect]="hideConnect()">
-    <button barEnd type="button" class="btn btn-sm btn-split" (click)="activeModal.close()">
+    <button
+      barEnd
+      type="button"
+      class="btn btn-sm btn-outline-secondary btn-split"
+      (click)="activeModal.close()"
+    >
       <bb-btn-content
         [icon]="icons.faXmark"
         [text]="'general.button.close' | translate"
