@@ -220,25 +220,6 @@
   font-size: 0.85rem;
   font-weight: 500;
   word-break: break-all;
-  padding-right: 28px;
-}
-
-.bb-row__copy {
-  position: absolute;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity 0.15s ease-in-out,
-    visibility 0.15s ease-in-out;
-}
-
-.bb-row:hover .bb-row__copy,
-.bb-row:focus-within .bb-row__copy {
-  opacity: 1;
-  visibility: visible;
 }
 
 .bb-tag-list {
@@ -257,6 +238,27 @@
   color: var(--bs-body-color);
   font-size: 0.8125rem;
   font-weight: 500;
+}
+
+// A row or cell with a value copies it on click or tap (and editable rows edit on a double click
+// or a long press), so it reads as pressable.
+.bb-row--copyable,
+.bb-cell--copyable {
+  // The hover background reaches a little past the text, which stays aligned with the others.
+  margin-inline: -8px;
+  padding-inline: 8px;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background-color 120ms ease;
+
+  &:hover {
+    background-color: var(--bb-hover-list-item-bg);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--bb-control-focus-border);
+    outline-offset: -2px;
+  }
 }
 
 // Transfer / Information panels - compact cell grid
@@ -308,39 +310,12 @@
   }
 }
 
-.bb-cell__value-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-
-  .bb-cell__value {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-}
-
 .bb-cell__sub {
   display: block;
   font-size: 0.8125rem;
   font-weight: 400;
   color: var(--bb-control-placeholder);
   margin-top: 2px;
-}
-
-.bb-cell__copy {
-  flex-shrink: 0;
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity 0.15s ease-in-out,
-    visibility 0.15s ease-in-out;
-}
-
-.bb-cell:hover .bb-cell__copy,
-.bb-cell:focus-within .bb-cell__copy {
-  opacity: 1;
-  visibility: visible;
 }
 
 // Width-adaptive layout. The cards are the query containers; the rules above

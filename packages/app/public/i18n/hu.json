@@ -421,7 +421,6 @@
         "general": {
           "loading": "Általános tulajdonságok betöltése",
           "name": "Név",
-          "copy-to-clipboard": "Másolás a vágólapra",
           "rename": "Torrent átnevezése",
           "delete": "Torrent törlése",
           "save-path": "Mentési útvonal",

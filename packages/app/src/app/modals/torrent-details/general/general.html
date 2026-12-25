@@ -141,7 +141,19 @@
       [title]="'components.modals.torrent-details.general.labels.title' | translate"
     >
       <div class="bb-rows">
-        <div class="bb-row">
+        <div
+          class="bb-row"
+          data-testid="row-name"
+          [class.bb-row--copyable]="!!torrent()!.data.name"
+          [attr.role]="torrent()!.data.name ? 'button' : null"
+          [attr.tabindex]="torrent()!.data.name ? 0 : null"
+          (click)="onCopy('name', torrent()!.data.name, true, $event)"
+          (keydown.enter)="onCopy('name', torrent()!.data.name)"
+          (dblclick)="onEditGesture('name')"
+          bbLongPress
+          [bbLongPressEnabled]="isTouch()"
+          (bbLongPress)="edit('name')"
+        >
           <span class="bb-row__label">{{
             'components.modals.torrent-details.general.name' | translate
           }}</span>
@@ -152,20 +164,20 @@
             placement="bottom"
             >{{ torrent()!.data.name }}</span
           >
-          @if (torrent()!.data.name) {
-            <button
-              class="btn btn-sm btn-link bb-row__copy"
-              placement="top"
-              [bbTooltip]="
-                'components.modals.torrent-details.general.copy-to-clipboard' | translate
-              "
-              (click)="toClipboard('name', torrent()!.data.name)"
-            >
-              <fa-icon [icon]="icons['faCopy']" />
-            </button>
-          }
         </div>
-        <div class="bb-row">
+        <div
+          class="bb-row"
+          data-testid="row-save-path"
+          [class.bb-row--copyable]="!!torrent()!.data.save_path"
+          [attr.role]="torrent()!.data.save_path ? 'button' : null"
+          [attr.tabindex]="torrent()!.data.save_path ? 0 : null"
+          (click)="onCopy('save-path', torrent()!.data.save_path, true, $event)"
+          (keydown.enter)="onCopy('save-path', torrent()!.data.save_path)"
+          (dblclick)="onEditGesture('save-path')"
+          bbLongPress
+          [bbLongPressEnabled]="isTouch()"
+          (bbLongPress)="edit('save-path')"
+        >
           <span class="bb-row__label">{{
             'components.modals.torrent-details.general.save-path' | translate
           }}</span>
@@ -176,20 +188,16 @@
             placement="bottom"
             >{{ torrent()!.data.save_path }}</span
           >
-          @if (torrent()!.data.save_path) {
-            <button
-              class="btn btn-sm btn-link bb-row__copy"
-              placement="top"
-              [bbTooltip]="
-                'components.modals.torrent-details.general.copy-to-clipboard' | translate
-              "
-              (click)="toClipboard('save-path', torrent()!.data.save_path)"
-            >
-              <fa-icon [icon]="icons['faCopy']" />
-            </button>
-          }
         </div>
-        <div class="bb-row">
+        <div
+          class="bb-row"
+          data-testid="row-remote-path"
+          [class.bb-row--copyable]="!!torrent()!.data.content_path"
+          [attr.role]="torrent()!.data.content_path ? 'button' : null"
+          [attr.tabindex]="torrent()!.data.content_path ? 0 : null"
+          (click)="onCopy('remote-path', torrent()!.data.content_path, false, $event)"
+          (keydown.enter)="onCopy('remote-path', torrent()!.data.content_path)"
+        >
           <span class="bb-row__label">{{
             'components.modals.torrent-details.general.remote-path' | translate
           }}</span>
@@ -200,42 +208,38 @@
             placement="bottom"
             >{{ torrent()!.data.content_path }}</span
           >
-          @if (torrent()!.data.content_path) {
-            <button
-              class="btn btn-sm btn-link bb-row__copy"
-              placement="top"
-              [bbTooltip]="
-                'components.modals.torrent-details.general.copy-to-clipboard' | translate
-              "
-              (click)="toClipboard('remote-path', torrent()!.data.content_path)"
-            >
-              <fa-icon [icon]="icons['faCopy']" />
-            </button>
-          }
         </div>
         @if (localPath()) {
-          <div class="bb-row">
+          <div
+            class="bb-row"
+            data-testid="row-local-path"
+            [class.bb-row--copyable]="!!torrent()!.data.save_path"
+            [attr.role]="torrent()!.data.save_path ? 'button' : null"
+            [attr.tabindex]="torrent()!.data.save_path ? 0 : null"
+            (click)="onCopy('local-path', torrent()!.data.save_path, false, $event)"
+            (keydown.enter)="onCopy('local-path', torrent()!.data.save_path)"
+          >
             <span class="bb-row__label">{{
               'components.modals.torrent-details.general.local-path' | translate
             }}</span>
             <span class="bb-row__value" [bbTooltip]="localPath()" overflowOnly placement="bottom">{{
               localPath()
             }}</span>
-            @if (torrent()!.data.save_path) {
-              <button
-                class="btn btn-sm btn-link bb-row__copy"
-                placement="top"
-                [bbTooltip]="
-                  'components.modals.torrent-details.general.copy-to-clipboard' | translate
-                "
-                (click)="toClipboard('local-path', torrent()!.data.save_path)"
-              >
-                <fa-icon [icon]="icons['faCopy']" />
-              </button>
-            }
           </div>
         }
-        <div class="bb-row">
+        <div
+          class="bb-row"
+          data-testid="row-category"
+          [class.bb-row--copyable]="!!torrent()!.data.category"
+          [attr.role]="torrent()!.data.category ? 'button' : null"
+          [attr.tabindex]="torrent()!.data.category ? 0 : null"
+          (click)="onCopy('category', torrent()!.data.category, true, $event)"
+          (keydown.enter)="onCopy('category', torrent()!.data.category)"
+          (dblclick)="onEditGesture('category')"
+          bbLongPress
+          [bbLongPressEnabled]="isTouch()"
+          (bbLongPress)="edit('category')"
+        >
           <span class="bb-row__label">{{
             'components.modals.torrent-details.general.category' | translate
           }}</span>
@@ -246,20 +250,20 @@
             placement="bottom"
             >{{ torrent()!.data.category || '-' }}</span
           >
-          @if (torrent()!.data.category) {
-            <button
-              class="btn btn-sm btn-link bb-row__copy"
-              placement="top"
-              [bbTooltip]="
-                'components.modals.torrent-details.general.copy-to-clipboard' | translate
-              "
-              (click)="toClipboard('category', torrent()!.data.category)"
-            >
-              <fa-icon [icon]="icons['faCopy']" />
-            </button>
-          }
         </div>
-        <div class="bb-row">
+        <div
+          class="bb-row"
+          data-testid="row-tags"
+          [class.bb-row--copyable]="!!torrent()!.data.tags"
+          [attr.role]="torrent()!.data.tags ? 'button' : null"
+          [attr.tabindex]="torrent()!.data.tags ? 0 : null"
+          (click)="onCopy('tags', torrent()!.data.tags, true, $event)"
+          (keydown.enter)="onCopy('tags', torrent()!.data.tags)"
+          (dblclick)="onEditGesture('tags')"
+          bbLongPress
+          [bbLongPressEnabled]="isTouch()"
+          (bbLongPress)="edit('tags')"
+        >
           <span class="bb-row__label">{{
             'components.modals.torrent-details.general.tags' | translate
           }}</span>
@@ -274,20 +278,16 @@
               -
             }
           </span>
-          @if (torrent()!.data.tags) {
-            <button
-              class="btn btn-sm btn-link bb-row__copy"
-              placement="top"
-              [bbTooltip]="
-                'components.modals.torrent-details.general.copy-to-clipboard' | translate
-              "
-              (click)="toClipboard('tags', torrent()!.data.tags)"
-            >
-              <fa-icon [icon]="icons['faCopy']" />
-            </button>
-          }
         </div>
-        <div class="bb-row">
+        <div
+          class="bb-row"
+          data-testid="row-comment"
+          [class.bb-row--copyable]="!!torrent()!.properties.comment"
+          [attr.role]="torrent()!.properties.comment ? 'button' : null"
+          [attr.tabindex]="torrent()!.properties.comment ? 0 : null"
+          (click)="onCopy('comment', torrent()!.properties.comment, false, $event)"
+          (keydown.enter)="onCopy('comment', torrent()!.properties.comment)"
+        >
           <span class="bb-row__label">
             {{ 'components.modals.torrent-details.general.comment' | translate }}
           </span>
@@ -303,18 +303,6 @@
               -
             }
           </span>
-          @if (torrent()!.properties.comment) {
-            <button
-              class="btn btn-sm btn-link bb-row__copy"
-              placement="top"
-              [bbTooltip]="
-                'components.modals.torrent-details.general.copy-to-clipboard' | translate
-              "
-              (click)="toClipboard('comment', torrent()!.properties.comment)"
-            >
-              <fa-icon [icon]="icons['faCopy']" />
-            </button>
-          }
         </div>
       </div>
     </app-bb-section-card>
@@ -958,7 +946,15 @@
             torrent()!.properties.creation_date * 1000 | timeago
           }}</small>
         </div>
-        <div class="bb-cell bb-cell--wide">
+        <div
+          class="bb-cell bb-cell--wide"
+          data-testid="row-info-hash-v1"
+          [class.bb-cell--copyable]="!!torrent()!.data.infohash_v1"
+          [attr.role]="torrent()!.data.infohash_v1 ? 'button' : null"
+          [attr.tabindex]="torrent()!.data.infohash_v1 ? 0 : null"
+          (click)="onCopy('info-hash-v1', torrent()!.data.infohash_v1, false, $event)"
+          (keydown.enter)="onCopy('info-hash-v1', torrent()!.data.infohash_v1)"
+        >
           <span class="bb-cell__label">
             {{ 'components.modals.torrent-details.general.info-hash-v1' | translate }}
             <bb-popover
@@ -972,34 +968,28 @@
               "
             ></bb-popover>
           </span>
-          <div class="bb-cell__value-row">
-            <span
-              class="bb-cell__value"
-              [bbTooltip]="torrent()!.data.infohash_v1"
-              overflowOnly
-              placement="bottom"
-            >
-              @if (torrent()!.data.infohash_v1) {
-                <code>{{ torrent()!.data.infohash_v1 }}</code>
-              } @else {
-                -
-              }
-            </span>
+          <span
+            class="bb-cell__value"
+            [bbTooltip]="torrent()!.data.infohash_v1"
+            overflowOnly
+            placement="bottom"
+          >
             @if (torrent()!.data.infohash_v1) {
-              <button
-                class="btn btn-sm btn-link bb-cell__copy"
-                placement="top"
-                [bbTooltip]="
-                  'components.modals.torrent-details.general.copy-to-clipboard' | translate
-                "
-                (click)="toClipboard('info-hash-v1', torrent()!.data.infohash_v1)"
-              >
-                <fa-icon [icon]="icons['faCopy']" />
-              </button>
+              <code>{{ torrent()!.data.infohash_v1 }}</code>
+            } @else {
+              -
             }
-          </div>
+          </span>
         </div>
-        <div class="bb-cell bb-cell--wide">
+        <div
+          class="bb-cell bb-cell--wide"
+          data-testid="row-info-hash-v2"
+          [class.bb-cell--copyable]="!!torrent()!.data.infohash_v2"
+          [attr.role]="torrent()!.data.infohash_v2 ? 'button' : null"
+          [attr.tabindex]="torrent()!.data.infohash_v2 ? 0 : null"
+          (click)="onCopy('info-hash-v2', torrent()!.data.infohash_v2, false, $event)"
+          (keydown.enter)="onCopy('info-hash-v2', torrent()!.data.infohash_v2)"
+        >
           <span class="bb-cell__label">
             {{ 'components.modals.torrent-details.general.info-hash-v2' | translate }}
             <bb-popover
@@ -1013,32 +1003,18 @@
               "
             ></bb-popover>
           </span>
-          <div class="bb-cell__value-row">
-            <span
-              class="bb-cell__value"
-              [bbTooltip]="torrent()!.data.infohash_v2"
-              overflowOnly
-              placement="bottom"
-            >
-              @if (torrent()!.data.infohash_v2) {
-                <code>{{ torrent()!.data.infohash_v2 }}</code>
-              } @else {
-                -
-              }
-            </span>
+          <span
+            class="bb-cell__value"
+            [bbTooltip]="torrent()!.data.infohash_v2"
+            overflowOnly
+            placement="bottom"
+          >
             @if (torrent()!.data.infohash_v2) {
-              <button
-                class="btn btn-sm btn-link bb-cell__copy"
-                placement="top"
-                [bbTooltip]="
-                  'components.modals.torrent-details.general.copy-to-clipboard' | translate
-                "
-                (click)="toClipboard('info-hash-v2', torrent()!.data.infohash_v2)"
-              >
-                <fa-icon [icon]="icons['faCopy']" />
-              </button>
+              <code>{{ torrent()!.data.infohash_v2 }}</code>
+            } @else {
+              -
             }
-          </div>
+          </span>
         </div>
       </div>
     </app-bb-section-card>

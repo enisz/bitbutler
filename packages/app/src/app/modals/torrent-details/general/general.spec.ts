@@ -8,10 +8,11 @@ import {
   QbTorrentProperties,
 } from '../../../models/qbittorrent.model';
 import { Torrent } from '../../../models/torrent.model';
+import { PlatformService } from '../../../services/platform.service';
 import { ToastService } from '../../../services/toast.service';
 import { TorrentDetailsActionsService } from '../torrent-details-actions.service';
 import { MergedTorrent, TorrentDetailsDataService } from '../torrent-details-data.service';
-import { General } from './general';
+import { COPY_DELAY_MS, General } from './general';
 
 const makeTorrent = (overrides: Partial<Torrent> = {}): Torrent => ({
   added_on: 1700000000,
@@ -120,6 +121,10 @@ const makeLogEntry = (overrides: Partial<QbLogEntry> = {}): QbLogEntry => ({
 describe('General', () => {
   let component: General;
   let fixture: ComponentFixture<General>;
+  const isTouch = signal(false);
+  let actions: Record<string, ReturnType<typeof vi.fn>>;
+  let clipboard: { copy: ReturnType<typeof vi.fn> };
+  let toast: { info: ReturnType<typeof vi.fn>; danger: ReturnType<typeof vi.fn> };
   let mockDataService: {
     torrent: ReturnType<typeof signal<MergedTorrent | null>>;
     localPath: ReturnType<typeof signal<string | null>>;
@@ -127,6 +132,20 @@ describe('General', () => {
   };
 
   beforeEach(async () => {
+    isTouch.set(false);
+    actions = {
+      toggleAutoTmm: vi.fn(),
+      toggleSequentialDownload: vi.fn(),
+      toggleForceStart: vi.fn(),
+      toggleSuperSeeding: vi.fn(),
+      toggleFirstLastPiecePrio: vi.fn(),
+      rename: vi.fn(),
+      setSavePath: vi.fn(),
+      changeCategory: vi.fn(),
+      changeTags: vi.fn(),
+    };
+    clipboard = { copy: vi.fn() };
+    toast = { info: vi.fn(), danger: vi.fn() };
     mockDataService = {
       torrent: signal(null),
       localPath: signal(null),
@@ -139,16 +158,11 @@ describe('General', () => {
         { provide: TorrentDetailsDataService, useValue: mockDataService },
         {
           provide: TorrentDetailsActionsService,
-          useValue: {
-            toggleAutoTmm: vi.fn(),
-            toggleSequentialDownload: vi.fn(),
-            toggleForceStart: vi.fn(),
-            toggleSuperSeeding: vi.fn(),
-            toggleFirstLastPiecePrio: vi.fn(),
-          },
+          useValue: actions,
         },
-        { provide: Clipboard, useValue: { copy: vi.fn() } },
-        { provide: ToastService, useValue: { info: vi.fn(), danger: vi.fn() } },
+        { provide: Clipboard, useValue: clipboard },
+        { provide: ToastService, useValue: toast },
+        { provide: PlatformService, useValue: { isTouch, isPhone: signal(false) } },
         provideTimeago({ intl: { provide: TimeagoIntl, useClass: TimeagoIntl } }),
       ],
     }).compileComponents();
@@ -268,6 +282,104 @@ describe('General', () => {
       expect(component.errorLogExpanded()).toBe(true);
       component.toggleErrorLog();
       expect(component.errorLogExpanded()).toBe(false);
+    });
+  });
+
+  describe('copying and editing the rows', () => {
+    const row = (id: string): HTMLElement =>
+      fixture.nativeElement.querySelector(`[data-testid="row-${id}"]`);
+    const mouse = (el: HTMLElement, type: 'click' | 'dblclick') =>
+      el.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true }));
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      mockDataService.torrent.set({
+        data: makeTorrent({
+          name: 'My Torrent',
+          save_path: '/dl',
+          content_path: '/dl/My Torrent',
+          category: '',
+          tags: 'a, b',
+          infohash_v1: 'abc',
+        }),
+        properties: makeProperties({ comment: 'hello' }),
+      });
+      fixture.detectChanges();
+    });
+
+    afterEach(() => vi.useRealTimers());
+
+    it('has no copy buttons', () => {
+      expect(fixture.nativeElement.querySelector('.bb-row__copy, .bb-cell__copy')).toBeNull();
+    });
+
+    it('with a mouse, a click on an editable row copies once the double click time has passed', () => {
+      mouse(row('name'), 'click');
+      expect(clipboard.copy).not.toHaveBeenCalled();
+
+      vi.advanceTimersByTime(COPY_DELAY_MS);
+      expect(clipboard.copy).toHaveBeenCalledWith('My Torrent');
+      expect(toast.info).toHaveBeenCalledTimes(1);
+    });
+
+    it('with a mouse, a click on a read-only row or cell copies at once', () => {
+      mouse(row('remote-path'), 'click');
+      mouse(row('info-hash-v1'), 'click');
+
+      expect(clipboard.copy).toHaveBeenNthCalledWith(1, '/dl/My Torrent');
+      expect(clipboard.copy).toHaveBeenNthCalledWith(2, 'abc');
+    });
+
+    it.each([
+      ['name', 'rename'],
+      ['save-path', 'setSavePath'],
+      ['category', 'changeCategory'],
+      ['tags', 'changeTags'],
+    ])('with a mouse, a double click on %s edits it without copying', (id, action) => {
+      mouse(row(id), 'click');
+      mouse(row(id), 'click');
+      mouse(row(id), 'dblclick');
+      vi.advanceTimersByTime(COPY_DELAY_MS);
+
+      expect(actions[action]).toHaveBeenCalledTimes(1);
+      expect(clipboard.copy).not.toHaveBeenCalled();
+      expect(toast.info).not.toHaveBeenCalled();
+    });
+
+    it('a row without a value copies nothing', () => {
+      mouse(row('category'), 'click');
+      vi.advanceTimersByTime(COPY_DELAY_MS);
+
+      expect(clipboard.copy).not.toHaveBeenCalled();
+    });
+
+    it('on touch, a tap copies at once and a double tap does not edit', () => {
+      isTouch.set(true);
+      fixture.detectChanges();
+
+      mouse(row('name'), 'click');
+      expect(clipboard.copy).toHaveBeenCalledWith('My Torrent');
+
+      mouse(row('name'), 'dblclick');
+      expect(actions['rename']).not.toHaveBeenCalled();
+    });
+
+    it('on touch, a long press on an editable row edits it', () => {
+      isTouch.set(true);
+      fixture.detectChanges();
+
+      row('save-path').dispatchEvent(
+        new MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0 }),
+      );
+      vi.advanceTimersByTime(600);
+
+      expect(actions['setSavePath']).toHaveBeenCalledTimes(1);
+    });
+
+    it('Enter on a focused row copies it', () => {
+      row('comment').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+
+      expect(clipboard.copy).toHaveBeenCalledWith('hello');
     });
   });
 

@@ -421,7 +421,6 @@
         "general": {
           "loading": "Loading General Properties",
           "name": "Name",
-          "copy-to-clipboard": "Copy to clipboard",
           "rename": "Rename Torrent",
           "delete": "Delete Torrent",
           "save-path": "Save Path",

@@ -74,20 +74,20 @@ describe('BbSectionCard', () => {
     beforeEach(() => (restore = FakeResizeObserver.install()));
     afterEach(() => restore());
 
-    it('is a flat section below 480px and a card above', () => {
+    it('tightens its padding below 480px and not above', () => {
       const narrow = TestBed.createComponent(BbSectionCard);
       narrow.componentRef.setInput('title', 'T');
       narrow.detectChanges();
       const host = narrow.nativeElement as HTMLElement;
-      expect(host.classList).not.toContain('bb-section-card--flat');
+      expect(host.classList).not.toContain('bb-section-card--narrow');
 
       FakeResizeObserver.resizeAll(360);
       narrow.detectChanges();
-      expect(host.classList).toContain('bb-section-card--flat');
+      expect(host.classList).toContain('bb-section-card--narrow');
 
       FakeResizeObserver.resizeAll(600);
       narrow.detectChanges();
-      expect(host.classList).not.toContain('bb-section-card--flat');
+      expect(host.classList).not.toContain('bb-section-card--narrow');
     });
   });
 });

@@ -1,13 +1,15 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { FontAwesomeModule, IconDefinition } from '@fortawesome/angular-fontawesome';
 import {
-  faArrowDown,
-  faArrowUp,
-  faCircleExclamation,
-  faCopy,
-} from '@fortawesome/free-solid-svg-icons';
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { FontAwesomeModule, IconDefinition } from '@fortawesome/angular-fontawesome';
+import { faArrowDown, faArrowUp, faCircleExclamation } from '@fortawesome/free-solid-svg-icons';
 import { NgbCollapse } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { TimeagoPipe } from 'ngx-timeago';
@@ -18,6 +20,7 @@ import { BbSectionCard } from '../../../components/bb-section-card/bb-section-ca
 import { BbSpinner } from '../../../components/bb-spinner/bb-spinner';
 import { BbSwitch } from '../../../components/form-controls/bb-switch/bb-switch';
 import { BbTooltip } from '../../../directives/bb-tooltip';
+import { LongPressDirective } from '../../../directives/long-press';
 import { QbLogEntry } from '../../../models/qbittorrent.model';
 import { FileSizePerSecPipe } from '../../../pipes/filesize-per-sec-pipe';
 import { FilesizePipe } from '../../../pipes/filesize-pipe';
@@ -27,10 +30,17 @@ import { RatioLimitPipe } from '../../../pipes/ratio-limit-pipe';
 import { RatioPipe } from '../../../pipes/ratio-pipe';
 import { SpeedLimitPipe } from '../../../pipes/speed-limit-pipe';
 import { TimeLimitPipe } from '../../../pipes/time-limit-pipe';
+import { PlatformService } from '../../../services/platform.service';
 import { ToastService } from '../../../services/toast.service';
 import { TorrentDetailsActionsService } from '../torrent-details-actions.service';
 import { TorrentDetailsDataService } from '../torrent-details-data.service';
 import { TorrentDetailTabComponent } from '../torrent-details.interface';
+
+/** Longer than the time between the two clicks of a double click. */
+export const COPY_DELAY_MS = 250;
+
+/** The rows a double click (mouse) or a long press (touch) edits. */
+type EditableField = 'name' | 'save-path' | 'category' | 'tags';
 
 @Component({
   selector: 'app-general',
@@ -53,6 +63,7 @@ import { TorrentDetailTabComponent } from '../torrent-details.interface';
     RatioPipe,
     TimeLimitPipe,
     BbPopover,
+    LongPressDirective,
     TranslatePipe,
   ],
   templateUrl: './general.html',
@@ -67,7 +78,6 @@ export class General implements TorrentDetailTabComponent {
   private readonly translateService = inject(TranslateService);
 
   public icons: Record<string, IconDefinition> = {
-    faCopy,
     faCircleExclamation,
     faArrowDown,
     faArrowUp,
@@ -82,6 +92,62 @@ export class General implements TorrentDetailTabComponent {
     const state = this.torrent()?.data.state;
     return state ? variantForTorrentState(state) : 'secondary';
   });
+
+  protected readonly isTouch = inject(PlatformService).isTouch;
+  private copyTimer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.cancelCopy());
+  }
+
+  /**
+   * A click or tap on a row copies its value. With a mouse, an editable row waits out the double
+   * click time first, so a double click edits without copying as well.
+   */
+  public onCopy(fieldKey: string, value: string, editable = false, event?: Event): void {
+    if (!value) return;
+    // The help popovers in a label are buttons of their own.
+    if (event?.target instanceof Element && event.target.closest('bb-popover')) return;
+    this.cancelCopy();
+    if (editable && !this.isTouch()) {
+      this.copyTimer = setTimeout(() => {
+        this.copyTimer = null;
+        this.toClipboard(fieldKey, value);
+      }, COPY_DELAY_MS);
+      return;
+    }
+    this.toClipboard(fieldKey, value);
+  }
+
+  /** A double click edits with a mouse; on touch a long press does (see `edit`). */
+  public onEditGesture(field: EditableField): void {
+    if (this.isTouch()) return;
+    this.cancelCopy();
+    this.edit(field);
+  }
+
+  /** Opens the same dialog as the Actions menu. */
+  public edit(field: EditableField): void {
+    switch (field) {
+      case 'name':
+        this.actionsService.rename();
+        break;
+      case 'save-path':
+        this.actionsService.setSavePath();
+        break;
+      case 'category':
+        this.actionsService.changeCategory();
+        break;
+      case 'tags':
+        this.actionsService.changeTags();
+        break;
+    }
+  }
+
+  private cancelCopy(): void {
+    if (this.copyTimer) clearTimeout(this.copyTimer);
+    this.copyTimer = null;
+  }
 
   public toClipboard(fieldKey: string, value: string): void {
     const field = this.translateService.instant(
