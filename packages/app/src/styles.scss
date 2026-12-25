@@ -608,6 +608,13 @@ ngb-modal-window {
   }
 }
 
+// Menus in a bottom sheet (phone). Bootstrap only sets the item padding inside a .dropdown-menu, so
+// without this the items sit flush with the sheet's edge, left of their group headers.
+.bb-sheet__body .dropdown-item {
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+
 .bb-toolbar-dropdown {
   // Popper narrows this to the room actually available (see utils/dropdown-popper).
   max-height: calc(100dvh - 16px);
