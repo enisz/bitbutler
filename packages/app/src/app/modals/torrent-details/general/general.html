@@ -142,9 +142,8 @@
     >
       <div class="bb-rows">
         <div
-          class="bb-row"
+          class="bb-row bb-row--pressable"
           data-testid="row-name"
-          [class.bb-row--copyable]="!!torrent()!.data.name"
           [attr.role]="torrent()!.data.name ? 'button' : null"
           [attr.tabindex]="torrent()!.data.name ? 0 : null"
           (click)="onCopy('name', torrent()!.data.name, true, $event)"
@@ -166,9 +165,8 @@
           >
         </div>
         <div
-          class="bb-row"
+          class="bb-row bb-row--pressable"
           data-testid="row-save-path"
-          [class.bb-row--copyable]="!!torrent()!.data.save_path"
           [attr.role]="torrent()!.data.save_path ? 'button' : null"
           [attr.tabindex]="torrent()!.data.save_path ? 0 : null"
           (click)="onCopy('save-path', torrent()!.data.save_path, true, $event)"
@@ -192,7 +190,7 @@
         <div
           class="bb-row"
           data-testid="row-remote-path"
-          [class.bb-row--copyable]="!!torrent()!.data.content_path"
+          [class.bb-row--pressable]="!!torrent()!.data.content_path"
           [attr.role]="torrent()!.data.content_path ? 'button' : null"
           [attr.tabindex]="torrent()!.data.content_path ? 0 : null"
           (click)="onCopy('remote-path', torrent()!.data.content_path, false, $event)"
@@ -213,7 +211,7 @@
           <div
             class="bb-row"
             data-testid="row-local-path"
-            [class.bb-row--copyable]="!!torrent()!.data.save_path"
+            [class.bb-row--pressable]="!!torrent()!.data.save_path"
             [attr.role]="torrent()!.data.save_path ? 'button' : null"
             [attr.tabindex]="torrent()!.data.save_path ? 0 : null"
             (click)="onCopy('local-path', torrent()!.data.save_path, false, $event)"
@@ -228,9 +226,8 @@
           </div>
         }
         <div
-          class="bb-row"
+          class="bb-row bb-row--pressable"
           data-testid="row-category"
-          [class.bb-row--copyable]="!!torrent()!.data.category"
           [attr.role]="torrent()!.data.category ? 'button' : null"
           [attr.tabindex]="torrent()!.data.category ? 0 : null"
           (click)="onCopy('category', torrent()!.data.category, true, $event)"
@@ -252,9 +249,8 @@
           >
         </div>
         <div
-          class="bb-row"
+          class="bb-row bb-row--pressable"
           data-testid="row-tags"
-          [class.bb-row--copyable]="!!torrent()!.data.tags"
           [attr.role]="torrent()!.data.tags ? 'button' : null"
           [attr.tabindex]="torrent()!.data.tags ? 0 : null"
           (click)="onCopy('tags', torrent()!.data.tags, true, $event)"
@@ -282,7 +278,7 @@
         <div
           class="bb-row"
           data-testid="row-comment"
-          [class.bb-row--copyable]="!!torrent()!.properties.comment"
+          [class.bb-row--pressable]="!!torrent()!.properties.comment"
           [attr.role]="torrent()!.properties.comment ? 'button' : null"
           [attr.tabindex]="torrent()!.properties.comment ? 0 : null"
           (click)="onCopy('comment', torrent()!.properties.comment, false, $event)"
@@ -949,7 +945,7 @@
         <div
           class="bb-cell bb-cell--wide"
           data-testid="row-info-hash-v1"
-          [class.bb-cell--copyable]="!!torrent()!.data.infohash_v1"
+          [class.bb-cell--pressable]="!!torrent()!.data.infohash_v1"
           [attr.role]="torrent()!.data.infohash_v1 ? 'button' : null"
           [attr.tabindex]="torrent()!.data.infohash_v1 ? 0 : null"
           (click)="onCopy('info-hash-v1', torrent()!.data.infohash_v1, false, $event)"
@@ -984,7 +980,7 @@
         <div
           class="bb-cell bb-cell--wide"
           data-testid="row-info-hash-v2"
-          [class.bb-cell--copyable]="!!torrent()!.data.infohash_v2"
+          [class.bb-cell--pressable]="!!torrent()!.data.infohash_v2"
           [attr.role]="torrent()!.data.infohash_v2 ? 'button' : null"
           [attr.tabindex]="torrent()!.data.infohash_v2 ? 0 : null"
           (click)="onCopy('info-hash-v2', torrent()!.data.infohash_v2, false, $event)"

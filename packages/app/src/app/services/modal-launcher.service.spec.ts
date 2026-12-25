@@ -48,6 +48,14 @@ describe('ModalLauncherService', () => {
     });
   });
 
+  it('dialog gets a window class that hides the header X, keeping a given one', () => {
+    expect(service.optionsFor({ kind: 'dialog' }).windowClass).toBe('bb-modal-dialog');
+    expect(service.optionsFor({ kind: 'dialog', windowClass: 'x' }).windowClass).toBe(
+      'x bb-modal-dialog',
+    );
+    expect(service.optionsFor({ kind: 'form' }).windowClass).toBeUndefined();
+  });
+
   it('form is lg and not fullscreen on desktop', () => {
     expect(service.optionsFor({ kind: 'form' })).toMatchObject({ size: 'lg', fullscreen: false });
   });

@@ -40,6 +40,9 @@ export class ModalLauncherService {
       ...(kind === 'confirm' || (kind === 'dialog' && phone) ? { centered: true } : {}),
       size: size ?? DEFAULT_SIZES[kind],
       fullscreen: (kind === 'form' || kind === 'page') && phone,
+      ...(kind === 'dialog'
+        ? { windowClass: [options.windowClass, 'bb-modal-dialog'].filter(Boolean).join(' ') }
+        : {}),
     };
   }
 }

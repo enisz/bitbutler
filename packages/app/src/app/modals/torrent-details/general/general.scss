@@ -240,10 +240,10 @@
   font-weight: 500;
 }
 
-// A row or cell with a value copies it on click or tap (and editable rows edit on a double click
-// or a long press), so it reads as pressable.
-.bb-row--copyable,
-.bb-cell--copyable {
+// A row or cell with a value copies it on click or tap, and an editable row (even an empty one)
+// edits on a double click or a long press, so they read as pressable.
+.bb-row--pressable,
+.bb-cell--pressable {
   // The hover background reaches a little past the text, which stays aligned with the others.
   margin-inline: -8px;
   padding-inline: 8px;

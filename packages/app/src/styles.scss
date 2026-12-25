@@ -200,7 +200,8 @@
 }
 
 // Narrow footer (phone, or a small dialog): dialog buttons share the row equally, each keeping its
-// icon segment inside the button. Icon-only buttons stay square.
+// icon segment inside the button. Icon-only buttons stay square. The text is centered, so a wide
+// button does not read as a text field with a clear button.
 @container (max-width: 479.98px) {
   .modal-footer .btn-split:not(:has(> .btn-icon:only-child)) {
     flex: 1 1 0;
@@ -211,6 +212,12 @@
       min-width: 0;
     }
   }
+}
+
+// A small dialog closes with its Cancel button, Escape or a tap outside; the header X would be
+// one way too many.
+.bb-modal-dialog .modal-header .btn-close {
+  display: none;
 }
 
 .card {

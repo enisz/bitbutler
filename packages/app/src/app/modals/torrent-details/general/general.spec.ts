@@ -346,6 +346,17 @@ describe('General', () => {
       expect(toast.info).not.toHaveBeenCalled();
     });
 
+    it('an empty editable row still looks pressable, an empty read-only one does not', () => {
+      mockDataService.torrent.set({
+        data: makeTorrent({ category: '', content_path: '' }),
+        properties: makeProperties(),
+      });
+      fixture.detectChanges();
+
+      expect(row('category').classList).toContain('bb-row--pressable');
+      expect(row('remote-path').classList).not.toContain('bb-row--pressable');
+    });
+
     it('a row without a value copies nothing', () => {
       mouse(row('category'), 'click');
       vi.advanceTimersByTime(COPY_DELAY_MS);
