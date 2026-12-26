@@ -1,4 +1,4 @@
-import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
+import { NO_ERRORS_SCHEMA, computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { DEFAULT_TORRENT_LIST_GRID_SETTINGS } from '../../../models/torrent-list-grid.model';
@@ -48,7 +48,14 @@ describe('TorrentListGrid', () => {
       providers: [
         { provide: ConfirmService, useValue: { confirm } },
         { provide: TorrentListGridSettingsService, useValue: gridSettingsMock },
-        { provide: PlatformService, useValue: { isPhone, isTouch } },
+        {
+          provide: PlatformService,
+          useValue: {
+            isPhone,
+            isTouch,
+            formFactor: computed(() => (isPhone() ? 'phone' : 'desktop')),
+          },
+        },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
