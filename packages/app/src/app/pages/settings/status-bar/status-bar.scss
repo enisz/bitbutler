@@ -117,3 +117,10 @@ app-bb-section-card:has(.cdk-drop-list-dragging) {
     opacity: 0.3;
   }
 }
+
+// Restores only this card's setting, at the end of the card.
+.bb-restore {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}

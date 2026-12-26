@@ -4,7 +4,6 @@ import { QbService } from '../../../services/qb.service';
 import { ServerSettingsService } from '../../../services/server-settings.service';
 import { ServerStoreService } from '../../../services/server-store.service';
 import { ServerSettingsFormService } from '../server-settings-form.service';
-import { SettingsStateService } from '../settings-state.service';
 import { Polling } from './polling';
 
 describe('Polling', () => {
@@ -15,10 +14,6 @@ describe('Polling', () => {
       imports: [Polling],
       providers: [
         ServerSettingsFormService,
-        {
-          provide: SettingsStateService,
-          useValue: { registerSave: vi.fn(), registerPaneActions: vi.fn(), markDirty: vi.fn() },
-        },
         { provide: ServerStoreService, useValue: { currentServerId: signal(null) } },
         {
           provide: ServerSettingsService,

@@ -94,17 +94,6 @@
         } @else {
           <app-bb-spinner></app-bb-spinner>
         }
-
-        @if (activePane()?.hasDefaults) {
-          <button
-            type="button"
-            class="btn btn-sm btn-outline-secondary bb-settings__restore"
-            (click)="restorePaneDefaults.emit(activePane()!.id)"
-          >
-            <fa-icon [icon]="icons.faArrowsRotate" class="me-2"></fa-icon>
-            {{ 'pages.settings.nav.restore-defaults' | translate }}
-          </button>
-        }
       </div>
     </div>
   </section>

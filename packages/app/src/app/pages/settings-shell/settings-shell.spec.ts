@@ -37,7 +37,7 @@ const config: SettingsPageConfig = {
     {
       labelKey: 'test.group.one',
       entries: [
-        pane('one', { hasDefaults: true }),
+        pane('one'),
         pane('two', { requiresPreferences: true }),
         pane('startup', { requires: 'startup' }),
         pane('status-bar', { hideOnPhone: true }),
@@ -267,17 +267,10 @@ describe('SettingsShell', () => {
     expect(fixture.nativeElement.textContent).not.toContain('pages.settings.storage');
   });
 
-  it('asks to restore the defaults from the bottom of the pane', async () => {
+  // Only the grid columns and the status bar layout restore their defaults, inside their own pane.
+  it('has no Restore defaults button at the bottom of a pane', async () => {
     await create();
-    const restore = vi.fn();
-    fixture.componentInstance.restorePaneDefaults.subscribe(restore);
-
-    query<HTMLButtonElement>('.bb-settings__restore')!.click();
-    expect(restore).toHaveBeenCalledWith('one');
-
-    fixture.componentRef.setInput('activePaneId', 'startup');
-    await settle();
-    expect(query('.bb-settings__restore')).toBeNull();
+    expect(fixture.nativeElement.textContent).not.toContain('restore-defaults');
   });
 
   it('renders no footer', async () => {

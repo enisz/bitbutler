@@ -369,6 +369,19 @@
             </div>
           </div>
         </div>
+        <div class="bb-restore">
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-secondary btn-split"
+            data-testid="restore-columns"
+            (click)="restoreColumns()"
+          >
+            <bb-btn-content
+              [icon]="icons.faArrowsRotate"
+              [text]="'pages.settings.tab.torrent-list-grid.restore-columns.label' | translate"
+            ></bb-btn-content>
+          </button>
+        </div>
       </app-bb-section-card>
     }
   </form>

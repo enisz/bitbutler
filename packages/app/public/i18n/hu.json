@@ -1892,6 +1892,11 @@
             "session-stats": "Munkamenet statisztikák",
             "selection": "Kijelölési infó",
             "polling-indicator": "Lekérdezés jelző"
+          },
+          "restore-layout": {
+            "label": "Elrendezés visszaállítása",
+            "confirm-title": "Elrendezés visszaállítása",
+            "confirm-message": "Visszaállítod az állapotsor alapértelmezett elrendezését? A változás azonnal mentésre kerül."
           }
         },
         "torrent-list-grid": {
@@ -1979,6 +1984,11 @@
             "sub": "A kártyák sorrendje. Megmarad a következő indításig is, és a rács is ezt követi.",
             "ascending": "Növekvő",
             "descending": "Csökkenő"
+          },
+          "restore-columns": {
+            "label": "Oszlopok visszaállítása",
+            "confirm-title": "Oszlopok visszaállítása",
+            "confirm-message": "Visszaállítod az alapértelmezett oszlopokat és sorrendjüket? A változás azonnal mentésre kerül."
           }
         },
         "about": {
@@ -2000,7 +2010,6 @@
       },
       "nav": {
         "back": "Vissza",
-        "restore-defaults": "Alapértékek",
         "group": {
           "application": "Alkalmazás",
           "current-server": "Aktuális szerver: {{name}}",
@@ -2036,10 +2045,6 @@
           "disconnect": "Kapcsolat bontása",
           "quit": "Kilépés"
         }
-      },
-      "restore-confirm": {
-        "title": "Alapértékek visszaállítása",
-        "message": "Visszaállítod a panel alapértékeit? A változás azonnal mentésre kerül."
       }
     },
     "qb-settings": {

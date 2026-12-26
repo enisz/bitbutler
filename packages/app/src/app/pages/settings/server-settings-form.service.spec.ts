@@ -6,12 +6,10 @@ import { ServerSettingsService } from '../../services/server-settings.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { ToastService } from '../../services/toast.service';
 import { ServerSettingsFormService } from './server-settings-form.service';
-import { SettingsStateService } from './settings-state.service';
 
 describe('ServerSettingsFormService', () => {
   let service: ServerSettingsFormService;
   let currentServerId: ReturnType<typeof signal<string | null>>;
-  let stateMock: { registerPaneActions: ReturnType<typeof vi.fn> };
   let toastMock: { danger: ReturnType<typeof vi.fn> };
   let serverSettingsMock: {
     reload: ReturnType<typeof vi.fn>;
@@ -30,7 +28,6 @@ describe('ServerSettingsFormService', () => {
 
   beforeEach(async () => {
     currentServerId = signal<string | null>('s1');
-    stateMock = { registerPaneActions: vi.fn() };
     toastMock = { danger: vi.fn() };
     serverSettingsMock = {
       reload: vi.fn().mockResolvedValue(settings(2000)),
@@ -40,7 +37,6 @@ describe('ServerSettingsFormService', () => {
     TestBed.configureTestingModule({
       providers: [
         ServerSettingsFormService,
-        { provide: SettingsStateService, useValue: stateMock },
         { provide: ServerSettingsService, useValue: serverSettingsMock },
         { provide: ServerStoreService, useValue: { currentServerId } },
         { provide: ToastService, useValue: toastMock },
@@ -173,36 +169,5 @@ describe('ServerSettingsFormService', () => {
     await first;
 
     expect(service.form.controls.polling.controls.foreground.value).toBe(9000);
-  });
-
-  describe('restore defaults', () => {
-    const restore = (paneId: string) =>
-      (
-        stateMock.registerPaneActions.mock.calls.find(([id]) => id === paneId)![1] as {
-          restoreDefaults: () => void;
-        }
-      ).restoreDefaults();
-
-    it('restores and saves the default polling intervals, leaving the path mappings', async () => {
-      service.form.controls.polling.patchValue({ foreground: 9000, background: 12000 });
-      await flush();
-
-      restore('polling');
-      await flush();
-
-      expect(serverSettingsMock.save.mock.calls.at(-1)![0].polling).toEqual({
-        foreground: 2000,
-        background: 5000,
-      });
-      expect(service.form.controls.pathMappings.at(0).controls.local.value).toBe('C:\\dl');
-    });
-
-    it('restores the default path mappings as one empty row and saves none', async () => {
-      restore('path-mappings');
-      await flush();
-
-      expect(service.form.controls.pathMappings.length).toBe(1);
-      expect(serverSettingsMock.save.mock.calls.at(-1)![0].pathMappings).toEqual([]);
-    });
   });
 });

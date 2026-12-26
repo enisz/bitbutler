@@ -5,7 +5,6 @@ import { QbService } from '../../../services/qb.service';
 import { ServerSettingsService } from '../../../services/server-settings.service';
 import { ServerStoreService } from '../../../services/server-store.service';
 import { ServerSettingsFormService } from '../server-settings-form.service';
-import { SettingsStateService } from '../settings-state.service';
 import { PathMappings } from './path-mappings';
 
 describe('PathMappings', () => {
@@ -28,10 +27,6 @@ describe('PathMappings', () => {
       providers: [
         ServerSettingsFormService,
         { provide: ElectronService, useValue: electronMock },
-        {
-          provide: SettingsStateService,
-          useValue: { registerPaneActions: vi.fn() },
-        },
         { provide: ServerStoreService, useValue: { currentServerId: signal(null) } },
         {
           provide: ServerSettingsService,

@@ -17,9 +17,10 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl } from '@angular/forms';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons';
+import { faArrowsRotate, faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { switchMap, tap } from 'rxjs';
+import { BbBtnContent } from '../../../components/bb-btn-content/bb-btn-content';
 import { BbPopover } from '../../../components/bb-popover/bb-popover';
 import { BbSectionCard } from '../../../components/bb-section-card/bb-section-card';
 import { BbSpinner } from '../../../components/bb-spinner/bb-spinner';
@@ -27,11 +28,11 @@ import {
   DEFAULT_STATUS_BAR_SETTINGS,
   StatusBarSettings,
 } from '../../../models/status-bar-settings.model';
+import { ConfirmService } from '../../../services/confirm.service';
 import { PlatformService } from '../../../services/platform.service';
 import { StatusBarSettingsService } from '../../../services/status-bar-settings.service';
 import { createAutoSave } from '../../../utils/auto-save';
 import { injectSaveErrorToast } from '../../../utils/save-error-toast';
-import { SettingsStateService } from '../settings-state.service';
 import { SettingsTabComponent } from '../settings.interface';
 import { StatusBarWidgetPreview } from './widget-preview/widget-preview';
 
@@ -54,6 +55,7 @@ interface Widget {
     TranslatePipe,
     FontAwesomeModule,
     NgTemplateOutlet,
+    BbBtnContent,
   ],
   templateUrl: './status-bar.html',
   styleUrl: './status-bar.scss',
@@ -62,11 +64,11 @@ interface Widget {
 export class StatusBar implements SettingsTabComponent {
   private statusBarService = inject(StatusBarSettingsService);
   private readonly translateService = inject(TranslateService);
-  private readonly stateService = inject(SettingsStateService);
+  private readonly confirmService = inject(ConfirmService);
   private readonly changeDetector = inject(ChangeDetectorRef);
 
   protected readonly isTouch = inject(PlatformService).isTouch;
-  protected readonly icons = { faChevronLeft, faChevronRight };
+  protected readonly icons = { faArrowsRotate, faChevronLeft, faChevronRight };
   // Without the delay a swipe over an item would drag it instead of scrolling.
   public readonly dragStartDelay = computed(() => (this.isTouch() ? 300 : 0));
 
@@ -125,19 +127,21 @@ export class StatusBar implements SettingsTabComponent {
 
   public readonly settingsLoaded = toSignal(this.settings$, { initialValue: null });
 
-  constructor() {
-    this.stateService.registerPaneActions('status-bar', {
-      restoreDefaults: () => this.restoreDefaults(),
-    });
-  }
-
   private mapIdsToWidgets(ids: string[]): Widget[] {
     return (ids ?? [])
       .filter((id) => !!this.MASTER_WIDGETS[id])
       .map((id) => ({ id, label: this.MASTER_WIDGETS[id] }));
   }
 
-  public restoreDefaults(): void {
+  /** Puts back the default widget layout, once confirmed. */
+  public async restoreLayout(): Promise<void> {
+    const confirmed = await this.confirmService.confirm(
+      'pages.settings.tab.status-bar.restore-layout.confirm-title',
+      'pages.settings.tab.status-bar.restore-layout.confirm-message',
+      'pages.settings.tab.status-bar.restore-layout.label',
+    );
+    if (!confirmed) return;
+
     this.available = this.mapIdsToWidgets(DEFAULT_STATUS_BAR_SETTINGS.available);
     this.left = this.mapIdsToWidgets(DEFAULT_STATUS_BAR_SETTINGS.left);
     this.right = this.mapIdsToWidgets(DEFAULT_STATUS_BAR_SETTINGS.right);

@@ -2,7 +2,6 @@ import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DateFormatService } from '../../../services/date-format.service';
 import { GeneralSettingsFormService } from '../general-settings-form.service';
-import { SettingsStateService } from '../settings-state.service';
 import { Notifications } from './notifications';
 
 describe('Notifications', () => {
@@ -13,10 +12,6 @@ describe('Notifications', () => {
       imports: [Notifications],
       providers: [
         GeneralSettingsFormService,
-        {
-          provide: SettingsStateService,
-          useValue: { registerSave: vi.fn(), registerPaneActions: vi.fn(), markDirty: vi.fn() },
-        },
         { provide: DateFormatService, useValue: { applyFromSettings: vi.fn() } },
       ],
       schemas: [NO_ERRORS_SCHEMA],

@@ -1892,6 +1892,11 @@
             "session-stats": "Session Stats",
             "selection": "Selection Info",
             "polling-indicator": "Polling Indicator"
+          },
+          "restore-layout": {
+            "label": "Restore Layout",
+            "confirm-title": "Restore Layout",
+            "confirm-message": "Restore the default status bar layout? The change is saved right away."
           }
         },
         "torrent-list-grid": {
@@ -1979,6 +1984,11 @@
             "sub": "How the cards are sorted. Kept between sessions; the grid follows it too.",
             "ascending": "Ascending",
             "descending": "Descending"
+          },
+          "restore-columns": {
+            "label": "Restore Columns",
+            "confirm-title": "Restore Columns",
+            "confirm-message": "Restore the default columns and their order? The change is saved right away."
           }
         },
         "about": {
@@ -2000,7 +2010,6 @@
       },
       "nav": {
         "back": "Back",
-        "restore-defaults": "Restore Defaults",
         "group": {
           "application": "Application",
           "current-server": "Current server: {{name}}",
@@ -2036,10 +2045,6 @@
           "disconnect": "Disconnect",
           "quit": "Quit"
         }
-      },
-      "restore-confirm": {
-        "title": "Restore Defaults",
-        "message": "Fill this pane with its default values? They are saved right away."
       }
     },
     "qb-settings": {

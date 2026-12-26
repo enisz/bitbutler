@@ -5,17 +5,17 @@ import {
   DEFAULT_STATUS_BAR_SETTINGS,
   StatusBarSettings,
 } from '../../../models/status-bar-settings.model';
+import { ConfirmService } from '../../../services/confirm.service';
 import { PlatformService } from '../../../services/platform.service';
 import { StatusBarSettingsService } from '../../../services/status-bar-settings.service';
 import { ToastService } from '../../../services/toast.service';
-import { SettingsStateService } from '../settings-state.service';
 import { StatusBar } from './status-bar';
 
 describe('StatusBar', () => {
   let component: StatusBar;
   let fixture: ComponentFixture<StatusBar>;
 
-  let stateServiceMock: { registerPaneActions: ReturnType<typeof vi.fn> };
+  const confirm = vi.fn();
   let toastMock: { danger: ReturnType<typeof vi.fn> };
   const flush = () => new Promise<void>((resolve) => setTimeout(resolve));
   let statusBarServiceMock: {
@@ -27,7 +27,7 @@ describe('StatusBar', () => {
 
   beforeEach(async () => {
     isTouch.set(false);
-    stateServiceMock = { registerPaneActions: vi.fn() };
+    confirm.mockReset().mockResolvedValue(true);
     toastMock = { danger: vi.fn() };
     statusBarSettings$ = new Subject<StatusBarSettings>();
     statusBarServiceMock = {
@@ -38,7 +38,7 @@ describe('StatusBar', () => {
     await TestBed.configureTestingModule({
       imports: [StatusBar],
       providers: [
-        { provide: SettingsStateService, useValue: stateServiceMock },
+        { provide: ConfirmService, useValue: { confirm } },
         { provide: StatusBarSettingsService, useValue: statusBarServiceMock },
         { provide: ToastService, useValue: toastMock },
         { provide: PlatformService, useValue: { isTouch, isPhone: signal(false) } },
@@ -118,12 +118,6 @@ describe('StatusBar', () => {
     });
   });
 
-  it('registers restore defaults with the settings state', () => {
-    expect(stateServiceMock.registerPaneActions).toHaveBeenCalledWith('status-bar', {
-      restoreDefaults: expect.any(Function),
-    });
-  });
-
   describe('touch ordering', () => {
     const letters = () => [
       { id: 'a', label: 'A' },
@@ -168,7 +162,7 @@ describe('StatusBar', () => {
     });
   });
 
-  describe('restoreDefaults', () => {
+  describe('restore layout', () => {
     beforeEach(() => {
       statusBarSettings$.next({
         available: ['selection'],
@@ -178,16 +172,35 @@ describe('StatusBar', () => {
       fixture.detectChanges();
     });
 
-    it('should restore available, left, and right to the default widget layout', () => {
-      component.restoreDefaults();
+    const button = () =>
+      fixture.nativeElement.querySelector('[data-testid="restore-layout"]') as HTMLButtonElement;
 
+    it('sits in the widgets card and, once confirmed, restores the default layout', async () => {
+      button().click();
+      await flush();
+
+      expect(confirm).toHaveBeenCalledWith(
+        'pages.settings.tab.status-bar.restore-layout.confirm-title',
+        'pages.settings.tab.status-bar.restore-layout.confirm-message',
+        'pages.settings.tab.status-bar.restore-layout.label',
+      );
       expect(component.available.map((w) => w.id)).toEqual(DEFAULT_STATUS_BAR_SETTINGS.available);
       expect(component.left.map((w) => w.id)).toEqual(DEFAULT_STATUS_BAR_SETTINGS.left);
       expect(component.right.map((w) => w.id)).toEqual(DEFAULT_STATUS_BAR_SETTINGS.right);
     });
 
+    it('changes nothing when not confirmed', async () => {
+      confirm.mockResolvedValue(false);
+
+      button().click();
+      await flush();
+
+      expect(component.left.map((w) => w.id)).toEqual(['connection-status']);
+      expect(statusBarServiceMock.save).not.toHaveBeenCalled();
+    });
+
     it('saves the restored layout', async () => {
-      component.restoreDefaults();
+      button().click();
       await flush();
 
       expect(statusBarServiceMock.save).toHaveBeenCalledOnce();

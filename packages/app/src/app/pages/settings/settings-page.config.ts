@@ -42,7 +42,6 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             labelKey: 'pages.settings.tab.general.title',
             descriptionKey: 'pages.settings.tab.general.description',
             icon: faGear,
-            hasDefaults: true,
             loadComponent: () => import('./general/general').then((m) => m.General),
           },
           {
@@ -51,7 +50,6 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             labelKey: 'pages.settings.tab.general.label.appearance',
             descriptionKey: 'pages.settings.nav.pane.appearance.description',
             icon: faPalette,
-            hasDefaults: true,
             loadComponent: () => import('./appearance/appearance').then((m) => m.Appearance),
           },
           {
@@ -61,7 +59,6 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             descriptionKey: 'pages.settings.nav.pane.startup.description',
             icon: faPowerOff,
             requires: 'startup',
-            hasDefaults: true,
             loadComponent: () => import('./startup/startup').then((m) => m.Startup),
           },
           {
@@ -70,7 +67,6 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             labelKey: 'pages.settings.tab.general.label.notifications',
             descriptionKey: 'pages.settings.nav.pane.notifications.description',
             icon: faBell,
-            hasDefaults: true,
             loadComponent: () =>
               import('./notifications/notifications').then((m) => m.Notifications),
           },
@@ -80,7 +76,6 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             labelKey: 'pages.settings.tab.torrent-list-grid.title',
             descriptionKey: 'pages.settings.tab.torrent-list-grid.description',
             icon: faTableList,
-            hasDefaults: true,
             loadComponent: () =>
               import('./torrent-list-grid/torrent-list-grid').then((m) => m.TorrentListGrid),
           },
@@ -91,7 +86,6 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             descriptionKey: 'pages.settings.tab.status-bar.description',
             icon: faWindowMinimize,
             hideOnPhone: true,
-            hasDefaults: true,
             loadComponent: () => import('./status-bar/status-bar').then((m) => m.StatusBar),
           },
         ],
@@ -123,7 +117,6 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             labelKey: 'pages.settings.tab.server.label.polling',
             descriptionKey: 'pages.settings.nav.pane.polling.description',
             icon: faRotate,
-            hasDefaults: true,
             loadComponent: () => import('./polling/polling').then((m) => m.Polling),
           },
           {
@@ -133,7 +126,6 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             descriptionKey: 'pages.settings.nav.pane.path-mappings.description',
             icon: faRightLeft,
             requires: 'localFileSystem',
-            hasDefaults: true,
             loadComponent: () =>
               import('./path-mappings/path-mappings').then((m) => m.PathMappings),
           },

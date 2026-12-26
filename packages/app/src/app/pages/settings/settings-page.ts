@@ -12,7 +12,6 @@ import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 import { AppCommand } from '../../models/command.model';
 import { CommandBusService } from '../../services/command-bus.service';
-import { ConfirmService } from '../../services/confirm.service';
 import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { QbSettingsStateService } from '../qb-settings/qb-settings-state.service';
@@ -21,28 +20,20 @@ import { SettingsPageStatus } from '../settings-shell/settings-shell.model';
 import { GeneralSettingsFormService } from './general-settings-form.service';
 import { ServerSettingsFormService } from './server-settings-form.service';
 import { SETTINGS_PAGE_BASE_PATH, buildSettingsPageConfig } from './settings-page.config';
-import { SettingsStateService } from './settings-state.service';
 import { SETTINGS_PANE_IDS } from './settings.interface';
 
 @Component({
   selector: 'app-settings-page',
   imports: [SettingsShell],
-  providers: [
-    SettingsStateService,
-    QbSettingsStateService,
-    GeneralSettingsFormService,
-    ServerSettingsFormService,
-  ],
+  providers: [QbSettingsStateService, GeneralSettingsFormService, ServerSettingsFormService],
   templateUrl: './settings-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SettingsPage {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-  private readonly stateService = inject(SettingsStateService);
   private readonly qbStateService = inject(QbSettingsStateService);
   private readonly commandBusService = inject(CommandBusService);
-  private readonly confirmService = inject(ConfirmService);
   private readonly qbService = inject(QbService);
   private readonly serverStoreService = inject(ServerStoreService);
 
@@ -81,15 +72,6 @@ export class SettingsPage {
 
   public onRetry(): Promise<void> {
     return this.loadPreferences(this.serverStoreService.currentServerId());
-  }
-
-  public async onRestoreDefaults(paneId: string): Promise<void> {
-    const confirmed = await this.confirmService.confirm(
-      'pages.settings.restore-confirm.title',
-      'pages.settings.restore-confirm.message',
-      'pages.settings.nav.restore-defaults',
-    );
-    if (confirmed) this.stateService.restorePaneDefaults(paneId);
   }
 
   public onAction(command: AppCommand): void {

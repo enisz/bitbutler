@@ -63,6 +63,19 @@
           }
         </div>
       </div>
+      <div class="bb-restore">
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-secondary btn-split"
+          data-testid="restore-layout"
+          (click)="restoreLayout()"
+        >
+          <bb-btn-content
+            [icon]="icons.faArrowsRotate"
+            [text]="'pages.settings.tab.status-bar.restore-layout.label' | translate"
+          ></bb-btn-content>
+        </button>
+      </div>
     </app-bb-section-card>
   </div>
 } @else {

@@ -5,11 +5,9 @@ import { GeneralSettingsService } from '../../services/general-settings.service'
 import { ThemeService } from '../../services/theme.service';
 import { ToastService } from '../../services/toast.service';
 import { GeneralSettingsFormService } from './general-settings-form.service';
-import { SettingsStateService } from './settings-state.service';
 
 describe('GeneralSettingsFormService', () => {
   let service: GeneralSettingsFormService;
-  let stateMock: { registerPaneActions: ReturnType<typeof vi.fn> };
   let toastMock: { danger: ReturnType<typeof vi.fn>; success: ReturnType<typeof vi.fn> };
   let setLoginItem: ReturnType<typeof vi.fn>;
   let settingsServiceMock: {
@@ -24,7 +22,6 @@ describe('GeneralSettingsFormService', () => {
     TestBed.configureTestingModule({
       providers: [
         GeneralSettingsFormService,
-        { provide: SettingsStateService, useValue: stateMock },
         { provide: GeneralSettingsService, useValue: settingsServiceMock },
         { provide: DateFormatService, useValue: dateFormatMock },
         { provide: ThemeService, useValue: themeMock },
@@ -34,7 +31,6 @@ describe('GeneralSettingsFormService', () => {
 
   beforeEach(async () => {
     persisted = structuredClone(DEFAULT_GENERAL_SETTINGS);
-    stateMock = { registerPaneActions: vi.fn() };
     toastMock = { danger: vi.fn(), success: vi.fn() };
     setLoginItem = vi.fn().mockResolvedValue(undefined);
     (window as any).bitbutler.electron.setLoginItem = setLoginItem;
@@ -217,37 +213,6 @@ describe('GeneralSettingsFormService', () => {
     it('does not let the OS master switch affect the app controls', () => {
       os().controls.enabled.setValue(false);
       expect(app().controls.finished.enabled).toBe(true);
-    });
-  });
-
-  describe('restore defaults', () => {
-    const restore = (paneId: string) =>
-      (
-        stateMock.registerPaneActions.mock.calls.find(([id]) => id === paneId)![1] as {
-          restoreDefaults: () => void;
-        }
-      ).restoreDefaults();
-
-    it('restores only the sections of its own pane and saves them', async () => {
-      persisted.appearance.family = 'aurora';
-      persisted.startup.openAtLogin = true;
-      await service.load();
-
-      restore('appearance');
-      await flush();
-
-      expect(service.form.getRawValue().appearance.family).toBe('bitbutler');
-      expect(service.form.getRawValue().startup.openAtLogin).toBe(true);
-      expect(settingsServiceMock.save.mock.calls[0][0].appearance.family).toBe('bitbutler');
-    });
-
-    it('re-enables a switched-off notification group when its defaults come back', async () => {
-      persisted.notifications.os.enabled = false;
-      await service.load();
-
-      restore('notifications');
-
-      expect(service.form.controls.notifications.controls.os.controls.finished.enabled).toBe(true);
     });
   });
 });

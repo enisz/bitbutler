@@ -2,9 +2,9 @@ import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { DEFAULT_TORRENT_LIST_GRID_SETTINGS } from '../../../models/torrent-list-grid.model';
+import { ConfirmService } from '../../../services/confirm.service';
 import { PlatformService } from '../../../services/platform.service';
 import { TorrentListGridSettingsService } from '../../../services/torrent-list-grid.settings.service';
-import { SettingsStateService } from '../settings-state.service';
 import { TorrentListGrid } from './torrent-list-grid';
 
 const DEFAULT_SETTINGS = {
@@ -22,7 +22,7 @@ describe('TorrentListGrid', () => {
   let component: TorrentListGrid;
   let fixture: ComponentFixture<TorrentListGrid>;
 
-  let stateServiceMock: { registerPaneActions: ReturnType<typeof vi.fn> };
+  const confirm = vi.fn();
   let gridSettingsMock: {
     asObservable: ReturnType<typeof vi.fn>;
     update: ReturnType<typeof vi.fn>;
@@ -33,7 +33,7 @@ describe('TorrentListGrid', () => {
   beforeEach(async () => {
     isPhone.set(false);
     isTouch.set(false);
-    stateServiceMock = { registerPaneActions: vi.fn() };
+    confirm.mockReset().mockResolvedValue(true);
     saved.mockReset();
     gridSettingsMock = {
       asObservable: vi.fn().mockReturnValue(of(DEFAULT_SETTINGS)),
@@ -46,7 +46,7 @@ describe('TorrentListGrid', () => {
     await TestBed.configureTestingModule({
       imports: [TorrentListGrid],
       providers: [
-        { provide: SettingsStateService, useValue: stateServiceMock },
+        { provide: ConfirmService, useValue: { confirm } },
         { provide: TorrentListGridSettingsService, useValue: gridSettingsMock },
         { provide: PlatformService, useValue: { isPhone, isTouch } },
       ],
@@ -81,12 +81,6 @@ describe('TorrentListGrid', () => {
       isPhone.set(true);
       fixture.detectChanges();
       expect(choice()).toBeNull();
-    });
-
-    it('restores the grid as the default view', () => {
-      component.torrentListGridForm.controls.view.setValue('cards');
-      component.restoreDefaults();
-      expect(component.torrentListGridForm.controls.view.value).toBe('grid');
     });
   });
 
@@ -180,12 +174,6 @@ describe('TorrentListGrid', () => {
       expect(saved).toHaveBeenCalledWith(
         expect.objectContaining({ listSort: { key: 'name', desc: false } }),
       );
-    });
-
-    it('restores newest first', () => {
-      component.sortForm.setValue({ key: 'size', desc: false });
-      component.restoreDefaults();
-      expect(component.sortForm.getRawValue()).toEqual({ key: 'added_on', desc: true });
     });
   });
 
@@ -340,52 +328,60 @@ describe('TorrentListGrid', () => {
     });
   });
 
-  describe('restoreDefaults', () => {
-    it('should restore the default visible columns and their order', () => {
+  describe('restore columns', () => {
+    const button = () =>
+      fixture.nativeElement.querySelector('[data-testid="restore-columns"]') as HTMLButtonElement;
+
+    beforeEach(() => {
       component.orderedColumns.set([
         { value: 'size', label: 'Size' },
         { value: 'name', label: 'Name' },
       ]);
-      component.restoreDefaults();
-      const ids = component.orderedColumns().map((c) => c.value);
-      expect(ids).toEqual(DEFAULT_TORRENT_LIST_GRID_SETTINGS.columnState);
+      component.torrentListGridForm.controls.columns.setValue(['size', 'name']);
     });
 
-    it('should sync the columns form control to the default ids', () => {
-      component.restoreDefaults();
-      expect(component.torrentListGridForm.get('columns')?.value).toEqual(
+    it('sits in the Columns card and, once confirmed, restores the default columns', async () => {
+      button().click();
+      await flush();
+
+      expect(confirm).toHaveBeenCalledWith(
+        'pages.settings.tab.torrent-list-grid.restore-columns.confirm-title',
+        'pages.settings.tab.torrent-list-grid.restore-columns.confirm-message',
+        'pages.settings.tab.torrent-list-grid.restore-columns.label',
+      );
+      expect(component.orderedColumns().map((c) => c.value)).toEqual(
+        DEFAULT_TORRENT_LIST_GRID_SETTINGS.columnState,
+      );
+      expect(component.torrentListGridForm.controls.columns.value).toEqual(
         DEFAULT_TORRENT_LIST_GRID_SETTINGS.columnState,
       );
     });
 
-    it('should also restore the other options to their defaults', () => {
-      component.torrentListGridForm.patchValue({
-        pagination: true,
-        animateRows: false,
-        compactRows: true,
-        pausePollingOnModal: true,
-        rowDoubleClickAction: 'PAUSE' as never,
-      });
+    it('leaves the other options as they are', async () => {
+      component.torrentListGridForm.patchValue({ pagination: true, compactRows: true });
 
-      component.restoreDefaults();
+      button().click();
+      await flush();
 
       expect(component.torrentListGridForm.getRawValue()).toMatchObject({
-        pagination: DEFAULT_TORRENT_LIST_GRID_SETTINGS.pagination,
-        animateRows: DEFAULT_TORRENT_LIST_GRID_SETTINGS.animateRows,
-        compactRows: DEFAULT_TORRENT_LIST_GRID_SETTINGS.compactRows,
-        pausePollingOnModal: DEFAULT_TORRENT_LIST_GRID_SETTINGS.pausePollingOnModal,
-        rowDoubleClickAction: DEFAULT_TORRENT_LIST_GRID_SETTINGS.rowDoubleClickAction,
+        pagination: true,
+        compactRows: true,
       });
     });
 
-    it('should register restore defaults with the settings state', () => {
-      expect(stateServiceMock.registerPaneActions).toHaveBeenCalledWith('torrent-list', {
-        restoreDefaults: expect.any(Function),
-      });
+    it('changes nothing when not confirmed', async () => {
+      confirm.mockResolvedValue(false);
+
+      button().click();
+      await flush();
+
+      expect(component.orderedColumns().map((c) => c.value)).toEqual(['size', 'name']);
     });
 
     it('saves the change', async () => {
-      component.restoreDefaults();
+      saved.mockReset();
+      button().click();
+      await flush();
       await flush();
       expect(saved).toHaveBeenCalled();
     });

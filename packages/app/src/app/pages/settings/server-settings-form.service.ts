@@ -2,13 +2,12 @@ import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup } from '@angular/forms';
 import { from, switchMap } from 'rxjs';
-import { DEFAULT_SERVER_SETTINGS, ServerSettings } from '../../models/server-settings.model';
+import { ServerSettings } from '../../models/server-settings.model';
 import { QbService } from '../../services/qb.service';
 import { ServerSettingsService } from '../../services/server-settings.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { AutoSave, createAutoSave } from '../../utils/auto-save';
 import { injectSaveErrorToast } from '../../utils/save-error-toast';
-import { SettingsStateService } from './settings-state.service';
 
 /** Typed paths are committed on blur, so a half-typed one is never saved. */
 export function createPathMapping(remote: string | null = null, local = '') {
@@ -26,7 +25,6 @@ export function createPathMapping(remote: string | null = null, local = '') {
 export class ServerSettingsFormService {
   private readonly serverSettingsService = inject(ServerSettingsService);
   private readonly serverStoreService = inject(ServerStoreService);
-  private readonly stateService = inject(SettingsStateService);
   private readonly qbService = inject(QbService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -46,13 +44,6 @@ export class ServerSettingsFormService {
   private autoSave!: AutoSave;
 
   constructor() {
-    this.stateService.registerPaneActions('polling', {
-      restoreDefaults: () => this.form.controls.polling.patchValue(DEFAULT_SERVER_SETTINGS.polling),
-    });
-    this.stateService.registerPaneActions('path-mappings', {
-      restoreDefaults: () => this.replacePathMappings(DEFAULT_SERVER_SETTINGS.pathMappings),
-    });
-
     this.autoSave = createAutoSave({
       form: this.form,
       toPayload: (raw) => this.toSettings(raw as ServerSettings),
@@ -112,11 +103,6 @@ export class ServerSettingsFormService {
   }
 
   // The rows are replaced silently, so announce the change once for it to be saved.
-  private replacePathMappings(mappings: { remote?: string | null; local: string }[]): void {
-    this.setPathMappings(mappings);
-    this.form.updateValueAndValidity();
-  }
-
   private loadDefaultRemotePath(): void {
     const serverId = this.serverStoreService.currentServerId();
     if (!serverId) return;

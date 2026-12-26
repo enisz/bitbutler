@@ -15,7 +15,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { faArrowsRotate, faChevronLeft } from '@fortawesome/free-solid-svg-icons';
+import { faChevronLeft } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BbSpinner } from '../../components/bb-spinner/bb-spinner';
 import { AppCommand } from '../../models/command.model';
@@ -52,13 +52,12 @@ export class SettingsShell {
   public readonly preferencesStatus = input<SettingsPageStatus>('ready');
   public readonly errorKey = input('');
 
-  public readonly restorePaneDefaults = output<string>();
   public readonly action = output<AppCommand>();
   public readonly back = output<void>();
   public readonly closePane = output<void>();
   public readonly retry = output<void>();
 
-  public readonly icons = { faArrowsRotate, faChevronLeft };
+  public readonly icons = { faChevronLeft };
 
   private readonly platform = inject(PlatformService);
   public readonly narrow = isNarrow(observeWidth(inject(ElementRef)), NARROW_BELOW);
