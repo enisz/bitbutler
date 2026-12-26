@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import {
   BbeServerInfo,
   ExportCategoryScope,
@@ -74,6 +75,12 @@ export class ExportTorrents implements OnInit {
   private readonly serverStore = inject(ServerStoreService);
   private readonly injector = inject(Injector);
 
+  /**
+   * The filtered and selected scopes only make sense over the torrent list, where the filters and
+   * the selection can be seen. Elsewhere (settings) the whole server is exported.
+   */
+  readonly onTorrentList = inject(Router).url.startsWith('/pages/torrent-list');
+
   public readonly icons = {
     faFolderOpen,
     faFileExport,
@@ -106,7 +113,7 @@ export class ExportTorrents implements OnInit {
   readonly hasFiltered = computed(() => this.filteredCount() > 0);
 
   readonly exportedTorrents = computed(() => {
-    switch (this.scopeValue?.()) {
+    switch (this.onTorrentList ? this.scopeValue?.() : 'all') {
       case 'selected':
         return this.selectionStore.selected();
       case 'filtered':
@@ -210,7 +217,8 @@ export class ExportTorrents implements OnInit {
   }
 
   private export(target: { destDir: string; filename: string }): void {
-    const { scope, onlyUsedCategories, onlyUsedTags } = this.exportForm.getRawValue();
+    const { onlyUsedCategories, onlyUsedTags } = this.exportForm.getRawValue();
+    const scope: ExportScope = this.onTorrentList ? this.exportForm.getRawValue().scope : 'all';
     const hashes = this.exportedTorrents().map((t) => t.hash);
     const categoryScope: ExportCategoryScope = onlyUsedCategories ? 'assigned' : 'all';
     const tagScope: ExportTagScope = onlyUsedTags ? 'assigned' : 'all';

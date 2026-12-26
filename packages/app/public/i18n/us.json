@@ -880,7 +880,8 @@
           "only-used-categories": "Only the categories in use",
           "only-used-categories-sub": "When off, all of the server's categories are included ({{ count }}).",
           "only-used-tags": "Only the tags in use",
-          "only-used-tags-sub": "When off, all of the server's tags are included ({{ count }})."
+          "only-used-tags-sub": "When off, all of the server's tags are included ({{ count }}).",
+          "whole-server": "All the server's torrents ({{ count }})"
         },
         "progress": {
           "fetching": "Fetching"

@@ -56,44 +56,53 @@
     @if (phase() === 'idle') {
       <app-bb-section-card [title]="'components.modals.export-torrents.label.what' | translate">
         <div class="bb-options">
-          <app-bb-radio-group
-            appearance="cards"
-            formControlName="scope"
-            [attr.aria-label]="'components.modals.export-torrents.label.what' | translate"
-          >
-            <app-bb-radio
-              value="all"
-              [label]="
-                ('components.modals.export-torrents.scope.all' | translate) +
-                ' (' +
-                allCount() +
-                ')'
-              "
-              [sub]="'components.modals.export-torrents.scope.sub.all' | translate"
-            />
-            <app-bb-radio
-              value="filtered"
-              [label]="
-                ('components.modals.export-torrents.scope.filtered' | translate) +
-                ' (' +
-                filteredCount() +
-                ')'
-              "
-              [sub]="'components.modals.export-torrents.scope.sub.filtered' | translate"
-              [disabled]="!hasFiltered()"
-            />
-            <app-bb-radio
-              value="selected"
-              [label]="
-                ('components.modals.export-torrents.scope.selected' | translate) +
-                ' (' +
-                selectedCount() +
-                ')'
-              "
-              [sub]="'components.modals.export-torrents.scope.sub.selected' | translate"
-              [disabled]="!hasSelection()"
-            />
-          </app-bb-radio-group>
+          @if (onTorrentList) {
+            <app-bb-radio-group
+              appearance="cards"
+              formControlName="scope"
+              [attr.aria-label]="'components.modals.export-torrents.label.what' | translate"
+            >
+              <app-bb-radio
+                value="all"
+                [label]="
+                  ('components.modals.export-torrents.scope.all' | translate) +
+                  ' (' +
+                  allCount() +
+                  ')'
+                "
+                [sub]="'components.modals.export-torrents.scope.sub.all' | translate"
+              />
+              <app-bb-radio
+                value="filtered"
+                [label]="
+                  ('components.modals.export-torrents.scope.filtered' | translate) +
+                  ' (' +
+                  filteredCount() +
+                  ')'
+                "
+                [sub]="'components.modals.export-torrents.scope.sub.filtered' | translate"
+                [disabled]="!hasFiltered()"
+              />
+              <app-bb-radio
+                value="selected"
+                [label]="
+                  ('components.modals.export-torrents.scope.selected' | translate) +
+                  ' (' +
+                  selectedCount() +
+                  ')'
+                "
+                [sub]="'components.modals.export-torrents.scope.sub.selected' | translate"
+                [disabled]="!hasSelection()"
+              />
+            </app-bb-radio-group>
+          } @else {
+            <div class="bb-export-all" data-testid="export-all">
+              {{
+                'components.modals.export-torrents.scope.whole-server'
+                  | translate: { count: allCount() }
+              }}
+            </div>
+          }
           <div class="bb-options bb-options--grid">
             <app-bb-switch
               inputId="export-only-used-categories"

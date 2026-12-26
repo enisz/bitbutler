@@ -42,6 +42,11 @@
   }
 }
 
+// Outside the torrent list the whole server is exported: one line says so.
+.bb-export-all {
+  font-weight: 600;
+}
+
 // Report panel - label/value row list, mirrors torrent details > general tab > torrent section
 
 .bb-rows {

@@ -1,5 +1,6 @@
 ﻿import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslateModule } from '@ngx-translate/core';
 import { ExportService } from '../../services/export.service';
@@ -17,12 +18,15 @@ describe('ExportTorrents', () => {
     refresh: ReturnType<typeof vi.fn>;
   };
 
+  const router = { url: '/pages/torrent-list' };
+
   function createFixture(): void {
     fixture = TestBed.createComponent(ExportTorrents);
     component = fixture.componentInstance;
   }
 
   beforeEach(async () => {
+    router.url = '/pages/torrent-list';
     serverStoreMock = {
       currentServer: signal(null),
       refresh: vi.fn().mockResolvedValue(undefined),
@@ -52,6 +56,7 @@ describe('ExportTorrents', () => {
           },
         },
         { provide: ServerStoreService, useValue: serverStoreMock },
+        { provide: Router, useValue: router },
       ],
     }).compileComponents();
 
@@ -236,6 +241,46 @@ describe('ExportTorrents', () => {
       expect(pick).toHaveBeenCalledTimes(1);
       expect(start).toHaveBeenCalledTimes(2);
       expect(start.mock.calls[1][0]).toEqual(expect.objectContaining({ destDir: '/backups' }));
+    });
+  });
+
+  describe('opened outside the torrent list', () => {
+    const torrents = [
+      { hash: 'a', category: '', tags: '' },
+      { hash: 'b', category: '', tags: '' },
+    ];
+
+    beforeEach(() => {
+      router.url = '/pages/settings/backup';
+      (TestBed.inject(TorrentStoreService).torrents as ReturnType<typeof signal<any>>).set(
+        torrents,
+      );
+      (TestBed.inject(SelectionStoreService).selected as ReturnType<typeof signal<any>>).set([
+        torrents[0],
+      ]);
+      createFixture();
+      fixture.detectChanges();
+    });
+
+    it('offers no filtered or selected scope, as neither can be seen from here', () => {
+      const el: HTMLElement = fixture.nativeElement;
+
+      expect(el.querySelector('app-bb-radio-group')).toBeNull();
+      expect(el.querySelector('[data-testid="export-all"]')).not.toBeNull();
+    });
+
+    it('exports every torrent even with a selection left in the list', async () => {
+      vi.spyOn(window.bitbutler.export, 'pickSavePath').mockResolvedValue({
+        destDir: '/d',
+        filename: 'f',
+      });
+      const start = vi.spyOn(window.bitbutler.export, 'start').mockImplementation(() => undefined);
+
+      await component.startExport();
+
+      expect(start).toHaveBeenCalledWith(
+        expect.objectContaining({ scope: 'all', hashes: ['a', 'b'] }),
+      );
     });
   });
 });

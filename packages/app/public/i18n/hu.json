@@ -880,7 +880,8 @@
           "only-used-categories": "Csak a használt kategóriák",
           "only-used-categories-sub": "Kikapcsolva a szerver összes kategóriája bekerül ({{ count }}).",
           "only-used-tags": "Csak a használt címkék",
-          "only-used-tags-sub": "Kikapcsolva a szerver összes címkéje bekerül ({{ count }})."
+          "only-used-tags-sub": "Kikapcsolva a szerver összes címkéje bekerül ({{ count }}).",
+          "whole-server": "A szerver összes torrentje ({{ count }})"
         },
         "progress": {
           "fetching": "Lekérés"

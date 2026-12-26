@@ -53,6 +53,7 @@ describe('Grid', () => {
     selected: ReturnType<typeof signal>;
     setByHashes: ReturnType<typeof vi.fn>;
     toggleByHash: ReturnType<typeof vi.fn>;
+    clear: ReturnType<typeof vi.fn>;
   };
   let contextMenuServiceMock: { open: ReturnType<typeof vi.fn> };
   let settings$: Subject<unknown>;
@@ -88,7 +89,12 @@ describe('Grid', () => {
       getPinnedBottomHashes: vi.fn().mockReturnValue([]),
     };
 
-    selectionStoreMock = { selected: signal([]), setByHashes: vi.fn(), toggleByHash: vi.fn() };
+    selectionStoreMock = {
+      selected: signal([]),
+      setByHashes: vi.fn(),
+      toggleByHash: vi.fn(),
+      clear: vi.fn(),
+    };
     contextMenuServiceMock = { open: vi.fn() };
     gridContextMenuServiceMock = {
       buildTorrentMenu: vi.fn().mockResolvedValue([]),
@@ -169,6 +175,14 @@ describe('Grid', () => {
     fixture = TestBed.createComponent(Grid);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  // Like the cards: a selection left behind would be exported or acted on from places where
+  // nobody can see it.
+  it('clears the selection when the grid goes away', () => {
+    fixture.destroy();
+
+    expect(selectionStoreMock.clear).toHaveBeenCalled();
   });
 
   it('should create', () => {

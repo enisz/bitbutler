@@ -118,6 +118,10 @@ export class Grid implements AfterViewInit {
   }
 
   constructor() {
+    // Like the cards: a selection left behind would be exported or acted on from places where
+    // nobody can see it (settings, for one).
+    this.destroyRef.onDestroy(() => this.selectionStore.clear());
+
     this.gridOptions = getGridOptions(
       this.contextMenuService,
       this.selectionStore,
