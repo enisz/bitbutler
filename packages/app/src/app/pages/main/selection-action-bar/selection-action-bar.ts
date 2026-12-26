@@ -6,12 +6,11 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faEllipsis, faPause, faPlay, faTrashCan } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BbActionBar } from '../../../components/bb-action-bar/bb-action-bar';
 import { BbAction, BbActionGroup } from '../../../components/bb-action-bar/bb-action-bar.model';
-import { BbBottomSheet } from '../../../components/bb-bottom-sheet/bb-bottom-sheet';
+import { BbMenuSheet } from '../../../components/bb-menu-sheet/bb-menu-sheet';
 import { CommandBusService } from '../../../services/command-bus.service';
 import { PlatformService } from '../../../services/platform.service';
 import { SelectionStoreService } from '../../../services/selection-store.service';
@@ -107,7 +106,7 @@ export function toTabletActions(
 /** The bar at the bottom while torrents are being selected by touch. */
 @Component({
   selector: 'app-selection-action-bar',
-  imports: [BbActionBar, BbBottomSheet, FontAwesomeModule, TranslatePipe],
+  imports: [BbActionBar, BbMenuSheet, TranslatePipe],
   templateUrl: './selection-action-bar.html',
   styleUrl: './selection-action-bar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
