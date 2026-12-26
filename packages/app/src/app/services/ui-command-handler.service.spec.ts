@@ -63,7 +63,6 @@ describe('UiCommandHandlerService', () => {
       import('../modals/set-torrent-tags/set-torrent-tags'),
       import('../modals/set-torrent-category/set-torrent-category'),
       import('../modals/server-editor/server-editor'),
-      import('../modals/update-available/update-available'),
       import('../modals/manage-servers/manage-servers'),
       import('../modals/export-torrents/export-torrents'),
       import('../modals/import-torrents/import-torrents'),
@@ -595,27 +594,12 @@ describe('UiCommandHandlerService', () => {
     expect(mockModalService.open).toHaveBeenCalled();
   });
 
-  it('UI_UPDATE_AVAILABLE does nothing without autoUpdate', async () => {
-    missingCapabilities.add('autoUpdate');
-    commands$.next({ type: 'UI_UPDATE_AVAILABLE', update: {} as any });
-    await flushPromises();
-    expect(mockModalService.open).not.toHaveBeenCalled();
-  });
-
   it('UI_IMPORT_TORRENTS and UI_EXPORT_TORRENTS do nothing without torrentArchive', async () => {
     missingCapabilities.add('torrentArchive');
     commands$.next({ type: 'UI_EXPORT_TORRENTS' });
     commands$.next({ type: 'UI_IMPORT_TORRENTS' });
     await flushPromises();
     expect(mockModalService.open).not.toHaveBeenCalled();
-  });
-
-  it('should open UpdateAvailable modal with the update input for UI_UPDATE_AVAILABLE', async () => {
-    const update = { releases: [], updateAvailable: true } as any;
-    commands$.next({ type: 'UI_UPDATE_AVAILABLE', update });
-    await flushPromises();
-    expect(mockModalService.open).toHaveBeenCalled();
-    expect(setInputSpy).toHaveBeenCalledWith('update', update);
   });
 
   it('should open ServerEditor modal for UI_SERVER_EDITOR_OPEN', async () => {

@@ -380,21 +380,6 @@ export class UiCommandHandlerService {
           break;
         }
 
-        case 'UI_UPDATE_AVAILABLE': {
-          if (!this.platformService.can('autoUpdate')) break;
-          const { UpdateAvailable } = await import('../modals/update-available/update-available');
-          if (this.isModalOpen(UpdateAvailable)) break;
-          const updateAvailableModalRef: NgbModalRef = this.modalLauncher.open(UpdateAvailable, {
-            kind: 'page',
-            centered: true,
-            scrollable: true,
-            beforeDismiss: () => !updateAvailableModalRef.componentInstance.footerLocked(),
-          });
-          setModalInput(updateAvailableModalRef, 'update', command.update);
-          updateAvailableModalRef.result.catch(() => {});
-          break;
-        }
-
         case 'UI_RENAME_FILES': {
           if (!command.hash) return;
           const { TorrentDetails } = await import('../modals/torrent-details/torrent-details');

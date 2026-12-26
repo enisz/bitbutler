@@ -784,31 +784,6 @@
           "content": "Tartalom"
         }
       },
-      "update-available": {
-        "title": "Frissítés elérhető",
-        "subtitle": "Jelenleg a v{{ current_version }} verziót használod, {{ count }} verzióval vagy lemaradva a legújabbtól (v{{ latest_version }}).",
-        "download-for": "Letöltés {{ os_name }} rendszerre",
-        "available-downloads": "Elérhető letöltések",
-        "code-signing-notice": {
-          "win32": "A BitButler még nincs kódaláírással ellátva, ezért Windows biztonsági figyelmeztetést jelezhet, vagy megszakíthatja az automatikus frissítést. Ha ez történik, telepítsd manuálisan a fent található fájlok egyikét.",
-          "linux": "A BitButler még nincs kódaláírással ellátva, ezért a frissítés telepítése jelszót kérhet, vagy a rendszerbeállításoktól függően sikertelen lehet. Ha ez történik, telepítsd manuálisan a fent található fájlok egyikét.",
-          "default": "A BitButler még nincs kódaláírással ellátva, ezért megszakíthatja az automatikus frissítést. Ha ez történik, telepítsd manuálisan a fent található fájlok egyikét."
-        },
-        "button": {
-          "skip-versions": "Ezen verziók kihagyása",
-          "view-releases": "Kiadások megtekintése",
-          "update-now": "Frissítés most"
-        },
-        "status": {
-          "checking": "Letöltés előkészítése...",
-          "downloading": "{{ asset_name }} letöltése",
-          "restarting": "Újraindítás a telepítéshez...",
-          "no-update-available": "Jelenleg nincs elérhető frissítés."
-        },
-        "toast": {
-          "update-failed-title": "Frissítés sikertelen"
-        }
-      },
       "share-limit": {
         "title": "Megosztási korlát",
         "global": "Globális megosztási korlát",
@@ -2265,9 +2240,8 @@
       "info": {
         "update-available-title": "Frissítés érhető el"
       },
-      "success": {
-        "up-to-date": "A legújabb verziót használod!",
-        "up-to-date-title": "Naprakész verzió"
+      "button": {
+        "details": "Részletek"
       }
     },
     "torrent-command-handler": {

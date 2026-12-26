@@ -1,4 +1,4 @@
-import type { SelectedTorrentInput, TorrentDraft, UpdateCheckResponse } from '@bitbutler/shared';
+import type { SelectedTorrentInput, TorrentDraft } from '@bitbutler/shared';
 import { QbSettingsPaneId } from '../pages/qb-settings/qb-settings.interface';
 import { SettingsPaneId } from '../pages/settings/settings.interface';
 import { Torrent } from './torrent.model';
@@ -29,7 +29,6 @@ export type UiCommand =
   | { type: 'UI_SET_TORRENT_TAGS'; torrent: Torrent; hashes?: string[] }
   | { type: 'UI_SET_TORRENT_CATEGORY'; torrent: Torrent; hashes?: string[] }
   | { type: 'UI_OPEN_DESTINATION'; remotePath: string | null; hash: string }
-  | { type: 'UI_UPDATE_AVAILABLE'; update: UpdateCheckResponse }
   | { type: 'UI_RENAME_FILES'; hash: string }
   | { type: 'UI_TORRENT_PIN_TOP' }
   | { type: 'UI_TORRENT_PIN_BOTTOM' }
