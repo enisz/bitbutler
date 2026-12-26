@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { faPlay } from '@fortawesome/free-solid-svg-icons';
+import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { TranslateModule } from '@ngx-translate/core';
 import { PlatformService } from '../../services/platform.service';
 import { BbActionBar } from './bb-action-bar';
@@ -124,6 +126,20 @@ describe('BbActionBar', () => {
     click(menuItem('e'));
     expect(ran).toEqual(['e']);
     expect(fixture.nativeElement.querySelector('.bb-sheet')).toBeNull();
+  });
+
+  it("a menu item's hint is a tooltip, not the browser's title", () => {
+    render([
+      action('files', {
+        run: undefined,
+        groups: [{ id: 'one', actions: [action('x', { disabled: true, titleKey: 'why-not' })] }],
+      }),
+    ]);
+    click(buttons()[0]);
+
+    expect(menuItem('x')!.hasAttribute('title')).toBe(false);
+    const item = fixture.debugElement.query(By.css('[data-menu-action-id="x"]'));
+    expect(item.injector.get(NgbTooltip).ngbTooltip).toBe('why-not');
   });
 
   it('an action with groups opens a dropup with group headers', () => {

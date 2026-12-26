@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { faEraser, faPlus, faTrashCan } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { BbTooltip } from '../../../directives/bb-tooltip';
 import type { ContextMenuEntry } from '../../../pages/main/grid/context-menu/context-menu.types';
 import { CommandBusService } from '../../../services/command-bus.service';
 import { ConfirmService } from '../../../services/confirm.service';
@@ -35,7 +36,7 @@ export interface TagRow {
 /** The current server's tags. */
 @Component({
   selector: 'app-tags-manager',
-  imports: [ManagerList, BbActionBar, TranslatePipe],
+  imports: [ManagerList, BbActionBar, BbTooltip, TranslatePipe],
   templateUrl: './tags-manager.html',
   styleUrl: '../manager-row.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

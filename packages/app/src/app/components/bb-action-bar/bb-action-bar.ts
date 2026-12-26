@@ -4,6 +4,7 @@ import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faEllipsis } from '@fortawesome/free-solid-svg-icons';
 import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
+import { BbTooltip } from '../../directives/bb-tooltip';
 import { PlatformService } from '../../services/platform.service';
 import { fitToViewport } from '../../utils/dropdown-popper';
 import { BbBottomSheet } from '../bb-bottom-sheet/bb-bottom-sheet';
@@ -34,7 +35,14 @@ function moreAction(hidden: BbAction[]): BbAction {
  */
 @Component({
   selector: 'app-bb-action-bar',
-  imports: [NgTemplateOutlet, FontAwesomeModule, NgbDropdownModule, TranslatePipe, BbBottomSheet],
+  imports: [
+    NgTemplateOutlet,
+    FontAwesomeModule,
+    NgbDropdownModule,
+    TranslatePipe,
+    BbBottomSheet,
+    BbTooltip,
+  ],
   templateUrl: './bb-action-bar.html',
   styleUrl: './bb-action-bar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

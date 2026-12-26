@@ -14,6 +14,7 @@ import {
   faTrashCan,
 } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { BbTooltip } from '../../../directives/bb-tooltip';
 import type { Torrent } from '../../../models/torrent.model';
 import type { ContextMenuEntry } from '../../../pages/main/grid/context-menu/context-menu.types';
 import { CommandBusService } from '../../../services/command-bus.service';
@@ -42,7 +43,7 @@ export interface CategoryRow extends CategoryEntry {
 /** The current server's categories. */
 @Component({
   selector: 'app-categories-manager',
-  imports: [ManagerList, BbActionBar, TranslatePipe],
+  imports: [ManagerList, BbActionBar, BbTooltip, TranslatePipe],
   templateUrl: './categories-manager.html',
   styleUrl: '../manager-row.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

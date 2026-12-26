@@ -1,7 +1,8 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { By } from '@angular/platform-browser';
+import { NgbActiveModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { TimeagoIntl, provideTimeago } from 'ngx-timeago';
 import { Subject } from 'rxjs';
 import { CommandBusService } from '../../services/command-bus.service';
@@ -301,7 +302,11 @@ describe('TorrentDetails', () => {
     describe('open destination item', () => {
       it('is disabled and does not call openPath when there is no localPath', () => {
         expect(item('open-path').disabled).toBe(true);
-        expect(item('open-path').title).toContain('open-destination-unresolved');
+        expect(item('open-path').hasAttribute('title')).toBe(false);
+        const tooltip = fixture.debugElement
+          .query(By.css('[data-menu-action-id="open-path"]'))
+          .injector.get(NgbTooltip);
+        expect(tooltip.ngbTooltip).toContain('open-destination-unresolved');
         item('open-path').click();
         expect(mockActionsService['openPath']).not.toHaveBeenCalled();
       });
