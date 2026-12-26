@@ -1,6 +1,6 @@
 import { GlobalPositionStrategy, Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
-import { Injectable, SecurityContext, effect, inject } from '@angular/core';
+import { Injectable, SecurityContext, effect, inject, untracked } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { TranslateService } from '@ngx-translate/core';
 import { ToastOverlay } from '../components/toast-overlay/toast-overlay';
@@ -62,6 +62,8 @@ export class ToastService {
       if (!this.overlayRef) return;
       this.overlayRef.updatePositionStrategy(this.getPositionStrategy(factor));
       this.overlayRef.updateSize({ width: TOAST_PLACEMENT[factor].width });
+      // The phone shows fewer toasts: hold the ones that drop out of view, run the ones that return.
+      untracked(() => this.syncTimers());
     });
   }
 
@@ -219,8 +221,13 @@ export class ToastService {
   private syncTimers() {
     for (const [id, s] of this.timers) {
       s.hidden = !this.isShown(id);
-      if (s.hidden) this.halt(s);
-      else this.run(id, s);
+      if (s.hidden) {
+        // Its element is gone, and with it the pointer: no mouseleave will ever clear the hover.
+        s.hovered = false;
+        this.halt(s);
+      } else {
+        this.run(id, s);
+      }
     }
   }
 

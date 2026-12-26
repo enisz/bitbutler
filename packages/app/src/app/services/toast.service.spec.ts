@@ -234,7 +234,7 @@ describe('ToastService - showText()', () => {
       expect(visibleIds()).toContain(danger);
     });
 
-    it('a hovered toast that gets queued resumes with the time it had left', () => {
+    it('a hovered toast that gets queued resumes by itself with the time it had left', () => {
       const a = service.showText('a', { duration: 1000 });
       vi.advanceTimersByTime(600);
       service.pause(a);
@@ -243,12 +243,37 @@ describe('ToastService - showText()', () => {
       service.dismiss(visibleIds().at(-1)!);
       vi.advanceTimersByTime(400);
       expect(visibleIds()).toContain(a);
-      vi.advanceTimersByTime(5000);
-      expect(toastIds()).toContain(a);
-      service.resume(a);
       vi.advanceTimersByTime(399);
       expect(toastIds()).toContain(a);
       vi.advanceTimersByTime(2 + 400);
+      expect(toastIds()).not.toContain(a);
+    });
+  });
+
+  describe('form factor switch', () => {
+    let overlay: ToastOverlay;
+    const toastIds = () => overlay.toasts().map((t) => t.id);
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      overlay = TestBed.runInInjectionContext(() => new ToastOverlay());
+      mockOverlay.create().attach.mockReturnValue({ instance: overlay });
+      formFactor.set('tablet');
+    });
+
+    afterEach(() => vi.useRealTimers());
+
+    it('a toast that drops out of view on turning into a phone waits, and runs again on a tablet', () => {
+      const a = service.showText('a', { duration: 1000 });
+      service.showText('b', { duration: 0 });
+      service.showText('c', { duration: 0 });
+      formFactor.set('phone');
+      TestBed.tick();
+      vi.advanceTimersByTime(5000);
+      expect(toastIds()).toContain(a);
+      formFactor.set('tablet');
+      TestBed.tick();
+      vi.advanceTimersByTime(1000 + 400);
       expect(toastIds()).not.toContain(a);
     });
   });
