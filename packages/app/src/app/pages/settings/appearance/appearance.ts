@@ -19,7 +19,6 @@ import { BbSpinner } from '../../../components/bb-spinner/bb-spinner';
 import { BbCheckbox } from '../../../components/form-controls/bb-checkbox/bb-checkbox';
 import { BbRadio } from '../../../components/form-controls/bb-radio-group/bb-radio';
 import { BbRadioGroup } from '../../../components/form-controls/bb-radio-group/bb-radio-group';
-import { BbOptionText } from '../../../directives/bb-option-text';
 import { THEME_FAMILIES } from '../../../services/theme.service';
 import { GeneralSettingsFormService } from '../general-settings-form.service';
 import { NgSelectItem, SettingsTabComponent } from '../settings.interface';
@@ -29,7 +28,6 @@ import { NgSelectItem, SettingsTabComponent } from '../settings.interface';
   imports: [
     BbBtnContent,
     BbCheckbox,
-    BbOptionText,
     BbSectionCard,
     FontAwesomeModule,
     CommonModule,

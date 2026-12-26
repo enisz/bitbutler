@@ -24,9 +24,12 @@ describe('Appearance', () => {
     fixture.detectChanges();
   });
 
-  it('creates and renders the appearance card once the settings are loaded', () => {
+  it('puts the theme family, the theme mode and the preview on cards of their own', () => {
     expect(fixture.componentInstance).toBeTruthy();
-    expect(fixture.nativeElement.querySelectorAll('app-bb-section-card')).toHaveLength(2);
+    const cards = fixture.nativeElement.querySelectorAll('app-bb-section-card');
+    expect(cards).toHaveLength(3);
+    expect(cards[0].querySelector('[formControlName="family"]')).not.toBeNull();
+    expect(cards[1].querySelector('[formControlName="mode"]')).not.toBeNull();
   });
 
   it('offers light, dark and system modes', () => {
