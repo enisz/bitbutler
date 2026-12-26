@@ -1805,10 +1805,14 @@
         "server": {
           "server-settings-form": {
             "polling": {
-              "title": "Adatlekérdezés gyakorisága a qBittorrent API-ból",
               "foreground": "Előtérben futó lekérdezési időköz",
               "background": "Háttérben futó lekérdezési időköz",
-              "unit": "másodperc"
+              "foreground-short": "Előtérben",
+              "background-short": "Háttérben",
+              "foreground-help": "Amikor az alkalmazás meg van nyitva.",
+              "background-help": "Amikor le van kicsinyítve a tálcára. Itt érdemes ritkábban lekérdezni.",
+              "value": "{{ value }} mp",
+              "range": "{{ min }}-{{ max }} mp"
             },
             "path-mapping": {
               "title": "Távoli-helyi útvonal hozzárendelések",
@@ -1823,21 +1827,6 @@
             }
           },
           "popover": {
-            "api-polling": {
-              "title": "API lekérdezés",
-              "description": "A BitButler API lekérdezést használ a listában lévő torrentek aktuális állapotának lekéréséhez. Itt beállíthatod, milyen gyakran történjen ez meg."
-            },
-            "foreground-polling": {
-              "title": "Lekérdezés előtérben",
-              "description": "A lekérdezési gyakoriság, amikor az alkalmazás meg van nyitva."
-            },
-            "background-polling": {
-              "title": "Lekérdezés háttérben",
-              "description": {
-                "line1": "A lekérdezési gyakoriság, amikor az alkalmazás le van kicsinyítve a tálcára.",
-                "line2": "Amikor az alkalmazás a háttérben van, érdemes lehet kevesebb hálózati forgalmat generálni."
-              }
-            },
             "path-mapping": {
               "title": "Útvonal-hozzárendelés",
               "description": {
@@ -2025,7 +2014,7 @@
             "description": "Mely eseményekről és hogyan kapsz értesítést."
           },
           "polling": {
-            "description": "Kiszolgálószintű beállítások. Minden hozzáadott kiszolgálóra külön érvényesek."
+            "description": "Milyen gyakran kéri le a BitButler a torrentek állapotát ettől a szervertől."
           },
           "path-mappings": {
             "description": "Rendeld a távoli kiszolgáló útvonalait helyi útvonalakhoz, hogy a fájlok ezen az eszközön elérhetők legyenek."

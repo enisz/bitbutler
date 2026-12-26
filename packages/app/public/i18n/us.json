@@ -1805,10 +1805,14 @@
         "server": {
           "server-settings-form": {
             "polling": {
-              "title": "The frequency of polling data from the qBittorrent API",
               "foreground": "Foreground polling interval",
               "background": "Background polling interval",
-              "unit": "Seconds"
+              "foreground-short": "Foreground",
+              "background-short": "Background",
+              "foreground-help": "While the app is open.",
+              "background-help": "While the app is minimized to the tray. Polling less often here saves traffic.",
+              "value": "{{ value }} s",
+              "range": "{{ min }}-{{ max }} s"
             },
             "path-mapping": {
               "title": "Remote to local path mappings",
@@ -1823,21 +1827,6 @@
             }
           },
           "popover": {
-            "api-polling": {
-              "title": "API Polling",
-              "description": "BitButler is using API polling to get the current state of the torrents in your list. Here you can configure how frequent this polling should occur."
-            },
-            "foreground-polling": {
-              "title": "Foreground Polling",
-              "description": "The polling frequency when the application is open."
-            },
-            "background-polling": {
-              "title": "Background Polling",
-              "description": {
-                "line1": "The polling frequency when the application is minimized to the system tray.",
-                "line2": "When the application is in the background, you may want less network traffic."
-              }
-            },
             "path-mapping": {
               "title": "Path Mappings",
               "description": {
@@ -2025,7 +2014,7 @@
             "description": "Which events notify you, and how."
           },
           "polling": {
-            "description": "Server level settings. These are handled separately for each added server."
+            "description": "How often BitButler asks this server for the state of its torrents."
           },
           "path-mappings": {
             "description": "Map remote server paths to local paths so files resolve on this device."
