@@ -45,15 +45,23 @@ export class QbService {
 
   // No toast, retry or logout here: the login page reports auth failures itself.
   readonly auth = {
-    login: (
+    login: async (
       serverId: string,
       username?: string,
       password?: string,
-    ): Promise<{ loggedIn: boolean }> =>
-      this.unwrap(() => this.qb.auth.login(serverId, username, password)),
+    ): Promise<{ loggedIn: boolean }> => {
+      const result = await this.unwrap(() => this.qb.auth.login(serverId, username, password));
+      if (result.loggedIn) this.serverStoreService.markSignedIn(serverId);
+      return result;
+    },
 
-    logout: (serverId: string): Promise<{ loggedOut: boolean }> =>
-      this.unwrap(() => this.qb.auth.logout(serverId)),
+    logout: async (serverId: string): Promise<{ loggedOut: boolean }> => {
+      try {
+        return await this.unwrap(() => this.qb.auth.logout(serverId));
+      } finally {
+        this.serverStoreService.markSignedOut();
+      }
+    },
 
     hasCookie: (serverId: string): Promise<boolean> =>
       this.unwrap(() => this.qb.auth.hasCookie(serverId)),

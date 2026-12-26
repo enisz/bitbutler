@@ -110,6 +110,8 @@ describe('UiCommandHandlerService', () => {
       currentServer: signal({ id: 'server-1', name: 'Test Server' }),
       servers: signal([]),
       select: vi.fn(),
+      markSignedIn: vi.fn(),
+      markSignedOut: vi.fn(),
       suppressAutoLoginUntilManualConnect: vi.fn(),
       clearSelection: vi.fn(),
     };
@@ -660,6 +662,7 @@ describe('UiCommandHandlerService', () => {
     let serverStoreMock: {
       servers: ReturnType<typeof signal<any[]>>;
       select: ReturnType<typeof vi.fn>;
+      markSignedIn: ReturnType<typeof vi.fn>;
       currentServerId: ReturnType<typeof signal<string | null>>;
     };
     let toastMock: { danger: ReturnType<typeof vi.fn>; info: ReturnType<typeof vi.fn> };
@@ -715,6 +718,18 @@ describe('UiCommandHandlerService', () => {
 
       expect(routerNavigate).toHaveBeenCalledWith(['/pages', 'torrent-list']);
       expect(serverStoreMock.select).toHaveBeenCalledWith('server-1');
+    });
+
+    it('marks the server signed in after switching through an existing session', async () => {
+      setServer();
+      qbAuthMock.hasCookie.mockResolvedValue(true);
+      mockModalService.open.mockReturnValueOnce(loaderRef());
+
+      commands$.next({ type: 'UI_SERVER_SWITCH', id: 'server-1' });
+      await flushPromises();
+
+      expect(qbAuthMock.login).not.toHaveBeenCalled();
+      expect(serverStoreMock.markSignedIn).toHaveBeenCalledWith('server-1');
     });
 
     it('does not switch servers when the user stays on an unsaved settings page', async () => {

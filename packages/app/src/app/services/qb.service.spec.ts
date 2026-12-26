@@ -40,7 +40,12 @@ describe('QbService', () => {
         { provide: ToastService, useValue: toastMock },
         {
           provide: ServerStoreService,
-          useValue: { suppressAutoLoginUntilManualConnect: vi.fn(), clearSelection: vi.fn() },
+          useValue: {
+            suppressAutoLoginUntilManualConnect: vi.fn(),
+            clearSelection: vi.fn(),
+            markSignedIn: vi.fn(),
+            markSignedOut: vi.fn(),
+          },
         },
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
         { provide: TranslateService, useValue: { instant: (key: string) => key } },
@@ -284,5 +289,29 @@ describe('QbService', () => {
         expect(spy, key).toHaveBeenCalledWith(...args);
       }
     });
+  });
+
+  it('marks the server signed in after a successful login', async () => {
+    vi.spyOn(window.bitbutler.qb.auth, 'login').mockResolvedValue(ok({ loggedIn: true }));
+
+    await service.auth.login('srv-1');
+
+    expect(TestBed.inject(ServerStoreService).markSignedIn).toHaveBeenCalledWith('srv-1');
+  });
+
+  it('does not mark signed in when the login is refused', async () => {
+    vi.spyOn(window.bitbutler.qb.auth, 'login').mockResolvedValue(ok({ loggedIn: false }));
+
+    await service.auth.login('srv-1');
+
+    expect(TestBed.inject(ServerStoreService).markSignedIn).not.toHaveBeenCalled();
+  });
+
+  it('marks signed out on logout, even when the logout call fails', async () => {
+    vi.spyOn(window.bitbutler.qb.auth, 'logout').mockRejectedValue(new Error('offline'));
+
+    await service.auth.logout('srv-1').catch(() => {});
+
+    expect(TestBed.inject(ServerStoreService).markSignedOut).toHaveBeenCalled();
   });
 });

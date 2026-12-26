@@ -613,6 +613,7 @@ export class UiCommandHandlerService {
       }
 
       this.serverStoreService.select(serverId);
+      this.serverStoreService.markSignedIn(serverId);
       await this.waitForInitialLoad();
     } catch (err) {
       console.error(
