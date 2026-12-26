@@ -1974,6 +1974,11 @@
             "import": "Import",
             "export": "Export"
           }
+        },
+        "updates": {
+          "status": {
+            "no-update-available": "No update is currently available."
+          }
         }
       },
       "nav": {

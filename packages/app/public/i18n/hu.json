@@ -1974,6 +1974,11 @@
             "import": "Importálás",
             "export": "Exportálás"
           }
+        },
+        "updates": {
+          "status": {
+            "no-update-available": "Jelenleg nincs elérhető frissítés."
+          }
         }
       },
       "nav": {

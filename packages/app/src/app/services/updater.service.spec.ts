@@ -17,7 +17,7 @@ describe('UpdaterService', () => {
     cancelDownloadSpy = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
     getCapabilitySpy = vi
       .fn<() => Promise<UpdateCapability>>()
-      .mockResolvedValue({ supported: false });
+      .mockResolvedValue({ mode: 'none', installKind: 'development' });
 
     vi.spyOn(window.bitbutler.updater, 'onEvent').mockImplementation((callback) => {
       emit = callback;
@@ -45,13 +45,16 @@ describe('UpdaterService', () => {
   });
 
   it('sets capability once getCapability() resolves', async () => {
-    getCapabilitySpy.mockResolvedValue({ supported: true });
+    getCapabilitySpy.mockResolvedValue({ mode: 'self', installKind: 'nsis' });
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({ providers: [UpdaterService] });
-    vi.spyOn(window.bitbutler.updater, 'getCapability').mockResolvedValue({ supported: true });
+    vi.spyOn(window.bitbutler.updater, 'getCapability').mockResolvedValue({
+      mode: 'self',
+      installKind: 'nsis',
+    });
     const freshService = TestBed.inject(UpdaterService);
     await Promise.resolve();
-    expect(freshService.capability()).toEqual({ supported: true });
+    expect(freshService.capability()).toEqual({ mode: 'self', installKind: 'nsis' });
   });
 
   it('sets status to checking on a checking event', () => {

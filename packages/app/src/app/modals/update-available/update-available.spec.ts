@@ -446,12 +446,12 @@ describe('UpdateAvailable', () => {
     });
 
     it('is false when the platform reports unsupported', () => {
-      mockUpdaterService.capability.set({ supported: false });
+      mockUpdaterService.capability.set({ mode: 'download', installKind: 'portable' });
       expect(component.showUpdateNow()).toBe(false);
     });
 
     it('is true when the platform reports supported', () => {
-      mockUpdaterService.capability.set({ supported: true });
+      mockUpdaterService.capability.set({ mode: 'self', installKind: 'nsis' });
       expect(component.showUpdateNow()).toBe(true);
     });
   });
@@ -460,7 +460,7 @@ describe('UpdateAvailable', () => {
     it.each(['checking', 'downloading'] as const)(
       'is true while status is %s and update-now is supported',
       (status) => {
-        mockUpdaterService.capability.set({ supported: true });
+        mockUpdaterService.capability.set({ mode: 'self', installKind: 'nsis' });
         mockUpdaterService.status.set(status);
         expect(component.showProgressFooter()).toBe(true);
       },
@@ -469,7 +469,7 @@ describe('UpdateAvailable', () => {
     it.each(['checking', 'downloading'] as const)(
       'is false while status is %s if update-now is not supported',
       (status) => {
-        mockUpdaterService.capability.set({ supported: false });
+        mockUpdaterService.capability.set({ mode: 'download', installKind: 'portable' });
         mockUpdaterService.status.set(status);
         expect(component.showProgressFooter()).toBe(false);
       },
@@ -478,7 +478,7 @@ describe('UpdateAvailable', () => {
     it.each(['idle', 'downloaded', 'error'] as const)(
       'is false while status is %s even if update-now is supported',
       (status) => {
-        mockUpdaterService.capability.set({ supported: true });
+        mockUpdaterService.capability.set({ mode: 'self', installKind: 'nsis' });
         mockUpdaterService.status.set(status);
         expect(component.showProgressFooter()).toBe(false);
       },

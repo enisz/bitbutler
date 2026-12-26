@@ -122,9 +122,7 @@ export class UpdateAvailable {
     return matched.length > 0 ? matched : assets;
   });
 
-  public readonly showUpdateNow = computed(
-    () => this.updaterService.capability()?.supported === true,
-  );
+  public readonly showUpdateNow = computed(() => this.updaterService.capability()?.mode === 'self');
 
   public readonly isUpdating = computed(() => {
     const status = this.updaterService.status();

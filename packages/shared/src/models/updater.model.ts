@@ -1,5 +1,21 @@
+/** How this build gets a new version. `store` is reserved for Android/Play, not produced yet. */
+export type UpdateMode = 'self' | 'download' | 'store' | 'none';
+
+export type InstallKind =
+  | 'nsis'
+  | 'portable'
+  | 'zip'
+  | 'appimage'
+  | 'deb'
+  | 'rpm'
+  | 'snap'
+  | 'archive'
+  | 'development'
+  | 'unknown';
+
 export interface UpdateCapability {
-  supported: boolean;
+  mode: UpdateMode;
+  installKind: InstallKind;
 }
 
 export type UpdaterEvent =

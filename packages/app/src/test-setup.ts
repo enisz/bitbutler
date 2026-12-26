@@ -109,7 +109,7 @@ window.bitbutler = {
     openLogsFolder: noop,
   },
   updater: {
-    getCapability: () => Promise.resolve({ supported: false }),
+    getCapability: () => Promise.resolve({ mode: 'none', installKind: 'development' }),
     updateNow: noopVoidAsync,
     cancelDownload: noopVoidAsync,
     onEvent: noopSubscription,

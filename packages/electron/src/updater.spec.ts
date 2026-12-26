@@ -40,7 +40,6 @@ describe('updater IPC handlers', () => {
   const originalPlatform = process.platform;
   const originalExecPath = process.execPath;
   const originalResourcesPath = process.resourcesPath;
-  const originalAppimageEnv = process.env.APPIMAGE;
 
   beforeEach(() => {
     vi.resetModules();
@@ -65,11 +64,6 @@ describe('updater IPC handlers', () => {
       value: originalResourcesPath,
       configurable: true,
     });
-    if (originalAppimageEnv === undefined) {
-      delete process.env.APPIMAGE;
-    } else {
-      process.env.APPIMAGE = originalAppimageEnv;
-    }
   });
 
   async function registerAndGetHandlers() {
@@ -85,71 +79,109 @@ describe('updater IPC handlers', () => {
   });
 
   describe('updater:get-capability', () => {
-    it('is unsupported when the app is not packaged (dev mode)', async () => {
-      mockAppIsPackaged.value = false;
-      const handlers = await registerAndGetHandlers();
-      expect(await handlers.get('updater:get-capability')!(null)).toEqual({ supported: false });
+    const savedEnv = ['APPIMAGE', 'SNAP', 'PORTABLE_EXECUTABLE_FILE', 'BB_UPDATE_MODE'].map(
+      (name) => [name, process.env[name]] as const,
+    );
+
+    beforeEach(() => {
+      for (const [name] of savedEnv) delete process.env[name];
+      mockExistsSync.mockReturnValue(false);
     });
 
-    it('is supported on Windows when the NSIS uninstaller exists next to the executable', async () => {
-      Object.defineProperty(process, 'platform', { value: 'win32', configurable: true });
+    afterEach(() => {
+      for (const [name, value] of savedEnv) {
+        if (value === undefined) delete process.env[name];
+        else process.env[name] = value;
+      }
+    });
+
+    const onPlatform = (platform: string) =>
+      Object.defineProperty(process, 'platform', { value: platform, configurable: true });
+    const capability = async () =>
+      (await registerAndGetHandlers()).get('updater:get-capability')!(null);
+
+    it('is development/none when not packaged', async () => {
+      mockAppIsPackaged.value = false;
+      expect(await capability()).toEqual({ mode: 'none', installKind: 'development' });
+    });
+
+    it.each(['self', 'download', 'none'])(
+      'honours BB_UPDATE_MODE=%s when not packaged',
+      async (mode) => {
+        mockAppIsPackaged.value = false;
+        process.env.BB_UPDATE_MODE = mode;
+        expect(await capability()).toEqual({ mode, installKind: 'development' });
+      },
+    );
+
+    it('ignores an unknown BB_UPDATE_MODE', async () => {
+      mockAppIsPackaged.value = false;
+      process.env.BB_UPDATE_MODE = 'store';
+      expect(await capability()).toEqual({ mode: 'none', installKind: 'development' });
+    });
+
+    it('ignores BB_UPDATE_MODE when packaged', async () => {
+      onPlatform('linux');
+      process.env.BB_UPDATE_MODE = 'self';
+      expect(await capability()).toEqual({ mode: 'download', installKind: 'archive' });
+    });
+
+    it('is nsis/self on Windows with the uninstaller', async () => {
+      onPlatform('win32');
       mockExistsSync.mockReturnValue(true);
-      const handlers = await registerAndGetHandlers();
-      expect(await handlers.get('updater:get-capability')!(null)).toEqual({ supported: true });
+      expect(await capability()).toEqual({ mode: 'self', installKind: 'nsis' });
       expect(mockExistsSync).toHaveBeenCalledWith(
         'C:\\Program Files\\BitButler\\Uninstall BitButler.exe',
       );
     });
 
-    it('is unsupported on Windows when the NSIS uninstaller is missing (portable/zip)', async () => {
-      Object.defineProperty(process, 'platform', { value: 'win32', configurable: true });
-      mockExistsSync.mockReturnValue(false);
-      const handlers = await registerAndGetHandlers();
-      expect(await handlers.get('updater:get-capability')!(null)).toEqual({ supported: false });
+    it('is portable/download on Windows with PORTABLE_EXECUTABLE_FILE', async () => {
+      onPlatform('win32');
+      process.env.PORTABLE_EXECUTABLE_FILE = 'D:\\BitButler.exe';
+      expect(await capability()).toEqual({ mode: 'download', installKind: 'portable' });
     });
 
-    it('is supported on Linux when APPIMAGE is set', async () => {
-      Object.defineProperty(process, 'platform', { value: 'linux', configurable: true });
+    it('is zip/download on Windows otherwise', async () => {
+      onPlatform('win32');
+      expect(await capability()).toEqual({ mode: 'download', installKind: 'zip' });
+    });
+
+    it('is appimage/self with APPIMAGE', async () => {
+      onPlatform('linux');
       process.env.APPIMAGE = '/tmp/BitButler.AppImage';
-      const handlers = await registerAndGetHandlers();
-      expect(await handlers.get('updater:get-capability')!(null)).toEqual({ supported: true });
+      expect(await capability()).toEqual({ mode: 'self', installKind: 'appimage' });
     });
 
-    it('is supported on Linux for a deb install (package-type marker present)', async () => {
-      Object.defineProperty(process, 'platform', { value: 'linux', configurable: true });
-      delete process.env.APPIMAGE;
+    it('is snap/none with SNAP', async () => {
+      onPlatform('linux');
+      process.env.SNAP = '/snap/bitbutler/1';
+      expect(await capability()).toEqual({ mode: 'none', installKind: 'snap' });
+    });
+
+    it.each(['deb', 'rpm'])('is %s/self from the package-type file', async (kind) => {
+      onPlatform('linux');
       mockExistsSync.mockReturnValue(true);
-      mockReadFileSync.mockReturnValue('deb');
-      const handlers = await registerAndGetHandlers();
-      expect(await handlers.get('updater:get-capability')!(null)).toEqual({ supported: true });
+      mockReadFileSync.mockReturnValue(`${kind}\n`);
+      expect(await capability()).toEqual({ mode: 'self', installKind: kind });
       expect(mockExistsSync).toHaveBeenCalledWith('/opt/BitButler/resources/package-type');
     });
 
-    it('is supported on Linux for an rpm install (package-type marker present)', async () => {
-      Object.defineProperty(process, 'platform', { value: 'linux', configurable: true });
-      delete process.env.APPIMAGE;
-      mockExistsSync.mockReturnValue(true);
-      mockReadFileSync.mockReturnValue('rpm\n');
-      const handlers = await registerAndGetHandlers();
-      expect(await handlers.get('updater:get-capability')!(null)).toEqual({ supported: true });
-    });
-
-    it('is unsupported on Linux when no package-type marker exists (snap/tar.gz)', async () => {
-      Object.defineProperty(process, 'platform', { value: 'linux', configurable: true });
-      delete process.env.APPIMAGE;
-      mockExistsSync.mockReturnValue(false);
-      const handlers = await registerAndGetHandlers();
-      expect(await handlers.get('updater:get-capability')!(null)).toEqual({ supported: false });
+    it('is archive/download on Linux otherwise', async () => {
+      onPlatform('linux');
+      expect(await capability()).toEqual({ mode: 'download', installKind: 'archive' });
       expect(mockReadFileSync).not.toHaveBeenCalled();
     });
 
-    it('is unsupported on Linux for an unrecognized package-type value', async () => {
-      Object.defineProperty(process, 'platform', { value: 'linux', configurable: true });
-      delete process.env.APPIMAGE;
+    it('is archive/download on Linux for an unrecognized package-type value', async () => {
+      onPlatform('linux');
       mockExistsSync.mockReturnValue(true);
       mockReadFileSync.mockReturnValue('pacman');
-      const handlers = await registerAndGetHandlers();
-      expect(await handlers.get('updater:get-capability')!(null)).toEqual({ supported: false });
+      expect(await capability()).toEqual({ mode: 'download', installKind: 'archive' });
+    });
+
+    it('is unknown/download on any other platform', async () => {
+      onPlatform('freebsd');
+      expect(await capability()).toEqual({ mode: 'download', installKind: 'unknown' });
     });
   });
 
@@ -237,7 +269,7 @@ describe('updater IPC handlers', () => {
       updaterListeners.get('update-not-available')!();
       expect(mockSend).toHaveBeenCalledWith('updater:event', {
         status: 'error',
-        message: 'components.modals.update-available.status.no-update-available',
+        message: 'pages.settings.tab.updates.status.no-update-available',
       });
     });
 
