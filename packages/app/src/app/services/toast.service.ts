@@ -18,17 +18,17 @@ const MAX_TOAST_ACTIONS = 2;
 
 /**
  * Where the toast stack sits, by form factor: bottom right on a desktop, bottom center at the
- * bottom sheet's width on a tablet, the full width on a phone, above its bottom bars.
+ * bottom sheet's width on a tablet, the full width on a phone, above its status bar and add button.
  */
 export const TOAST_PLACEMENT: Record<
   FormFactor,
   { width: string; bottom: string; side: 'right' | 'center' }
 > = {
-  desktop: { width: '380px', bottom: '25px', side: 'right' },
-  tablet: { width: 'min(640px, calc(100vw - 32px))', bottom: '16px', side: 'center' },
-  phone: { width: 'calc(100vw - 16px)', bottom: '72px', side: 'center' },
+  desktop: { width: '380px', bottom: '54px', side: 'right' },
+  tablet: { width: 'min(640px, calc(100vw - 32px))', bottom: '54px', side: 'center' },
+  phone: { width: 'calc(100vw - 16px)', bottom: '124px', side: 'center' },
 };
-const DESKTOP_RIGHT_OFFSET = '25px';
+const DESKTOP_RIGHT_OFFSET = '16px';
 
 // A countdown runs only while its toast is shown and not hovered: a toast that waits its turn
 // on a phone keeps the time it had left.

@@ -10,8 +10,11 @@
   flex-direction: column;
   justify-content: flex-end;
   align-items: stretch;
-  width: 100%;
-  max-height: calc(100dvh - 120px);
+  // Room for the shadows at the sides and the bottom, which overflow: hidden would cut; the
+  // negative margins keep the toasts at the pane's width.
+  margin: 0 -16px -16px;
+  padding: 0 16px 16px;
+  max-height: calc(100dvh - 160px);
   overflow: hidden;
   pointer-events: none;
 }
@@ -39,14 +42,6 @@
   filter: none;
 }
 
-.bb-toast-title {
-  line-height: 1.1;
-  flex: 1 1 auto;
-  min-width: 0;
-}
-.bb-toast-type-icon {
-  font-size: 1.1rem;
-}
 .bb-toast-close {
   display: inline-flex;
   align-items: center;

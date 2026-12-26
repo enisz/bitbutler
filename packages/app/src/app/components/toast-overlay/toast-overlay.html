@@ -8,14 +8,14 @@
         (mouseenter)="onEnter(toast.id)"
         (mouseleave)="onLeave(toast.id)"
       >
-        <div class="bb-toast-header">
-          <fa-icon class="bb-toast-type-icon" [icon]="iconFor(toast.type)" />
+        <fa-icon class="bb-toast-type-icon" [icon]="iconFor(toast.type)" />
+        <div class="bb-toast-text">
           <div class="bb-toast-title">{{ toast.title }}</div>
-          <button type="button" class="bb-toast-close" (click)="dismiss(toast.id)">
-            <fa-icon [icon]="xmark" />
-          </button>
+          <div class="bb-toast-body" [innerHTML]="toast.html"></div>
         </div>
-        <div class="bb-toast-body" [innerHTML]="toast.html"></div>
+        <button type="button" class="bb-toast-close" (click)="dismiss(toast.id)">
+          <fa-icon [icon]="xmark" />
+        </button>
         @if (toast.actions?.length) {
           <div class="bb-toast-actions">
             @for (action of toast.actions; track action.label) {

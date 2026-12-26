@@ -45,6 +45,20 @@ describe('ToastOverlay', () => {
     expect(component).toBeTruthy();
   });
 
+  it('lays out a compact toast: icon, title over message, close, actions below', () => {
+    component.add({ ...makeToast('a', 'danger'), actions: [{ label: 'Retry', onClick: vi.fn() }] });
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement.querySelector('.bb-toast');
+    expect(el.querySelector('.bb-toast-header')).toBeNull();
+    expect(el.querySelector(':scope > .bb-toast-type-icon')).not.toBeNull();
+    expect(el.querySelector(':scope > .bb-toast-text > .bb-toast-title')?.textContent).toContain(
+      'Title a',
+    );
+    expect(el.querySelector(':scope > .bb-toast-text > .bb-toast-body')).not.toBeNull();
+    expect(el.querySelector(':scope > .bb-toast-close')).not.toBeNull();
+    expect(el.querySelector(':scope > .bb-toast-actions .bb-toast-action')).not.toBeNull();
+  });
+
   describe('visible toasts', () => {
     const ids = () => component.visibleToasts().map((t) => t.id);
 
