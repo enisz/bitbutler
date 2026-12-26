@@ -56,6 +56,16 @@ describe('SelectionStoreService', () => {
     expect(service.selectedHashes()).toEqual(['1', '3']);
   });
 
+  it('toggleByHash adds a known torrent and removes a selected one', () => {
+    service.set(torrents[0]);
+    service.toggleByHash('2');
+    expect(service.selectedHashes()).toEqual(['1', '2']);
+    service.toggleByHash('1');
+    expect(service.selectedHashes()).toEqual(['2']);
+    service.toggleByHash('unknown');
+    expect(service.selectedHashes()).toEqual(['2']);
+  });
+
   it('should start with no selection', () => {
     expect(service.selected()).toEqual([]);
   });

@@ -18,6 +18,7 @@ const DEFAULT_SETTINGS = {
 
 describe('TorrentListGrid', () => {
   const isPhone = signal(false);
+  const isTouch = signal(false);
   let component: TorrentListGrid;
   let fixture: ComponentFixture<TorrentListGrid>;
 
@@ -31,6 +32,7 @@ describe('TorrentListGrid', () => {
 
   beforeEach(async () => {
     isPhone.set(false);
+    isTouch.set(false);
     stateServiceMock = { registerPaneActions: vi.fn() };
     saved.mockReset();
     gridSettingsMock = {
@@ -46,7 +48,7 @@ describe('TorrentListGrid', () => {
       providers: [
         { provide: SettingsStateService, useValue: stateServiceMock },
         { provide: TorrentListGridSettingsService, useValue: gridSettingsMock },
-        { provide: PlatformService, useValue: { isPhone, isTouch: signal(false) } },
+        { provide: PlatformService, useValue: { isPhone, isTouch } },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -85,6 +87,23 @@ describe('TorrentListGrid', () => {
       component.torrentListGridForm.controls.view.setValue('cards');
       component.restoreDefaults();
       expect(component.torrentListGridForm.controls.view.value).toBe('grid');
+    });
+  });
+
+  describe('double click behavior', () => {
+    const block = () => fixture.nativeElement.querySelector('[data-testid="row-double-click"]');
+
+    it('shows the choice with a note that a tap opens the details on a touch screen', () => {
+      expect(block()).not.toBeNull();
+      expect(block().textContent).toContain(
+        'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.row-double-click.touch-note',
+      );
+    });
+
+    it('hides the whole choice on a touch device, where a tap opens the details', () => {
+      isTouch.set(true);
+      fixture.detectChanges();
+      expect(block()).toBeNull();
     });
   });
 

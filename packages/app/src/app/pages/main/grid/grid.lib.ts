@@ -13,6 +13,7 @@ import {
   GridReadyEvent,
   IOverlayParams,
   RowClassParams,
+  RowClickedEvent,
   RowDoubleClickedEvent,
   SelectionChangedEvent,
   TooltipValueGetterFunc,
@@ -1127,6 +1128,9 @@ export function getGridOptions(
     setIsApplyingFilterFromService: (v: boolean) => void;
     handleCellRightClick: (e: CellContextMenuEvent<Torrent>) => void;
     handleRowDoubleClick: (e: RowDoubleClickedEvent<Torrent>) => void;
+    handleRowClick: (e: RowClickedEvent<Torrent>) => void;
+    /** Touch: a tap opens the details or toggles the row, so the grid does not select on click. */
+    isTouch: boolean;
     onApiReady: (api: GridApi<Torrent>) => void;
     getIsProgrammaticSelection: () => boolean;
     applyDbSettings: () => Promise<void>;
@@ -1162,7 +1166,7 @@ export function getGridOptions(
       mode: 'multiRow',
       checkboxes: false,
       headerCheckbox: false,
-      enableClickSelection: true,
+      enableClickSelection: !opts.isTouch,
     },
     overlayComponentSelector: (params: IOverlayParams<Torrent>) => {
       switch (params.overlayType) {
@@ -1276,6 +1280,7 @@ export function getGridOptions(
 
     onCellContextMenu: (e: CellContextMenuEvent<Torrent>) => opts.handleCellRightClick(e),
     onRowDoubleClicked: (e: RowDoubleClickedEvent<Torrent>) => opts.handleRowDoubleClick(e),
+    onRowClicked: (e: RowClickedEvent<Torrent>) => opts.handleRowClick(e),
     onCellValueChanged: (e: CellValueChangedEvent<Torrent>) => opts.handleCellValueChanged(e),
     onCellEditingStarted: () => opts.onCellEditingStarted(),
     onCellEditingStopped: () => opts.onCellEditingStopped(),

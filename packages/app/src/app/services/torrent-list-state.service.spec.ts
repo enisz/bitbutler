@@ -8,6 +8,7 @@ import {
 import { Torrent } from '../models/torrent.model';
 import { FilterService } from './filter.service';
 import { PlatformService } from './platform.service';
+import { SelectionStoreService } from './selection-store.service';
 import { TorrentListGridSettingsService } from './torrent-list-grid.settings.service';
 import { TorrentListStateService } from './torrent-list-state.service';
 
@@ -16,6 +17,8 @@ const torrent = (hash: string, extra: Partial<Torrent> = {}): Torrent =>
 
 describe('TorrentListStateService', () => {
   const isPhone = signal(false);
+  const isTouch = signal(false);
+  const selected = signal<Torrent[]>([]);
   const filtered = signal<Torrent[]>([]);
   let stored: TorrentListGridSettings;
   let settings$: BehaviorSubject<TorrentListGridSettings>;
@@ -28,12 +31,15 @@ describe('TorrentListStateService', () => {
 
   beforeEach(() => {
     isPhone.set(false);
+    isTouch.set(false);
+    selected.set([]);
     filtered.set([]);
     stored = { ...DEFAULT_TORRENT_LIST_GRID_SETTINGS, columnState: columnState() };
     settings$ = new BehaviorSubject(stored);
     TestBed.configureTestingModule({
       providers: [
-        { provide: PlatformService, useValue: { isPhone } },
+        { provide: PlatformService, useValue: { isPhone, isTouch } },
+        { provide: SelectionStoreService, useValue: { selected } },
         { provide: FilterService, useValue: { filtered } },
         {
           provide: TorrentListGridSettingsService,
@@ -70,6 +76,19 @@ describe('TorrentListStateService', () => {
     isPhone.set(true);
     expect(service().view()).toBe('cards');
   });
+
+  it.each(['grid', 'cards'] as const)(
+    'a touch selection in the %s view starts selection mode, a mouse one does not',
+    async (view) => {
+      await service().setView(view);
+      selected.set([torrent('a')]);
+      expect(service().selectionMode()).toBe(false);
+      isTouch.set(true);
+      expect(service().selectionMode()).toBe(true);
+      selected.set([]);
+      expect(service().selectionMode()).toBe(false);
+    },
+  );
 
   it('follows the view setting elsewhere', async () => {
     await service().setView('cards');

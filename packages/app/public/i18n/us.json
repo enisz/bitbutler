@@ -1896,6 +1896,7 @@
             "pause-on-modal": "Pause on Modal",
             "row-double-click": {
               "title": "Row double click behavior",
+              "touch-note": "On a phone or tablet a tap always opens the torrent details.",
               "value": {
                 "show": "Show in Folder / Open Destination",
                 "details": "Open Torrent Details",

@@ -52,15 +52,19 @@ describe('Grid', () => {
   let selectionStoreMock: {
     selected: ReturnType<typeof signal>;
     setByHashes: ReturnType<typeof vi.fn>;
+    toggleByHash: ReturnType<typeof vi.fn>;
   };
   let contextMenuServiceMock: { open: ReturnType<typeof vi.fn> };
   let settings$: Subject<unknown>;
-  let listStateMock: { syncFromGrid: ReturnType<typeof vi.fn> };
+  let listStateMock: {
+    syncFromGrid: ReturnType<typeof vi.fn>;
+    selectionMode: ReturnType<typeof signal<boolean>>;
+  };
 
   beforeEach(async () => {
     commandsSubject = new Subject<any>();
     settings$ = new Subject<unknown>();
-    listStateMock = { syncFromGrid: vi.fn() };
+    listStateMock = { syncFromGrid: vi.fn(), selectionMode: signal(false) };
 
     keyboardNavServiceMock = {
       onKeyUp: vi.fn(),
@@ -84,7 +88,7 @@ describe('Grid', () => {
       getPinnedBottomHashes: vi.fn().mockReturnValue([]),
     };
 
-    selectionStoreMock = { selected: signal([]), setByHashes: vi.fn() };
+    selectionStoreMock = { selected: signal([]), setByHashes: vi.fn(), toggleByHash: vi.fn() };
     contextMenuServiceMock = { open: vi.fn() };
     gridContextMenuServiceMock = {
       buildTorrentMenu: vi.fn().mockResolvedValue([]),
@@ -171,15 +175,25 @@ describe('Grid', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('long press', () => {
-    const press = () => {
+  describe('touch: tap and long press, as the phone cards', () => {
+    const commandBus = () =>
+      TestBed.inject(CommandBusService) as unknown as { emit: ReturnType<typeof vi.fn> };
+    const longPressRow = (hash: string) => {
       const host = fixture.nativeElement.querySelector('ag-grid-angular') as HTMLElement;
-      const opened = vi.fn();
-      host.addEventListener('contextmenu', opened);
-      host.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0 }));
+      const row = document.createElement('div');
+      row.className = 'ag-row';
+      row.setAttribute('row-id', hash);
+      const cell = document.createElement('span');
+      row.appendChild(cell);
+      host.appendChild(row);
+      const menu = vi.fn();
+      host.addEventListener('contextmenu', menu);
+      cell.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0 }));
       vi.advanceTimersByTime(800);
-      return opened;
+      return menu;
     };
+    const rowClick = (hash: string) =>
+      (component as any).handleRowClick({ data: { hash }, event: new MouseEvent('click') });
 
     beforeEach(() => vi.useFakeTimers());
     afterEach(() => {
@@ -187,14 +201,74 @@ describe('Grid', () => {
       isTouch.set(false);
     });
 
-    it('opens the context menu on touch', () => {
+    it('a long press selects the row and opens no context menu', () => {
       isTouch.set(true);
       fixture.detectChanges();
-      expect(press()).toHaveBeenCalled();
+      const menu = longPressRow('h1');
+      expect(selectionStoreMock.setByHashes).toHaveBeenCalledWith(['h1']);
+      expect(menu).not.toHaveBeenCalled();
     });
 
-    it('does nothing with a mouse', () => {
-      expect(press()).not.toHaveBeenCalled();
+    it('a long press in selection mode toggles the row', () => {
+      isTouch.set(true);
+      listStateMock.selectionMode.set(true);
+      fixture.detectChanges();
+      longPressRow('h2');
+      expect(selectionStoreMock.toggleByHash).toHaveBeenCalledWith('h2');
+      expect(selectionStoreMock.setByHashes).not.toHaveBeenCalled();
+    });
+
+    it('a long press does nothing with a mouse', () => {
+      longPressRow('h1');
+      expect(selectionStoreMock.setByHashes).not.toHaveBeenCalled();
+    });
+
+    it('a tap opens the details, or toggles the row in selection mode', () => {
+      isTouch.set(true);
+      rowClick('h1');
+      expect(commandBus().emit).toHaveBeenCalledWith({
+        type: 'UI_OPEN_TORRENT_DETAILS',
+        hash: 'h1',
+      });
+      commandBus().emit.mockClear();
+      listStateMock.selectionMode.set(true);
+      rowClick('h1');
+      expect(selectionStoreMock.toggleByHash).toHaveBeenCalledWith('h1');
+      expect(commandBus().emit).not.toHaveBeenCalled();
+    });
+
+    it('a mouse click is left to the grid', () => {
+      rowClick('h1');
+      expect(commandBus().emit).not.toHaveBeenCalled();
+      expect(selectionStoreMock.toggleByHash).not.toHaveBeenCalled();
+    });
+
+    it('a double tap runs no double click action', async () => {
+      isTouch.set(true);
+      (
+        TestBed.inject(TorrentListGridSettingsService).asObservable as ReturnType<typeof vi.fn>
+      ).mockReturnValue(of({ rowDoubleClickAction: 'DETAILS' }));
+      await (component as any).handleRowDoubleClick({ data: { hash: 'h1' } });
+      expect(commandBus().emit).not.toHaveBeenCalled();
+    });
+
+    it('the context menu a touch browser raises on a long press is not opened', async () => {
+      isTouch.set(true);
+      await (component as any).handleCellRightClick({
+        data: { hash: 'h1' },
+        event: new MouseEvent('contextmenu'),
+        value: 'x',
+        colDef: { headerName: 'Name' },
+        node: {},
+      });
+      expect(contextMenuServiceMock.open).not.toHaveBeenCalled();
+    });
+
+    it('a tap does not select through the grid on touch, a click does with a mouse', () => {
+      expect(component.gridOptions.rowSelection).toMatchObject({ enableClickSelection: true });
+      isTouch.set(true);
+      const touchGrid = TestBed.createComponent(Grid).componentInstance;
+      expect(touchGrid.gridOptions.rowSelection).toMatchObject({ enableClickSelection: false });
     });
   });
 

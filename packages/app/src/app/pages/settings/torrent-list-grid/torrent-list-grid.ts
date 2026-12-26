@@ -108,6 +108,7 @@ export class TorrentListGrid implements SettingsTabComponent {
 
   // A phone always shows cards, so there is nothing to choose.
   protected readonly isPhone = inject(PlatformService).isPhone;
+  protected readonly isTouch = inject(PlatformService).isTouch;
   private readonly view = signal<TorrentListView>('grid');
   // Columns, pagination, row animation and inline editing only exist in the grid.
   protected readonly gridShown = computed(() => !this.isPhone() && this.view() === 'grid');

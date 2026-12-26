@@ -1,7 +1,8 @@
 <ag-grid-angular
   class="w-100 h-100"
-  bbTouchContextMenu
+  bbLongPress
   [bbLongPressEnabled]="isTouch()"
+  (bbLongPress)="onLongPress($event)"
   [gridOptions]="gridOptions"
   [theme]="currentTheme()"
 />

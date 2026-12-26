@@ -79,14 +79,11 @@ export class TorrentListStateService {
   });
 
   /**
-   * Touch cards only: something is selected, so taps toggle and the selection bars show. A mouse
-   * selection never changes what a click does.
+   * Touch only, in both views: something is selected, so taps toggle and the selection bars show.
+   * A mouse selection never changes what a click does.
    */
   public readonly selectionMode = computed(
-    () =>
-      this.platform.isTouch() &&
-      this.view() === 'cards' &&
-      this.selectionStore.selected().length > 0,
+    () => this.platform.isTouch() && this.selectionStore.selected().length > 0,
   );
 
   public selectAll(): void {

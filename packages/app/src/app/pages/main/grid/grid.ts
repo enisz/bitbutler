@@ -19,12 +19,13 @@ import {
   type FilterModel,
   type GridApi,
   type GridOptions,
+  type RowClickedEvent,
   type RowDoubleClickedEvent,
 } from 'ag-grid-community';
 import { Subject, filter, firstValueFrom, skip, throttleTime } from 'rxjs';
 import { GRID_DARK_THEME, GRID_LIGHT_THEME } from '../../../app.const';
 import { GridRowNavigationDirective } from '../../../directives/grid-row-navigation';
-import { TouchContextMenuDirective } from '../../../directives/touch-context-menu';
+import { LongPressDirective } from '../../../directives/long-press';
 import { TorrentListGridSettings } from '../../../models/torrent-list-grid.model';
 import { Torrent } from '../../../models/torrent.model';
 import { CommandBusService } from '../../../services/command-bus.service';
@@ -51,7 +52,7 @@ import { getGridColDefs, getGridOptions } from './grid.lib';
 @Component({
   selector: 'app-grid',
   standalone: true,
-  imports: [TouchContextMenuDirective, AgGridAngular, GridRowNavigationDirective],
+  imports: [LongPressDirective, AgGridAngular, GridRowNavigationDirective],
   providers: [
     GridStateService,
     GridContextMenuService,
@@ -141,6 +142,8 @@ export class Grid implements AfterViewInit {
         setIsApplyingFilterFromService: (v) => (this.isApplyingFilterFromService = v),
         handleCellRightClick: this.handleCellRightClick,
         handleRowDoubleClick: this.handleRowDoubleClick,
+        handleRowClick: this.handleRowClick,
+        isTouch: this.isTouch(),
         onApiReady: (api) => {
           this.keyboardNavService.init(api);
           this.gridPinService.init(api);
@@ -309,8 +312,31 @@ export class Grid implements AfterViewInit {
     this.isApplyingFilterFromService = false;
   };
 
+  /**
+   * Touch, as the phone cards: a tap opens the details, or in selection mode toggles the row. A
+   * mouse click is the grid's own (select, Ctrl and Shift).
+   */
+  private handleRowClick = (event: RowClickedEvent<Torrent>) => {
+    if (!this.isTouch() || !event.data) return;
+    if (this.torrentListStateService.selectionMode()) {
+      this.selectionStore.toggleByHash(event.data.hash);
+    } else {
+      this.commandBusService.emit({ type: 'UI_OPEN_TORRENT_DETAILS', hash: event.data.hash });
+    }
+  };
+
+  /** Touch: a long press selects the row and starts selection mode, or toggles the row in it. */
+  public onLongPress(press: MouseEvent): void {
+    const row = press.target instanceof Element ? press.target.closest('.ag-row') : null;
+    const hash = row?.getAttribute('row-id');
+    if (!hash) return;
+    if (this.torrentListStateService.selectionMode()) this.selectionStore.toggleByHash(hash);
+    else this.selectionStore.setByHashes([hash]);
+  }
+
   private handleCellRightClick = async (event: CellContextMenuEvent<Torrent>) => {
-    if (!event.data) return;
+    // A touch browser raises this on a long press, which already starts selection mode.
+    if (!event.data || this.isTouch()) return;
 
     const currentSelection = this.selectionStore.selected();
 
@@ -332,7 +358,8 @@ export class Grid implements AfterViewInit {
   };
 
   private handleRowDoubleClick = async (event: RowDoubleClickedEvent<Torrent>) => {
-    if (!event.data) return;
+    // Touch has no double tap: a tap opens the details.
+    if (!event.data || this.isTouch()) return;
     const settings = await firstValueFrom(this.torrentListGridSettingsService.asObservable());
     const action = settings?.rowDoubleClickAction ?? 'DETAILS';
     if (action === 'INLINE_EDIT') return;

@@ -1896,6 +1896,7 @@
             "pause-on-modal": "Szüneteltetés modál esetén",
             "row-double-click": {
               "title": "Dupla kattintás viselkedése",
+              "touch-note": "Telefonon és tableten a koppintás mindig a torrent részleteit nyitja meg.",
               "value": {
                 "show": "Megjelenítés mappában / Célmappa megnyitása",
                 "details": "Torrent részleteinek megnyitása",
