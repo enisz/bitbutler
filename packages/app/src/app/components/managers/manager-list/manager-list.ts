@@ -25,8 +25,8 @@ const LINE_HEIGHT = 40;
 const TWO_LINE_HEIGHT = 56;
 
 /**
- * The list of the servers, tags and categories managers: a search field over a virtually scrolled
- * list. With a mouse it selects like the torrent cards (click, Ctrl, Shift, double click, right
+ * The list of the servers, tags and categories managers: a search field (with room for tools
+ * next to it) over a virtually scrolled list or a grid of cards. With a mouse it selects like the torrent cards (click, Ctrl, Shift, double click, right
  * click); on touch a tap edits and a long press starts selecting.
  */
 @Component({
@@ -47,7 +47,10 @@ export class ManagerList<T> {
   public readonly contextMenu = output<{ items: T[]; event: MouseEvent }>();
   public readonly deleteKey = output<void>();
 
-  /** Context: the item as `$implicit`, and `narrow` for a two-line layout. */
+  /** `list`: a virtually scrolled list; `cards`: a grid of cards that takes the height it needs. */
+  public readonly layout = input<'list' | 'cards'>('list');
+
+  /** Context: the item as `$implicit`, `narrow` for a two-line layout, `selecting` in touch selection mode. */
   public readonly row = contentChild(TemplateRef);
 
   private readonly isTouch = inject(PlatformService).isTouch;
@@ -55,6 +58,9 @@ export class ManagerList<T> {
   protected readonly narrow = isNarrow(this.width, NARROW_BELOW);
   protected readonly itemSize = computed(() => (this.narrow() ? TWO_LINE_HEIGHT : LINE_HEIGHT));
   private readonly viewport = viewChild(CdkVirtualScrollViewport);
+
+  /** Touch selection mode: a tap toggles, so the row's own buttons step aside. */
+  public readonly selecting = computed(() => this.isTouch() && this.selected().length > 0);
 
   public readonly visible = computed(() => {
     const text = this.filterText().trim();

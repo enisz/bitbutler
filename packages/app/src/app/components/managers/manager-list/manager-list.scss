@@ -33,3 +33,42 @@
   color: var(--bb-control-placeholder);
   font-size: 0.85rem;
 }
+
+.bb-manager-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .bb-manager-search {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  // A narrow toolbar stacks: the tools take a row of their own under the search.
+  &--narrow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+// At most three columns: a column is never narrower than a third of the row.
+.bb-manager-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(240px, calc((100% - 2 * 10px) / 3)), 1fr));
+  gap: 10px;
+  outline: none;
+}
+
+.bb-manager-card {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 10px;
+  background-color: var(--bb-chrome);
+  cursor: pointer;
+  user-select: none;
+
+  &--selected {
+    border-color: var(--bb-accent);
+  }
+}

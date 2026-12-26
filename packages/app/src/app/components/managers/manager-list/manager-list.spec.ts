@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PlatformService } from '../../../services/platform.service';
 import { ManagerList } from './manager-list';
@@ -106,5 +106,75 @@ describe('ManagerList', () => {
     await fixture.whenStable();
 
     expect(list.selected()).toEqual([renamed]);
+  });
+
+  describe('cards layout', () => {
+    @Component({
+      imports: [ManagerList],
+      template: `
+        <app-bb-manager-list
+          layout="cards"
+          [items]="items"
+          [trackBy]="trackBy"
+          [filterFn]="filterFn"
+          [(selected)]="selected"
+        >
+          <button listTools type="button" class="tool">T</button>
+          <ng-template let-item let-selecting="selecting">
+            <span class="row">{{ item.name }}</span>
+            @if (selecting) {
+              <i class="selecting"></i>
+            }
+          </ng-template>
+        </app-bb-manager-list>
+      `,
+    })
+    class Host {
+      items = items;
+      trackBy = (i: Item) => i.id;
+      filterFn = (i: Item, text: string) => i.name.includes(text);
+      selected: Item[] = [];
+    }
+
+    let host: ComponentFixture<Host>;
+    const el = () => host.nativeElement as HTMLElement;
+    const cards = () => [...el().querySelectorAll<HTMLElement>('.bb-manager-card')];
+
+    beforeEach(() => {
+      host = TestBed.createComponent(Host);
+      host.detectChanges();
+    });
+
+    it('renders a card per item and no viewport in the cards layout', () => {
+      expect(cards().map((c) => c.textContent?.trim())).toEqual(['alpha', 'beta', 'gamma']);
+      expect(el().querySelector('cdk-virtual-scroll-viewport')).toBeNull();
+      expect(el().querySelector('.bb-manager-grid')?.getAttribute('role')).toBe('listbox');
+    });
+
+    it('selects a card on click and toggles it with Ctrl, like the list', () => {
+      cards()[0].click();
+      host.detectChanges();
+      expect(host.componentInstance.selected.map((i) => i.id)).toEqual(['1']);
+      expect(cards()[0].classList).toContain('bb-manager-card--selected');
+      expect(cards()[0].getAttribute('aria-selected')).toBe('true');
+      cards()[1].dispatchEvent(new MouseEvent('click', { ctrlKey: true, bubbles: true }));
+      host.detectChanges();
+      expect(host.componentInstance.selected.map((i) => i.id)).toEqual(['1', '2']);
+    });
+
+    it('projects the list tools next to the search', () => {
+      const toolbar = el().querySelector('.bb-manager-toolbar')!;
+      expect(toolbar.querySelector('input[type="search"]')).not.toBeNull();
+      expect(toolbar.querySelector('.tool')).not.toBeNull();
+    });
+
+    it('passes selecting to the row template only in touch selection mode', () => {
+      cards()[0].click();
+      host.detectChanges();
+      expect(el().querySelector('.selecting')).toBeNull();
+      isTouch.set(true);
+      host.detectChanges();
+      expect(el().querySelectorAll('.selecting')).toHaveLength(3);
+    });
   });
 });
