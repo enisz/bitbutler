@@ -58,8 +58,8 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  width: 120px;
-  height: 120px;
+  aspect-ratio: 1;
+  min-width: 0;
   padding: 8px;
 
   // No box of its own, so the input is laid over the tile and takes no room in the column.

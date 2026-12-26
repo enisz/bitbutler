@@ -47,7 +47,8 @@
   margin-top: 6px;
 }
 
+// Square tiles that fill the width: as many columns as fit, none left empty at the end of a row.
 :host(.bb-radio-group--tiles) .bb-radio-group__items {
-  flex-direction: row;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
 }

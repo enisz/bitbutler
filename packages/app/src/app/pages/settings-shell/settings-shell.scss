@@ -21,18 +21,42 @@
   border-right: 1px solid var(--bs-border-color);
 }
 
-.bb-settings__sidebar-top {
+// The menu's header and the pane's header are one style: the same padding, title and height
+// (that of the icon button, so a header without one is as tall), side by side on a wide window and
+// one after the other on a narrow one.
+.bb-settings {
+  --bb-settings-header-height: 30px;
+
+  @media (pointer: coarse) {
+    --bb-settings-header-height: 36px;
+  }
+}
+
+.bb-settings__sidebar-top,
+.bb-settings__header {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 22px 20px 16px;
+  min-height: calc(var(--bb-settings-header-height) + 37px); // padding and the bottom border
+  box-sizing: border-box;
+  padding-block: 18px;
+  border-bottom: 1px solid var(--bs-border-color);
 }
 
-.bb-settings__title {
+.bb-settings__sidebar-top {
+  padding-inline: 20px;
+}
+
+.bb-settings__title,
+.bb-settings__pane-title {
+  min-width: 0;
   margin: 0;
-  font-size: 1.06rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 1.2rem;
   font-weight: 650;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 
 .bb-settings__subtitle {
@@ -48,7 +72,7 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
-  padding: 0 12px 16px;
+  padding: 16px 12px;
 }
 
 .bb-settings__group {
@@ -112,22 +136,7 @@
 }
 
 .bb-settings__header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 18px var(--bb-settings-inline);
-  border-bottom: 1px solid var(--bs-border-color);
-}
-
-.bb-settings__pane-title {
-  min-width: 0;
-  margin: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-size: 1.2rem;
-  font-weight: 650;
-  letter-spacing: -0.015em;
+  padding-inline: var(--bb-settings-inline);
 }
 
 .bb-settings__pane-description {
@@ -193,6 +202,10 @@ button.bb-settings__nav-item--danger:hover {
   .bb-settings__sidebar {
     flex: 1;
     border-right: 0;
+  }
+
+  .bb-settings__sidebar-top {
+    padding-inline: 16px;
   }
 
   .bb-settings__nav-item {

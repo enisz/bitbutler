@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { TimeagoPipe } from 'ngx-timeago';
 import { LocalTimestampPipe } from '../../pipes/local-timestamp-pipe';
@@ -22,6 +22,9 @@ interface TechStackItem {
 })
 export class AboutContent {
   private readonly electronService = inject(ElectronService);
+
+  /** In a settings pane, which has its own padding: no side padding of its own. */
+  public readonly flush = input(false);
 
   public readonly version = this.electronService.getBitButlerVersion();
   public readonly releaseDate = this.electronService.getBitButlerReleaseDate();

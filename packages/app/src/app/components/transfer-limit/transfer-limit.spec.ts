@@ -123,6 +123,20 @@ describe('TransferLimit', () => {
     });
   });
 
+  // Below 1024 KiB/s the converted value would only repeat the number in another unit.
+  it('shows the converted limit only when it reaches a bigger unit', () => {
+    const converted = () =>
+      Array.from(fixture.nativeElement.querySelectorAll('.bb-option__detail .form-text')).map(
+        (text) => (text as HTMLElement).textContent?.trim(),
+      );
+
+    component.writeValue({ downloadLimit: 10, uploadLimit: 2048 });
+    fixture.detectChanges();
+
+    expect(converted()).toHaveLength(1);
+    expect(converted()[0]).toContain('2');
+  });
+
   it('marks a typed value touched on blur or Enter, not on every keystroke', () => {
     const touched = vi.fn();
     component.registerOnTouched(touched);

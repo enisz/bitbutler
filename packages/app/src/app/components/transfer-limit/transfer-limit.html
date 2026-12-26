@@ -40,7 +40,7 @@
           />
           <span class="input-group-text">{{ 'components.transfer-limit.unit' | translate }}</span>
         </div>
-        @if (form.controls.downloadLimit.value) {
+        @if (form.controls.downloadLimit.value && form.controls.downloadLimit.value >= 1024) {
           <span class="form-text m-0 ms-auto">{{
             form.controls.downloadLimit.value * 1024 | speedLimit
           }}</span>
@@ -89,7 +89,7 @@
           />
           <span class="input-group-text">{{ 'components.transfer-limit.unit' | translate }}</span>
         </div>
-        @if (form.controls.uploadLimit.value) {
+        @if (form.controls.uploadLimit.value && form.controls.uploadLimit.value >= 1024) {
           <span class="form-text m-0 ms-auto">{{
             form.controls.uploadLimit.value * 1024 | speedLimit
           }}</span>

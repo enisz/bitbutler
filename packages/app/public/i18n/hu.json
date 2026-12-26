@@ -1757,7 +1757,7 @@
           "mode": {
             "light": "Világos",
             "dark": "Sötét",
-            "system": "Rendszerszintű"
+            "system": "Rendszer"
           },
           "popover": {
             "notifications": {
@@ -2055,16 +2055,16 @@
           "title": "Sávszélesség",
           "description": "Konfigurálja a le- és feltöltési sebességkorlátokat, a Teknős Módhoz tartozó alternatív korlátokat és az időalapú sebességütemezőt.",
           "label": {
-            "global-rate-limits": "Globális Sebességkorlátok",
-            "alt-rate-limits": "Alternatív Sebességkorlátok (Teknős Mód)",
-            "scheduler": "Sebesség Ütemező"
+            "global-rate-limits": "Globális sebességkorlátok",
+            "alt-rate-limits": "Alternatív sebességkorlátok (Teknős Mód)",
+            "scheduler": "Sebességütemező"
           },
           "field": {
-            "dl-limit": "Letöltési Korlát",
-            "up-limit": "Feltöltési Korlát",
-            "alt-dl-limit": "Alternatív Letöltési Korlát",
-            "alt-up-limit": "Alternatív Feltöltési Korlát",
-            "scheduler-enabled": "Sebesség ütemező engedélyezése",
+            "dl-limit": "Letöltési korlát",
+            "up-limit": "Feltöltési korlát",
+            "alt-dl-limit": "Alternatív letöltési korlát",
+            "alt-up-limit": "Alternatív feltöltési korlát",
+            "scheduler-enabled": "Sebességütemező engedélyezése",
             "schedule-from": "Tól",
             "schedule-to": "Ig",
             "scheduler-days": "Aktív ekkor"
@@ -2095,15 +2095,15 @@
           "title": "Tárhely",
           "description": "Kezelje a torrentek mentési helyét, az ideiglenes fájlok kezelését és a fájlelnevezési lehetőségeket.",
           "label": {
-            "default-paths": "Alapértelmezett Útvonalak",
-            "temp-files": "Ideiglenes Fájlok",
+            "default-paths": "Alapértelmezett útvonalak",
+            "temp-files": "Ideiglenes fájlok",
             "file-management": "Fájlkezelés",
             "save-management": "Mentéskezelés"
           },
           "field": {
-            "save-path": "Alapértelmezett Mentési Útvonal",
+            "save-path": "Alapértelmezett mentési útvonal",
             "temp-path-enabled": "Befejezetlen torrentek külön mappában tartása",
-            "temp-path": "Befejezetlen Fájlok Mentési Útvonala",
+            "temp-path": "Befejezetlen fájlok mentési útvonala",
             "incomplete-files-ext": ".!qB kiterjesztés hozzáfűzése befejezetlen fájlokhoz",
             "torrent-content-layout": "Torrent tartalomszerkezet",
             "auto-tmm-enabled": "Alapértelmezett torrent kezelési mód",
@@ -2131,11 +2131,11 @@
           }
         },
         "queue-limits": {
-          "title": "Sor és Korlátok",
+          "title": "Sor és korlátok",
           "description": "Szabályozza, hány torrent lehet egyszerre aktív, és konfigurálja a sorba állítási viselkedést.",
           "label": {
-            "active-torrents": "Aktív Torrent Kezelés",
-            "download-behavior": "Letöltési Viselkedés"
+            "active-torrents": "Aktív torrent kezelés",
+            "download-behavior": "Letöltési viselkedés"
           },
           "field": {
             "queueing-enabled": "Torrent sorba állítási korlátok engedélyezése",
@@ -2146,10 +2146,10 @@
           }
         },
         "seeding-ratios": {
-          "title": "Terjesztési Arányok",
+          "title": "Terjesztési arányok",
           "description": "Állítson be automatikus korlátokat a feltöltési arány vagy az idő alapján a terjesztés leállításához.",
           "label": {
-            "stop-seeding": "Terjesztés Leállítása"
+            "stop-seeding": "Terjesztés leállítása"
           },
           "field": {
             "max-ratio": "Megosztási arány",
@@ -2169,7 +2169,7 @@
           }
         }
       },
-      "title": "qBittorrent Beállítások"
+      "title": "qBittorrent beállítások"
     }
   },
   "pipes": {},

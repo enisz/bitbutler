@@ -1625,6 +1625,19 @@ $bb-options-grid-breakpoint: 991.98px;
   }
 }
 
+// A row whose control needs the width (a path field): stacked on a phone, so the value is not cut.
+@media (max-width: 575.98px) {
+  .bb-option--stack-narrow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+
+    > .bb-option__control {
+      flex-basis: auto;
+    }
+  }
+}
+
 .tooltip {
   @each $variant in danger, success, primary, secondary, warning, info, light, dark {
     &.#{$variant} {

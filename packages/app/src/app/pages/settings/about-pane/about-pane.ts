@@ -6,7 +6,7 @@ import { AboutLinks } from '../../../components/about/about-links';
   selector: 'app-about-pane',
   imports: [AboutContent, AboutLinks],
   template: `
-    <app-about-content />
+    <app-about-content [flush]="true" />
     <app-about-links class="mt-3" />
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
