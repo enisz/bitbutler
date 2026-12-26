@@ -9,7 +9,7 @@ import { QbSettingsStateService } from '../qb-settings/qb-settings-state.service
 import { GeneralSettingsFormService } from './general-settings-form.service';
 import { ServerSettingsFormService } from './server-settings-form.service';
 import { SettingsPage } from './settings-page';
-import { buildSettingsPageConfig } from './settings-page.config';
+import { buildSettingsPageConfig, serverBoundPaneIds } from './settings-page.config';
 import { SETTINGS_PANE_IDS } from './settings.interface';
 
 describe('SettingsPage', () => {
@@ -20,6 +20,7 @@ describe('SettingsPage', () => {
   let preferences: ReturnType<typeof vi.fn>;
   let currentServerId: ReturnType<typeof signal<string | null>>;
   let qbState: QbSettingsStateService;
+  let signedIn: ReturnType<typeof signal<boolean>>;
 
   const flush = async () => {
     TestBed.tick();
@@ -45,6 +46,7 @@ describe('SettingsPage', () => {
     preferences = vi.fn().mockResolvedValue({ save_path: '/data' });
     currentServerId = signal<string | null>('s1');
     qbState = new QbSettingsStateService();
+    signedIn = signal(true);
 
     TestBed.configureTestingModule({
       providers: [
@@ -57,7 +59,11 @@ describe('SettingsPage', () => {
         { provide: QbService, useValue: { app: { preferences } } },
         {
           provide: ServerStoreService,
-          useValue: { currentServerId, currentServer: signal({ id: 's1', name: 'Home' }) },
+          useValue: {
+            signedIn,
+            currentServerId,
+            currentServer: signal({ id: 's1', name: 'Home' }),
+          },
         },
       ],
     });
@@ -162,5 +168,47 @@ describe('SettingsPage', () => {
       (g) => g.labelKey === 'pages.settings.nav.group.data',
     );
     expect(group?.entries.map((entry) => `${entry.kind}:${entry.id}`)).toEqual(['pane:backup']);
+  });
+
+  it('marks the current server group and the disconnect action as server-bound', () => {
+    const config = buildSettingsPageConfig(() => 'x');
+    const group = config.groups.find(
+      (g) => g.labelKey === 'pages.settings.nav.group.current-server',
+    )!;
+    expect(group.requiresServer).toBe(true);
+    const disconnect = config.groups.flatMap((g) => g.entries).find((e) => e.id === 'disconnect')!;
+    expect(disconnect.kind === 'action' && disconnect.requiresServer).toBe(true);
+  });
+
+  it('lists the server-bound panes', () => {
+    expect([...serverBoundPaneIds(buildSettingsPageConfig(() => ''))].sort()).toEqual(
+      [
+        'bandwidth',
+        'categories',
+        'path-mappings',
+        'polling',
+        'queue-limits',
+        'seeding-ratios',
+        'storage',
+        'tags',
+      ].sort(),
+    );
+  });
+
+  it('goes back to the login page when no server is signed in', () => {
+    signedIn.set(false);
+
+    createPage('general').onBack();
+
+    expect(navigate).toHaveBeenCalledWith(['/login']);
+  });
+
+  it('does not load qBittorrent preferences without a signed-in server', async () => {
+    signedIn.set(false);
+
+    createPage(null);
+    await flush();
+
+    expect(preferences).not.toHaveBeenCalled();
   });
 });

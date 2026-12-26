@@ -73,7 +73,7 @@
               <span class="bb-server-card__connected" data-testid="server-connected">
                 {{ 'components.servers-manager.connected' | translate }}
               </span>
-            } @else if (!hideConnect()) {
+            } @else if (hasSession()) {
               <button
                 type="button"
                 class="btn btn-sm btn-outline-primary btn-split"

@@ -107,6 +107,7 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
       {
         labelKey: 'pages.settings.nav.group.current-server',
         labelParams: () => ({ name: serverName() }),
+        requiresServer: true,
         entries: [
           {
             kind: 'pane',
@@ -243,6 +244,7 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             id: 'disconnect',
             labelKey: 'pages.settings.nav.action.disconnect',
             icon: faRightFromBracket,
+            requiresServer: true,
             command: { type: 'UI_DISCONNECT' },
           },
           {
@@ -258,4 +260,15 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
       },
     ],
   };
+}
+
+/** The panes that are of no use without a signed-in server. */
+export function serverBoundPaneIds(config: SettingsPageConfig): ReadonlySet<string> {
+  return new Set(
+    config.groups
+      .filter((group) => group.requiresServer)
+      .flatMap((group) => group.entries)
+      .filter((entry) => entry.kind === 'pane')
+      .map((entry) => entry.id),
+  );
 }

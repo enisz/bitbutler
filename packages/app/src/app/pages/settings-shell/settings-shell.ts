@@ -51,6 +51,7 @@ export class SettingsShell {
   public readonly activePaneId = input<string | null>(null);
   public readonly preferencesStatus = input<SettingsPageStatus>('ready');
   public readonly errorKey = input('');
+  public readonly signedIn = input(true);
 
   public readonly action = output<AppCommand>();
   public readonly back = output<void>();
@@ -64,12 +65,14 @@ export class SettingsShell {
 
   private isAvailable(entry: SettingsEntry): boolean {
     if (entry.requires && !this.platform.can(entry.requires)) return false;
+    if (entry.kind === 'action' && entry.requiresServer && !this.signedIn()) return false;
     return !(entry.kind === 'pane' && entry.hideOnPhone && this.platform.isPhone());
   }
 
   public readonly groups = computed<SettingsNavGroup[]>(() =>
     this.config()
-      .groups.map((group) => ({
+      .groups.filter((group) => this.signedIn() || !group.requiresServer)
+      .map((group) => ({
         ...group,
         entries: group.entries.filter((entry) => this.isAvailable(entry)),
       }))

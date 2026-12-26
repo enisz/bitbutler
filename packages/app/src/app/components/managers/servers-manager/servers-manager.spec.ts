@@ -26,6 +26,7 @@ describe('ServersManager', () => {
   const currentServerId = signal<string | null>(null);
   const isPhone = signal(false);
   const isTouch = signal(false);
+  const signedIn = signal(true);
   let emit: ReturnType<typeof vi.fn>;
   let open: ReturnType<typeof vi.fn>;
   let confirm: ReturnType<typeof vi.fn>;
@@ -52,6 +53,7 @@ describe('ServersManager', () => {
     currentServerId.set(null);
     isPhone.set(false);
     isTouch.set(false);
+    signedIn.set(true);
     emit = vi.fn();
     open = vi.fn().mockReturnValue({
       result: Promise.resolve('new-id'),
@@ -70,7 +72,14 @@ describe('ServersManager', () => {
       providers: [
         {
           provide: ServerStoreService,
-          useValue: { servers, currentServerId, loading: signal(false), select: vi.fn(), refresh },
+          useValue: {
+            servers,
+            signedIn,
+            currentServerId,
+            loading: signal(false),
+            select: vi.fn(),
+            refresh,
+          },
         },
         { provide: PlatformService, useValue: { isPhone, isTouch } },
         { provide: TranslateService, useFactory: mockTranslateService },
@@ -312,5 +321,20 @@ describe('ServersManager', () => {
     currentServerId.set('1');
     const entries = manager.menuEntries([manager.sorted()[0]]);
     expect(entries.at(-1)?.kind).not.toBe('divider');
+  });
+
+  it('offers no connect and no in-use server without a signed-in server', () => {
+    currentServerId.set('1');
+    signedIn.set(false);
+    render();
+
+    expect(inCard('1', 'server-connect')).toBeNull();
+    expect(inCard('2', 'server-connect')).toBeNull();
+    expect(inCard('1', 'server-connected')).toBeNull();
+    expect(menuIds(manager.menuEntries([manager.sorted()[0]]))).toEqual([
+      'toggle-default',
+      'edit',
+      'delete',
+    ]);
   });
 });

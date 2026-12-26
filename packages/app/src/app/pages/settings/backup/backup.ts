@@ -23,7 +23,9 @@ export class Backup {
   protected readonly icons = { faFileExport, faFileImport };
   /** Torrent archives exist only in the desktop app. */
   protected readonly torrentArchive = inject(PlatformService).can('torrentArchive');
-  protected readonly serverName = computed(() => this.serverStoreService.currentServer()?.name);
+  protected readonly serverName = computed(() =>
+    this.serverStoreService.signedIn() ? this.serverStoreService.currentServer()?.name : undefined,
+  );
   protected readonly serverCount = computed(() => this.serverStoreService.servers().length);
 
   protected run(command: AppCommand): void {

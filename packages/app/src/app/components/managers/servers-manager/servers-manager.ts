@@ -131,7 +131,12 @@ export class ServersManager {
 
   // The server in use must not be edited or deleted out from under its live session.
   public isActiveServer(id: string): boolean {
-    return !this.hideConnect() && id === this.serverStoreService.currentServerId();
+    return this.hasSession() && id === this.serverStoreService.currentServerId();
+  }
+
+  /** Signing in happens on the login page, so without a session nothing is in use or connectable. */
+  protected hasSession(): boolean {
+    return !this.hideConnect() && this.serverStoreService.signedIn();
   }
 
   async openNew(): Promise<void> {
@@ -242,7 +247,7 @@ export class ServersManager {
     const entries: ContextMenuEntry[] = [];
 
     if (server && !this.hideConnect()) {
-      if (!this.isActiveServer(server.id)) {
+      if (this.hasSession() && !this.isActiveServer(server.id)) {
         entries.push({
           kind: 'item',
           id: 'connect',

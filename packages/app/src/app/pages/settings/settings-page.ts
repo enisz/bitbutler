@@ -38,6 +38,7 @@ export class SettingsPage {
   private readonly serverStoreService = inject(ServerStoreService);
 
   public readonly serverName = computed(() => this.serverStoreService.currentServer()?.name ?? '');
+  public readonly signedIn = this.serverStoreService.signedIn;
   public readonly config = buildSettingsPageConfig(() => this.serverName());
   public readonly preferencesStatus = signal<SettingsPageStatus>('loading');
   private loadToken = 0;
@@ -65,13 +66,13 @@ export class SettingsPage {
     });
 
     effect(() => {
-      const serverId = this.serverStoreService.currentServerId();
+      const serverId = this.signedInSelection();
       untracked(() => void this.loadPreferences(serverId));
     });
   }
 
   public onRetry(): Promise<void> {
-    return this.loadPreferences(this.serverStoreService.currentServerId());
+    return this.loadPreferences(this.signedInSelection());
   }
 
   public onAction(command: AppCommand): void {
@@ -83,7 +84,13 @@ export class SettingsPage {
   }
 
   public onBack(): void {
-    void this.router.navigate(['/pages/torrent-list']);
+    void this.router.navigate([this.signedIn() ? '/pages/torrent-list' : '/login']);
+  }
+
+  // The login page selects a server before there is a session, which has nothing to load.
+  private signedInSelection(): string | null {
+    const serverId = this.serverStoreService.currentServerId();
+    return this.signedIn() ? serverId : null;
   }
 
   // The qBittorrent panes read the preferences when they are built, so they are only built

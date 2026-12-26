@@ -286,4 +286,46 @@ describe('SettingsShell', () => {
     expect(query('footer')).toBeNull();
     expect(query('.bb-settings__save')).toBeNull();
   });
+
+  describe('without a signed-in server', () => {
+    const serverConfig: SettingsPageConfig = {
+      basePath: '/pages/settings',
+      titleKey: 'test.title',
+      groups: [
+        {
+          labelKey: 'test.group.app',
+          entries: [
+            pane('general'),
+            {
+              kind: 'action' as const,
+              id: 'disconnect',
+              labelKey: 'test.action.disconnect',
+              icon: faBell,
+              requiresServer: true,
+              command: { type: 'UI_DISCONNECT' as const },
+            },
+          ],
+        },
+        { labelKey: 'test.group.server', requiresServer: true, entries: [pane('polling')] },
+      ],
+    };
+    const ids = () => fixture.componentInstance.groups().flatMap((g) => g.entries.map((e) => e.id));
+
+    it('hides server-bound groups and actions', async () => {
+      await create({ config: serverConfig, activePaneId: null, signedIn: false });
+
+      expect(ids()).toEqual(['general']);
+    });
+
+    it('hides them when the session ends while open', async () => {
+      await create({ config: serverConfig, activePaneId: 'polling', signedIn: true });
+      expect(ids()).toEqual(['general', 'disconnect', 'polling']);
+
+      fixture.componentRef.setInput('signedIn', false);
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.panes().map((p) => p.id)).toEqual(['general']);
+      expect(fixture.componentInstance.activePane()?.id).not.toBe('polling');
+    });
+  });
 });

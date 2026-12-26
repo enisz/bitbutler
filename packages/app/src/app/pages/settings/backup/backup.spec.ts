@@ -13,6 +13,8 @@ describe('Backup', () => {
   let archive: boolean;
   const currentServer = signal<{ name: string } | null>({ name: 'localhost' });
 
+  const signedIn = signal(true);
+
   const el = (): HTMLElement => fixture.nativeElement;
   const button = (id: string) =>
     el().querySelector<HTMLButtonElement>(`[data-testid="backup-${id}"]`)!;
@@ -26,6 +28,7 @@ describe('Backup', () => {
     emit = vi.fn();
     archive = true;
     currentServer.set({ name: 'localhost' });
+    signedIn.set(true);
     TestBed.configureTestingModule({
       imports: [Backup],
       providers: [
@@ -36,7 +39,7 @@ describe('Backup', () => {
         },
         {
           provide: ServerStoreService,
-          useValue: { currentServer, servers: signal([{}, {}]) },
+          useValue: { currentServer, signedIn, servers: signal([{}, {}]) },
         },
         { provide: TranslateService, useFactory: mockTranslateService },
       ],
@@ -78,5 +81,13 @@ describe('Backup', () => {
     expect(button('export-torrents').disabled).toBe(true);
     expect(button('import-torrents').disabled).toBe(true);
     expect(el().querySelector('[data-testid="backup-no-server"]')).not.toBeNull();
+  });
+
+  it('treats a selected but not signed-in server as no server', () => {
+    signedIn.set(false);
+    create();
+
+    expect(el().querySelector('[data-testid="backup-no-server"]')).not.toBeNull();
+    expect(button('export-torrents').disabled).toBe(true);
   });
 });

@@ -30,6 +30,8 @@ export interface SettingsActionDef {
   icon: IconDefinition;
   requires?: Capability;
   danger?: boolean;
+  /** Hidden without a signed-in server. */
+  requiresServer?: boolean;
   command: AppCommand;
 }
 
@@ -38,6 +40,8 @@ export type SettingsEntry = SettingsPaneDef | SettingsActionDef;
 export interface SettingsNavGroup {
   labelKey: string;
   labelParams?: () => Record<string, string>;
+  /** Hidden without a signed-in server. */
+  requiresServer?: boolean;
   entries: SettingsEntry[];
 }
 
