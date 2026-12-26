@@ -8,7 +8,7 @@ import { NotificationPolicyService } from './notification-policy.service';
 import { NotificationService } from './notification.service';
 import { FormFactor, PlatformService } from './platform.service';
 import { ThemeService } from './theme.service';
-import { TOAST_PLACEMENT, ToastService } from './toast.service';
+import { TOAST_EDGE_BOTTOM, TOAST_PLACEMENT, ToastService } from './toast.service';
 
 describe('ToastService - showText()', () => {
   let service: ToastService;
@@ -96,6 +96,7 @@ describe('ToastService - showText()', () => {
       'on a %s places the toasts %s wide at the %s of the bottom',
       (factor, width, side) => {
         formFactor.set(factor);
+        service.aboveBars.set(true);
         service.showText('x');
         const strategy = mockOverlay.position().global();
         expect(strategy.bottom).toHaveBeenCalledWith(TOAST_PLACEMENT[factor].bottom);
@@ -105,6 +106,24 @@ describe('ToastService - showText()', () => {
         );
       },
     );
+
+    it('sits at the bottom edge on a page without the torrent list bars', () => {
+      formFactor.set('phone');
+      service.showText('x');
+      expect(mockOverlay.position().global().bottom).toHaveBeenCalledWith(TOAST_EDGE_BOTTOM);
+    });
+
+    it('moves the open overlay when the torrent list bars come and go', () => {
+      service.showText('x');
+      const ref = mockOverlay.create.mock.results[0].value;
+      ref.updatePositionStrategy.mockClear();
+      service.aboveBars.set(true);
+      TestBed.tick();
+      expect(ref.updatePositionStrategy).toHaveBeenCalledTimes(1);
+      expect(mockOverlay.position().global().bottom).toHaveBeenLastCalledWith(
+        TOAST_PLACEMENT.desktop.bottom,
+      );
+    });
 
     it('moves and resizes the open overlay when the form factor changes', () => {
       service.showText('x');

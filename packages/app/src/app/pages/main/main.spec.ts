@@ -9,6 +9,7 @@ import { QbPollingService } from '../../services/qb-polling.service';
 import { SelectionStoreService } from '../../services/selection-store.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { ThemeService } from '../../services/theme.service';
+import { ToastService } from '../../services/toast.service';
 import { TorrentListStateService } from '../../services/torrent-list-state.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
 import { FakeResizeObserver } from '../../test-utils/fake-resize-observer';
@@ -73,6 +74,7 @@ describe('Main', () => {
         { provide: SelectionStoreService, useValue: { selected: signal([]) } },
         { provide: CommandBusService, useValue: { emit: commandEmit } },
         { provide: ModalLauncherService, useValue: { open: openModal } },
+        { provide: ToastService, useValue: toastMock },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     })
@@ -84,6 +86,7 @@ describe('Main', () => {
     fixture.detectChanges();
   }
 
+  const toastMock = { aboveBars: signal(false) };
   const commandEmit = vi.fn();
   const openModal = vi.fn().mockReturnValue({ result: Promise.resolve() });
   let restoreResizeObserver: () => void;
@@ -112,6 +115,14 @@ describe('Main', () => {
       startMaindataPolling: vi.fn().mockReturnValue(new Subject()),
       linkState: signal<'connected' | 'reconnecting'>('connected'),
     };
+  });
+
+  it('lifts the toasts above its bars while it is open', async () => {
+    toastMock.aboveBars.set(false);
+    await createComponent();
+    expect(toastMock.aboveBars()).toBe(true);
+    fixture.destroy();
+    expect(toastMock.aboveBars()).toBe(false);
   });
 
   it('should create', async () => {

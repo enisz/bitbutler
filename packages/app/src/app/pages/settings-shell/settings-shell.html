@@ -63,7 +63,9 @@
     <div
       #content
       class="bb-settings__content"
-      [class.bb-settings__content--fill]="narrow() && activePane()?.fillHeight"
+      [class.bb-settings__content--fill]="
+        activePane()?.fillHeight === 'always' || (narrow() && activePane()?.fillHeight)
+      "
     >
       <div class="bb-settings__column">
         @if (activePane(); as active) {

@@ -147,10 +147,10 @@ describe('SettingsPage', () => {
     expect(qbState.preferences()).toEqual({ save_path: '/new' });
   });
 
-  it('lets the servers pane take the height its cards need', () => {
+  it('lets the servers pane fill the screen at every width, so its touch bar sits at the bottom', () => {
     const pane = buildSettingsPageConfig(() => 'x')
       .groups.flatMap((group) => group.entries)
       .find((entry) => entry.kind === 'pane' && entry.id === 'servers');
-    expect(pane && 'fillHeight' in pane ? pane.fillHeight : undefined).toBeFalsy();
+    expect(pane && 'fillHeight' in pane ? pane.fillHeight : undefined).toBe('always');
   });
 });

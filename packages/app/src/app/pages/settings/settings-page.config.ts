@@ -96,6 +96,7 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
           {
             kind: 'pane',
             id: 'servers',
+            fillHeight: 'always',
             labelKey: 'pages.settings.tab.servers.title',
             descriptionKey: 'pages.settings.tab.servers.description',
             icon: faServer,

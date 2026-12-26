@@ -10,6 +10,7 @@ import { ServersManager } from '../../components/managers/servers-manager/server
   selector: 'app-manage-servers',
   imports: [ServersManager, TranslatePipe, BbBtnContent],
   templateUrl: './manage-servers.html',
+  styleUrl: './manage-servers.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ManageServers {

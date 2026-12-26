@@ -1,6 +1,9 @@
 :host {
   display: flex;
-  flex: var(--bb-manager-flex, none);
+  // In the settings pane, which fills the screen: as tall as the free height or the cards, so a
+  // touch selection's bar rests at the bottom. The list inside keeps its own height.
+  flex: 1 0 auto;
+  --bb-manager-flex: none;
   flex-direction: column;
   gap: 12px;
   min-height: 0;
@@ -97,15 +100,14 @@
   }
 }
 
+// A touch selection's actions float at the bottom of the pane, inside its margins.
 .bb-server-selection {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 0.875rem;
-}
-
-.bb-server-selection__buttons {
-  display: flex;
-  gap: 8px;
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: auto;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 12px;
+  background: var(--bb-chrome);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
 }

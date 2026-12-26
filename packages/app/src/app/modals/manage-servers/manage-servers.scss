@@ -1,0 +1,6 @@
+// The body passes its height to the manager, so on a full screen modal (phone) a touch selection's
+// bar rests at the bottom of the body, as it does in the settings pane.
+.modal-body {
+  display: flex;
+  flex-direction: column;
+}

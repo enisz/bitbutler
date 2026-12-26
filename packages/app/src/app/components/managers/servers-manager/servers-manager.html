@@ -12,6 +12,21 @@
     (deleteKey)="deleteSelected()"
   >
     <div listTools class="bb-server-tools">
+      @if (selected().length && !isTouch()) {
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-danger btn-split"
+          data-testid="server-delete-selected"
+          [disabled]="!deletable().length"
+          (click)="deleteSelected()"
+        >
+          <bb-btn-content
+            [icon]="icons.faTrashCan"
+            [text]="('general.button.delete' | translate) + ' (' + deletable().length + ')'"
+            position="end"
+          ></bb-btn-content>
+        </button>
+      }
       <button
         type="button"
         class="btn btn-sm btn-outline-primary btn-split"
@@ -47,7 +62,7 @@
             <fa-icon
               class="bb-server-card__star"
               [icon]="icons.faStar"
-              [title]="'components.servers-manager.default-badge' | translate"
+              [bbTooltip]="'components.servers-manager.default-badge' | translate"
             ></fa-icon>
           }
         </div>
@@ -93,33 +108,7 @@
 
   @if (selected().length && isTouch()) {
     <div class="bb-server-selection">
-      <span>{{ 'pages.main.selection.count' | translate: { count: selected().length } }}</span>
-      <span class="bb-server-selection__buttons">
-        <button
-          type="button"
-          class="btn btn-sm btn-outline-secondary btn-split"
-          data-testid="servers-selection-cancel"
-          (click)="clearSelection()"
-        >
-          <bb-btn-content
-            [icon]="icons.faXmark"
-            [text]="'general.button.cancel' | translate"
-            position="end"
-          ></bb-btn-content>
-        </button>
-        <button
-          type="button"
-          class="btn btn-sm btn-outline-danger btn-split"
-          data-testid="servers-selection-delete"
-          (click)="deleteSelected()"
-        >
-          <bb-btn-content
-            [icon]="icons.faTrashCan"
-            [text]="'general.button.delete' | translate"
-            position="end"
-          ></bb-btn-content>
-        </button>
-      </span>
+      <app-bb-action-bar [actions]="selectionActions()" [centered]="true" />
     </div>
   }
 }

@@ -12,8 +12,11 @@ export interface SettingsPaneDef {
   /** Hidden when the platform cannot do this. */
   requires?: Capability;
   hideOnPhone?: boolean;
-  /** A list with an action bar: on a narrow window it fills the height, the bar at the bottom. */
-  fillHeight?: boolean;
+  /**
+   * A list with an action bar: on a narrow window it fills the height, the bar at the bottom.
+   * 'always' fills at every width (the server cards' touch bar sits at the bottom on a tablet too).
+   */
+  fillHeight?: boolean | 'always';
   /** Built only once the server's qBittorrent preferences are loaded. */
   requiresPreferences?: boolean;
   loadComponent: () => Promise<Type<unknown>>;

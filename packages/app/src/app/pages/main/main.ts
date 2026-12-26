@@ -30,6 +30,7 @@ import { ServerStateStoreService } from '../../services/server-state-store.servi
 import { ServerStoreService } from '../../services/server-store.service';
 import { SidebarSettingsService } from '../../services/sidebar-settings.service';
 import { ThemeService } from '../../services/theme.service';
+import { ToastService } from '../../services/toast.service';
 import { TorrentListStateService } from '../../services/torrent-list-state.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
 import { observeWidth } from '../../utils/observe-width';
@@ -74,6 +75,7 @@ const DOCKED_SIDEBAR_MIN_WIDTH = 1000;
 export class Main implements OnDestroy {
   private readonly qbPollingService = inject(QbPollingService);
   private readonly serverStoreService = inject(ServerStoreService);
+  private readonly toastService = inject(ToastService);
   private readonly torrentStore = inject(TorrentStoreService);
   private readonly themeService = inject(ThemeService);
   private readonly sidebarSettingsService = inject(SidebarSettingsService);
@@ -162,9 +164,11 @@ export class Main implements OnDestroy {
 
   constructor() {
     this.serverStoreService.refresh();
+    this.toastService.aboveBars.set(true);
   }
 
   ngOnDestroy(): void {
+    this.toastService.aboveBars.set(false);
     this.pollSub?.unsubscribe();
     this.pollSub = null;
   }

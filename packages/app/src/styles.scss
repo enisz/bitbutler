@@ -1117,6 +1117,17 @@ ngb-typeahead-window .dropdown-item:focus {
   margin: 0 12px 0 0;
 }
 
+// The back chevron moves to the start of a grid header, so the columns swap with it: otherwise the
+// chevron takes the title's wide column and pushes the title to the end.
+.modal-fullscreen .bb-modal-header:has(> .btn-close) {
+  grid-template-columns: auto minmax(0, 1fr);
+
+  // The grid's column gap already spaces it from the title.
+  & > .btn-close {
+    margin-right: 0;
+  }
+}
+
 .modal-header .bb-btn-back {
   margin: 0;
 }

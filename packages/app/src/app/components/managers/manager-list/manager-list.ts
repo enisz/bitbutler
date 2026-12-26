@@ -50,8 +50,12 @@ export class ManagerList<T> {
   /** `list`: a virtually scrolled list; `cards`: a grid of cards that takes the height it needs. */
   public readonly layout = input<'list' | 'cards'>('list');
 
-  /** Context: the item as `$implicit`, `narrow` for a two-line layout, `selecting` in touch selection mode. */
-  public readonly row = contentChild(TemplateRef);
+  /**
+   * Context: the item as `$implicit`, `narrow` for a two-line layout, `selecting` in touch selection
+   * mode. Only a direct child counts: a control flow block inside the projected tools is a template
+   * too.
+   */
+  public readonly row = contentChild(TemplateRef, { descendants: false });
 
   private readonly isTouch = inject(PlatformService).isTouch;
   private readonly width = observeWidth(inject(ElementRef));

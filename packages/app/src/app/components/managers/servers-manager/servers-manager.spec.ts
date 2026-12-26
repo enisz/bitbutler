@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { By } from '@angular/platform-browser';
+import { NgbModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { TranslateService } from '@ngx-translate/core';
 import { CommandBusService } from '../../../services/command-bus.service';
 import { ConfigurationService } from '../../../services/configuration.service';
@@ -111,6 +112,14 @@ describe('ServersManager', () => {
     expect(root().querySelector('.badge')).toBeNull();
   });
 
+  it("the default server's star explains itself in a tooltip, not the browser's title", () => {
+    servers.set([server('2', 'zeta', { auto_login: true }), server('1', 'alpha')]);
+    render();
+    const star = fixture.debugElement.query(By.css('.bb-server-card__star'));
+    expect((star.nativeElement as HTMLElement).hasAttribute('title')).toBe(false);
+    expect(star.injector.get(NgbTooltip, null)).not.toBeNull();
+  });
+
   it('New server and Import sit next to the search', async () => {
     const toolbar = root().querySelector('.bb-manager-toolbar')!;
     const importButton = toolbar.querySelector('[data-testid="server-import"]') as HTMLElement;
@@ -191,13 +200,59 @@ describe('ServersManager', () => {
     render();
     expect(manager.selected().map((s) => s.id)).toEqual(['2']);
 
-    (root().querySelector('[data-testid="servers-selection-delete"]') as HTMLElement).click();
+    expect(root().querySelector('[data-testid="server-delete-selected"]')).toBeNull();
+    const bar = root().querySelector('.bb-server-selection app-bb-action-bar')!;
+    (bar.querySelector('[data-action-id="delete"]') as HTMLElement).click();
     await flush();
     expect(confirm).toHaveBeenCalled();
     expect(emit).toHaveBeenCalledWith({ type: 'SERVER_DELETED', ids: ['2'] });
 
-    (root().querySelector('[data-testid="servers-selection-cancel"]') as HTMLElement).click();
+    (bar.querySelector('[data-action-id="cancel"]') as HTMLElement).click();
+    render();
     expect(manager.selected()).toEqual([]);
+    expect(root().querySelector('.bb-server-selection')).toBeNull();
+  });
+
+  it('on touch the bar cannot delete when only the server in use is selected', () => {
+    isTouch.set(true);
+    currentServerId.set('1');
+    select('1');
+    render();
+    const del = root().querySelector<HTMLButtonElement>(
+      '.bb-server-selection [data-action-id="delete"]',
+    )!;
+    expect(del.disabled).toBe(true);
+  });
+
+  it('with a mouse a Delete (N) button joins the tools while servers are selected', async () => {
+    render();
+    expect(root().querySelector('[data-testid="server-delete-selected"]')).toBeNull();
+    expect(root().querySelector('.bb-server-selection')).toBeNull();
+
+    select('1', '2');
+    render();
+    const del = root().querySelector<HTMLButtonElement>('[data-testid="server-delete-selected"]')!;
+    expect(del.textContent).toContain('(2)');
+    expect(root().querySelector('.bb-server-selection')).toBeNull();
+    del.click();
+    await flush();
+    expect(emit).toHaveBeenCalledWith({ type: 'SERVER_DELETED', ids: ['1', '2'] });
+  });
+
+  it('with a mouse Delete (N) counts only the servers it can delete', () => {
+    currentServerId.set('1');
+    select('1', '2');
+    render();
+    const del = root().querySelector<HTMLButtonElement>('[data-testid="server-delete-selected"]')!;
+    expect(del.textContent).toContain('(1)');
+  });
+
+  it('with a mouse Delete (N) is disabled when only the server in use is selected', () => {
+    currentServerId.set('1');
+    select('1');
+    render();
+    const del = root().querySelector<HTMLButtonElement>('[data-testid="server-delete-selected"]')!;
+    expect(del.disabled).toBe(true);
   });
 
   it('never edits or deletes the server in use', async () => {

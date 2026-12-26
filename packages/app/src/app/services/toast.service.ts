@@ -1,6 +1,6 @@
 import { GlobalPositionStrategy, Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
-import { Injectable, SecurityContext, effect, inject, untracked } from '@angular/core';
+import { Injectable, SecurityContext, effect, inject, signal, untracked } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { TranslateService } from '@ngx-translate/core';
 import { ToastOverlay } from '../components/toast-overlay/toast-overlay';
@@ -18,7 +18,8 @@ const MAX_TOAST_ACTIONS = 2;
 
 /**
  * Where the toast stack sits, by form factor: bottom right on a desktop, bottom center at the
- * bottom sheet's width on a tablet, the full width on a phone, above its status bar and add button.
+ * bottom sheet's width on a tablet, the full width on a phone. `bottom` clears the torrent list's
+ * bars (the status bar, and a phone's add button); other pages put it at TOAST_EDGE_BOTTOM.
  */
 export const TOAST_PLACEMENT: Record<
   FormFactor,
@@ -28,6 +29,7 @@ export const TOAST_PLACEMENT: Record<
   tablet: { width: 'min(640px, calc(100vw - 32px))', bottom: '54px', side: 'center' },
   phone: { width: 'calc(100vw - 16px)', bottom: '124px', side: 'center' },
 };
+export const TOAST_EDGE_BOTTOM = '16px';
 const DESKTOP_RIGHT_OFFSET = '16px';
 
 // A countdown runs only while its toast is shown and not hovered: a toast that waits its turn
@@ -55,10 +57,15 @@ export class ToastService {
 
   private timers = new Map<string, TimerState>();
 
+  /** Set by the torrent list page while it is open: its bottom bars push the stack up. */
+  public readonly aboveBars = signal(false);
+
   constructor() {
-    // Rotating or resizing across a form factor boundary moves and resizes the open stack.
+    // Rotating or resizing across a form factor boundary, or opening or leaving the torrent list,
+    // moves and resizes the open stack.
     effect(() => {
       const factor = this.platform.formFactor();
+      this.aboveBars();
       if (!this.overlayRef) return;
       this.overlayRef.updatePositionStrategy(this.getPositionStrategy(factor));
       this.overlayRef.updateSize({ width: TOAST_PLACEMENT[factor].width });
@@ -85,7 +92,8 @@ export class ToastService {
 
   private getPositionStrategy(factor: FormFactor): GlobalPositionStrategy {
     const placement = TOAST_PLACEMENT[factor];
-    const strategy = this.overlay.position().global().bottom(placement.bottom);
+    const bottom = untracked(this.aboveBars) ? placement.bottom : TOAST_EDGE_BOTTOM;
+    const strategy = this.overlay.position().global().bottom(bottom);
     return placement.side === 'right'
       ? strategy.right(DESKTOP_RIGHT_OFFSET)
       : strategy.centerHorizontally();

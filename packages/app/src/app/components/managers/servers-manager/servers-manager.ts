@@ -13,6 +13,7 @@ import {
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { BbTooltip } from '../../../directives/bb-tooltip';
 import type { ContextMenuEntry } from '../../../pages/main/grid/context-menu/context-menu.types';
 import { CommandBusService } from '../../../services/command-bus.service';
 import { ConfigurationService } from '../../../services/configuration.service';
@@ -24,6 +25,8 @@ import { ServerStoreService } from '../../../services/server-store.service';
 import { ServerService } from '../../../services/server.service';
 import { ToastService } from '../../../services/toast.service';
 import { setModalInput } from '../../../utils/modal-input';
+import { BbActionBar } from '../../bb-action-bar/bb-action-bar';
+import type { BbAction } from '../../bb-action-bar/bb-action-bar.model';
 import { BbBtnContent } from '../../bb-btn-content/bb-btn-content';
 import { BbMenuSheet } from '../../bb-menu-sheet/bb-menu-sheet';
 import { BbSpinner } from '../../bb-spinner/bb-spinner';
@@ -32,7 +35,16 @@ import { ManagerList } from '../manager-list/manager-list';
 /** The saved servers with everything that can be done to them. Used in settings and on login. */
 @Component({
   selector: 'app-servers-manager',
-  imports: [ManagerList, BbMenuSheet, BbSpinner, BbBtnContent, FontAwesomeModule, TranslatePipe],
+  imports: [
+    ManagerList,
+    BbActionBar,
+    BbMenuSheet,
+    BbTooltip,
+    BbSpinner,
+    BbBtnContent,
+    FontAwesomeModule,
+    TranslatePipe,
+  ],
   templateUrl: './servers-manager.html',
   styleUrl: './servers-manager.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -72,6 +84,27 @@ export class ServersManager {
   /** The server whose menu the touch sheet shows. */
   public readonly menuServer = signal<ServerRecord | null>(null);
   public readonly sheetOpen = signal(false);
+  /** The selected servers that can be deleted: the server in use cannot. */
+  public readonly deletable = computed(() =>
+    this.selected().filter((server) => !this.isActiveServer(server.id)),
+  );
+  /** A touch selection's bar, at the bottom like the torrent list's. */
+  public readonly selectionActions = computed<BbAction[]>(() => [
+    {
+      id: 'cancel',
+      labelKey: 'general.button.cancel',
+      icon: faXmark,
+      run: () => this.clearSelection(),
+    },
+    {
+      id: 'delete',
+      labelKey: 'general.button.delete',
+      icon: faTrashCan,
+      danger: true,
+      disabled: this.deletable().length === 0,
+      run: () => void this.deleteSelected(),
+    },
+  ]);
   public readonly sheetEntries = computed(() => {
     const server = this.menuServer();
     return server ? this.menuEntries([server]) : [];
