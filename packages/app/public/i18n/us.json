@@ -1979,7 +1979,8 @@
             "check": "Check now",
             "update-now": "Update now",
             "skip": "Skip",
-            "retry": "Try again"
+            "retry": "Try again",
+            "release-page": "Release page"
           },
           "result": {
             "up-to-date-title": "Up to date",
@@ -2002,9 +2003,10 @@
             "no-update-available": "No update is currently available."
           },
           "code-signing-notice": {
-            "win32": "BitButler isn't code-signed yet, which may trigger a Windows security warning or interrupt the automatic update. If that happens, install one of the files above manually.",
-            "linux": "BitButler isn't code-signed yet, so installing the update may prompt for your password or fail depending on your setup. If that happens, install one of the files above manually.",
-            "default": "BitButler isn't code-signed yet, which may interrupt the automatic update. If that happens, install one of the files above manually."
+            "win32": "BitButler isn't code-signed yet, which may trigger a Windows security warning or interrupt the automatic update. If that happens, download and install it manually from the release page.",
+            "linux": "BitButler isn't code-signed yet, so installing the update may prompt for your password or fail depending on your setup. If that happens, download and install it manually from the release page.",
+            "default": "BitButler isn't code-signed yet, which may interrupt the automatic update. If that happens, download and install it manually from the release page.",
+            "download": "BitButler isn't code-signed yet, so your system may show a security warning when you install it."
           }
         }
       },

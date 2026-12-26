@@ -11,6 +11,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import type { HostPlatform, Release, ReleaseAsset } from '@bitbutler/shared';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import {
+  faArrowUpRightFromSquare,
   faArrowsRotate,
   faCloudArrowDown,
   faDownload,
@@ -70,6 +71,7 @@ export class Updates {
   protected readonly updater = inject(UpdaterService);
 
   protected readonly icons = {
+    faArrowUpRightFromSquare,
     faArrowsRotate,
     faCloudArrowDown,
     faDownload,
@@ -164,6 +166,11 @@ export class Updates {
 
   protected size(asset: ReleaseAsset): string {
     return formatBytes(asset.size);
+  }
+
+  protected openReleasePage(): void {
+    const url = this.latest()?.html_url;
+    if (url) this.electronService.openExternalUrl(url);
   }
 
   protected download(asset: ReleaseAsset): void {

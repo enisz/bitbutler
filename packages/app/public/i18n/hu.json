@@ -1979,7 +1979,8 @@
             "check": "Keresés most",
             "update-now": "Frissítés most",
             "skip": "Kihagyom",
-            "retry": "Újra"
+            "retry": "Újra",
+            "release-page": "Kiadás oldala"
           },
           "result": {
             "up-to-date-title": "Naprakész",
@@ -2002,9 +2003,10 @@
             "no-update-available": "Jelenleg nincs elérhető frissítés."
           },
           "code-signing-notice": {
-            "win32": "A BitButler még nincs kódaláírással ellátva, ezért Windows biztonsági figyelmeztetést jelezhet, vagy megszakíthatja az automatikus frissítést. Ha ez történik, telepítsd manuálisan a fent található fájlok egyikét.",
-            "linux": "A BitButler még nincs kódaláírással ellátva, ezért a frissítés telepítése jelszót kérhet, vagy a rendszerbeállításoktól függően sikertelen lehet. Ha ez történik, telepítsd manuálisan a fent található fájlok egyikét.",
-            "default": "A BitButler még nincs kódaláírással ellátva, ezért megszakíthatja az automatikus frissítést. Ha ez történik, telepítsd manuálisan a fent található fájlok egyikét."
+            "win32": "A BitButler még nincs kódaláírással ellátva, ezért Windows biztonsági figyelmeztetést jelezhet, vagy megszakíthatja az automatikus frissítést. Ha ez történik, töltsd le és telepítsd kézzel a kiadás oldaláról.",
+            "linux": "A BitButler még nincs kódaláírással ellátva, ezért a frissítés telepítése jelszót kérhet, vagy a rendszerbeállításoktól függően sikertelen lehet. Ha ez történik, töltsd le és telepítsd kézzel a kiadás oldaláról.",
+            "default": "A BitButler még nincs kódaláírással ellátva, ezért megszakíthatja az automatikus frissítést. Ha ez történik, töltsd le és telepítsd kézzel a kiadás oldaláról.",
+            "download": "A BitButler még nincs kódaláírással ellátva, ezért a rendszer biztonsági figyelmeztetést jelezhet telepítéskor."
           }
         }
       },

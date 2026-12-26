@@ -242,11 +242,26 @@
       </p>
     }
 
-    @if (capability.mode !== 'none') {
+    @if (capability.mode === 'self') {
       <bb-callout
         variant="warning"
         [icon]="icons.faTriangleExclamation"
         [message]="codeSigningNoticeKey() | translate"
+      ></bb-callout>
+      <button
+        type="button"
+        class="btn btn-sm btn-link bb-updates__release-page"
+        data-testid="updates-release-page"
+        (click)="openReleasePage()"
+      >
+        {{ 'pages.settings.tab.updates.button.release-page' | translate }}
+        <fa-icon [icon]="icons.faArrowUpRightFromSquare" />
+      </button>
+    } @else if (capability.mode === 'download') {
+      <bb-callout
+        variant="warning"
+        [icon]="icons.faTriangleExclamation"
+        [message]="'pages.settings.tab.updates.code-signing-notice.download' | translate"
       ></bb-callout>
     }
 

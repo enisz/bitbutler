@@ -13,6 +13,7 @@ import { Updates } from './updates';
 const release = (version: string, body: string | null = `- fix ${version}`) => ({
   id: Number(version.replace(/\D/g, '')),
   tag_name: `v${version}`,
+  html_url: `https://example.test/releases/v${version}`,
   published_at: '2026-12-01T10:00:00Z',
   body,
   assets: [] as { id: number; name: string; size: number; browser_download_url: string }[],
@@ -275,6 +276,25 @@ describe('Updates', () => {
     assets[0].click();
     expect(openExternalUrl).toHaveBeenCalledWith('https://example.test/setup.exe');
     expect(byId('updates-update-now')).toBeNull();
+  });
+
+  it('points a self-updating build to the release page when the update is blocked', async () => {
+    result.set(found(many(2)));
+    await create();
+
+    expect(root().textContent).toContain('pages.settings.tab.updates.code-signing-notice.win32');
+    byId<HTMLButtonElement>('updates-release-page')!.click();
+    expect(openExternalUrl).toHaveBeenCalledWith('https://example.test/releases/v2.2.0');
+  });
+
+  it('gives a download build the short code-signing notice, without the release page', async () => {
+    capability.set({ mode: 'download', installKind: 'portable' });
+    result.set(found(many(1)));
+    await create();
+
+    expect(root().textContent).toContain('pages.settings.tab.updates.code-signing-notice.download');
+    expect(root().textContent).not.toContain('code-signing-notice.win32');
+    expect(byId('updates-release-page')).toBeNull();
   });
 
   it('only offers to skip where the build is updated elsewhere', async () => {

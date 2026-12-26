@@ -93,8 +93,16 @@ app-bb-progress {
   font-weight: 700;
 }
 
-.bb-updates__earlier {
+.bb-updates__earlier,
+.bb-updates__release-page {
   padding-inline: 0;
+}
+
+.bb-updates__release-page {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .bb-updates__notes {
