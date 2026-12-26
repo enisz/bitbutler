@@ -51,7 +51,6 @@ export class SettingsShell {
   public readonly activePaneId = input<string | null>(null);
   public readonly preferencesStatus = input<SettingsPageStatus>('ready');
   public readonly errorKey = input('');
-  public readonly serverName = input('');
 
   public readonly restorePaneDefaults = output<string>();
   public readonly action = output<AppCommand>();

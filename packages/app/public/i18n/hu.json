@@ -2037,10 +2037,6 @@
           "quit": "Kilépés"
         }
       },
-      "storage": {
-        "device": "Ezen az eszközön tárolva",
-        "server": "Itt tárolva: {{name}}"
-      },
       "restore-confirm": {
         "title": "Alapértékek visszaállítása",
         "message": "Visszaállítod a panel alapértékeit? A változás azonnal mentésre kerül."

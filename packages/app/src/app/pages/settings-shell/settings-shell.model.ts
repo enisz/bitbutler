@@ -9,8 +9,6 @@ export interface SettingsPaneDef {
   labelKey: string;
   descriptionKey: string;
   icon: IconDefinition;
-  /** Where the values live: "on this device" or "on <server name>"; 'none' for nothing to store. */
-  storage: 'device' | 'server' | 'none';
   /** Hidden when the platform cannot do this. */
   requires?: Capability;
   hideOnPhone?: boolean;

@@ -42,7 +42,6 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             labelKey: 'pages.settings.tab.general.title',
             descriptionKey: 'pages.settings.tab.general.description',
             icon: faGear,
-            storage: 'device',
             hasDefaults: true,
             loadComponent: () => import('./general/general').then((m) => m.General),
           },
@@ -52,7 +51,6 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             labelKey: 'pages.settings.tab.general.label.appearance',
             descriptionKey: 'pages.settings.nav.pane.appearance.description',
             icon: faPalette,
-            storage: 'device',
             hasDefaults: true,
             loadComponent: () => import('./appearance/appearance').then((m) => m.Appearance),
           },
@@ -62,7 +60,6 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             labelKey: 'pages.settings.tab.general.label.startup',
             descriptionKey: 'pages.settings.nav.pane.startup.description',
             icon: faPowerOff,
-            storage: 'device',
             requires: 'startup',
             hasDefaults: true,
             loadComponent: () => import('./startup/startup').then((m) => m.Startup),
@@ -73,7 +70,6 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             labelKey: 'pages.settings.tab.general.label.notifications',
             descriptionKey: 'pages.settings.nav.pane.notifications.description',
             icon: faBell,
-            storage: 'device',
             hasDefaults: true,
             loadComponent: () =>
               import('./notifications/notifications').then((m) => m.Notifications),
@@ -84,7 +80,6 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             labelKey: 'pages.settings.tab.torrent-list-grid.title',
             descriptionKey: 'pages.settings.tab.torrent-list-grid.description',
             icon: faTableList,
-            storage: 'device',
             hasDefaults: true,
             loadComponent: () =>
               import('./torrent-list-grid/torrent-list-grid').then((m) => m.TorrentListGrid),
@@ -95,7 +90,6 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             labelKey: 'pages.settings.tab.status-bar.title',
             descriptionKey: 'pages.settings.tab.status-bar.description',
             icon: faWindowMinimize,
-            storage: 'device',
             hideOnPhone: true,
             hasDefaults: true,
             loadComponent: () => import('./status-bar/status-bar').then((m) => m.StatusBar),
@@ -112,7 +106,6 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             labelKey: 'pages.settings.tab.servers.title',
             descriptionKey: 'pages.settings.tab.servers.description',
             icon: faServer,
-            storage: 'device',
             loadComponent: () =>
               import('../../components/managers/servers-manager/servers-manager').then(
                 (m) => m.ServersManager,
@@ -130,7 +123,6 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             labelKey: 'pages.settings.tab.server.label.polling',
             descriptionKey: 'pages.settings.nav.pane.polling.description',
             icon: faRotate,
-            storage: 'device',
             hasDefaults: true,
             loadComponent: () => import('./polling/polling').then((m) => m.Polling),
           },
@@ -140,7 +132,6 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             labelKey: 'pages.settings.tab.server.label.path-mappings',
             descriptionKey: 'pages.settings.nav.pane.path-mappings.description',
             icon: faRightLeft,
-            storage: 'device',
             requires: 'localFileSystem',
             hasDefaults: true,
             loadComponent: () =>
@@ -152,7 +143,6 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             labelKey: 'pages.qb-settings.tab.bandwidth.title',
             descriptionKey: 'pages.qb-settings.tab.bandwidth.description',
             icon: faGauge,
-            storage: 'server',
             requiresPreferences: true,
             loadComponent: () =>
               import('../qb-settings/bandwidth/bandwidth').then((m) => m.Bandwidth),
@@ -163,7 +153,6 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             labelKey: 'pages.qb-settings.tab.storage.title',
             descriptionKey: 'pages.qb-settings.tab.storage.description',
             icon: faHardDrive,
-            storage: 'server',
             requiresPreferences: true,
             loadComponent: () => import('../qb-settings/storage/storage').then((m) => m.Storage),
           },
@@ -173,7 +162,6 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             labelKey: 'pages.qb-settings.tab.queue-limits.title',
             descriptionKey: 'pages.qb-settings.tab.queue-limits.description',
             icon: faListOl,
-            storage: 'server',
             requiresPreferences: true,
             loadComponent: () =>
               import('../qb-settings/queue-limits/queue-limits').then((m) => m.QueueLimits),
@@ -184,7 +172,6 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             labelKey: 'pages.qb-settings.tab.seeding-ratios.title',
             descriptionKey: 'pages.qb-settings.tab.seeding-ratios.description',
             icon: faPercent,
-            storage: 'server',
             requiresPreferences: true,
             loadComponent: () =>
               import('../qb-settings/seeding-ratios/seeding-ratios').then((m) => m.SeedingRatios),
@@ -196,7 +183,6 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             labelKey: 'pages.settings.tab.tags.title',
             descriptionKey: 'pages.settings.tab.tags.description',
             icon: faTags,
-            storage: 'server',
             requiresPreferences: true,
             loadComponent: () =>
               import('../../components/managers/tags-manager/tags-manager').then(
@@ -210,7 +196,6 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             labelKey: 'pages.settings.tab.categories.title',
             descriptionKey: 'pages.settings.tab.categories.description',
             icon: faFolderTree,
-            storage: 'server',
             requiresPreferences: true,
             loadComponent: () =>
               import('../../components/managers/categories-manager/categories-manager').then(
@@ -263,7 +248,6 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             labelKey: 'pages.settings.tab.about.title',
             descriptionKey: 'pages.settings.tab.about.description',
             icon: faCircleInfo,
-            storage: 'none',
             loadComponent: () => import('./about-pane/about-pane').then((m) => m.AboutPane),
           },
           {

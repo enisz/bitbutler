@@ -92,7 +92,7 @@ describe('SettingsPage', () => {
 
     for (const pane of panes) {
       const hasNothingToRestore =
-        pane.requiresPreferences || pane.storage === 'none' || pane.id === 'servers';
+        pane.requiresPreferences || pane.id === 'about' || pane.id === 'servers';
       expect(!!pane.hasDefaults).toBe(!hasNothingToRestore);
     }
   });

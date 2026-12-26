@@ -26,7 +26,6 @@ const pane = (id: string, extra: object = {}) => ({
   labelKey: `test.pane.${id}`,
   descriptionKey: `test.pane.${id}.description`,
   icon: faGear,
-  storage: 'device' as const,
   loadComponent: () => Promise.resolve(TestPane),
   ...extra,
 });
@@ -39,7 +38,7 @@ const config: SettingsPageConfig = {
       labelKey: 'test.group.one',
       entries: [
         pane('one', { hasDefaults: true }),
-        pane('two', { storage: 'server', requiresPreferences: true }),
+        pane('two', { requiresPreferences: true }),
         pane('startup', { requires: 'startup' }),
         pane('status-bar', { hideOnPhone: true }),
         pane('list', { fillHeight: true }),
@@ -261,13 +260,11 @@ describe('SettingsShell', () => {
     expect(queryAll('.bb-settings__header button')).toHaveLength(0);
   });
 
-  it('says where the pane values are stored', async () => {
+  // The menu groups the server's panes under its name, so a pane does not repeat where it stores.
+  it('does not say where the pane values are stored', async () => {
     await create();
-    expect(query('.bb-settings__storage')!.textContent).toContain('pages.settings.storage.device');
-
-    fixture.componentRef.setInput('activePaneId', 'two');
-    await settle();
-    expect(query('.bb-settings__storage')!.textContent).toContain('pages.settings.storage.server');
+    expect(query('.bb-settings__storage')).toBeNull();
+    expect(fixture.nativeElement.textContent).not.toContain('pages.settings.storage');
   });
 
   it('asks to restore the defaults from the bottom of the pane', async () => {

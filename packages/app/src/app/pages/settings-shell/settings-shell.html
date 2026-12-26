@@ -68,16 +68,6 @@
       <div class="bb-settings__column">
         @if (activePane(); as active) {
           <p class="bb-settings__pane-description">{{ active.descriptionKey | translate }}</p>
-          @if (active.storage !== 'none') {
-            <p class="bb-settings__storage">
-              {{
-                (active.storage === 'device'
-                  ? 'pages.settings.storage.device'
-                  : 'pages.settings.storage.server'
-                ) | translate: { name: serverName() }
-              }}
-            </p>
-          }
         }
 
         @if (loadedComponents().size > 0) {

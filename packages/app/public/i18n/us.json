@@ -2037,10 +2037,6 @@
           "quit": "Quit"
         }
       },
-      "storage": {
-        "device": "Stored on this device",
-        "server": "Stored on {{name}}"
-      },
       "restore-confirm": {
         "title": "Restore Defaults",
         "message": "Fill this pane with its default values? They are saved right away."
