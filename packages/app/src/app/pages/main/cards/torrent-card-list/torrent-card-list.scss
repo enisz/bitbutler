@@ -4,9 +4,12 @@
   min-height: 0;
 }
 
+// The first card's top gap matches the gaps between cards and at the sides (8px): half of it comes
+// from the row, the other half from here. A padding would not move the virtual scroll's rows.
 .bb-card-viewport {
-  height: 100%;
+  height: calc(100% - 4px);
   width: 100%;
+  margin-top: 4px;
 }
 
 .bb-list-message {
@@ -17,7 +20,7 @@
 
 .bb-item {
   box-sizing: border-box;
-  padding: 3px 8px;
+  padding: 4px 8px;
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
