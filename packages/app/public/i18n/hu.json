@@ -1270,12 +1270,15 @@
       "default-badge": "Alapértelmezett",
       "button": {
         "set-default": "Alapértelmezett",
-        "unset-default": "Nem alapértelmezett"
+        "unset-default": "Nem alapértelmezett",
+        "new-server": "Új szerver",
+        "import": "Importálás"
       },
       "in-use": {
         "title": "Használatban lévő szerver",
         "message": "Szerkesztéshez vagy törléshez előbb bontsd a kapcsolatot."
-      }
+      },
+      "connected": "Csatlakozva"
     }
   },
   "pages": {

@@ -7,7 +7,7 @@ import { ManageServers } from './manage-servers';
 
 @Component({
   selector: 'app-servers-manager',
-  template: '<div class="bar"><ng-content select="[barEnd]" /></div>',
+  template: '',
 })
 class FakeServersManager {
   public readonly hideConnect = input(false);
@@ -33,8 +33,8 @@ describe('ManageServers', () => {
     fixture.detectChanges();
   });
 
-  it('projects Close into the action bar', () => {
-    const close = root().querySelector<HTMLButtonElement>('app-servers-manager .bar button')!;
+  it('Close sits in the modal footer and closes', () => {
+    const close = root().querySelector<HTMLButtonElement>('.modal-footer button')!;
 
     close.click();
 

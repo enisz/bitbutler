@@ -1,13 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import type { ServerRecord } from '@bitbutler/shared';
+import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import {
   faCheck,
+  faEllipsis,
   faFileImport,
   faPenToSquare,
   faPlug,
   faPlus,
   faStar,
   faTrashCan,
+  faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import type { ContextMenuEntry } from '../../../pages/main/grid/context-menu/context-menu.types';
@@ -21,15 +24,15 @@ import { ServerStoreService } from '../../../services/server-store.service';
 import { ServerService } from '../../../services/server.service';
 import { ToastService } from '../../../services/toast.service';
 import { setModalInput } from '../../../utils/modal-input';
-import { BbActionBar } from '../../bb-action-bar/bb-action-bar';
-import { BbAction } from '../../bb-action-bar/bb-action-bar.model';
+import { BbBtnContent } from '../../bb-btn-content/bb-btn-content';
+import { BbMenuSheet } from '../../bb-menu-sheet/bb-menu-sheet';
 import { BbSpinner } from '../../bb-spinner/bb-spinner';
 import { ManagerList } from '../manager-list/manager-list';
 
 /** The saved servers with everything that can be done to them. Used in settings and on login. */
 @Component({
   selector: 'app-servers-manager',
-  imports: [ManagerList, BbActionBar, BbSpinner, TranslatePipe],
+  imports: [ManagerList, BbMenuSheet, BbSpinner, BbBtnContent, FontAwesomeModule, TranslatePipe],
   templateUrl: './servers-manager.html',
   styleUrl: './servers-manager.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -48,7 +51,6 @@ export class ServersManager {
   private readonly platform = inject(PlatformService);
   private readonly toastService = inject(ToastService);
   private readonly translateService = inject(TranslateService);
-  private readonly isPhone = this.platform.isPhone;
 
   public readonly loading = this.serverStoreService.loading;
   public readonly selected = signal<ServerRecord[]>([]);
@@ -67,70 +69,23 @@ export class ServersManager {
       .toLowerCase()
       .includes(text.toLowerCase());
 
-  public readonly actions = computed<BbAction[]>(() => {
-    const selected = this.selected();
-    const single = selected.length === 1 ? selected[0] : null;
-    const usable = selected.filter((server) => !this.isActiveServer(server.id));
-    const phoneSelecting = this.isPhone() && selected.length > 0;
-
-    const create: BbAction = {
-      id: 'new',
-      labelKey: 'general.button.new',
-      icon: faPlus,
-      run: () => void this.openNew(),
-    };
-    const edit: BbAction = {
-      id: 'edit',
-      labelKey: 'general.button.edit',
-      icon: faPenToSquare,
-      disabled: !single || this.isActiveServer(single.id),
-      run: () => void this.openEdit(),
-    };
-    const connect: BbAction = {
-      id: 'connect',
-      labelKey: 'general.button.connect',
-      icon: faPlug,
-      disabled: !single || this.isActiveServer(single.id),
-      run: () => this.connectSelected(),
-    };
-    const makeDefault: BbAction = {
-      id: 'default',
-      labelKey: single?.auto_login
-        ? 'components.servers-manager.button.unset-default'
-        : 'components.servers-manager.button.set-default',
-      icon: faStar,
-      disabled: !single,
-      run: () => {
-        if (single) void this.toggleDefault(single);
-      },
-    };
-    const remove: BbAction = {
-      id: 'delete',
-      labelKey: 'general.button.delete',
-      icon: faTrashCan,
-      danger: true,
-      disabled: usable.length === 0,
-      run: () => void this.deleteSelected(),
-    };
-    const importServers: BbAction = {
-      id: 'import',
-      labelKey: 'components.modals.manage-servers.button.import-servers',
-      icon: faFileImport,
-      run: () => void this.configurationService.pickAndImport(true),
-    };
-
-    return [
-      ...(phoneSelecting ? [] : [create]),
-      ...(this.isPhone() && !phoneSelecting ? [] : [edit]),
-      ...((this.isPhone() && !phoneSelecting) || this.hideConnect() ? [] : [connect]),
-      // Touch has no context menu here, so the default server is chosen from the bar.
-      ...((this.isPhone() || this.platform.isTouch()) && selected.length > 0 && !this.hideConnect()
-        ? [makeDefault]
-        : []),
-      ...(this.isPhone() && !phoneSelecting ? [] : [remove]),
-      ...(phoneSelecting ? [] : [importServers]),
-    ];
+  /** The server whose menu the touch sheet shows. */
+  public readonly menuServer = signal<ServerRecord | null>(null);
+  public readonly sheetOpen = signal(false);
+  public readonly sheetEntries = computed(() => {
+    const server = this.menuServer();
+    return server ? this.menuEntries([server]) : [];
   });
+  protected readonly isTouch = this.platform.isTouch;
+  protected readonly icons = {
+    faEllipsis,
+    faFileImport,
+    faPlug,
+    faPlus,
+    faStar,
+    faTrashCan,
+    faXmark,
+  };
 
   constructor() {
     // Only the login and the main page load the list otherwise, so settings could show it empty.
@@ -157,11 +112,6 @@ export class ServersManager {
     }
   }
 
-  async openEdit(): Promise<void> {
-    const [server] = this.selected();
-    if (server) await this.openEditFor(server);
-  }
-
   public onEdit(server: ServerRecord): void {
     if (!this.isActiveServer(server.id)) {
       void this.openEditFor(server);
@@ -184,11 +134,6 @@ export class ServersManager {
   async toggleDefault(server: ServerRecord): Promise<void> {
     await this.serverService.update(server.id, { auto_login: !server.auto_login });
     this.commandBusService.emit({ type: 'SERVER_UPDATED', id: server.id });
-  }
-
-  public connectSelected(): void {
-    const [server] = this.selected();
-    if (server) this.connectServer(server);
   }
 
   // The switch command logs in, asking for credentials when the server needs them.
@@ -224,6 +169,40 @@ export class ServersManager {
   }
 
   public onContextMenu({ items, event }: { items: ServerRecord[]; event: MouseEvent }): void {
+    const entries = this.menuEntries(items);
+    if (entries.length) {
+      this.contextMenuService.openAt(event.clientX, event.clientY, { items: entries });
+    }
+  }
+
+  /** The card's ⋯: a context menu under the button with a mouse, the menu sheet on touch. */
+  public openMenu(server: ServerRecord, event: MouseEvent): void {
+    event.stopPropagation();
+    if (this.isTouch()) {
+      this.menuServer.set(server);
+      this.sheetOpen.set(true);
+      return;
+    }
+    const entries = this.menuEntries([server]);
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    if (entries.length) this.contextMenuService.openAt(rect.left, rect.bottom, { items: entries });
+  }
+
+  public connect(server: ServerRecord, event: MouseEvent): void {
+    event.stopPropagation();
+    this.connectServer(server);
+  }
+
+  public importServers(): void {
+    void this.configurationService.pickAndImport(true);
+  }
+
+  public clearSelection(): void {
+    this.selected.set([]);
+  }
+
+  /** The actions for one or more servers, for the context menu and the touch sheet alike. */
+  public menuEntries(items: ServerRecord[]): ContextMenuEntry[] {
     const server = items.length === 1 ? items[0] : null;
     const entries: ContextMenuEntry[] = [];
 
@@ -244,7 +223,7 @@ export class ServersManager {
           label: server.auto_login
             ? 'components.modals.manage-servers.tooltip.unset-default'
             : 'components.modals.manage-servers.tooltip.set-as-default',
-          icon: server.auto_login ? faCheck : undefined,
+          icon: server.auto_login ? faCheck : faStar,
           action: () => void this.toggleDefault(server),
         },
         { kind: 'divider' },
@@ -266,13 +245,11 @@ export class ServersManager {
         label: 'general.button.delete',
         icon: faTrashCan,
         variant: 'danger',
-        action: () => void this.deleteSelected(),
+        action: () =>
+          void this.deleteServers(items.filter((item) => !this.isActiveServer(item.id))),
         hint: 'Del',
       });
     }
-
-    if (entries.length) {
-      this.contextMenuService.openAt(event.clientX, event.clientY, { items: entries });
-    }
+    return entries;
   }
 }

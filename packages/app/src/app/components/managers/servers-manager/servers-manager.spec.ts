@@ -24,6 +24,7 @@ describe('ServersManager', () => {
   const servers = signal<never[]>([]);
   const currentServerId = signal<string | null>(null);
   const isPhone = signal(false);
+  const isTouch = signal(false);
   let emit: ReturnType<typeof vi.fn>;
   let open: ReturnType<typeof vi.fn>;
   let confirm: ReturnType<typeof vi.fn>;
@@ -33,8 +34,14 @@ describe('ServersManager', () => {
   let info: ReturnType<typeof vi.fn>;
   let refresh: ReturnType<typeof vi.fn>;
 
-  const action = (id: string) => manager.actions().find((a) => a.id === id);
-  const actionIds = () => manager.actions().map((a) => a.id);
+  const root = () => fixture.nativeElement as HTMLElement;
+  const card = (id: string) =>
+    root().querySelector(`[data-testid="server-card"][data-server-id="${id}"]`) as HTMLElement;
+  const outer = (id: string) => card(id).closest('.bb-manager-card') as HTMLElement;
+  const inCard = (id: string, testId: string) =>
+    card(id).querySelector(`[data-testid="${testId}"]`) as HTMLButtonElement | null;
+  const render = () => fixture.detectChanges();
+  const menuIds = (items: object[]) => items.map((i) => (i as { id?: string }).id).filter(Boolean);
   const select = (...ids: string[]) =>
     manager.selected.set(manager.sorted().filter((s) => ids.includes(s.id)));
   const flush = () => new Promise<void>((resolve) => setTimeout(resolve));
@@ -43,6 +50,7 @@ describe('ServersManager', () => {
     servers.set([server('2', 'zeta'), server('1', 'alpha')]);
     currentServerId.set(null);
     isPhone.set(false);
+    isTouch.set(false);
     emit = vi.fn();
     open = vi.fn().mockReturnValue({
       result: Promise.resolve('new-id'),
@@ -63,7 +71,7 @@ describe('ServersManager', () => {
           provide: ServerStoreService,
           useValue: { servers, currentServerId, loading: signal(false), select: vi.fn(), refresh },
         },
-        { provide: PlatformService, useValue: { isPhone, isTouch: signal(false) } },
+        { provide: PlatformService, useValue: { isPhone, isTouch } },
         { provide: TranslateService, useFactory: mockTranslateService },
         { provide: NgbModal, useValue: { open } },
         { provide: CommandBusService, useValue: { emit } },
@@ -92,39 +100,110 @@ describe('ServersManager', () => {
     ]);
   });
 
-  it('New opens the server editor and announces the new server', async () => {
-    action('new')!.run!();
-    await flush();
+  it('shows a card per server with the star only on the default server', () => {
+    servers.set([server('2', 'zeta', { auto_login: true }), server('1', 'alpha')]);
+    render();
 
+    expect(card('1').textContent).toContain('alpha');
+    expect(card('1').textContent).toContain('http://alpha.local:8080');
+    expect(card('2').querySelector('.bb-server-card__star')).not.toBeNull();
+    expect(card('1').querySelector('.bb-server-card__star')).toBeNull();
+    expect(root().querySelector('.badge')).toBeNull();
+  });
+
+  it('New server and Import sit next to the search', async () => {
+    const toolbar = root().querySelector('.bb-manager-toolbar')!;
+    const importButton = toolbar.querySelector('[data-testid="server-import"]') as HTMLElement;
+    const newButton = toolbar.querySelector('[data-testid="server-new"]') as HTMLElement;
+
+    importButton.click();
+    expect(pickAndImport).toHaveBeenCalledWith(true);
+    newButton.click();
+    await flush();
     expect(open).toHaveBeenCalled();
     expect(emit).toHaveBeenCalledWith({ type: 'SERVER_ADDED', id: 'new-id' });
   });
 
-  it('Connect emits UI_SERVER_SWITCH', () => {
-    select('2');
-
-    action('connect')!.run!();
+  it('Connect on a card emits UI_SERVER_SWITCH without selecting the card', () => {
+    inCard('2', 'server-connect')!.click();
+    render();
 
     expect(emit).toHaveBeenCalledWith({ type: 'UI_SERVER_SWITCH', id: '2' });
+    expect(manager.selected()).toEqual([]);
+    expect(open).not.toHaveBeenCalled();
   });
 
-  it('Delete asks for confirmation', async () => {
+  it('the server in use shows Csatlakozva instead of Connect, and its menu has no Edit or Delete', () => {
+    currentServerId.set('1');
+    render();
+
+    expect(inCard('1', 'server-connect')).toBeNull();
+    expect(inCard('1', 'server-connected')).not.toBeNull();
+    expect(card('1').querySelector('.bb-orb--active')).not.toBeNull();
+    expect(menuIds(manager.menuEntries([manager.sorted()[0]]))).toEqual(['toggle-default']);
+  });
+
+  it('on the login page a card has no Connect and its menu still has Edit and Delete', () => {
+    currentServerId.set('1');
+    fixture.componentRef.setInput('hideConnect', true);
+    render();
+
+    expect(inCard('1', 'server-connect')).toBeNull();
+    expect(inCard('1', 'server-connected')).toBeNull();
+    expect(card('1').querySelector('.bb-orb--active')).toBeNull();
+    expect(menuIds(manager.menuEntries([manager.sorted()[0]]))).toEqual(['edit', 'delete']);
+  });
+
+  it('with a mouse the ⋯ opens the context menu for that server only', () => {
+    select('1');
+    render();
+    inCard('2', 'server-menu')!.click();
+    render();
+
+    const [, , menu] = openMenu.mock.calls[0];
+    expect(menuIds(menu.items)).toEqual(['connect', 'toggle-default', 'edit', 'delete']);
+    expect(manager.selected().map((s) => s.id)).toEqual(['1']);
+  });
+
+  it('on touch the ⋯ opens the menu sheet titled with the server, with Connect for a server not in use', () => {
+    isTouch.set(true);
+    render();
+    inCard('2', 'server-menu')!.click();
+    render();
+
+    expect(openMenu).not.toHaveBeenCalled();
+    expect(root().querySelector('.bb-sheet__title')?.textContent).toContain('zeta');
+    expect(root().querySelector('.bb-menu-sheet__subtitle')?.textContent).toContain(
+      'http://zeta.local:8080',
+    );
+    expect(root().querySelector('[data-testid="more-entry-connect"]')).not.toBeNull();
+    expect(manager.selected()).toEqual([]);
+  });
+
+  it('in touch selection mode the card buttons are hidden and the bar deletes the selection', async () => {
+    isTouch.set(true);
     select('1', '2');
+    render();
 
-    action('delete')!.run!();
+    expect(inCard('1', 'server-connect')).toBeNull();
+    expect(inCard('1', 'server-menu')).toBeNull();
+    outer('1').click();
+    render();
+    expect(manager.selected().map((s) => s.id)).toEqual(['2']);
+
+    (root().querySelector('[data-testid="servers-selection-delete"]') as HTMLElement).click();
     await flush();
-
     expect(confirm).toHaveBeenCalled();
-    expect(emit).toHaveBeenCalledWith({ type: 'SERVER_DELETED', ids: ['1', '2'] });
+    expect(emit).toHaveBeenCalledWith({ type: 'SERVER_DELETED', ids: ['2'] });
+
+    (root().querySelector('[data-testid="servers-selection-cancel"]') as HTMLElement).click();
+    expect(manager.selected()).toEqual([]);
   });
 
   it('never edits or deletes the server in use', async () => {
     currentServerId.set('1');
     select('1');
 
-    expect(action('edit')!.disabled).toBe(true);
-    expect(action('delete')!.disabled).toBe(true);
-    expect(action('connect')!.disabled).toBe(true);
     manager.onEdit(manager.sorted()[0]);
     await manager.deleteSelected();
     await flush();
@@ -141,41 +220,6 @@ describe('ServersManager', () => {
     expect(open).not.toHaveBeenCalled();
   });
 
-  it('offers no Connect on the login page, where no server is in use', () => {
-    currentServerId.set('1');
-    fixture.componentRef.setInput('hideConnect', true);
-    select('1');
-
-    expect(actionIds()).not.toContain('connect');
-    expect(action('delete')!.disabled).toBeFalsy();
-  });
-
-  it('phone shows New and Import without selection', () => {
-    isPhone.set(true);
-
-    expect(actionIds()).toEqual(['new', 'import']);
-
-    select('2');
-    expect(actionIds()).toEqual(['edit', 'connect', 'default', 'delete']);
-  });
-
-  it('lets a touch device mark a server as the default', async () => {
-    isPhone.set(true);
-    select('2');
-
-    action('default')!.run!();
-    await flush();
-
-    expect(update).toHaveBeenCalledWith('2', { auto_login: true });
-    expect(emit).toHaveBeenCalledWith({ type: 'SERVER_UPDATED', id: '2' });
-  });
-
-  it('imports only servers', () => {
-    action('import')!.run!();
-
-    expect(pickAndImport).toHaveBeenCalledWith(true);
-  });
-
   it('opens a context menu for the selection', () => {
     select('2');
 
@@ -186,11 +230,6 @@ describe('ServersManager', () => {
 
     const [x, y, menu] = openMenu.mock.calls[0];
     expect([x, y]).toEqual([1, 2]);
-    expect(menu.items.map((i: { id?: string }) => i.id).filter(Boolean)).toEqual([
-      'connect',
-      'toggle-default',
-      'edit',
-      'delete',
-    ]);
+    expect(menuIds(menu.items)).toEqual(['connect', 'toggle-default', 'edit', 'delete']);
   });
 });

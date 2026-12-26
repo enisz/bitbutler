@@ -9,18 +9,19 @@
 </div>
 
 <div class="modal-body">
-  <app-servers-manager [hideConnect]="hideConnect()">
-    <button
-      barEnd
-      type="button"
-      class="btn btn-sm btn-outline-secondary btn-split"
-      (click)="activeModal.close()"
-    >
-      <bb-btn-content
-        [icon]="icons.faXmark"
-        [text]="'general.button.close' | translate"
-        position="end"
-      ></bb-btn-content>
-    </button>
-  </app-servers-manager>
+  <app-servers-manager [hideConnect]="hideConnect()" />
+</div>
+
+<div class="modal-footer">
+  <button
+    type="button"
+    class="btn btn-sm btn-outline-secondary btn-split"
+    (click)="activeModal.close()"
+  >
+    <bb-btn-content
+      [icon]="icons.faXmark"
+      [text]="'general.button.close' | translate"
+      position="end"
+    ></bb-btn-content>
+  </button>
 </div>

@@ -1270,12 +1270,15 @@
       "default-badge": "Default",
       "button": {
         "set-default": "Set default",
-        "unset-default": "Unset default"
+        "unset-default": "Unset default",
+        "new-server": "New Server",
+        "import": "Import"
       },
       "in-use": {
         "title": "Server In Use",
         "message": "Disconnect from it to edit or delete it."
-      }
+      },
+      "connected": "Connected"
     }
   },
   "pages": {
