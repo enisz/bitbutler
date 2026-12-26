@@ -1046,6 +1046,87 @@ ngb-typeahead-window .dropdown-item:focus {
   }
 }
 
+// An outlined square icon button: the settings page's back buttons and every modal header's close
+// button. 36px on a touch screen, so it is big enough for a finger.
+.bb-icon-btn,
+.modal-header .btn-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  padding: 0;
+  color: var(--bb-control-placeholder);
+  background: transparent;
+  border: 1px solid var(--bb-control-border);
+  border-radius: var(--bb-control-radius);
+
+  @media (pointer: coarse) {
+    width: 36px;
+    height: 36px;
+  }
+
+  &:hover {
+    color: var(--bs-body-color);
+    background-color: var(--bs-card-cap-bg);
+  }
+}
+
+// The close button draws its icon in the text color through a mask, as the settings buttons' Font
+// Awesome icons do, not Bootstrap's black SVG with a filter.
+.modal-header .btn-close {
+  --bb-close-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 384 512'%3e%3cpath d='M55.1 73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L147.2 256 9.9 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192.5 301.3 329.9 438.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.8 256 375.1 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192.5 210.7 55.1 73.4z'/%3e%3c/svg%3e");
+
+  position: relative;
+  margin: 0 0 0 auto;
+  filter: none;
+  opacity: 1;
+
+  &::before {
+    content: '';
+    width: 13px;
+    height: 13px;
+    background-color: currentColor;
+    mask: var(--bb-close-icon) center / contain no-repeat;
+  }
+
+  &:hover {
+    opacity: 1;
+  }
+
+  // A modal focuses its first control when it opens, often this button. The ring shows only for
+  // keyboard focus, not after a tap or a click.
+  &:focus:not(:focus-visible) {
+    box-shadow: none;
+    opacity: 1;
+  }
+}
+
+// A full screen modal (phone) reads as a page, as the settings page does: a back chevron at the
+// start of the header. A header that holds more than a title row (the torrent details) places its
+// own `.bb-btn-back` beside the title instead.
+.modal-fullscreen .modal-header > .btn-close,
+.modal-header .bb-btn-back {
+  --bb-close-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 512'%3e%3cpath d='M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l192 192c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256 246.6 86.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-192 192z'/%3e%3c/svg%3e");
+}
+
+.modal-fullscreen .modal-header > .btn-close {
+  order: -1;
+  margin: 0 12px 0 0;
+}
+
+.modal-header .bb-btn-back {
+  margin: 0;
+}
+
+// Modal titles weigh as the settings page's titles do.
+.modal-title {
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
 .modal-backdrop {
   --bs-backdrop-bg: rgb(10, 8, 5);
   --bs-backdrop-opacity: 0.62;

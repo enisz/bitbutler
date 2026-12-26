@@ -195,13 +195,22 @@ describe('TorrentDetails', () => {
       expect(q('.bb-header-status-dot')).not.toBeNull();
     });
 
-    it('phone shows only the name and close', () => {
+    it('phone shows only the name and a back button before it, not beside the tabs', () => {
       isPhone.set(true);
       fixture.detectChanges();
       expect(q('.bb-header-meta')).toBeNull();
       expect(q('.bb-header-status-dot')).toBeNull();
-      expect(q('.modal-title')).not.toBeNull();
-      expect(q('.modal-header .btn-close')).not.toBeNull();
+      const back = q('.bb-btn-back');
+      expect(back.getAttribute('aria-label')).toBe('general.button.back');
+      expect(back.nextElementSibling?.classList).toContain('modal-title');
+      expect(q('.modal-header > .btn-close')).toBeNull();
+    });
+
+    it('desktop keeps the X at the end of the header', () => {
+      expect(q('.bb-btn-back')).toBeNull();
+      expect(q('.modal-header > .btn-close').getAttribute('aria-label')).toBe(
+        'general.button.close',
+      );
     });
   });
 
@@ -306,9 +315,9 @@ describe('TorrentDetails', () => {
       });
     });
 
-    it('header X dismisses the dialog', () => {
+    it('the back button dismisses the dialog', () => {
       phone();
-      q('.modal-header .btn-close').click();
+      q('.bb-btn-back').click();
       expect(mockActiveModal.dismiss).toHaveBeenCalled();
     });
   });

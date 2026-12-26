@@ -2332,6 +2332,7 @@
   "general": {
     "button": {
       "close": "Bezárás",
+      "back": "Vissza",
       "browse": "Tallózás",
       "add": "Hozzáadás",
       "cancel": "Mégse",

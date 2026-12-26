@@ -2333,6 +2333,7 @@
     "error": {},
     "button": {
       "close": "Close",
+      "back": "Back",
       "browse": "Browse",
       "add": "Add",
       "cancel": "Cancel",

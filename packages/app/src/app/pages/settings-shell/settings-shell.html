@@ -3,7 +3,7 @@
     <div class="bb-settings__sidebar-top">
       <button
         type="button"
-        class="bb-settings__icon-btn bb-settings__back"
+        class="bb-icon-btn bb-settings__back"
         [attr.aria-label]="'pages.settings.nav.back' | translate"
         (click)="back.emit()"
       >
@@ -50,7 +50,7 @@
       @if (narrow()) {
         <button
           type="button"
-          class="bb-settings__icon-btn bb-settings__pane-back"
+          class="bb-icon-btn bb-settings__pane-back"
           [attr.aria-label]="'pages.settings.nav.back' | translate"
           (click)="closePane.emit()"
         >

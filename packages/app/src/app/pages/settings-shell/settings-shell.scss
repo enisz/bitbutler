@@ -28,24 +28,6 @@
   padding: 22px 20px 16px;
 }
 
-.bb-settings__icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-  color: var(--bb-control-placeholder);
-  background: transparent;
-  border: 1px solid var(--bb-control-border);
-  border-radius: var(--bb-control-radius);
-
-  &:hover {
-    color: var(--bs-body-color);
-    background-color: var(--bs-card-cap-bg);
-  }
-}
-
 .bb-settings__title {
   margin: 0;
   font-size: 1.06rem;

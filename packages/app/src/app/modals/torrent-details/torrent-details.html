@@ -3,7 +3,16 @@
 <div class="modal-header bb-modal-header" ngbAutofocus tabindex="-1">
   <div class="bb-modal-header__text">
     <div class="d-flex align-items-center gap-3 min-w-0">
-      @if (!isPhone()) {
+      <!-- Phone: the dialog is a full screen page, so it closes with a back button before the name,
+           not beside the tabs. -->
+      @if (isPhone()) {
+        <button
+          type="button"
+          class="btn-close bb-btn-back"
+          [attr.aria-label]="'general.button.back' | translate"
+          (click)="activeModal.dismiss()"
+        ></button>
+      } @else {
         <span
           class="bb-header-status-dot bg-{{ stateVariant() }}"
           [bbTooltip]="'torrent.state.' + $safeNavigationMigration(torrent()?.state) | translate"
@@ -56,12 +65,14 @@
     </ul>
   </div>
 
-  <button
-    type="button"
-    class="btn-close"
-    [attr.aria-label]="'general.button.close' | translate"
-    (click)="activeModal.dismiss()"
-  ></button>
+  @if (!isPhone()) {
+    <button
+      type="button"
+      class="btn-close"
+      [attr.aria-label]="'general.button.close' | translate"
+      (click)="activeModal.dismiss()"
+    ></button>
+  }
 </div>
 
 <div class="modal-body">
