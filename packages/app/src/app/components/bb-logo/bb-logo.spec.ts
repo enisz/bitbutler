@@ -20,6 +20,25 @@ describe('BbLogo', () => {
     expect(component).toBeTruthy();
   });
 
+  // The round clip is found by id: a shared id points every logo at the first one in the page, and
+  // when that one is hidden the clip fails and the square, accent-coloured base shows.
+  it('gives each logo its own clip id', () => {
+    const other = TestBed.createComponent(BbLogo);
+    other.detectChanges();
+
+    const clipOf = (el: HTMLElement) => ({
+      id: el.querySelector('clipPath')?.id,
+      ref: el.querySelector('g[clip-path]')?.getAttribute('clip-path'),
+    });
+    const a = clipOf(fixture.nativeElement);
+    const b = clipOf(other.nativeElement);
+
+    expect(a.id).toBeTruthy();
+    expect(a.id).not.toBe(b.id);
+    expect(a.ref).toBe(`url(#${a.id})`);
+    expect(b.ref).toBe(`url(#${b.id})`);
+  });
+
   it('should render an svg sized by the default size input', () => {
     const svg = (fixture.nativeElement as HTMLElement).querySelector('svg');
     expect(svg).toBeTruthy();

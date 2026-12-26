@@ -8,9 +8,9 @@
   focusable="false"
 >
   <defs>
-    <clipPath id="bb-logo-ring"><circle cx="256" cy="256" r="253" /></clipPath>
+    <clipPath [attr.id]="clipId"><circle cx="256" cy="256" r="253" /></clipPath>
   </defs>
-  <g clip-path="url(#bb-logo-ring)">
+  <g [attr.clip-path]="'url(#' + clipId + ')'">
     <path
       d="M0 0 C168.96 0 337.92 0 512 0 C512 168.96 512 337.92 512 512 C343.04 512 174.08 512 0 512 C0 343.04 0 174.08 0 0 Z "
       fill="currentColor"
