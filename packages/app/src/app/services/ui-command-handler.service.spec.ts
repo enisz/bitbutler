@@ -481,13 +481,35 @@ describe('UiCommandHandlerService', () => {
     });
   });
 
-  it('should open ImportTorrents modal at xl size for UI_IMPORT_TORRENTS', async () => {
-    commands$.next({ type: 'UI_IMPORT_TORRENTS' });
+  it('should open ImportTorrents modal at xl size with the archive for UI_IMPORT_TORRENTS', async () => {
+    commands$.next({ type: 'UI_IMPORT_TORRENTS', bbePath: '/a.bbe' });
     await flushPromises();
     expect(mockModalService.open).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ size: 'xl', scrollable: true }),
     );
+    expect(setInputSpy).toHaveBeenCalledWith('initialBbePath', '/a.bbe');
+  });
+
+  it('asks for the archive first when UI_IMPORT_TORRENTS comes without one', async () => {
+    const picker = vi
+      .spyOn(window.bitbutler.export, 'openBbePicker')
+      .mockResolvedValue('/picked.bbe');
+
+    commands$.next({ type: 'UI_IMPORT_TORRENTS' });
+    await flushPromises();
+
+    expect(picker).toHaveBeenCalled();
+    expect(setInputSpy).toHaveBeenCalledWith('initialBbePath', '/picked.bbe');
+  });
+
+  it('opens nothing when the archive picker is cancelled', async () => {
+    vi.spyOn(window.bitbutler.export, 'openBbePicker').mockResolvedValue(undefined);
+
+    commands$.next({ type: 'UI_IMPORT_TORRENTS' });
+    await flushPromises();
+
+    expect(mockModalService.open).not.toHaveBeenCalled();
   });
 
   it('should open ExportConfiguration modal for UI_EXPORT_CONFIGURATION', async () => {

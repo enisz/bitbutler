@@ -459,14 +459,15 @@ export class UiCommandHandlerService {
           if (!this.platformService.can('torrentArchive')) break;
           const { ImportTorrents } = await import('../modals/import-torrents/import-torrents');
           if (this.isModalOpen(ImportTorrents)) break;
+          // The dialog shows an archive and has no picker of its own: without one, ask first.
+          const bbePath = command.bbePath ?? (await window.bitbutler.export.openBbePicker());
+          if (!bbePath) break;
           const importRef = this.modalLauncher.open(ImportTorrents, {
             kind: 'page',
             scrollable: true,
             centered: false,
           });
-          if (command.bbePath) {
-            setModalInput(importRef, 'initialBbePath', command.bbePath);
-          }
+          setModalInput(importRef, 'initialBbePath', bbePath);
           importRef.result.catch(() => {});
           break;
         }
