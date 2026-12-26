@@ -8,7 +8,12 @@ import { BbAction } from './bb-action-bar.model';
 
 @Component({
   template: `
-    <app-bb-action-bar [actions]="actions()" [maxVisible]="maxVisible()" [spread]="spread()">
+    <app-bb-action-bar
+      [actions]="actions()"
+      [maxVisible]="maxVisible()"
+      [spread]="spread()"
+      [centered]="centered()"
+    >
       <button barEnd type="button" class="end">Close</button>
     </app-bb-action-bar>
   `,
@@ -19,6 +24,7 @@ class HostComponent {
   readonly actions = signal<BbAction[]>([]);
   readonly maxVisible = signal<number | null>(null);
   readonly spread = signal(false);
+  readonly centered = signal(false);
 }
 
 describe('BbActionBar', () => {
@@ -172,6 +178,19 @@ describe('BbActionBar', () => {
     isPhone.set(true);
     fixture.detectChanges();
     expect(bar().classList).toContain('bb-action-bar--spread');
+  });
+
+  it('centers the actions when asked and not spread, not otherwise', () => {
+    render(six());
+    expect(bar().classList).not.toContain('bb-action-bar--centered');
+
+    fixture.componentInstance.centered.set(true);
+    fixture.detectChanges();
+    expect(bar().classList).toContain('bb-action-bar--centered');
+
+    isPhone.set(true);
+    fixture.detectChanges();
+    expect(bar().classList).not.toContain('bb-action-bar--centered');
   });
 
   it('projects barEnd content at the end', () => {

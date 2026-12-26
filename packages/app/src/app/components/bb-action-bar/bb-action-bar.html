@@ -2,6 +2,7 @@
   class="bb-action-bar"
   [class.bb-action-bar--phone]="isPhone()"
   [class.bb-action-bar--spread]="spread() || isPhone()"
+  [class.bb-action-bar--centered]="centered() && !spread() && !isPhone()"
   role="toolbar"
 >
   @for (action of visible(); track action.id) {

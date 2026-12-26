@@ -50,6 +50,11 @@
   }
 }
 
+// Wider than its actions (a tablet's selection bar): the actions sit in the middle.
+.bb-action-bar--centered {
+  justify-content: center;
+}
+
 // Phone, or spread: equal shares of the full width.
 .bb-action-bar--spread {
   gap: 0;

@@ -44,6 +44,8 @@ export class BbActionBar {
   public readonly maxVisible = input<number | null>(null);
   /** Equal shares of the full width everywhere, as on a phone. */
   public readonly spread = input(false);
+  /** Centers the actions where they do not share the full width (not on a phone, not spread). */
+  public readonly centered = input(false);
 
   private readonly platform = inject(PlatformService);
 

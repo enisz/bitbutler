@@ -1,6 +1,8 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { By } from '@angular/platform-browser';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { BbActionBar } from '../../../components/bb-action-bar/bb-action-bar';
 import { CommandBusService } from '../../../services/command-bus.service';
 import { PlatformService } from '../../../services/platform.service';
 import { SelectionStoreService } from '../../../services/selection-store.service';
@@ -91,6 +93,21 @@ describe('SelectionActionBar', () => {
     fixture.detectChanges();
     expect(fn).toHaveBeenCalled();
     expect(fixture.nativeElement.querySelector('.bb-sheet')).toBeNull();
+  });
+
+  it('translates the entries', async () => {
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', { setpath: 'Set save path', recheck: 'Force recheck' });
+    translate.use('en');
+    await openMore();
+    expect(entry('files.setSavePath').textContent?.trim()).toBe('Set save path');
+    expect(entry('maintenance.forceRecheck').textContent?.trim()).toBe('Force recheck');
+  });
+
+  it('asks the bar to center its actions (a tablet is wider than four actions)', () => {
+    const bar = fixture.debugElement.query(By.directive(BbActionBar))
+      .componentInstance as BbActionBar;
+    expect(bar.centered()).toBe(true);
   });
 
   it('emits a command entry', async () => {

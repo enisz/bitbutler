@@ -17,13 +17,23 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  max-height: calc(100dvh - 32px);
+  // A long list scrolls inside the sheet; the screen above it stays visible, to tap and close.
+  max-height: 85dvh;
   padding-bottom: env(safe-area-inset-bottom);
   background-color: var(--bb-chrome);
   color: var(--bs-body-color);
   border-top: 1px solid var(--bs-border-color);
   border-radius: 16px 16px 0 0;
   animation: bb-sheet-up 160ms ease-out;
+
+  // On a wider screen (a tablet) the sheet does not span the full width or almost all the height:
+  // at most 640px wide, centered, as the Material and iPadOS sheets are.
+  @media (min-width: 640px) {
+    align-self: center;
+    width: 640px;
+    max-height: min(75dvh, 720px);
+    border-inline: 1px solid var(--bs-border-color);
+  }
 }
 
 .bb-sheet__grip {
