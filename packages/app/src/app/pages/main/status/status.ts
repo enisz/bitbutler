@@ -145,7 +145,9 @@ export class Status {
 
   readonly hasAnyFilter = computed(() => {
     const f = this.filtersSig();
+    // The search counts too: clearing all filters empties it.
     return (
+      f.search !== '' ||
       f.states.size > 0 ||
       f.trackers.size > 0 ||
       f.savePaths.size > 0 ||

@@ -94,6 +94,15 @@ describe('Status', () => {
     expect(component).toBeTruthy();
   });
 
+  // "Clear all filters" empties the search too, so a search alone is reason enough to offer it.
+  it('offers clearing all filters when only a search is active', () => {
+    expect(component.hasAnyFilter()).toBe(false);
+
+    filterMock.external.set({ ...GRID_FILTER_INITIAL.external, search: 'linux' });
+
+    expect(component.hasAnyFilter()).toBe(true);
+  });
+
   describe('setGroup', () => {
     it('should call filterService.clearStates when key is "all"', () => {
       component.setGroup('all');
