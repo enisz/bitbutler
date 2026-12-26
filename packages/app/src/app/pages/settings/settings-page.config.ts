@@ -219,12 +219,13 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             loadComponent: () => import('./about-pane/about-pane').then((m) => m.AboutPane),
           },
           {
-            kind: 'action',
-            id: 'check-for-updates',
-            labelKey: 'pages.settings.nav.action.check-for-updates',
+            kind: 'pane',
+            id: 'updates',
+            labelKey: 'pages.settings.tab.updates.title',
+            descriptionKey: 'pages.settings.tab.updates.description',
             icon: faArrowsRotate,
             requires: 'autoUpdate',
-            command: { type: 'UPDATE_CHECK_FOR_UPDATE', trigger: 'manual' },
+            loadComponent: () => import('./updates/updates').then((m) => m.Updates),
           },
           {
             kind: 'action',

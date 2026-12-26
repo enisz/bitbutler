@@ -14,6 +14,7 @@ export const SETTINGS_PANE_IDS = [
   'categories',
   'backup',
   'about',
+  'updates',
   ...QB_SETTINGS_TAB_IDS,
 ] as const;
 export type SettingsPaneId = (typeof SETTINGS_PANE_IDS)[number];

@@ -211,4 +211,11 @@ describe('SettingsPage', () => {
 
     expect(preferences).not.toHaveBeenCalled();
   });
+
+  it('has an Updates pane in the help group instead of the check action', () => {
+    const help = buildSettingsPageConfig(() => '').groups.find(
+      (g) => g.labelKey === 'pages.settings.nav.group.help',
+    )!;
+    expect(help.entries.map((e) => e.id)).toEqual(['about', 'updates', 'open-logs-folder']);
+  });
 });

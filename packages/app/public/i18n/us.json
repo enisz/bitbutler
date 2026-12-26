@@ -1976,8 +1976,59 @@
           }
         },
         "updates": {
+          "title": "Updates",
+          "description": "The app's version, looking for new releases and installing them.",
+          "installed": {
+            "title": "Installed version",
+            "version": "Version",
+            "install": "Install"
+          },
+          "install-kind": {
+            "nsis": "Windows installer (NSIS)",
+            "portable": "Portable",
+            "zip": "ZIP archive",
+            "appimage": "AppImage",
+            "deb": "Debian package (deb)",
+            "rpm": "RPM package",
+            "snap": "Snap",
+            "archive": "Archive (tar.gz)",
+            "development": "Development build",
+            "unknown": "Unknown"
+          },
+          "search": {
+            "title": "Search",
+            "last-checked": "Last checked: {{ time }}",
+            "never": "Not checked yet"
+          },
+          "button": {
+            "check": "Check now",
+            "update-now": "Update now",
+            "skip": "Skip",
+            "retry": "Try again"
+          },
+          "result": {
+            "up-to-date-title": "Up to date",
+            "up-to-date-text": "v{{ version }} is the latest release.",
+            "available-title": "New version available",
+            "behind": "{{ date }} · {{ count }} releases newer",
+            "behind-one": "{{ date }} · 1 release newer",
+            "changes": "Changes",
+            "earlier": "Earlier versions ({{ count }})",
+            "manual-text": "This build ({{ kind }}) can't update itself. Download the new version and replace the current one with it.",
+            "none-text": "This build is updated elsewhere, for example by the package manager.",
+            "skipped": "v{{ version }} is skipped. The automatic check won't mention it again; Check now still shows it.",
+            "downloading": "Downloading v{{ version }}…",
+            "downloading-sub": "{{ percent }}% · {{ transferred }} / {{ total }}",
+            "restart-note": "After the download the app restarts and installs the update.",
+            "error-title": "Check failed"
+          },
           "status": {
             "no-update-available": "No update is currently available."
+          },
+          "code-signing-notice": {
+            "win32": "BitButler isn't code-signed yet, which may trigger a Windows security warning or interrupt the automatic update. If that happens, install one of the files above manually.",
+            "linux": "BitButler isn't code-signed yet, so installing the update may prompt for your password or fail depending on your setup. If that happens, install one of the files above manually.",
+            "default": "BitButler isn't code-signed yet, which may interrupt the automatic update. If that happens, install one of the files above manually."
           }
         }
       },
@@ -2009,7 +2060,6 @@
           }
         },
         "action": {
-          "check-for-updates": "Check for updates",
           "open-logs-folder": "Open logs folder",
           "disconnect": "Disconnect",
           "quit": "Quit"

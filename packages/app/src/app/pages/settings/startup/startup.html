@@ -18,14 +18,6 @@
           "
           [sub]="'pages.settings.tab.general.popover.start-minimized.sub' | translate"
         />
-        <app-bb-switch
-          inputId="automatic-update"
-          [formControl]="generalSettingsForm.controls.behavior.controls.automaticUpdate"
-          [label]="
-            'pages.settings.tab.general.general-settings-form.behavior.automatic-update' | translate
-          "
-          [sub]="'pages.settings.tab.general.popover.automatic-update.sub' | translate"
-        />
       </div>
 
       @if (showNoDefaultHostHint()) {
