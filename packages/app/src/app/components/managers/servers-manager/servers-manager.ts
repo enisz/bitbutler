@@ -190,6 +190,8 @@ export class ServersManager {
 
   public connect(server: ServerRecord, event: MouseEvent): void {
     event.stopPropagation();
+    // The second click of a double click would start a second switch.
+    if (event.detail > 1) return;
     this.connectServer(server);
   }
 
@@ -216,19 +218,17 @@ export class ServersManager {
           action: () => this.connectServer(server),
         });
       }
-      entries.push(
-        {
-          kind: 'item',
-          id: 'toggle-default',
-          label: server.auto_login
-            ? 'components.modals.manage-servers.tooltip.unset-default'
-            : 'components.modals.manage-servers.tooltip.set-as-default',
-          icon: server.auto_login ? faCheck : faStar,
-          action: () => void this.toggleDefault(server),
-        },
-        { kind: 'divider' },
-      );
+      entries.push({
+        kind: 'item',
+        id: 'toggle-default',
+        label: server.auto_login
+          ? 'components.modals.manage-servers.tooltip.unset-default'
+          : 'components.modals.manage-servers.tooltip.set-as-default',
+        icon: server.auto_login ? faCheck : faStar,
+        action: () => void this.toggleDefault(server),
+      });
     }
+    const defaultEnd = entries.length;
     if (server && !this.isActiveServer(server.id)) {
       entries.push({
         kind: 'item',
@@ -250,6 +250,9 @@ export class ServersManager {
         hint: 'Del',
       });
     }
+    // The divider only separates the default toggle from Edit / Delete when either follows it.
+    if (defaultEnd > 0 && entries.length > defaultEnd)
+      entries.splice(defaultEnd, 0, { kind: 'divider' });
     return entries;
   }
 }

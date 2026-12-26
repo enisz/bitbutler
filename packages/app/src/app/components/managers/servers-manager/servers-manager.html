@@ -65,6 +65,7 @@
                 data-testid="server-connect"
                 (click)="connect(server, $event)"
                 (dblclick)="$event.stopPropagation()"
+                (pointerdown)="$event.stopPropagation()"
               >
                 <bb-btn-content
                   [icon]="icons.faPlug"
@@ -80,6 +81,7 @@
               [attr.aria-label]="'general.button.more' | translate"
               (click)="openMenu(server, $event)"
               (dblclick)="$event.stopPropagation()"
+              (pointerdown)="$event.stopPropagation()"
             >
               <fa-icon [icon]="icons.faEllipsis"></fa-icon>
             </button>

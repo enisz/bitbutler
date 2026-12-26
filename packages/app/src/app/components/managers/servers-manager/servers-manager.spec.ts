@@ -232,4 +232,30 @@ describe('ServersManager', () => {
     expect([x, y]).toEqual([1, 2]);
     expect(menuIds(menu.items)).toEqual(['connect', 'toggle-default', 'edit', 'delete']);
   });
+
+  it('a long press on a card button does not select the card', () => {
+    vi.useFakeTimers();
+    isTouch.set(true);
+    render();
+    const connectButton = inCard('2', 'server-connect')!;
+    connectButton.dispatchEvent(
+      new PointerEvent('pointerdown', { bubbles: true, button: 0, clientX: 5, clientY: 5 }),
+    );
+    vi.advanceTimersByTime(800);
+    expect(manager.selected()).toEqual([]);
+    vi.useRealTimers();
+  });
+
+  it('a double click on Connect switches only once', () => {
+    const connectButton = inCard('2', 'server-connect')!;
+    connectButton.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    connectButton.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2 }));
+    expect(emit).toHaveBeenCalledTimes(1);
+  });
+
+  it('the menu of the server in use does not end with a divider', () => {
+    currentServerId.set('1');
+    const entries = manager.menuEntries([manager.sorted()[0]]);
+    expect(entries.at(-1)?.kind).not.toBe('divider');
+  });
 });
