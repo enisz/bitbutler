@@ -11,6 +11,7 @@ import { GridContextMenuService } from '../grid/context-menu/grid-context-menu.s
 import { SelectionActionBar } from './selection-action-bar';
 
 describe('SelectionActionBar', () => {
+  const isPhone = signal(true);
   let fixture: ComponentFixture<SelectionActionBar>;
   const emit = vi.fn();
   const fn = vi.fn();
@@ -43,6 +44,7 @@ describe('SelectionActionBar', () => {
   };
 
   beforeEach(() => {
+    isPhone.set(true);
     emit.mockReset();
     fn.mockReset();
     buildTorrentMenu.mockReset();
@@ -51,7 +53,7 @@ describe('SelectionActionBar', () => {
       imports: [SelectionActionBar, TranslateModule.forRoot()],
       providers: [
         { provide: CommandBusService, useValue: { emit } },
-        { provide: PlatformService, useValue: { isPhone: signal(true) } },
+        { provide: PlatformService, useValue: { isPhone } },
         {
           provide: SelectionStoreService,
           useValue: { selected: signal([{ hash: 'a' }]) },
@@ -114,5 +116,21 @@ describe('SelectionActionBar', () => {
     await openMore();
     entry('maintenance.forceRecheck').click();
     expect(emit).toHaveBeenCalledWith({ type: 'TORRENT_RECHECK' });
+  });
+
+  describe('on a tablet', () => {
+    const ids = () =>
+      Array.from(fixture.nativeElement.querySelectorAll('[data-action-id]')).map(
+        (el) => (el as HTMLElement).dataset['actionId'],
+      );
+
+    it('shows Start, Stop, the menu groups and Delete, and no More', async () => {
+      isPhone.set(false);
+      fixture = TestBed.createComponent(SelectionActionBar);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(ids()).toEqual(['start', 'stop', 'files', 'delete']);
+    });
   });
 });

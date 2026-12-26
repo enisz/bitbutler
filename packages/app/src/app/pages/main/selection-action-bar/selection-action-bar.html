@@ -1,4 +1,4 @@
-<app-bb-action-bar [actions]="actions" [centered]="true"></app-bb-action-bar>
+<app-bb-action-bar [actions]="actions()" [centered]="true"></app-bb-action-bar>
 
 <app-bb-bottom-sheet [(open)]="moreOpen" [title]="'general.button.more' | translate">
   @for (entry of entries(); track $index) {
