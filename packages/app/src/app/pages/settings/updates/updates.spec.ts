@@ -198,6 +198,7 @@ describe('Updates', () => {
     await create();
 
     expect(byId('updates-error')!.textContent).toContain('rate limit');
+    expect(byId('updates-error')!.textContent).toContain('result.error-title');
     byId<HTMLButtonElement>('updates-retry')!.click();
     expect(check).toHaveBeenCalled();
   });
@@ -334,6 +335,8 @@ describe('Updates', () => {
     await create();
 
     expect(byId('updates-error')!.textContent).toContain('boom');
+    expect(byId('updates-error')!.textContent).toContain('result.update-failed-title');
+    expect(byId('updates-error')!.textContent).not.toContain('result.error-title');
     expect(byId('updates-available')).toBeNull();
   });
 });

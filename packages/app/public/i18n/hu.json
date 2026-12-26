@@ -1995,7 +1995,8 @@
             "downloading": "v{{ version }} letöltése…",
             "downloading-sub": "{{ percent }}% · {{ transferred }} / {{ total }}",
             "restart-note": "A letöltés után az alkalmazás újraindul, és a frissítés települ.",
-            "error-title": "A keresés nem sikerült"
+            "error-title": "A keresés nem sikerült",
+            "update-failed-title": "A frissítés nem sikerült"
           },
           "status": {
             "no-update-available": "Jelenleg nincs elérhető frissítés."

@@ -69,7 +69,12 @@
     @case ('error') {
       <app-bb-section-card
         data-testid="updates-error"
-        [title]="'pages.settings.tab.updates.result.error-title' | translate"
+        [title]="
+          (updater.status() === 'error'
+            ? 'pages.settings.tab.updates.result.update-failed-title'
+            : 'pages.settings.tab.updates.result.error-title'
+          ) | translate
+        "
       >
         <div class="bb-updates__bar">
           <p class="bb-updates__muted text-danger">{{ errorText() }}</p>

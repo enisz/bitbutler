@@ -1995,7 +1995,8 @@
             "downloading": "Downloading v{{ version }}…",
             "downloading-sub": "{{ percent }}% · {{ transferred }} / {{ total }}",
             "restart-note": "After the download the app restarts and installs the update.",
-            "error-title": "Check failed"
+            "error-title": "Check failed",
+            "update-failed-title": "Update failed"
           },
           "status": {
             "no-update-available": "No update is currently available."
