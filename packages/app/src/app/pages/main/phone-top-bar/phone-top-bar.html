@@ -8,9 +8,46 @@
   >
     <fa-icon [icon]="icons.faBars"></fa-icon>
   </button>
-  <div class="bb-top__title">
-    <div class="bb-top__server" data-testid="phone-server-name">{{ serverName() }}</div>
-  </div>
+  @if (searchShown()) {
+    <label class="bb-top__search">
+      <fa-icon [icon]="icons.faMagnifyingGlass"></fa-icon>
+      <input
+        #searchInput
+        type="search"
+        data-testid="phone-search"
+        autocomplete="off"
+        [value]="search()"
+        [placeholder]="'pages.main.shell.search' | translate"
+        [attr.aria-label]="'pages.main.shell.search' | translate"
+        (input)="onSearch($any($event.target).value)"
+        (blur)="onSearchBlur()"
+        (keydown.escape)="clearSearch()"
+      />
+      <button
+        type="button"
+        class="bb-top__search-clear"
+        data-testid="phone-search-clear"
+        [attr.aria-label]="'pages.main.shell.clear-search' | translate"
+        (mousedown)="$event.preventDefault()"
+        (click)="clearSearch()"
+      >
+        <fa-icon [icon]="icons.faXmark"></fa-icon>
+      </button>
+    </label>
+  } @else {
+    <div class="bb-top__title">
+      <div class="bb-top__server" data-testid="phone-server-name">{{ serverName() }}</div>
+    </div>
+    <button
+      type="button"
+      class="bb-icon-btn"
+      data-testid="phone-search-open"
+      [attr.aria-label]="'pages.main.shell.search' | translate"
+      (click)="openSearch()"
+    >
+      <fa-icon [icon]="icons.faMagnifyingGlass"></fa-icon>
+    </button>
+  }
   <button
     type="button"
     class="bb-icon-btn"
@@ -30,18 +67,6 @@
     <fa-icon [icon]="icons.faGear"></fa-icon>
   </button>
 </div>
-<label class="bb-top__search">
-  <fa-icon [icon]="icons.faMagnifyingGlass"></fa-icon>
-  <input
-    type="search"
-    data-testid="phone-search"
-    autocomplete="off"
-    [value]="search()"
-    [placeholder]="'pages.main.shell.search' | translate"
-    [attr.aria-label]="'pages.main.shell.search' | translate"
-    (input)="onSearch($any($event.target).value)"
-  />
-</label>
 
 <app-bb-bottom-sheet [(open)]="sortOpen" [title]="'pages.main.cards.sort.label' | translate">
   @for (key of keys; track key) {

@@ -1602,6 +1602,7 @@
         "menu": "Menu",
         "close": "Close",
         "settings": "Settings",
+        "clear-search": "Clear search",
         "search": "Search torrents",
         "add": "Add torrent"
       },

@@ -1,10 +1,14 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
   computed,
   inject,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import {
@@ -14,6 +18,7 @@ import {
   faBars,
   faGear,
   faMagnifyingGlass,
+  faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BbBottomSheet } from '../../../components/bb-bottom-sheet/bb-bottom-sheet';
@@ -46,13 +51,39 @@ export class PhoneTopBar {
     faBars,
     faGear,
     faMagnifyingGlass,
+    faXmark,
   };
   protected readonly keys = CARD_SORT_KEYS;
   protected readonly sort = this.listState.sort;
   protected readonly sortOpen = signal(false);
 
+  private readonly injector = inject(Injector);
+  private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
+
   protected readonly search = computed(() => this.filterService.external().search);
   protected readonly serverName = computed(() => this.serverStore.currentServer()?.name ?? '');
+
+  /**
+   * The search field sits behind a magnifier, in place of the server name. It stays open while it
+   * holds text, so a filtered list always shows why it is filtered.
+   */
+  private readonly searchOpened = signal(false);
+  protected readonly searchShown = computed(() => this.searchOpened() || this.search() !== '');
+
+  protected openSearch(): void {
+    this.searchOpened.set(true);
+    afterNextRender(() => this.searchInput()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  /** Leaving an empty field hides it again. */
+  protected onSearchBlur(): void {
+    if (this.search() === '') this.searchOpened.set(false);
+  }
+
+  protected clearSearch(): void {
+    this.filterService.setSearch('');
+    this.searchOpened.set(false);
+  }
 
   protected onSearch(value: string): void {
     this.filterService.setSearch(value);

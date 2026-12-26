@@ -12,7 +12,8 @@ describe('PhoneTopBar', () => {
   let fixture: ComponentFixture<PhoneTopBar>;
   const state = signal<{ free_space_on_disk?: number } | null>(null);
   const emit = vi.fn();
-  const setSearch = vi.fn();
+  const external = signal(GRID_FILTER_INITIAL.external);
+  const setSearch = vi.fn((search: string) => external.update((e) => ({ ...e, search })));
   const setSort = vi.fn();
 
   const q = (id: string) => fixture.nativeElement.querySelector(`[data-testid="${id}"]`);
@@ -20,7 +21,8 @@ describe('PhoneTopBar', () => {
   beforeEach(() => {
     state.set(null);
     emit.mockReset();
-    setSearch.mockReset();
+    setSearch.mockClear();
+    external.set(GRID_FILTER_INITIAL.external);
     setSort.mockReset();
     TestBed.configureTestingModule({
       imports: [PhoneTopBar, TranslateModule.forRoot()],
@@ -28,7 +30,7 @@ describe('PhoneTopBar', () => {
         { provide: CommandBusService, useValue: { emit } },
         {
           provide: FilterService,
-          useValue: { external: signal(GRID_FILTER_INITIAL.external), setSearch },
+          useValue: { external, setSearch },
         },
         { provide: ServerStateStoreService, useValue: { state } },
         {
@@ -69,11 +71,68 @@ describe('PhoneTopBar', () => {
     expect(emit).toHaveBeenCalledWith({ type: 'UI_OPEN_SETTINGS' });
   });
 
-  it('typing searches', () => {
-    const input = q('phone-search') as HTMLInputElement;
-    input.value = 'ubuntu';
-    input.dispatchEvent(new Event('input'));
-    expect(setSearch).toHaveBeenCalledWith('ubuntu');
+  describe('search', () => {
+    const input = () => q('phone-search') as HTMLInputElement | null;
+    const open = () => {
+      q('phone-search-open').click();
+      fixture.detectChanges();
+    };
+
+    it('is hidden behind a magnifier button, with the server name shown', () => {
+      expect(input()).toBeNull();
+      expect(q('phone-search-open')).not.toBeNull();
+      expect(q('phone-server-name')).not.toBeNull();
+    });
+
+    it('the magnifier shows the field in place of the server name, focused', async () => {
+      open();
+      await fixture.whenStable();
+      expect(input()).not.toBeNull();
+      expect(document.activeElement).toBe(input());
+      expect(q('phone-server-name')).toBeNull();
+      expect(q('phone-search-open')).toBeNull();
+    });
+
+    it('typing searches', () => {
+      open();
+      input()!.value = 'ubuntu';
+      input()!.dispatchEvent(new Event('input'));
+      expect(setSearch).toHaveBeenCalledWith('ubuntu');
+    });
+
+    it('leaving an empty field hides it again', () => {
+      open();
+      input()!.dispatchEvent(new Event('blur'));
+      fixture.detectChanges();
+      expect(input()).toBeNull();
+      expect(q('phone-server-name')).not.toBeNull();
+    });
+
+    it('leaving a field with text keeps it, so the filtered list says why', () => {
+      open();
+      input()!.value = 'ubuntu';
+      input()!.dispatchEvent(new Event('input'));
+      input()!.dispatchEvent(new Event('blur'));
+      fixture.detectChanges();
+      expect(input()?.value).toBe('ubuntu');
+    });
+
+    it('the X clears the search and hides the field', () => {
+      open();
+      input()!.value = 'ubuntu';
+      input()!.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      q('phone-search-clear').click();
+      fixture.detectChanges();
+      expect(setSearch).toHaveBeenLastCalledWith('');
+      expect(input()).toBeNull();
+    });
+
+    it('a search set elsewhere shows the field', () => {
+      external.update((e) => ({ ...e, search: 'debian' }));
+      fixture.detectChanges();
+      expect(input()?.value).toBe('debian');
+    });
   });
 
   it('the sort sheet marks the active key and changes the sort', () => {
