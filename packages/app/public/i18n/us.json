@@ -35,7 +35,8 @@
       "released": "Released",
       "labels": {
         "release": "Release",
-        "stack": "Tech Stack"
+        "stack": "Tech Stack",
+        "links": "Links"
       },
       "stack": {
         "angular": "Frontend Framework",
@@ -43,6 +44,10 @@
         "sqlite": "Local Database",
         "ag-grid": "Data Management",
         "typescript": "Logic & Types"
+      },
+      "links": {
+        "source": "Source code",
+        "author": "Developer"
       }
     },
     "add-torrent": {

@@ -35,7 +35,8 @@
       "released": "Kiadva",
       "labels": {
         "release": "Kiadás",
-        "stack": "Technológiák"
+        "stack": "Technológiák",
+        "links": "Hivatkozások"
       },
       "stack": {
         "angular": "Frontend keretrendszer",
@@ -43,6 +44,10 @@
         "sqlite": "Helyi adatbázis",
         "ag-grid": "Adatkezelés",
         "typescript": "Logika és típusok"
+      },
+      "links": {
+        "source": "Forráskód",
+        "author": "Fejlesztő"
       }
     },
     "add-torrent": {

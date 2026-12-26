@@ -41,10 +41,17 @@ describe('About', () => {
     expect(mockElectronService.goToRelease).toHaveBeenCalled();
   });
 
-  it('opens a project link', () => {
-    fixture.nativeElement.querySelector('app-about-links button').click();
-    expect(mockElectronService.openExternalUrl).toHaveBeenCalledWith(
-      'https://github.com/enisz/bitbutler',
-    );
+  it.each([
+    ['about-link-source', 'https://github.com/enisz/bitbutler'],
+    ['about-link-author', 'https://github.com/enisz'],
+  ])('opens %s from its row in the links card', (testId, url) => {
+    fixture.nativeElement.querySelector(`[data-testid="${testId}"]`).click();
+    expect(mockElectronService.openExternalUrl).toHaveBeenCalledWith(url);
+  });
+
+  // The links sit in the body as a card: the footer keeps only the close button.
+  it('has only the close button in the footer', () => {
+    const footer: HTMLElement = fixture.nativeElement.querySelector('.modal-footer');
+    expect(footer.querySelectorAll('button').length).toBe(1);
   });
 });

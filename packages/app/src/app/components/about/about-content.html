@@ -46,5 +46,24 @@
         }
       </div>
     </app-bb-section-card>
+
+    <app-bb-section-card [title]="'components.about.labels.links' | translate">
+      <div class="bb-rows">
+        @for (link of links; track link.testId) {
+          <button
+            type="button"
+            class="bb-row bb-row--link"
+            [attr.data-testid]="link.testId"
+            (click)="openExternalUrl(link.url)"
+          >
+            <span class="bb-row__label">{{
+              'components.about.links.' + link.labelKey | translate
+            }}</span>
+            <span class="bb-row__value bb-row__value--link">{{ link.text }}</span>
+            <fa-icon class="bb-row__external" [icon]="icons.faArrowUpRightFromSquare" />
+          </button>
+        }
+      </div>
+    </app-bb-section-card>
   </div>
 </div>

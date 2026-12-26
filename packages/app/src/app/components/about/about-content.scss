@@ -69,6 +69,41 @@
   }
 }
 
+// A link row: the whole row opens the page in the browser, the arrow at the end says so.
+.bb-row--link {
+  grid-template-columns: 110px 1fr auto;
+  width: calc(100% + 16px);
+  margin-inline: -8px;
+  padding-inline: 8px;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--bs-border-color) 60%, transparent);
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: color-mix(in srgb, var(--bb-accent) 8%, transparent);
+  }
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.bb-row__value--link {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.bb-row__external {
+  font-size: 0.75rem;
+  color: var(--bb-control-placeholder);
+}
+
 .bb-row__label {
   font-size: 0.78rem;
   color: var(--bb-control-placeholder);

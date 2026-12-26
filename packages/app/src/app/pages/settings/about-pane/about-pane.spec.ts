@@ -33,7 +33,7 @@ describe('AboutPane', () => {
   });
 
   it('links to the project page', () => {
-    root().querySelector<HTMLButtonElement>('app-about-links button')!.click();
+    root().querySelector<HTMLButtonElement>('[data-testid="about-link-source"]')!.click();
 
     expect(openExternalUrl).toHaveBeenCalledWith('https://github.com/enisz/bitbutler');
   });
