@@ -1,7 +1,18 @@
+// Anchored to the bottom: a new toast lands at the bottom and pushes the older ones up. A stack
+// taller than the window is cut at the top only (flex-end overflows past the start edge).
+:host {
+  display: block;
+  width: 100%;
+}
+
 .bb-toast-container {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  justify-content: flex-end;
+  align-items: stretch;
+  width: 100%;
+  max-height: calc(100dvh - 120px);
+  overflow: hidden;
   pointer-events: none;
 }
 
@@ -16,8 +27,6 @@
 
 .bb-toast {
   min-height: 0;
-  min-width: 280px;
-  max-width: 380px;
 
   animation: toast-fade-in 250ms ease-out forwards;
   transition:

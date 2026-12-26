@@ -1,6 +1,6 @@
 import { GlobalPositionStrategy, Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
-import { Injectable, SecurityContext, inject } from '@angular/core';
+import { Injectable, SecurityContext, effect, inject } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { TranslateService } from '@ngx-translate/core';
 import { ToastOverlay } from '../components/toast-overlay/toast-overlay';
@@ -8,12 +8,27 @@ import { NotificationCategory, categoryForToastType } from '../models/notificati
 import { Toast, ToastAction, ToastType } from '../models/toast.model';
 import { NotificationPolicyService } from './notification-policy.service';
 import { NotificationService } from './notification.service';
+import { FormFactor, PlatformService } from './platform.service';
 import { ThemeService } from './theme.service';
 
 // A toast with actions has to outlive a glance: errors stay until dismissed, anything else gets
 // a longer window than a plain toast. Hover/focus still pauses the timer.
 const ACTION_TOAST_DURATION_MS = 8000;
 const MAX_TOAST_ACTIONS = 2;
+
+/**
+ * Where the toast stack sits, by form factor: bottom right on a desktop, bottom center at the
+ * bottom sheet's width on a tablet, the full width on a phone, above its bottom bars.
+ */
+export const TOAST_PLACEMENT: Record<
+  FormFactor,
+  { width: string; bottom: string; side: 'right' | 'center' }
+> = {
+  desktop: { width: '380px', bottom: '25px', side: 'right' },
+  tablet: { width: 'min(640px, calc(100vw - 32px))', bottom: '16px', side: 'center' },
+  phone: { width: 'calc(100vw - 16px)', bottom: '72px', side: 'center' },
+};
+const DESKTOP_RIGHT_OFFSET = '25px';
 
 type TimerState = {
   timeoutId: number | null;
@@ -30,17 +45,31 @@ export class ToastService {
   private readonly translateService = inject(TranslateService);
   private readonly notificationPolicy = inject(NotificationPolicyService);
   private readonly notificationService = inject(NotificationService);
+  private readonly platform = inject(PlatformService);
 
   private overlayRef?: OverlayRef;
   private container?: ToastOverlay;
 
   private timers = new Map<string, TimerState>();
 
+  constructor() {
+    // Rotating or resizing across a form factor boundary moves and resizes the open stack.
+    effect(() => {
+      const factor = this.platform.formFactor();
+      if (!this.overlayRef) return;
+      this.overlayRef.updatePositionStrategy(this.getPositionStrategy(factor));
+      this.overlayRef.updateSize({ width: TOAST_PLACEMENT[factor].width });
+    });
+  }
+
   private ensureContainer() {
     if (this.container) return;
 
+    const factor = this.platform.formFactor();
     this.overlayRef = this.overlay.create({
-      positionStrategy: this.getPositionStrategy(),
+      positionStrategy: this.getPositionStrategy(factor),
+      width: TOAST_PLACEMENT[factor].width,
+      panelClass: 'bb-toast-overlay-pane',
       scrollStrategy: this.overlay.scrollStrategies.noop(),
       hasBackdrop: false,
     });
@@ -49,8 +78,12 @@ export class ToastService {
     this.container = ref.instance;
   }
 
-  private getPositionStrategy(): GlobalPositionStrategy {
-    return this.overlay.position().global().bottom('25px').right('25px');
+  private getPositionStrategy(factor: FormFactor): GlobalPositionStrategy {
+    const placement = TOAST_PLACEMENT[factor];
+    const strategy = this.overlay.position().global().bottom(placement.bottom);
+    return placement.side === 'right'
+      ? strategy.right(DESKTOP_RIGHT_OFFSET)
+      : strategy.centerHorizontally();
   }
 
   private sanitizeHtml(html: string): string {

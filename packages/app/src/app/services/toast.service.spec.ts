@@ -1,11 +1,13 @@
 import { Overlay } from '@angular/cdk/overlay';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { DomSanitizer } from '@angular/platform-browser';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationPolicyService } from './notification-policy.service';
 import { NotificationService } from './notification.service';
+import { FormFactor, PlatformService } from './platform.service';
 import { ThemeService } from './theme.service';
-import { ToastService } from './toast.service';
+import { TOAST_PLACEMENT, ToastService } from './toast.service';
 
 describe('ToastService - showText()', () => {
   let service: ToastService;
@@ -16,8 +18,10 @@ describe('ToastService - showText()', () => {
   let mockTranslate: { instant: ReturnType<typeof vi.fn> };
   let mockPolicy: { allowApp: ReturnType<typeof vi.fn>; allowOs: ReturnType<typeof vi.fn> };
   let mockNotificationService: { send: ReturnType<typeof vi.fn> };
+  let formFactor: ReturnType<typeof signal<FormFactor>>;
 
   beforeEach(() => {
+    formFactor = signal<FormFactor>('desktop');
     mockContainer = {
       add: vi.fn(),
       toasts: () => [],
@@ -30,6 +34,7 @@ describe('ToastService - showText()', () => {
         attach: vi.fn().mockReturnValue({ instance: mockContainer }),
         dispose: vi.fn(),
         updatePositionStrategy: vi.fn(),
+        updateSize: vi.fn(),
       }),
       position: vi.fn().mockReturnValue({
         global: vi.fn().mockReturnValue({
@@ -37,6 +42,7 @@ describe('ToastService - showText()', () => {
           right: vi.fn().mockReturnThis(),
           top: vi.fn().mockReturnThis(),
           left: vi.fn().mockReturnThis(),
+          centerHorizontally: vi.fn().mockReturnThis(),
         }),
       }),
       scrollStrategies: { noop: vi.fn().mockReturnValue({}) },
@@ -69,10 +75,40 @@ describe('ToastService - showText()', () => {
         { provide: TranslateService, useValue: mockTranslate },
         { provide: NotificationPolicyService, useValue: mockPolicy },
         { provide: NotificationService, useValue: mockNotificationService },
+        { provide: PlatformService, useValue: { formFactor } },
       ],
     });
 
     service = TestBed.inject(ToastService);
+  });
+
+  describe('placement', () => {
+    it.each([
+      ['desktop', '380px', 'right'],
+      ['tablet', 'min(640px, calc(100vw - 32px))', 'center'],
+      ['phone', 'calc(100vw - 16px)', 'center'],
+    ] as const)(
+      'on a %s places the toasts %s wide at the %s of the bottom',
+      (factor, width, side) => {
+        formFactor.set(factor);
+        service.showText('x');
+        const strategy = mockOverlay.position().global();
+        expect(strategy.bottom).toHaveBeenCalledWith(TOAST_PLACEMENT[factor].bottom);
+        expect(side === 'right' ? strategy.right : strategy.centerHorizontally).toHaveBeenCalled();
+        expect(mockOverlay.create).toHaveBeenCalledWith(
+          expect.objectContaining({ width, panelClass: 'bb-toast-overlay-pane' }),
+        );
+      },
+    );
+
+    it('moves and resizes the open overlay when the form factor changes', () => {
+      service.showText('x');
+      formFactor.set('phone');
+      TestBed.tick();
+      const ref = mockOverlay.create.mock.results[0].value;
+      expect(ref.updatePositionStrategy).toHaveBeenCalled();
+      expect(ref.updateSize).toHaveBeenCalledWith({ width: 'calc(100vw - 16px)' });
+    });
   });
 
   it('should escape & in showText()', () => {
