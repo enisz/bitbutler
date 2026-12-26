@@ -2,8 +2,6 @@ import { Overlay } from '@angular/cdk/overlay';
 import { TestBed } from '@angular/core/testing';
 import { DomSanitizer } from '@angular/platform-browser';
 import { TranslateService } from '@ngx-translate/core';
-import { Subject } from 'rxjs';
-import { GeneralSettingsService } from './general-settings.service';
 import { NotificationPolicyService } from './notification-policy.service';
 import { NotificationService } from './notification.service';
 import { ThemeService } from './theme.service';
@@ -13,8 +11,6 @@ describe('ToastService - showText()', () => {
   let service: ToastService;
   let mockOverlay: any;
   let mockContainer: any;
-  let settings$: Subject<any>;
-  let mockGeneralSettings: any;
   let mockThemeService: any;
   let mockSanitizer: any;
   let mockTranslate: { instant: ReturnType<typeof vi.fn> };
@@ -27,7 +23,6 @@ describe('ToastService - showText()', () => {
       toasts: () => [],
       beginDismiss: vi.fn(),
       remove: vi.fn(),
-      position: { set: vi.fn() },
     };
 
     mockOverlay = {
@@ -45,11 +40,6 @@ describe('ToastService - showText()', () => {
         }),
       }),
       scrollStrategies: { noop: vi.fn().mockReturnValue({}) },
-    };
-
-    settings$ = new Subject();
-    mockGeneralSettings = {
-      asObservable: vi.fn().mockReturnValue(settings$),
     };
 
     mockThemeService = {
@@ -75,7 +65,6 @@ describe('ToastService - showText()', () => {
         ToastService,
         { provide: Overlay, useValue: mockOverlay },
         { provide: DomSanitizer, useValue: mockSanitizer },
-        { provide: GeneralSettingsService, useValue: mockGeneralSettings },
         { provide: ThemeService, useValue: mockThemeService },
         { provide: TranslateService, useValue: mockTranslate },
         { provide: NotificationPolicyService, useValue: mockPolicy },
@@ -235,12 +224,6 @@ describe('ToastService - showText()', () => {
       mockPolicy.allowApp.mockReturnValue(false);
       const id = service.showText('hello');
       expect(() => service.dismiss(id)).not.toThrow();
-    });
-
-    it('positions the toast container from notifications.app.position', () => {
-      settings$.next({ notifications: { app: { position: 'top-left' } } });
-      service.showText('hello');
-      expect(mockContainer.position.set).toHaveBeenCalledWith('top-left');
     });
   });
 

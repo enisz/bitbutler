@@ -122,17 +122,6 @@ describe('ToastOverlay', () => {
     });
   });
 
-  describe('position', () => {
-    it('should default to bottom-right', () => {
-      expect(component.position()).toBe('bottom-right');
-    });
-
-    it('should update when set directly', () => {
-      component.position.set('top-left');
-      expect(component.position()).toBe('top-left');
-    });
-  });
-
   describe('actions', () => {
     const withActions = (onClick = vi.fn()): Toast => ({
       ...makeToast('t1', 'danger'),

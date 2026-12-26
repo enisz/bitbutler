@@ -1644,8 +1644,7 @@
               },
               "app": {
                 "description": "Válaszd ki, mely események jelenjenek meg felugró üzenetként a BitButlerben.",
-                "enabled": "Alkalmazáson belüli értesítések engedélyezése",
-                "position": "Alkalmazáson belüli értesítések helye"
+                "enabled": "Alkalmazáson belüli értesítések engedélyezése"
               },
               "category": {
                 "finished": "Letöltés befejezve",
@@ -1747,12 +1746,6 @@
             "date-format": "Dátumformátum",
             "notifications-os": "Rendszerértesítések",
             "notifications-app": "Alkalmazáson belüli értesítések"
-          },
-          "position": {
-            "top-left": "Bal felül",
-            "top-right": "Jobb felül",
-            "bottom-right": "Jobb alul",
-            "bottom-left": "Bal alul"
           },
           "mode": {
             "light": "Világos",

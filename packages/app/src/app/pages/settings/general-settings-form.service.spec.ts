@@ -200,13 +200,13 @@ describe('GeneralSettingsFormService', () => {
       expect(os().controls.errors.enabled).toBe(true);
     });
 
-    it('disables the app children, including the position, but keeps their values when the app master switch is turned off', () => {
-      app().controls.position.setValue('top-left');
+    it('disables the app children but keeps their values when the app master switch is turned off', () => {
+      app().controls.finished.setValue(false);
       app().controls.enabled.setValue(false);
 
-      expect(app().controls.position.disabled).toBe(true);
+      expect(app().controls.finished.disabled).toBe(true);
       expect(app().controls.confirmations.disabled).toBe(true);
-      expect(app().getRawValue().position).toBe('top-left');
+      expect(app().getRawValue().finished).toBe(false);
       expect(app().getRawValue().confirmations).toBe(true);
     });
 

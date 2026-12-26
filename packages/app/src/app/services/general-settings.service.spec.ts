@@ -41,11 +41,11 @@ describe('GeneralSettingsService', () => {
 
   it('should merge stored settings over defaults', async () => {
     mockSettingsService.get.mockResolvedValue({
-      notifications: { app: { position: 'top-left' } },
+      notifications: { app: { enabled: false } },
       behavior: { deleteTorrentFile: false, automaticUpdate: false },
     });
     const settings = await service.load();
-    expect(settings.notifications.app.position).toBe('top-left');
+    expect(settings.notifications.app.enabled).toBe(false);
     expect(settings.language).toEqual(DEFAULT_GENERAL_SETTINGS.language);
   });
 
@@ -57,24 +57,18 @@ describe('GeneralSettingsService', () => {
     expect(notifications.app).toEqual(DEFAULT_GENERAL_SETTINGS.notifications.app);
   });
 
-  it('should migrate the legacy behavior.toastPosition into notifications.app.position', async () => {
+  it('drops a stored toast position, old or new, and does not save it back', async () => {
     mockSettingsService.get.mockResolvedValue({
       behavior: { deleteTorrentFile: false, toastPosition: 'top-left' },
+      notifications: { app: { position: 'top-right' } },
     });
     const settings = await service.load();
-    expect(settings.notifications.app.position).toBe('top-left');
-    expect(settings.notifications.os).toEqual(DEFAULT_GENERAL_SETTINGS.notifications.os);
     expect(settings.behavior.deleteTorrentFile).toBe(false);
     expect('toastPosition' in settings.behavior).toBe(false);
-  });
-
-  it('should prefer an already stored notifications.app.position over the legacy value', async () => {
-    mockSettingsService.get.mockResolvedValue({
-      behavior: { toastPosition: 'top-left' },
-      notifications: { app: { position: 'bottom-left' } },
-    });
-    const settings = await service.load();
-    expect(settings.notifications.app.position).toBe('bottom-left');
+    expect('position' in settings.notifications.app).toBe(false);
+    await service.save(settings);
+    const saved = mockSettingsService.set.mock.calls[0][1];
+    expect('position' in saved.notifications.app).toBe(false);
   });
 
   it('should save and retrieve updated settings', async () => {
@@ -82,11 +76,11 @@ describe('GeneralSettingsService', () => {
       ...DEFAULT_GENERAL_SETTINGS,
       notifications: {
         ...DEFAULT_GENERAL_SETTINGS.notifications,
-        app: { ...DEFAULT_GENERAL_SETTINGS.notifications.app, position: 'top-right' },
+        app: { ...DEFAULT_GENERAL_SETTINGS.notifications.app, enabled: false },
       },
     });
     expect(mockSettingsService.set).toHaveBeenCalled();
     const saved = mockSettingsService.set.mock.calls[0][1];
-    expect(saved.notifications.app.position).toBe('top-right');
+    expect(saved.notifications.app.enabled).toBe(false);
   });
 });

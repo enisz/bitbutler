@@ -1,14 +1,11 @@
 import { GlobalPositionStrategy, Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
-import { DestroyRef, Injectable, SecurityContext, inject } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Injectable, SecurityContext, inject } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { TranslateService } from '@ngx-translate/core';
 import { ToastOverlay } from '../components/toast-overlay/toast-overlay';
-import { GeneralSettings, ToastPosition } from '../models/general-settings.model';
 import { NotificationCategory, categoryForToastType } from '../models/notification.model';
 import { Toast, ToastAction, ToastType } from '../models/toast.model';
-import { GeneralSettingsService } from './general-settings.service';
 import { NotificationPolicyService } from './notification-policy.service';
 import { NotificationService } from './notification.service';
 import { ThemeService } from './theme.service';
@@ -30,27 +27,14 @@ export class ToastService {
   private readonly overlay = inject(Overlay);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly themeService = inject(ThemeService);
-  private readonly generalSettingsService = inject(GeneralSettingsService);
   private readonly translateService = inject(TranslateService);
-  private readonly destroyRef = inject(DestroyRef);
   private readonly notificationPolicy = inject(NotificationPolicyService);
   private readonly notificationService = inject(NotificationService);
 
   private overlayRef?: OverlayRef;
   private container?: ToastOverlay;
-  private settings?: GeneralSettings;
 
   private timers = new Map<string, TimerState>();
-
-  constructor() {
-    this.generalSettingsService
-      .asObservable()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((settings) => {
-        this.settings = settings;
-        this.updatePosition(settings.notifications.app.position);
-      });
-  }
 
   private ensureContainer() {
     if (this.container) return;
@@ -63,37 +47,10 @@ export class ToastService {
 
     const ref = this.overlayRef.attach(new ComponentPortal(ToastOverlay));
     this.container = ref.instance;
-    this.container.position.set(this.settings?.notifications.app.position ?? 'bottom-right');
   }
 
-  private getPositionStrategy(position?: ToastPosition): GlobalPositionStrategy {
-    const toastPosition = position ?? this.settings?.notifications.app.position ?? 'bottom-right';
-
-    const positionStrategy = this.overlay.position().global();
-    switch (toastPosition) {
-      case 'top-left':
-        positionStrategy.top('25px').left('25px');
-        break;
-      case 'top-right':
-        positionStrategy.top('25px').right('25px');
-        break;
-      case 'bottom-left':
-        positionStrategy.bottom('25px').left('25px');
-        break;
-      case 'bottom-right':
-      default:
-        positionStrategy.bottom('25px').right('25px');
-        break;
-    }
-    return positionStrategy;
-  }
-
-  private updatePosition(position: ToastPosition) {
-    if (!this.overlayRef) {
-      return;
-    }
-    this.overlayRef.updatePositionStrategy(this.getPositionStrategy(position));
-    this.container?.position.set(position);
+  private getPositionStrategy(): GlobalPositionStrategy {
+    return this.overlay.position().global().bottom('25px').right('25px');
   }
 
   private sanitizeHtml(html: string): string {

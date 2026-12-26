@@ -1,9 +1,5 @@
 import { Injectable } from '@angular/core';
-import {
-  DEFAULT_GENERAL_SETTINGS,
-  GeneralSettings,
-  ToastPosition,
-} from '../models/general-settings.model';
+import { DEFAULT_GENERAL_SETTINGS, GeneralSettings } from '../models/general-settings.model';
 import { BaseSettingsService } from './base-settings.service';
 
 @Injectable({ providedIn: 'root' })
@@ -11,23 +7,20 @@ export class GeneralSettingsService extends BaseSettingsService<GeneralSettings>
   protected readonly SETTINGS_ID = 'GeneralSettingsService';
   protected readonly DEFAULT_SETTINGS = DEFAULT_GENERAL_SETTINGS;
 
-  // behavior.toastPosition moved to notifications.app.position.
+  // The toast position setting is gone: drop it, from its old and its new place, so it is not
+  // saved back.
   protected override migrate(stored: Partial<GeneralSettings>): Partial<GeneralSettings> {
-    const { toastPosition, ...behavior } = (stored.behavior ?? {}) as Partial<
+    const { toastPosition: _legacy, ...behavior } = (stored.behavior ?? {}) as Partial<
       GeneralSettings['behavior']
-    > & { toastPosition?: ToastPosition };
-
-    if (!toastPosition) {
-      return stored;
-    }
+    > & { toastPosition?: unknown };
+    const { position: _position, ...app } = (stored.notifications?.app ?? {}) as Partial<
+      GeneralSettings['notifications']['app']
+    > & { position?: unknown };
 
     return {
       ...stored,
-      behavior,
-      notifications: {
-        ...stored.notifications,
-        app: { position: toastPosition, ...stored.notifications?.app },
-      },
+      ...(stored.behavior ? { behavior } : {}),
+      ...(stored.notifications?.app ? { notifications: { ...stored.notifications, app } } : {}),
     } as Partial<GeneralSettings>;
   }
 }

@@ -8,7 +8,6 @@ import {
   FirstDayOfWeek,
   GeneralSettings,
   SavePathInputType,
-  ToastPosition,
 } from '../../models/general-settings.model';
 import { DateFormatService } from '../../services/date-format.service';
 import { GeneralSettingsService } from '../../services/general-settings.service';
@@ -69,7 +68,6 @@ export class GeneralSettingsFormService {
       }),
       app: new FormGroup({
         enabled: new FormControl(true, { nonNullable: true }),
-        position: new FormControl<ToastPosition>('bottom-right', { nonNullable: true }),
         finished: new FormControl(true, { nonNullable: true }),
         errors: new FormControl(true, { nonNullable: true }),
         updates: new FormControl(true, { nonNullable: true }),

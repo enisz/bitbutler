@@ -8,7 +8,6 @@ import {
   faTriangleExclamation,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
-import { ToastPosition } from '../../models/general-settings.model';
 import { Toast, ToastAction, ToastType } from '../../models/toast.model';
 import { ToastService } from '../../services/toast.service';
 
@@ -24,7 +23,6 @@ export class ToastOverlay {
   private readonly toastService = inject(ToastService);
 
   readonly toasts = signal<Toast[]>([]);
-  readonly position = signal<ToastPosition>('bottom-right');
   readonly xmark = faXmark;
   readonly icons: Record<ToastType, IconDefinition> = {
     primary: faCircleInfo,

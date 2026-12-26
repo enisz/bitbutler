@@ -1644,8 +1644,7 @@
               },
               "app": {
                 "description": "Choose which events show a pop-up message in BitButler.",
-                "enabled": "Enable app level notifications",
-                "position": "In-application notification position"
+                "enabled": "Enable app level notifications"
               },
               "category": {
                 "finished": "Torrent finished",
@@ -1747,12 +1746,6 @@
             "date-format": "Date Format",
             "notifications-os": "System Notifications",
             "notifications-app": "In-app Notifications"
-          },
-          "position": {
-            "top-left": "Top Left",
-            "top-right": "Top Right",
-            "bottom-right": "Bottom Right",
-            "bottom-left": "Bottom Left"
           },
           "mode": {
             "light": "Light",
