@@ -43,7 +43,7 @@
       >
         <fa-icon [icon]="icons.faCircle" [class]="'status-dot ' + displayStatus()"></fa-icon>
         <span class="bb-value ms-1 text-uppercase" style="font-size: 0.7rem">{{
-          displayStatus()
+          statusKey() | translate
         }}</span>
       </div>
     }

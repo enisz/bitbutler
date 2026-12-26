@@ -39,8 +39,16 @@
   gap: 8px;
   padding: 8px 16px;
 
+  // The small size of the dialog buttons.
   .btn {
     flex: 1 1 0;
-    min-height: 44px;
+    min-width: 0;
+  }
+
+  // Two wide buttons side by side: the text is centered, as in a narrow dialog footer, on one line.
+  ::ng-deep .btn-text {
+    justify-content: center;
+    min-width: 0;
+    white-space: nowrap;
   }
 }

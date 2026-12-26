@@ -105,6 +105,10 @@ export class ServerState {
   public readonly displayStatus = computed(() =>
     this.pollingService.linkState() === 'reconnecting' ? 'reconnecting' : this.connectionStatus(),
   );
+  /** qBittorrent reports connected, firewalled or disconnected; offline and reconnecting are ours. */
+  public readonly statusKey = computed(
+    () => `pages.main.server-state.status.${this.displayStatus()}`,
+  );
   private _pauseToken: symbol | null = null;
 
   public icons = {

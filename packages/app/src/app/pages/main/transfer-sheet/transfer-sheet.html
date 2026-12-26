@@ -1,7 +1,9 @@
 <app-bb-bottom-sheet [(open)]="open" [title]="'pages.main.transfer.title' | translate">
   <div class="bb-transfer__row" data-testid="transfer-connection">
     <span>{{ 'pages.main.server-state.network-status' | translate }}</span>
-    <span class="bb-transfer__value text-capitalize">{{ connection() }}</span>
+    <span class="bb-transfer__value">{{
+      'pages.main.server-state.status.' + connection() | translate
+    }}</span>
   </div>
   <div class="bb-transfer__row" data-testid="transfer-dht">
     <span>{{ 'pages.main.server-state.dht-nodes' | translate }}</span>
@@ -60,19 +62,27 @@
   <div class="bb-transfer__buttons">
     <button
       type="button"
-      class="btn btn-secondary"
+      class="btn btn-sm btn-outline-primary btn-split"
       data-testid="transfer-start-all"
       (click)="startAll()"
     >
-      {{ 'pages.main.transfer.start-all' | translate }}
+      <bb-btn-content
+        [icon]="icons.faPlay"
+        [text]="'pages.main.transfer.start-all' | translate"
+        position="end"
+      ></bb-btn-content>
     </button>
     <button
       type="button"
-      class="btn btn-secondary"
+      class="btn btn-sm btn-outline-primary btn-split"
       data-testid="transfer-stop-all"
       (click)="stopAll()"
     >
-      {{ 'pages.main.transfer.stop-all' | translate }}
+      <bb-btn-content
+        [icon]="icons.faPause"
+        [text]="'pages.main.transfer.stop-all' | translate"
+        position="end"
+      ></bb-btn-content>
     </button>
   </div>
 </app-bb-bottom-sheet>

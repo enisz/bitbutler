@@ -1533,6 +1533,13 @@
         "server-polling": "Server Polling ({{interval}}s) - Click to Pause",
         "polling-paused": "Polling Paused - Click to Resume",
         "network-status": "Network Status",
+        "status": {
+          "connected": "Connected",
+          "firewalled": "Firewalled",
+          "disconnected": "Disconnected",
+          "offline": "Offline",
+          "reconnecting": "Reconnecting"
+        },
         "global-session-ratio": "Global Session Ratio",
         "global-total-ratio": "Global Total Ratio",
         "global-session-downloaded": "Global Session Downloaded",

@@ -82,6 +82,7 @@ describe('ServerState', () => {
   it('shows reconnecting instead of the last network status while the link is down', () => {
     component.connectionStatus.set('connected');
     expect(component.displayStatus()).toBe('connected');
+    expect(component.statusKey()).toBe('pages.main.server-state.status.connected');
     linkState.set('reconnecting');
     expect(component.displayStatus()).toBe('reconnecting');
     linkState.set('connected');

@@ -1533,6 +1533,13 @@
         "server-polling": "Szerver lekérdezés ({{interval}}s) - Kattints a szüneteltetéshez",
         "polling-paused": "Lekérdezés szüneteltetve - Kattints a folytatáshoz",
         "network-status": "Hálózati állapot",
+        "status": {
+          "connected": "Kapcsolódva",
+          "firewalled": "Tűzfal mögött",
+          "disconnected": "Nincs kapcsolat",
+          "offline": "Offline",
+          "reconnecting": "Újracsatlakozás"
+        },
         "global-session-ratio": "Globális munkamenet arány",
         "global-total-ratio": "Globális összesített arány",
         "global-session-downloaded": "Globális munkamenet letöltés",

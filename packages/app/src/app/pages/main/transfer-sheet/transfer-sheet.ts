@@ -8,8 +8,10 @@ import {
   model,
   viewChild,
 } from '@angular/core';
+import { faPause, faPlay } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BbBottomSheet } from '../../../components/bb-bottom-sheet/bb-bottom-sheet';
+import { BbBtnContent } from '../../../components/bb-btn-content/bb-btn-content';
 import { formatBytes, formatBytesPerSec } from '../../../pipes/format-bytes';
 import { CommandBusService } from '../../../services/command-bus.service';
 import { QbPollingService } from '../../../services/qb-polling.service';
@@ -18,7 +20,7 @@ import { ServerStateStoreService } from '../../../services/server-state-store.se
 /** What the desktop status bar widgets offer, as a bottom sheet for the phone. */
 @Component({
   selector: 'app-transfer-sheet',
-  imports: [TranslatePipe, BbBottomSheet],
+  imports: [TranslatePipe, BbBottomSheet, BbBtnContent],
   templateUrl: './transfer-sheet.html',
   styleUrl: './transfer-sheet.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -27,6 +29,8 @@ export class TransferSheet {
   private readonly commandBus = inject(CommandBusService);
   private readonly serverState = inject(ServerStateStoreService);
   private readonly pollingService = inject(QbPollingService);
+
+  protected readonly icons = { faPause, faPlay };
 
   public readonly open = model(false);
 

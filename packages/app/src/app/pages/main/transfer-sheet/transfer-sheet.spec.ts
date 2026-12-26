@@ -40,14 +40,27 @@ describe('TransferSheet', () => {
     fixture.detectChanges();
   });
 
-  it('shows connection and DHT nodes', () => {
-    expect(q('transfer-connection').textContent).toContain('firewalled');
+  it('shows the translated connection status and the DHT nodes', () => {
+    expect(q('transfer-connection').textContent).toContain(
+      'pages.main.server-state.status.firewalled',
+    );
     expect(q('transfer-dht').textContent).toContain('321');
 
     linkState.set('reconnecting');
     fixture.detectChanges();
-    expect(q('transfer-connection').textContent).toContain('reconnecting');
+    expect(q('transfer-connection').textContent).toContain(
+      'pages.main.server-state.status.reconnecting',
+    );
   });
+
+  it.each(['transfer-start-all', 'transfer-stop-all'])(
+    '%s is an outlined split button with an icon',
+    (button) => {
+      expect(q(button).classList).toContain('btn-split');
+      expect(q(button).classList).toContain('btn-outline-primary');
+      expect(q(button).querySelector('.btn-icon')).not.toBeNull();
+    },
+  );
 
   it.each(['transfer-dl-limit', 'transfer-up-limit'])(
     '%s opens the global transfer limit and closes the sheet',
