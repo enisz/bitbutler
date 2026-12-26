@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { CommandBusService } from './command-bus.service';
+import { ConfigurationService } from './configuration.service';
 import { ConfirmService } from './confirm.service';
 import { ElectronService } from './electron.service';
 import { ModalLauncherService } from './modal-launcher.service';
@@ -66,7 +67,6 @@ describe('UiCommandHandlerService', () => {
       import('../modals/manage-servers/manage-servers'),
       import('../modals/export-torrents/export-torrents'),
       import('../modals/import-torrents/import-torrents'),
-      import('../modals/export-configuration/export-configuration'),
       import('../modals/import-configuration/import-configuration'),
       import('../modals/credential-prompt/credential-prompt'),
     ]);
@@ -512,17 +512,16 @@ describe('UiCommandHandlerService', () => {
     expect(mockModalService.open).not.toHaveBeenCalled();
   });
 
-  it('should open ExportConfiguration modal for UI_EXPORT_CONFIGURATION', async () => {
-    const { ExportConfiguration } =
-      await import('../modals/export-configuration/export-configuration');
+  it('saves the configuration straight away for UI_EXPORT_CONFIGURATION, without a dialog', async () => {
+    const exportToFile = vi
+      .spyOn(TestBed.inject(ConfigurationService), 'exportToFile')
+      .mockResolvedValue(undefined);
 
     commands$.next({ type: 'UI_EXPORT_CONFIGURATION' });
     await flushPromises();
 
-    expect(mockModalService.open).toHaveBeenCalledWith(
-      ExportConfiguration,
-      expect.objectContaining({ size: 'md' }),
-    );
+    expect(exportToFile).toHaveBeenCalled();
+    expect(mockModalService.open).not.toHaveBeenCalled();
   });
 
   it('should open ImportConfiguration modal with the bbcPath input for UI_IMPORT_CONFIGURATION', async () => {

@@ -853,57 +853,22 @@
           "message-plural": "Biztosan törölni szeretnél {{ count }} szervert?"
         }
       },
-      "export-configuration": {
-        "title": "Konfiguráció exportálása",
-        "contents": "A konfigurációs fájl tartalma:",
-        "app-settings": "Alkalmazásbeállítások",
-        "servers": "{{ count }} szerver és a hozzájuk tartozó beállítások",
-        "credentials-note": "A felhasználónevek és jelszavak nem kerülnek exportálásra. Importált szerverhez való első csatlakozáskor meg kell adnod őket.",
-        "button": {
-          "export": "Exportálás..."
-        },
-        "toast": {
-          "exported-title": "Konfiguráció exportálva",
-          "export-failed-title": "A konfiguráció exportálása sikertelen"
-        }
-      },
       "export-torrents": {
         "title": "Torrentek exportálása",
         "label": {
-          "connection": "Kapcsolat",
-          "scope": "Export hatóköre",
-          "save-location": "Mentési hely",
-          "dest-dir": "Könyvtár",
-          "filename": "Fájlnév",
           "progress": "Haladás",
-          "report": "Jelentés"
-        },
-        "placeholder": {
-          "dest-dir": "Válaszd ki az export könyvtárát",
-          "filename": "Fájlnév"
+          "report": "Jelentés",
+          "source": "Forrás",
+          "what": "Mit exportálsz"
         },
         "info": {
           "loading": "Kapcsolat adatainak betöltése...",
-          "server": "Szerver",
-          "url": "URL",
-          "webui-version": "WebUI verzió",
-          "qb-version": "qBittorrent verzió",
-          "export-type": "Export típusa",
           "full-export": "Teljes export",
-          "legacy-export": "Örökölt export"
-        },
-        "popover": {
-          "full-title": "Teljes export mód",
-          "full-line1": "A /api/v2/torrents/export végpont elérhetőnek bizonyult ezen a szerveren.",
-          "full-line2": "Az archívum tartalmazza a .torrent fájlokat. Importálás után minden metaadat teljesen visszaállítható.",
-          "legacy-title": "Örökölt export mód",
-          "legacy-line1": "A /api/v2/torrents/export végpont nem érhető el ezen a szerveren.",
-          "legacy-line2": "Csak a mágneslinkek kerülnek mentésre. A fájl-átnevezések és fájl-prioritások importálás után nem állíthatók vissza, mivel a mágneslinkek nem tartalmaznak fájlszerkezeti információt."
+          "legacy-export": "Örökölt export",
+          "full-help": "A .torrent fájlok is bekerülnek, így importálás után minden visszaállítható.",
+          "legacy-help": "Ez a szerver nem tud .torrent fájlt adni, csak mágneslinkek kerülnek mentésre. A fájlok átnevezése és prioritása nem állítható vissza."
         },
         "scope": {
-          "torrents": "Torrentek",
-          "categories": "Kategóriák",
-          "tags": "Címkék",
           "all": "Összes",
           "filtered": "Szűrt",
           "selected": "Kijelölt",
@@ -911,23 +876,11 @@
             "all": "A szerver összes torrentje",
             "filtered": "A szűrőknek megfelelő torrentek",
             "selected": "A listában kijelölt torrentek"
-          }
-        },
-        "category-scope": {
-          "all": "Összes",
-          "assigned": "Hozzárendelt",
-          "sub": {
-            "all": "A szerver összes kategóriája",
-            "assigned": "Csak az exportált torrentek kategóriái"
-          }
-        },
-        "tag-scope": {
-          "all": "Összes",
-          "assigned": "Hozzárendelt",
-          "sub": {
-            "all": "A szerver összes címkéje",
-            "assigned": "Csak az exportált torrentek címkéi"
-          }
+          },
+          "only-used-categories": "Csak a használt kategóriák",
+          "only-used-categories-sub": "Kikapcsolva a szerver összes kategóriája bekerül ({{ count }}).",
+          "only-used-tags": "Csak a használt címkék",
+          "only-used-tags-sub": "Kikapcsolva a szerver összes címkéje bekerül ({{ count }})."
         },
         "progress": {
           "fetching": "Lekérés"
@@ -1996,6 +1949,24 @@
         "categories": {
           "title": "Kategóriák",
           "description": "A csatlakoztatott szerver kategóriái."
+        },
+        "backup": {
+          "title": "Mentés és visszaállítás",
+          "description": "Torrentek és beállítások mentése fájlba, és visszatöltése ide vagy egy másik gépre.",
+          "torrents": {
+            "title": "Torrentek · {{ name }}",
+            "title-no-server": "Torrentek",
+            "text": "A torrentek a kategóriáikkal és címkéikkel egy .bbe archívumba kerülnek. Visszatölthetők ide vagy egy másik szerverre.",
+            "no-server": "Csatlakozz egy szerverhez a torrentjei mentéséhez vagy betöltéséhez."
+          },
+          "configuration": {
+            "title": "Konfiguráció",
+            "text": "Az alkalmazás beállításai és a {{ count }} szerver egy .bbc fájlba kerülnek. A felhasználónevek és jelszavak nem."
+          },
+          "button": {
+            "import": "Importálás",
+            "export": "Exportálás"
+          }
         }
       },
       "nav": {
@@ -2026,10 +1997,6 @@
           }
         },
         "action": {
-          "import-torrents": "Torrentek importálása",
-          "export-torrents": "Torrentek exportálása",
-          "import-configuration": "Konfiguráció importálása",
-          "export-configuration": "Konfiguráció exportálása",
           "check-for-updates": "Frissítések keresése",
           "open-logs-folder": "Naplómappa megnyitása",
           "disconnect": "Kapcsolat bontása",
@@ -2277,6 +2244,10 @@
         "imported-title": "Konfiguráció importálva",
         "settings": "Alkalmazásbeállítások",
         "servers": "Szerverek: {{ count }}"
+      },
+      "export": {
+        "exported-title": "Konfiguráció exportálva",
+        "export-failed-title": "A konfiguráció exportálása sikertelen"
       }
     },
     "tag-command-handler": {

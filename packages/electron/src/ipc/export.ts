@@ -15,7 +15,7 @@ import type {
 } from '@bitbutler/shared';
 import AdmZip from 'adm-zip';
 import archiver from 'archiver';
-import { dialog, ipcMain } from 'electron';
+import { app, dialog, ipcMain } from 'electron';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -138,6 +138,17 @@ export function registerExportIpcHandlers(): void {
 
   ipcMain.on('import:cancel', () => {
     importCancelled = true;
+  });
+
+  // The native save dialog, with the suggested name in the downloads folder. The export writes
+  // `<destDir>/<filename>.bbe`, so the chosen path comes back split.
+  ipcMain.handle('export:pick-save-path', async (_event, suggestedName: string) => {
+    const { canceled, filePath } = await dialog.showSaveDialog({
+      defaultPath: path.join(app.getPath('downloads'), `${suggestedName}.bbe`),
+      filters: [{ name: 'BitButler Export', extensions: ['bbe'] }],
+    });
+    if (canceled || !filePath) return undefined;
+    return { destDir: path.dirname(filePath), filename: path.basename(filePath, '.bbe') };
   });
 
   ipcMain.handle('export:open-bbe-picker', async () => {

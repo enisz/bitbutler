@@ -163,4 +163,79 @@ describe('ExportTorrents', () => {
       expect(component.serverInfoError()).toBe('connection refused');
     });
   });
+
+  describe('saving', () => {
+    const torrents = [
+      { hash: 'a', category: 'iso', tags: 'x' },
+      { hash: 'b', category: '', tags: '' },
+    ];
+    let pick: ReturnType<typeof vi.spyOn>;
+    let start: ReturnType<typeof vi.spyOn>;
+    const el = (): HTMLElement => fixture.nativeElement;
+
+    beforeEach(() => {
+      serverStoreMock.currentServer.set({
+        id: 's1',
+        name: 'My Box',
+        protocol: 'http',
+        host: 'h',
+        port: 1,
+      });
+      (TestBed.inject(TorrentStoreService).torrents as ReturnType<typeof signal<any>>).set(
+        torrents,
+      );
+      pick = vi
+        .spyOn(window.bitbutler.export, 'pickSavePath')
+        .mockResolvedValue({ destDir: '/backups', filename: 'mine' });
+      start = vi.spyOn(window.bitbutler.export, 'start').mockImplementation(() => undefined);
+      fixture.detectChanges();
+    });
+
+    it('has no save location fields and no popover in the form', () => {
+      expect(el().querySelector('#destDir')).toBeNull();
+      expect(el().querySelector('#filename')).toBeNull();
+      expect(el().querySelector('bb-popover')).toBeNull();
+    });
+
+    it('shows how many torrents the Export button exports', () => {
+      expect(el().querySelector('[data-testid="export-start"]')!.textContent).toContain('(2)');
+    });
+
+    it('asks where to save with the suggested name, then exports there', async () => {
+      await component.startExport();
+
+      expect(pick).toHaveBeenCalledWith(expect.stringMatching(/^my-box-\d{8}$/));
+      expect(start).toHaveBeenCalledWith(
+        expect.objectContaining({ destDir: '/backups', filename: 'mine', hashes: ['a', 'b'] }),
+      );
+      expect(TestBed.inject(ExportService).startExport).toHaveBeenCalledWith(2);
+    });
+
+    it('does not export when the save dialog is cancelled', async () => {
+      pick.mockResolvedValue(undefined);
+
+      await component.startExport();
+
+      expect(start).not.toHaveBeenCalled();
+    });
+
+    it('exports only the used categories or tags when their switch is on', async () => {
+      component.exportForm.patchValue({ onlyUsedCategories: true });
+
+      await component.startExport();
+
+      expect(start).toHaveBeenCalledWith(
+        expect.objectContaining({ categoryScope: 'assigned', tagScope: 'all' }),
+      );
+    });
+
+    it('retries to the place already chosen', async () => {
+      await component.startExport();
+      await component.retryExport();
+
+      expect(pick).toHaveBeenCalledTimes(1);
+      expect(start).toHaveBeenCalledTimes(2);
+      expect(start.mock.calls[1][0]).toEqual(expect.objectContaining({ destDir: '/backups' }));
+    });
+  });
 });

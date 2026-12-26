@@ -1,0 +1,85 @@
+<div class="bb-backup">
+  @if (torrentArchive) {
+    <app-bb-section-card
+      [title]="
+        serverName()
+          ? ('pages.settings.tab.backup.torrents.title' | translate: { name: serverName() })
+          : ('pages.settings.tab.backup.torrents.title-no-server' | translate)
+      "
+    >
+      <div class="bb-backup__row">
+        <p class="bb-backup__text">
+          @if (serverName()) {
+            {{ 'pages.settings.tab.backup.torrents.text' | translate }}
+          } @else {
+            <span data-testid="backup-no-server">{{
+              'pages.settings.tab.backup.torrents.no-server' | translate
+            }}</span>
+          }
+        </p>
+        <div class="bb-backup__buttons">
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-primary btn-split"
+            data-testid="backup-import-torrents"
+            [disabled]="!serverName()"
+            (click)="run({ type: 'UI_IMPORT_TORRENTS' })"
+          >
+            <bb-btn-content
+              [icon]="icons.faFileImport"
+              [text]="'pages.settings.tab.backup.button.import' | translate"
+              position="end"
+            ></bb-btn-content>
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm btn-primary btn-split"
+            data-testid="backup-export-torrents"
+            [disabled]="!serverName()"
+            (click)="run({ type: 'UI_EXPORT_TORRENTS' })"
+          >
+            <bb-btn-content
+              [icon]="icons.faFileExport"
+              [text]="'pages.settings.tab.backup.button.export' | translate"
+              position="end"
+            ></bb-btn-content>
+          </button>
+        </div>
+      </div>
+    </app-bb-section-card>
+  }
+
+  <app-bb-section-card [title]="'pages.settings.tab.backup.configuration.title' | translate">
+    <div class="bb-backup__row">
+      <p class="bb-backup__text">
+        {{ 'pages.settings.tab.backup.configuration.text' | translate: { count: serverCount() } }}
+      </p>
+      <div class="bb-backup__buttons">
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-primary btn-split"
+          data-testid="backup-import-configuration"
+          (click)="run({ type: 'UI_PICK_CONFIGURATION_IMPORT' })"
+        >
+          <bb-btn-content
+            [icon]="icons.faFileImport"
+            [text]="'pages.settings.tab.backup.button.import' | translate"
+            position="end"
+          ></bb-btn-content>
+        </button>
+        <button
+          type="button"
+          class="btn btn-sm btn-primary btn-split"
+          data-testid="backup-export-configuration"
+          (click)="run({ type: 'UI_EXPORT_CONFIGURATION' })"
+        >
+          <bb-btn-content
+            [icon]="icons.faFileExport"
+            [text]="'pages.settings.tab.backup.button.export' | translate"
+            position="end"
+          ></bb-btn-content>
+        </button>
+      </div>
+    </div>
+  </app-bb-section-card>
+</div>

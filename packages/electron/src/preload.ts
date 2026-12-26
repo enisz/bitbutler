@@ -270,6 +270,7 @@ const api: BitButlerAPI = {
     start: (payload: ExportStartPayload) => ipcRenderer.send('export:start', payload),
     cancel: () => ipcRenderer.send('export:cancel'),
     openBbePicker: () => ipcRenderer.invoke('export:open-bbe-picker'),
+    pickSavePath: (suggestedName) => ipcRenderer.invoke('export:pick-save-path', suggestedName),
     readBbe: (payload: { path: string }) =>
       ipcRenderer.invoke('export:read-bbe', payload) as Promise<BbeMetadata>,
     getServerInfo: (serverId: string) =>

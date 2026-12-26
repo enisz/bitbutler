@@ -1,0 +1,42 @@
+.bb-backup {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+// The text and the buttons side by side on a wide pane, the buttons under the text on a phone.
+.bb-backup__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.bb-backup__text {
+  flex: 1 1 280px;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--bb-control-placeholder);
+}
+
+.bb-backup__buttons {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+
+  .btn {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  ::ng-deep .btn-text {
+    justify-content: center;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .bb-backup__buttons {
+    flex-basis: 100%;
+  }
+}

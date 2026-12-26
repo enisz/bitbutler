@@ -1076,3 +1076,55 @@ describe('buildExportEntry', () => {
     });
   });
 });
+
+describe('export:pick-save-path', () => {
+  const ipcHandlers = new Map<string, (...args: unknown[]) => unknown>();
+  const mockShowSaveDialog = vi.fn();
+
+  beforeEach(() => {
+    vi.resetModules();
+    ipcHandlers.clear();
+    vi.doMock('electron', () => ({
+      app: { getPath: vi.fn(() => '/home/me/Downloads') },
+      ipcMain: {
+        handle: vi.fn((channel: string, handler: (...args: unknown[]) => unknown) => {
+          ipcHandlers.set(channel, handler);
+        }),
+        on: vi.fn(),
+      },
+      dialog: { showSaveDialog: mockShowSaveDialog, showOpenDialog: vi.fn() },
+    }));
+  });
+
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
+  async function getHandler() {
+    const { registerExportIpcHandlers } = await import('./export.js');
+    registerExportIpcHandlers();
+    return ipcHandlers.get('export:pick-save-path')!;
+  }
+
+  it('offers the suggested name in the downloads folder and splits the chosen path', async () => {
+    const path = await import('node:path');
+    const chosen = path.join('/data', 'backups', 'mine.bbe');
+    mockShowSaveDialog.mockResolvedValue({ canceled: false, filePath: chosen });
+
+    const result = await (await getHandler())(null, 'localhost-20261226');
+
+    expect(mockShowSaveDialog).toHaveBeenCalledWith(
+      expect.objectContaining({
+        defaultPath: path.join('/home/me/Downloads', 'localhost-20261226.bbe'),
+        filters: [{ name: 'BitButler Export', extensions: ['bbe'] }],
+      }),
+    );
+    expect(result).toEqual({ destDir: path.join('/data', 'backups'), filename: 'mine' });
+  });
+
+  it('returns nothing when the dialog is cancelled', async () => {
+    mockShowSaveDialog.mockResolvedValue({ canceled: true, filePath: '' });
+
+    expect(await (await getHandler())(null, 'x')).toBeUndefined();
+  });
+});

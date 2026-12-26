@@ -275,6 +275,8 @@ export interface BitButlerAPI {
     start(payload: ExportStartPayload): void;
     cancel(): void;
     openBbePicker(): Promise<string | undefined>;
+    /** The native save dialog for an archive: the chosen folder and name without `.bbe`. */
+    pickSavePath(suggestedName: string): Promise<{ destDir: string; filename: string } | undefined>;
     readBbe(payload: { path: string }): Promise<BbeMetadata>;
     getServerInfo(serverId: string): Promise<BbeServerInfo>;
     saveTorrentFiles(payload: {

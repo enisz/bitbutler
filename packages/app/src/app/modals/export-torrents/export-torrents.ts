@@ -10,7 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {
   BbeServerInfo,
   ExportCategoryScope,
@@ -18,16 +18,23 @@ import {
   ExportStartPayload,
   ExportTagScope,
 } from '@bitbutler/shared';
-import { faFileExport, faFolderOpen, faRotate, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import {
+  faFileExport,
+  faFolderOpen,
+  faRotate,
+  faTriangleExclamation,
+  faXmark,
+} from '@fortawesome/free-solid-svg-icons';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BbBtnContent } from '../../components/bb-btn-content/bb-btn-content';
-import { BbPopover } from '../../components/bb-popover/bb-popover';
 import { BbProgress } from '../../components/bb-progress/bb-progress';
 import { BbSectionCard } from '../../components/bb-section-card/bb-section-card';
 import { BbSpinner } from '../../components/bb-spinner/bb-spinner';
 import { BbRadio } from '../../components/form-controls/bb-radio-group/bb-radio';
 import { BbRadioGroup } from '../../components/form-controls/bb-radio-group/bb-radio-group';
+import { BbSwitch } from '../../components/form-controls/bb-switch/bb-switch';
 import { AutofocusDirective } from '../../directives/autofocus';
 import { FilesizePipe } from '../../pipes/filesize-pipe';
 import { ExportService } from '../../services/export.service';
@@ -48,7 +55,8 @@ import { TorrentStoreService } from '../../services/torrent-store.service';
     DecimalPipe,
     FilesizePipe,
     BbProgress,
-    BbPopover,
+    BbSwitch,
+    FontAwesomeModule,
     BbSpinner,
     BbBtnContent,
     AutofocusDirective,
@@ -71,7 +79,11 @@ export class ExportTorrents implements OnInit {
     faFileExport,
     faXmark,
     faRotate,
+    faTriangleExclamation,
   };
+
+  /** Where the last export went, so a retry writes to the same place without asking again. */
+  private target: { destDir: string; filename: string } | null = null;
 
   exportForm!: FormGroup;
 
@@ -106,27 +118,6 @@ export class ExportTorrents implements OnInit {
 
   readonly allCategoriesCount = computed(() => this.torrentStore.categoriesMap().size);
   readonly allTagsCount = computed(() => this.torrentStore.tagsSet().size);
-
-  readonly assignedCategoriesCount = computed(() => {
-    const categories = new Set<string>();
-    for (const t of this.exportedTorrents()) {
-      if (t.category) categories.add(t.category);
-    }
-    return categories.size;
-  });
-
-  readonly assignedTagsCount = computed(() => {
-    const tags = new Set<string>();
-    for (const t of this.exportedTorrents()) {
-      for (const tag of t.tags
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean)) {
-        tags.add(tag);
-      }
-    }
-    return tags.size;
-  });
 
   readonly phase = this.exportService.exportPhase;
   readonly state = this.exportService.exportState;
@@ -183,25 +174,10 @@ export class ExportTorrents implements OnInit {
       this.serverInfoLoading.set(false);
     }
 
-    void window.bitbutler.electron.getDownloadsPath().then((downloadsPath) => {
-      if (downloadsPath) this.exportForm.get('destDir')?.setValue(downloadsPath);
-    });
-
-    const today = new Date();
-    const dateStr = today.toISOString().slice(0, 10).replace(/-/g, '');
-    const serverName = (this.serverStore.currentServer()?.name ?? 'export')
-      .toLowerCase()
-      .replace(/\s+/g, '-');
-
     this.exportForm = new FormGroup({
       scope: new FormControl<ExportScope>('all', { nonNullable: true }),
-      categoryScope: new FormControl<ExportCategoryScope>('all', { nonNullable: true }),
-      tagScope: new FormControl<ExportTagScope>('all', { nonNullable: true }),
-      destDir: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      filename: new FormControl(`${serverName}-${dateStr}`, {
-        nonNullable: true,
-        validators: [Validators.required],
-      }),
+      onlyUsedCategories: new FormControl(false, { nonNullable: true }),
+      onlyUsedTags: new FormControl(false, { nonNullable: true }),
     });
 
     const scopeControl = this.exportForm.get('scope')!;
@@ -210,28 +186,43 @@ export class ExportTorrents implements OnInit {
     );
   }
 
-  async browseDestDir(): Promise<void> {
-    const dir = await window.bitbutler.electron.showOpenDialog();
-    if (dir) this.exportForm.get('destDir')?.setValue(dir);
+  /** The archive's suggested name: the server's name and today's date. */
+  private suggestedName(): string {
+    const date = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    const server = (this.serverStore.currentServer()?.name ?? 'export')
+      .toLowerCase()
+      .replace(/\s+/g, '-');
+    return `${server}-${date}`;
   }
 
-  startExport(): void {
-    if (this.exportForm.invalid) return;
-    const { scope, categoryScope, tagScope, destDir, filename } = this.exportForm.getRawValue();
+  /** Asks where to save with the native dialog, then exports there. */
+  async startExport(): Promise<void> {
+    const target = await window.bitbutler.export.pickSavePath(this.suggestedName());
+    if (!target) return;
+    this.target = target;
+    this.export(target);
+  }
 
+  /** Exports again to the place already chosen. */
+  async retryExport(): Promise<void> {
+    if (this.target) this.export(this.target);
+    else await this.startExport();
+  }
+
+  private export(target: { destDir: string; filename: string }): void {
+    const { scope, onlyUsedCategories, onlyUsedTags } = this.exportForm.getRawValue();
     const hashes = this.exportedTorrents().map((t) => t.hash);
-
-    const serverId = this.serverStore.currentServer()?.id ?? '';
-    const serverName = this.serverStore.currentServer()?.name ?? '';
+    const categoryScope: ExportCategoryScope = onlyUsedCategories ? 'assigned' : 'all';
+    const tagScope: ExportTagScope = onlyUsedTags ? 'assigned' : 'all';
     const payload: ExportStartPayload = {
-      serverId,
-      serverName,
+      serverId: this.serverStore.currentServer()?.id ?? '',
+      serverName: this.serverStore.currentServer()?.name ?? '',
       scope,
       categoryScope,
       tagScope,
       hashes,
-      destDir,
-      filename,
+      destDir: target.destDir,
+      filename: target.filename,
     };
 
     this.exportService.startExport(hashes.length);

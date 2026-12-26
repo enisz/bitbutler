@@ -472,17 +472,9 @@ export class UiCommandHandlerService {
           break;
         }
 
-        case 'UI_EXPORT_CONFIGURATION': {
-          const { ExportConfiguration } =
-            await import('../modals/export-configuration/export-configuration');
-          if (this.isModalOpen(ExportConfiguration)) break;
-          const exportConfigRef = this.modalLauncher.open(ExportConfiguration, {
-            kind: 'form',
-            size: 'md',
-          });
-          exportConfigRef.result.catch(() => {});
+        case 'UI_EXPORT_CONFIGURATION':
+          void this.configurationService.exportToFile();
           break;
-        }
 
         case 'UI_IMPORT_CONFIGURATION': {
           const { ImportConfiguration } =

@@ -12,6 +12,7 @@ export const SETTINGS_PANE_IDS = [
   'path-mappings',
   'tags',
   'categories',
+  'backup',
   'about',
   ...QB_SETTINGS_TAB_IDS,
 ] as const;

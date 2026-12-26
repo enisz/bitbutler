@@ -853,57 +853,22 @@
           "message-plural": "Are you sure you want to delete {{ count }} servers?"
         }
       },
-      "export-configuration": {
-        "title": "Export Configuration",
-        "contents": "The configuration file will contain:",
-        "app-settings": "Application settings",
-        "servers": "{{ count }} server(s) and their settings",
-        "credentials-note": "Usernames and passwords are not included. You will be asked for them the first time you connect to an imported server.",
-        "button": {
-          "export": "Export..."
-        },
-        "toast": {
-          "exported-title": "Configuration Exported",
-          "export-failed-title": "Failed to Export Configuration"
-        }
-      },
       "export-torrents": {
         "title": "Export Torrents",
         "label": {
-          "connection": "Connection",
-          "scope": "Export scope",
-          "save-location": "Save location",
-          "dest-dir": "Directory",
-          "filename": "Filename",
           "progress": "Progress",
-          "report": "Report"
-        },
-        "placeholder": {
-          "dest-dir": "Select export directory",
-          "filename": "Filename"
+          "report": "Report",
+          "source": "Source",
+          "what": "What to export"
         },
         "info": {
           "loading": "Loading connection details...",
-          "server": "Server",
-          "url": "URL",
-          "webui-version": "WebUI version",
-          "qb-version": "qBittorrent version",
-          "export-type": "Export type",
           "full-export": "Full export",
-          "legacy-export": "Legacy export"
-        },
-        "popover": {
-          "full-title": "Full export mode",
-          "full-line1": "The /api/v2/torrents/export endpoint was detected as available on this server.",
-          "full-line2": "The archive includes .torrent files. All metadata can be fully restored after import.",
-          "legacy-title": "Legacy export mode",
-          "legacy-line1": "The /api/v2/torrents/export endpoint was not detected on this server.",
-          "legacy-line2": "Only magnet links are saved. File renames and file priorities cannot be restored after import, as magnet links do not contain file structure information."
+          "legacy-export": "Legacy export",
+          "full-help": "The .torrent files are included, so everything can be restored after importing.",
+          "legacy-help": "This server cannot provide .torrent files, so only magnet links are saved. File renames and priorities cannot be restored."
         },
         "scope": {
-          "torrents": "Torrents",
-          "categories": "Categories",
-          "tags": "Tags",
           "all": "All",
           "filtered": "Filtered",
           "selected": "Selected",
@@ -911,23 +876,11 @@
             "all": "Every torrent on the server",
             "filtered": "Torrents matching the grid filters",
             "selected": "Torrents selected in the grid"
-          }
-        },
-        "category-scope": {
-          "all": "All",
-          "assigned": "Assigned",
-          "sub": {
-            "all": "Every category on the server",
-            "assigned": "Only those the exported torrents use"
-          }
-        },
-        "tag-scope": {
-          "all": "All",
-          "assigned": "Assigned",
-          "sub": {
-            "all": "Every tag on the server",
-            "assigned": "Only those the exported torrents use"
-          }
+          },
+          "only-used-categories": "Only the categories in use",
+          "only-used-categories-sub": "When off, all of the server's categories are included ({{ count }}).",
+          "only-used-tags": "Only the tags in use",
+          "only-used-tags-sub": "When off, all of the server's tags are included ({{ count }})."
         },
         "progress": {
           "fetching": "Fetching"
@@ -1996,6 +1949,24 @@
         "categories": {
           "title": "Categories",
           "description": "The categories of the connected server."
+        },
+        "backup": {
+          "title": "Backup & Restore",
+          "description": "Save the torrents and the settings to a file, and load them back here or on another computer.",
+          "torrents": {
+            "title": "Torrents · {{ name }}",
+            "title-no-server": "Torrents",
+            "text": "The torrents go into a .bbe archive with their categories and tags. They can be loaded back here or onto another server.",
+            "no-server": "Connect to a server to save or load its torrents."
+          },
+          "configuration": {
+            "title": "Configuration",
+            "text": "The app settings and the {{ count }} server(s) go into a .bbc file. Usernames and passwords are left out."
+          },
+          "button": {
+            "import": "Import",
+            "export": "Export"
+          }
         }
       },
       "nav": {
@@ -2026,10 +1997,6 @@
           }
         },
         "action": {
-          "import-torrents": "Import torrents",
-          "export-torrents": "Export torrents",
-          "import-configuration": "Import configuration",
-          "export-configuration": "Export configuration",
           "check-for-updates": "Check for updates",
           "open-logs-folder": "Open logs folder",
           "disconnect": "Disconnect",
@@ -2277,6 +2244,10 @@
         "imported-title": "Configuration Imported",
         "settings": "Application settings",
         "servers": "Servers: {{ count }}"
+      },
+      "export": {
+        "exported-title": "Configuration Exported",
+        "export-failed-title": "Failed to Export Configuration"
       }
     },
     "tag-command-handler": {

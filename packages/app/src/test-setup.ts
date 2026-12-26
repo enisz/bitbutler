@@ -186,6 +186,7 @@ window.bitbutler = {
     start: noop,
     cancel: noop,
     openBbePicker: () => Promise.resolve(undefined),
+    pickSavePath: () => Promise.resolve(undefined),
     readBbe: () =>
       Promise.resolve({
         version: 0,

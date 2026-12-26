@@ -156,4 +156,11 @@ describe('SettingsPage', () => {
       expect(pane && 'fillHeight' in pane ? pane.fillHeight : undefined).toBe('always');
     },
   );
+
+  it('gathers the data entries into one backup pane', () => {
+    const group = buildSettingsPageConfig(() => 'x').groups.find(
+      (g) => g.labelKey === 'pages.settings.nav.group.data',
+    );
+    expect(group?.entries.map((entry) => `${entry.kind}:${entry.id}`)).toEqual(['pane:backup']);
+  });
 });
