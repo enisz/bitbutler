@@ -59,9 +59,8 @@ export class MenuBarCommandHandlerService {
           break;
 
         case 'file.importTorrents':
-          void window.bitbutler.export.openBbePicker().then((bbePath) => {
-            if (bbePath) this.commandBusService.emit({ type: 'UI_IMPORT_TORRENTS', bbePath });
-          });
+          // The command asks for the archive itself.
+          this.commandBusService.emit({ type: 'UI_IMPORT_TORRENTS' });
           break;
 
         case 'file.exportConfiguration':

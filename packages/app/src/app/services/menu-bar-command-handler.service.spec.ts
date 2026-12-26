@@ -111,6 +111,15 @@ describe('MenuBarCommandHandlerService', () => {
     expect(commandBusEmit).toHaveBeenCalledWith({ type: 'UI_EXPORT_CONFIGURATION' });
   });
 
+  it('leaves picking the archive to UI_IMPORT_TORRENTS for file.importTorrents', () => {
+    const picker = vi.spyOn(window.bitbutler.export, 'openBbePicker');
+
+    clicks$.next({ action: 'file.importTorrents', ts: 1 });
+
+    expect(commandBusEmit).toHaveBeenCalledWith({ type: 'UI_IMPORT_TORRENTS' });
+    expect(picker).not.toHaveBeenCalled();
+  });
+
   it('should start the import picker flow for file.importConfiguration', () => {
     clicks$.next({ action: 'file.importConfiguration', ts: 1 });
     expect(pickAndImport).toHaveBeenCalledTimes(1);

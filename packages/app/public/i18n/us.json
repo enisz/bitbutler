@@ -2440,8 +2440,8 @@
       "about": "About BitButler",
       "export-menu": "Export",
       "import-menu": "Import",
-      "torrents": "Torrents",
-      "configuration": "Configuration"
+      "torrents": "Torrents…",
+      "configuration": "Configuration…"
     }
   }
 }
