@@ -8,7 +8,9 @@ import {
   OnInit,
   ViewChild,
   computed,
+  effect,
   inject,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -30,7 +32,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
-import { debounceTime, distinctUntilChanged } from 'rxjs';
+import { debounceTime, filter } from 'rxjs';
 import { BbTooltip } from '../../../directives/bb-tooltip';
 import { CommandBusService } from '../../../services/command-bus.service';
 import { FilterService } from '../../../services/filter.service';
@@ -65,6 +67,18 @@ export class ButtonBar implements OnInit {
   public readonly hasSelection = computed(() => this.selected().length > 0);
   public searchForm: FormGroup = new FormGroup({
     search: new FormControl(''),
+  });
+
+  // The field follows the search when it changes elsewhere ("Clear all filters" in the sidebar,
+  // for one). What is being typed stays as long as it is the same search, trailing space included.
+  private readonly followSearch = effect(() => {
+    const search = this.filterService.external().search;
+    untracked(() => {
+      const control = this.searchForm.get('search');
+      if (((control?.value as string | null) ?? '').trim() !== search) {
+        control?.setValue(search, { emitEvent: false });
+      }
+    });
   });
 
   readonly entries = computed<ToolbarEntry[]>(() => {
@@ -203,7 +217,9 @@ export class ButtonBar implements OnInit {
       .get('search')
       ?.valueChanges.pipe(
         debounceTime(500),
-        distinctUntilChanged(),
+        // Compared with the search in effect, not the last typed text: the search can change
+        // elsewhere, and the same text typed again afterwards must search again.
+        filter((search: string) => (search ?? '').trim() !== this.filterService.external().search),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((search: string) => this.filterService.setSearch(search ?? ''));

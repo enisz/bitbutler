@@ -11,7 +11,11 @@ describe('ButtonBar', () => {
   let fixture: ComponentFixture<ButtonBar>;
 
   let commandBusMock: { emit: ReturnType<typeof vi.fn> };
-  let filterMock: { setSearch: ReturnType<typeof vi.fn>; clearSearch: ReturnType<typeof vi.fn> };
+  let filterMock: {
+    setSearch: ReturnType<typeof vi.fn>;
+    clearSearch: ReturnType<typeof vi.fn>;
+    external: ReturnType<typeof signal<{ search: string }>>;
+  };
   let selectionMock: { selected: ReturnType<typeof signal<any[]>> };
   let torrentStoreMock: { totalCount: ReturnType<typeof signal<number>> };
 
@@ -33,7 +37,11 @@ describe('ButtonBar', () => {
 
   beforeEach(async () => {
     commandBusMock = { emit: vi.fn() };
-    filterMock = { setSearch: vi.fn(), clearSearch: vi.fn() };
+    filterMock = {
+      setSearch: vi.fn(),
+      clearSearch: vi.fn(),
+      external: signal({ search: '' }),
+    };
     selectionMock = { selected: signal([]) };
     torrentStoreMock = { totalCount: signal(0) };
 
@@ -90,6 +98,48 @@ describe('ButtonBar', () => {
     it('has no settings or manage menus', () => {
       const ids = component.entries().map((e) => (e.kind === 'action' ? e.id : e.kind));
       expect(ids.filter((id) => id.startsWith('manage.') || id === 'qb-settings.open')).toEqual([]);
+    });
+  });
+
+  describe('search field', () => {
+    // "Clear all filters" in the sidebar empties the search in the filter: the field follows it.
+    it('empties when the search is cleared elsewhere', () => {
+      component.searchForm.get('search')?.setValue('hello');
+      filterMock.external.set({ search: 'hello' });
+      fixture.detectChanges();
+
+      filterMock.external.set({ search: '' });
+      fixture.detectChanges();
+
+      expect(component.searchForm.get('search')?.value).toBe('');
+    });
+
+    it('searches again for the same text typed after a clear elsewhere', () => {
+      vi.useFakeTimers();
+      try {
+        component.searchForm.get('search')?.setValue('linux');
+        vi.advanceTimersByTime(600);
+        filterMock.external.set({ search: 'linux' });
+        fixture.detectChanges();
+        filterMock.external.set({ search: '' });
+        fixture.detectChanges();
+        filterMock.setSearch.mockClear();
+
+        component.searchForm.get('search')?.setValue('linux');
+        vi.advanceTimersByTime(600);
+
+        expect(filterMock.setSearch).toHaveBeenLastCalledWith('linux');
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('keeps what is being typed, trailing space included, when it matches the search', () => {
+      component.searchForm.get('search')?.setValue('linux ');
+      filterMock.external.set({ search: 'linux' });
+      fixture.detectChanges();
+
+      expect(component.searchForm.get('search')?.value).toBe('linux ');
     });
   });
 
