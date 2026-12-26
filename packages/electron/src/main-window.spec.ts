@@ -8,7 +8,13 @@ const mockScreen = vi.hoisted(() => ({
   getDisplayMatching: vi.fn(() => ({ workArea: { x: 0, y: 0, width: 1920, height: 1040 } })),
 }));
 
+const mockDebugger = vi.hoisted(() => ({
+  attach: vi.fn(),
+  sendCommand: vi.fn(() => Promise.resolve()),
+}));
+
 const mockWebContents = vi.hoisted(() => ({
+  debugger: mockDebugger,
   on: vi.fn(),
   once: vi.fn(),
   send: vi.fn(),
@@ -122,6 +128,37 @@ describe('createMainWindow', () => {
       };
       fitToWorkArea(window as never);
       expect(window.setContentSize).not.toHaveBeenCalled();
+    });
+
+    it.each(['phone', 'tablet'])('emulates a touch screen in %s mode', async (mode) => {
+      vi.stubEnv('BB_WINDOW_MODE', mode);
+      await createdOptions();
+      expect(mockDebugger.attach).toHaveBeenCalledWith('1.3');
+      expect(mockDebugger.sendCommand).toHaveBeenCalledWith('Emulation.setTouchEmulationEnabled', {
+        enabled: true,
+        maxTouchPoints: 5,
+      });
+      expect(mockDebugger.sendCommand).toHaveBeenCalledWith(
+        'Emulation.setEmitTouchEventsForMouse',
+        {
+          enabled: true,
+          configuration: 'mobile',
+        },
+      );
+    });
+
+    it('does not emulate touch in desktop mode', async () => {
+      await createdOptions();
+      expect(mockDebugger.attach).not.toHaveBeenCalled();
+    });
+
+    it('keeps going without touch emulation when the debugger cannot attach', async () => {
+      vi.stubEnv('BB_WINDOW_MODE', 'phone');
+      mockDebugger.attach.mockImplementationOnce(() => {
+        throw new Error('already attached');
+      });
+      await expect(createdOptions()).resolves.toBeDefined();
+      expect(mockDebugger.sendCommand).not.toHaveBeenCalled();
     });
 
     it('getWindowMode returns desktop when packaged', async () => {

@@ -8,7 +8,8 @@ export type WindowMode = 'phone' | 'tablet' | 'desktop';
 
 /**
  * Dev helper: `npm run start:phone` / `start:tablet` set BB_WINDOW_MODE so the app runs as the
- * mobile platform in a device-sized window. Packaged builds are always the desktop window.
+ * mobile platform in a device-sized window with a touch screen. Packaged builds are always the
+ * desktop window.
  */
 export function getWindowMode(): WindowMode {
   if (app.isPackaged) return 'desktop';
@@ -64,6 +65,27 @@ function firstExistingPath(paths: string[]): string | null {
   return null;
 }
 
+/**
+ * Dev helper for the phone and tablet modes: makes the window a touch screen, as Chrome DevTools'
+ * device mode does, so the mouse acts as a finger (a click is a tap, holding it a long press) and
+ * the app shows its touch UI. Runs before the page loads, since the app reads the pointer type at
+ * startup.
+ */
+function emulateTouch(window: BrowserWindow): void {
+  const { debugger: cdp } = window.webContents;
+  try {
+    cdp.attach('1.3');
+  } catch (error) {
+    console.warn('Touch emulation is off: could not attach the debugger.', error);
+    return;
+  }
+  void cdp.sendCommand('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  void cdp.sendCommand('Emulation.setEmitTouchEventsForMouse', {
+    enabled: true,
+    configuration: 'mobile',
+  });
+}
+
 let cspApplied = false;
 
 function applyContentSecurityPolicy(): void {
@@ -114,7 +136,10 @@ export function createMainWindow(): BrowserWindow {
     },
   });
 
-  if (getWindowMode() !== 'desktop') fitToWorkArea(mainWindow);
+  if (getWindowMode() !== 'desktop') {
+    fitToWorkArea(mainWindow);
+    emulateTouch(mainWindow);
+  }
 
   if (isDev) {
     mainWindow.loadURL('http://localhost:4200');
