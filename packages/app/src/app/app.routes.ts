@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { signedInGuard } from './guards/server-session.guard';
 import { SETTINGS_CHILD_ROUTES } from './pages/settings/settings.routes';
 
 export const routes: Routes = [
@@ -11,6 +12,7 @@ export const routes: Routes = [
     children: [
       {
         path: 'torrent-list',
+        canActivate: [signedInGuard],
         loadComponent: () => import('./pages/main/main').then((mod) => mod.Main),
       },
       {
