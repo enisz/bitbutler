@@ -67,6 +67,21 @@ export class QbService {
       this.unwrap(() => this.qb.auth.hasCookie(serverId)),
   };
 
+  /**
+   * Restores the signed-in state after a renderer reload (a config import, a dev reload): the
+   * session lives in the main process, so a selected server that still has one stays signed in.
+   * Never throws; any failure leaves the app signed out.
+   */
+  async restoreSession(): Promise<void> {
+    const serverId = this.serverStoreService.currentServerId();
+    if (!serverId) return;
+    try {
+      if (await this.auth.hasCookie(serverId)) this.serverStoreService.markSignedIn(serverId);
+    } catch {
+      // Signed out: the login page takes it from there.
+    }
+  }
+
   readonly app = {
     preferences: (serverId: string): Promise<QbAppPreferences> =>
       this.call(serverId, () => this.qb.app.preferences(serverId)),

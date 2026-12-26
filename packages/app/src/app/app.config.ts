@@ -19,6 +19,7 @@ import { MARKED_OPTIONS, MarkedOptions, MarkedRenderer, provideMarkdown } from '
 import { TimeagoCustomFormatter, TimeagoFormatter, TimeagoIntl, provideTimeago } from 'ngx-timeago';
 import { routes } from './app.routes';
 import { DateFormatService } from './services/date-format.service';
+import { QbService } from './services/qb.service';
 import { ThemeService } from './services/theme.service';
 
 export function markedOptionsFactory(): MarkedOptions {
@@ -84,5 +85,7 @@ export const appConfig: ApplicationConfig = {
       const dateFormatService = inject(DateFormatService);
       return dateFormatService.init();
     }),
+    // Before the first navigation, so the route guards see a session that survived a reload.
+    provideAppInitializer(() => inject(QbService).restoreSession()),
   ],
 };
