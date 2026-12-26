@@ -18,7 +18,6 @@ import {
   faPlus,
   faThumbsDown,
   faThumbsUp,
-  faTrashCan,
   faX,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
@@ -30,7 +29,6 @@ import { BbBtnContent } from '../../components/bb-btn-content/bb-btn-content';
 import { BbSwitch } from '../../components/form-controls/bb-switch/bb-switch';
 import { AutofocusDirective } from '../../directives/autofocus';
 import { CommandBusService } from '../../services/command-bus.service';
-import { ConfirmService } from '../../services/confirm.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { ServerService } from '../../services/server.service';
 import { ToastService } from '../../services/toast.service';
@@ -58,7 +56,6 @@ export class ServerEditor implements OnInit {
   private readonly commandBusService = inject(CommandBusService);
   private readonly toastService = inject(ToastService);
   private readonly translateService = inject(TranslateService);
-  private readonly confirmService = inject(ConfirmService);
 
   readonly id = input<string | null>(null);
 
@@ -71,7 +68,6 @@ export class ServerEditor implements OnInit {
     faFloppyDisk,
     faPlus,
     faXmark,
-    faTrashCan,
   };
 
   public protocols = [
@@ -244,28 +240,6 @@ export class ServerEditor implements OnInit {
         );
       })
       .finally(() => this.processing.set(false));
-  }
-
-  public async handleDelete(): Promise<void> {
-    const id = this.id();
-    if (!id || this.processing()) return;
-
-    const confirmed = await this.confirmService.confirm(
-      'components.modals.manage-servers.delete-confirm.title',
-      {
-        text: 'components.modals.manage-servers.delete-confirm.message',
-        data: { name: this.name || this.host },
-      },
-      'general.button.delete',
-      undefined,
-      undefined,
-      faTrashCan,
-    );
-    if (!confirmed) return;
-
-    this.commandBusService.emit({ type: 'SERVER_DELETED', ids: [id] });
-    // Dismiss rather than close - callers treat a close result as a saved server id.
-    this.activeModal.dismiss();
   }
 
   public close(): void {

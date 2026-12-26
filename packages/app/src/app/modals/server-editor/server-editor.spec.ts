@@ -2,7 +2,6 @@
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { Subject } from 'rxjs';
 import { CommandBusService } from '../../services/command-bus.service';
-import { ConfirmService } from '../../services/confirm.service';
 import { ServerService } from '../../services/server.service';
 import { ServerEditor } from './server-editor';
 
@@ -12,7 +11,6 @@ describe('ServerEditor', () => {
   let mockActiveModal: Partial<NgbActiveModal>;
   let mockServerService: Partial<ServerService>;
   let mockCommandBus: Partial<CommandBusService>;
-  let mockConfirmService: { confirm: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
     mockActiveModal = { close: vi.fn(), dismiss: vi.fn() };
@@ -25,7 +23,6 @@ describe('ServerEditor', () => {
       commands$: new Subject<any>().asObservable(),
       emit: vi.fn(),
     };
-    mockConfirmService = { confirm: vi.fn().mockResolvedValue(true) };
 
     await TestBed.configureTestingModule({
       imports: [ServerEditor],
@@ -33,7 +30,6 @@ describe('ServerEditor', () => {
         { provide: NgbActiveModal, useValue: mockActiveModal },
         { provide: ServerService, useValue: mockServerService },
         { provide: CommandBusService, useValue: mockCommandBus },
-        { provide: ConfirmService, useValue: mockConfirmService },
       ],
     }).compileComponents();
 
@@ -96,43 +92,26 @@ describe('ServerEditor', () => {
     });
   });
 
-  describe('delete button', () => {
-    const deleteButton = (): HTMLButtonElement | null =>
-      fixture.nativeElement.querySelector('.modal-footer .btn-danger');
+  describe('footer', () => {
+    const footerText = (): string =>
+      (fixture.nativeElement.querySelector('.modal-footer') as HTMLElement).textContent ?? '';
+    const footerButtons = (): HTMLButtonElement[] =>
+      Array.from(fixture.nativeElement.querySelectorAll('.modal-footer button'));
 
-    it('is hidden in add mode', () => {
-      expect(deleteButton()).toBeNull();
+    it('adds a new server, or cancels', () => {
+      expect(footerButtons()).toHaveLength(2);
+      expect(footerText()).toContain('general.button.add');
+      expect(footerText()).toContain('general.button.cancel');
     });
 
-    it('is shown in edit mode', async () => {
+    it('saves an existing server, or cancels, and offers no Delete', async () => {
       fixture.componentRef.setInput('id', 'server-1');
       await component.ngOnInit();
       fixture.detectChanges();
-      expect(deleteButton()).not.toBeNull();
-    });
-  });
-
-  describe('handleDelete', () => {
-    beforeEach(() => {
-      fixture.componentRef.setInput('id', 'server-1');
-    });
-
-    it('deletes the server and dismisses the modal once confirmed', async () => {
-      await component.handleDelete();
-      expect(mockConfirmService.confirm).toHaveBeenCalled();
-      expect(mockCommandBus.emit).toHaveBeenCalledWith({
-        type: 'SERVER_DELETED',
-        ids: ['server-1'],
-      });
-      expect(mockActiveModal.dismiss).toHaveBeenCalled();
-      expect(mockActiveModal.close).not.toHaveBeenCalled();
-    });
-
-    it('does nothing when the confirmation is cancelled', async () => {
-      mockConfirmService.confirm.mockResolvedValue(false);
-      await component.handleDelete();
-      expect(mockCommandBus.emit).not.toHaveBeenCalled();
-      expect(mockActiveModal.dismiss).not.toHaveBeenCalled();
+      expect(footerButtons()).toHaveLength(2);
+      expect(footerText()).toContain('general.button.save');
+      expect(footerText()).not.toContain('general.button.update');
+      expect(fixture.nativeElement.querySelector('.modal-footer .btn-danger')).toBeNull();
     });
   });
 
