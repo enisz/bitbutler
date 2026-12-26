@@ -30,11 +30,14 @@ export const TOAST_PLACEMENT: Record<
 };
 const DESKTOP_RIGHT_OFFSET = '25px';
 
+// A countdown runs only while its toast is shown and not hovered: a toast that waits its turn
+// on a phone keeps the time it had left.
 type TimerState = {
   timeoutId: number | null;
   startedAt: number;
   remainingMs: number;
-  paused: boolean;
+  hovered: boolean;
+  hidden: boolean;
 };
 
 @Injectable({ providedIn: 'root' })
@@ -134,6 +137,7 @@ export class ToastService {
     if (toast.duration > 0) {
       this.startTimer(toast.id, toast.duration);
     }
+    this.syncTimers();
     return toast.id;
   }
 
@@ -179,49 +183,66 @@ export class ToastService {
 
     setTimeout(() => {
       this.container?.remove(id);
+      this.syncTimers();
       this.cleanupOverlayIfEmpty();
     }, 350);
   }
 
   pause(id: string) {
     const s = this.timers.get(id);
-    if (!s || s.paused) return;
-
-    const elapsed = performance.now() - s.startedAt;
-    s.remainingMs = Math.max(0, s.remainingMs - elapsed);
-    s.paused = true;
-
-    if (s.timeoutId !== null) {
-      clearTimeout(s.timeoutId);
-      s.timeoutId = null;
-    }
+    if (!s || s.hovered) return;
+    s.hovered = true;
+    this.halt(s);
   }
 
   resume(id: string) {
     const s = this.timers.get(id);
-    if (!s || !s.paused) return;
-
-    s.paused = false;
-    this.startTimer(id, s.remainingMs);
+    if (!s || !s.hovered) return;
+    s.hovered = false;
+    this.run(id, s);
   }
 
   private startTimer(id: string, ms: number) {
-    if (ms <= 0) {
+    this.clearTimer(id);
+    const state: TimerState = {
+      timeoutId: null,
+      startedAt: 0,
+      remainingMs: ms,
+      hovered: false,
+      hidden: !this.isShown(id),
+    };
+    this.timers.set(id, state);
+    this.run(id, state);
+  }
+
+  /** Holds the countdown of every toast that waits and lets the shown ones run. */
+  private syncTimers() {
+    for (const [id, s] of this.timers) {
+      s.hidden = !this.isShown(id);
+      if (s.hidden) this.halt(s);
+      else this.run(id, s);
+    }
+  }
+
+  private isShown(id: string): boolean {
+    return this.container?.visibleToasts().some((t) => t.id === id) ?? false;
+  }
+
+  private run(id: string, s: TimerState) {
+    if (s.hovered || s.hidden || s.timeoutId !== null) return;
+    if (s.remainingMs <= 0) {
       this.dismiss(id);
       return;
     }
+    s.startedAt = performance.now();
+    s.timeoutId = window.setTimeout(() => this.dismiss(id), s.remainingMs);
+  }
 
-    this.clearTimer(id);
-
-    const state: TimerState = {
-      timeoutId: null,
-      startedAt: performance.now(),
-      remainingMs: ms,
-      paused: false,
-    };
-
-    state.timeoutId = window.setTimeout(() => this.dismiss(id), ms);
-    this.timers.set(id, state);
+  private halt(s: TimerState) {
+    if (s.timeoutId === null) return;
+    s.remainingMs = Math.max(0, s.remainingMs - (performance.now() - s.startedAt));
+    clearTimeout(s.timeoutId);
+    s.timeoutId = null;
   }
 
   private clearTimer(id: string) {

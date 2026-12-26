@@ -1,8 +1,9 @@
 import { Overlay } from '@angular/cdk/overlay';
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { DomSanitizer } from '@angular/platform-browser';
 import { TranslateService } from '@ngx-translate/core';
+import { ToastOverlay } from '../components/toast-overlay/toast-overlay';
 import { NotificationPolicyService } from './notification-policy.service';
 import { NotificationService } from './notification.service';
 import { FormFactor, PlatformService } from './platform.service';
@@ -25,6 +26,7 @@ describe('ToastService - showText()', () => {
     mockContainer = {
       add: vi.fn(),
       toasts: () => [],
+      visibleToasts: () => mockContainer.toasts(),
       beginDismiss: vi.fn(),
       remove: vi.fn(),
     };
@@ -75,7 +77,10 @@ describe('ToastService - showText()', () => {
         { provide: TranslateService, useValue: mockTranslate },
         { provide: NotificationPolicyService, useValue: mockPolicy },
         { provide: NotificationService, useValue: mockNotificationService },
-        { provide: PlatformService, useValue: { formFactor } },
+        {
+          provide: PlatformService,
+          useValue: { formFactor, isPhone: computed(() => formFactor() === 'phone') },
+        },
       ],
     });
 
@@ -187,6 +192,65 @@ describe('ToastService - showText()', () => {
       expect.any(String),
       expect.objectContaining({ title: 'Custom Title' }),
     );
+  });
+
+  describe('phone queue', () => {
+    const action = { label: 'Retry', onClick: vi.fn() };
+    let overlay: ToastOverlay;
+    const toastIds = () => overlay.toasts().map((t) => t.id);
+    const visibleIds = () => overlay.visibleToasts().map((t) => t.id);
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      overlay = TestBed.runInInjectionContext(() => new ToastOverlay());
+      mockOverlay.create().attach.mockReturnValue({ instance: overlay });
+      formFactor.set('phone');
+    });
+
+    afterEach(() => vi.useRealTimers());
+
+    it('holds the timer of a toast that waits on a phone and starts it when shown', () => {
+      const a = service.showText('a', { duration: 1000 });
+      service.showText('b', { duration: 0 });
+      service.showText('c', { duration: 0 });
+      vi.advanceTimersByTime(5000);
+      expect(toastIds()).toContain(a);
+      service.dismiss(visibleIds().at(-1)!);
+      vi.advanceTimersByTime(400);
+      vi.advanceTimersByTime(999);
+      expect(toastIds()).toContain(a);
+      vi.advanceTimersByTime(2 + 400);
+      expect(toastIds()).not.toContain(a);
+    });
+
+    it('keeps a sticky danger toast that waits, and shows it again', () => {
+      const danger = service.showText('d', { type: 'danger', actions: [action] });
+      service.showText('b');
+      service.showText('c');
+      expect(toastIds()).toContain(danger);
+      expect(visibleIds()).not.toContain(danger);
+      service.dismiss(visibleIds().at(-1)!);
+      vi.advanceTimersByTime(400);
+      expect(visibleIds()).toContain(danger);
+    });
+
+    it('a hovered toast that gets queued resumes with the time it had left', () => {
+      const a = service.showText('a', { duration: 1000 });
+      vi.advanceTimersByTime(600);
+      service.pause(a);
+      service.showText('b', { duration: 0 });
+      service.showText('c', { duration: 0 });
+      service.dismiss(visibleIds().at(-1)!);
+      vi.advanceTimersByTime(400);
+      expect(visibleIds()).toContain(a);
+      vi.advanceTimersByTime(5000);
+      expect(toastIds()).toContain(a);
+      service.resume(a);
+      vi.advanceTimersByTime(399);
+      expect(toastIds()).toContain(a);
+      vi.advanceTimersByTime(2 + 400);
+      expect(toastIds()).not.toContain(a);
+    });
   });
 
   describe('notification routing', () => {

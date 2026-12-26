@@ -1,5 +1,5 @@
 <div class="bb-toast-container">
-  @for (toast of toasts(); track toast.id) {
+  @for (toast of visibleToasts(); track toast.id) {
     <div class="bb-toast-wrapper" [class.bb-toast-closing]="toast.isClosing">
       <div
         class="bb-toast"
