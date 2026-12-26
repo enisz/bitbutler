@@ -6,9 +6,15 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { faEraser, faPlus, faTrashCan } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import {
+  faEllipsis,
+  faEraser,
+  faPlus,
+  faTrashCan,
+  faXmark,
+} from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { BbTooltip } from '../../../directives/bb-tooltip';
 import type { ContextMenuEntry } from '../../../pages/main/grid/context-menu/context-menu.types';
 import { CommandBusService } from '../../../services/command-bus.service';
 import { ConfirmService } from '../../../services/confirm.service';
@@ -22,7 +28,10 @@ import { TorrentStoreService } from '../../../services/torrent-store.service';
 import { setModalInput } from '../../../utils/modal-input';
 import { BbActionBar } from '../../bb-action-bar/bb-action-bar';
 import { BbAction } from '../../bb-action-bar/bb-action-bar.model';
+import { BbBtnContent } from '../../bb-btn-content/bb-btn-content';
+import { BbMenuSheet } from '../../bb-menu-sheet/bb-menu-sheet';
 import { ManagerList } from '../manager-list/manager-list';
+import { usageKey } from '../usage';
 
 // qBittorrent reports a torrent's tags as one comma-separated string.
 const torrentTagNames = (tags: string | undefined): string[] =>
@@ -36,7 +45,7 @@ export interface TagRow {
 /** The current server's tags. */
 @Component({
   selector: 'app-tags-manager',
-  imports: [ManagerList, BbActionBar, BbTooltip, TranslatePipe],
+  imports: [ManagerList, BbActionBar, BbBtnContent, BbMenuSheet, FontAwesomeModule, TranslatePipe],
   templateUrl: './tags-manager.html',
   styleUrl: '../manager-row.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,7 +60,9 @@ export class TagsManager implements OnInit {
   private readonly modalLauncher = inject(ModalLauncherService);
   private readonly contextMenuService = inject(ContextMenuService);
   private readonly toastService = inject(ToastService);
-  private readonly isTouch = inject(PlatformService).isTouch;
+  protected readonly isTouch = inject(PlatformService).isTouch;
+  protected readonly icons = { faEllipsis, faPlus, faTrashCan };
+  protected readonly usageKey = usageKey;
 
   private readonly tagNames = signal<string[]>([]);
   public readonly selected = signal<TagRow[]>([]);
@@ -68,21 +79,29 @@ export class TagsManager implements OnInit {
   public readonly matches = (tag: TagRow, text: string): boolean =>
     tag.name.toLowerCase().includes(text.toLowerCase());
 
-  public readonly actions = computed<BbAction[]>(() => {
+  /** The tag whose menu the touch sheet shows. */
+  public readonly menuRow = signal<TagRow | null>(null);
+  public readonly sheetOpen = signal(false);
+  public readonly sheetEntries = computed(() => {
+    const tag = this.menuRow();
+    return tag ? this.menuEntries([tag]) : [];
+  });
+
+  /** A touch selection's bar, at the bottom like the torrent list's. */
+  public readonly selectionActions = computed<BbAction[]>(() => {
     const selected = this.selected();
     const actions: BbAction[] = [
       {
-        id: 'new',
-        labelKey: 'general.button.new',
-        icon: faPlus,
-        run: () => void this.openNew(),
+        id: 'cancel',
+        labelKey: 'general.button.cancel',
+        icon: faXmark,
+        run: () => this.selected.set([]),
       },
     ];
-    // Touch has no context menu here, so this is offered in the bar.
-    if (this.isTouch() && selected.some((tag) => tag.usageCount > 0)) {
+    if (selected.some((tag) => tag.usageCount > 0)) {
       actions.push({
         id: 'remove-from-torrents',
-        labelKey: 'general.button.clear',
+        labelKey: 'components.manager-list.remove',
         icon: faEraser,
         run: () => void this.removeFromTorrents(this.selected()),
       });
@@ -92,7 +111,6 @@ export class TagsManager implements OnInit {
       labelKey: 'general.button.delete',
       icon: faTrashCan,
       danger: true,
-      disabled: selected.length === 0,
       run: () => void this.deleteSelected(),
     });
     return actions;
@@ -124,7 +142,26 @@ export class TagsManager implements OnInit {
   }
 
   public onContextMenu({ items, event }: { items: TagRow[]; event: MouseEvent }): void {
-    const entries: ContextMenuEntry[] = [
+    this.contextMenuService.openAt(event.clientX, event.clientY, {
+      items: this.menuEntries(items),
+    });
+  }
+
+  /** The row's ⋯: a context menu under the button with a mouse, the menu sheet on touch. */
+  public openMenu(tag: TagRow, event: MouseEvent): void {
+    event.stopPropagation();
+    if (this.isTouch()) {
+      this.menuRow.set(tag);
+      this.sheetOpen.set(true);
+      return;
+    }
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    this.contextMenuService.openAt(rect.left, rect.bottom, { items: this.menuEntries([tag]) });
+  }
+
+  /** The actions for one or more tags, for the context menu and the touch sheet alike. */
+  public menuEntries(items: TagRow[]): ContextMenuEntry[] {
+    return [
       {
         kind: 'item',
         id: 'remove-from-torrents',
@@ -143,7 +180,6 @@ export class TagsManager implements OnInit {
         hint: 'Del',
       },
     ];
-    this.contextMenuService.openAt(event.clientX, event.clientY, { items: entries });
   }
 
   private async loadTags(): Promise<void> {

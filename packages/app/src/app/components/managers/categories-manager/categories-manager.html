@@ -7,18 +7,75 @@
   (contextMenu)="onContextMenu($event)"
   (deleteKey)="deleteSelected()"
 >
-  <ng-template let-category let-narrow="narrow">
-    <span class="bb-manager-text" [class.bb-manager-text--narrow]="narrow">
-      <span class="bb-manager-name">{{ category.name }}</span>
-      <span class="bb-manager-sub">{{ category.savePath }}</span>
-    </span>
-    <span
-      class="badge text-bg-secondary ms-auto"
-      [bbTooltip]="'components.modals.manage-categories.column.usage-count' | translate"
+  <div listTools class="bb-manager-tools">
+    @if (selected().length && !isTouch()) {
+      <button
+        type="button"
+        class="btn btn-sm btn-outline-danger btn-split"
+        data-testid="manager-delete-selected"
+        (click)="deleteSelected()"
+      >
+        <bb-btn-content
+          [icon]="icons.faTrashCan"
+          [text]="('general.button.delete' | translate) + ' (' + selected().length + ')'"
+          position="end"
+        ></bb-btn-content>
+      </button>
+    }
+    <button
+      type="button"
+      class="btn btn-sm btn-primary btn-split"
+      data-testid="manager-new"
+      (click)="openNew()"
     >
-      {{ category.usageCount }}
+      <bb-btn-content
+        [icon]="icons.faPlus"
+        [text]="'components.modals.manage-categories.button.new' | translate"
+        position="end"
+      ></bb-btn-content>
+    </button>
+  </div>
+
+  <ng-template let-category let-narrow="narrow" let-selecting="selecting">
+    <span class="bb-manager-text bb-manager-text--narrow">
+      <span class="bb-manager-name">{{ category.name }}</span>
+      <span class="bb-manager-sub">
+        {{ category.savePath || ('components.modals.manage-categories.default-path' | translate) }}
+        @if (narrow) {
+          · {{ usageKey(category.usageCount) | translate: { count: category.usageCount } }}
+        }
+      </span>
     </span>
+    @if (!narrow) {
+      <span class="bb-manager-sub bb-manager-count">
+        {{ usageKey(category.usageCount) | translate: { count: category.usageCount } }}
+      </span>
+    }
+    @if (!selecting) {
+      <button
+        type="button"
+        class="btn btn-sm bb-manager-more"
+        data-testid="manager-row-menu"
+        [attr.aria-label]="'general.button.more' | translate"
+        (click)="openMenu(category, $event)"
+        (dblclick)="$event.stopPropagation()"
+        (pointerdown)="$event.stopPropagation()"
+      >
+        <fa-icon [icon]="icons.faEllipsis"></fa-icon>
+      </button>
+    }
   </ng-template>
 </app-bb-manager-list>
 
-<app-bb-action-bar [actions]="actions()" />
+@if (selected().length && isTouch()) {
+  <div class="bb-manager-selection">
+    <app-bb-action-bar [actions]="selectionActions()" [centered]="true" />
+  </div>
+}
+
+<app-bb-menu-sheet
+  [(open)]="sheetOpen"
+  [title]="menuRow()?.name ?? ''"
+  [subtitle]="menuRow()?.savePath || ''"
+  [entries]="sheetEntries()"
+/>

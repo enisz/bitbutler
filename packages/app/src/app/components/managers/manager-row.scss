@@ -1,9 +1,34 @@
 :host {
   display: flex;
-  flex: var(--bb-manager-flex, none);
+  // In the settings pane, which fills the screen: as tall as the free height or the rows, so a
+  // touch selection's bar rests at the bottom. The list inside keeps its own height.
+  flex: 1 0 auto;
+  --bb-manager-flex: none;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
   min-height: 0;
+}
+
+.bb-manager-tools {
+  display: flex;
+  flex: none;
+  gap: 8px;
+
+  .btn {
+    flex: none;
+  }
+
+  ::ng-deep .btn-text {
+    justify-content: center;
+    min-width: 0;
+    white-space: nowrap;
+  }
+}
+
+// A narrow toolbar (ManagerList's) stacks: the buttons share the row.
+:host ::ng-deep .bb-manager-toolbar--narrow .bb-manager-tools .btn {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .bb-manager-name,
@@ -20,7 +45,12 @@
   color: var(--bb-control-placeholder);
 }
 
+.bb-manager-name {
+  font-weight: 600;
+}
+
 .bb-manager-text {
+  flex: 1 1 auto;
   display: flex;
   align-items: baseline;
   gap: 12px;
@@ -31,4 +61,30 @@
     align-items: flex-start;
     gap: 0;
   }
+}
+
+.bb-manager-count {
+  flex: none;
+}
+
+.bb-manager-more {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--bb-control-placeholder);
+
+  &:hover {
+    color: var(--bs-body-color);
+  }
+}
+
+// A touch selection's actions float at the bottom of the pane, inside its margins.
+.bb-manager-selection {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: auto;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 12px;
+  background: var(--bb-chrome);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
 }

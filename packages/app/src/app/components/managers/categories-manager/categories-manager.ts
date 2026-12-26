@@ -6,15 +6,17 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import {
   faCircleInfo,
+  faEllipsis,
   faEraser,
   faPenToSquare,
   faPlus,
   faTrashCan,
+  faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { BbTooltip } from '../../../directives/bb-tooltip';
 import type { Torrent } from '../../../models/torrent.model';
 import type { ContextMenuEntry } from '../../../pages/main/grid/context-menu/context-menu.types';
 import { CommandBusService } from '../../../services/command-bus.service';
@@ -29,7 +31,10 @@ import { TorrentStoreService } from '../../../services/torrent-store.service';
 import { setModalInput } from '../../../utils/modal-input';
 import { BbActionBar } from '../../bb-action-bar/bb-action-bar';
 import { BbAction } from '../../bb-action-bar/bb-action-bar.model';
+import { BbBtnContent } from '../../bb-btn-content/bb-btn-content';
+import { BbMenuSheet } from '../../bb-menu-sheet/bb-menu-sheet';
 import { ManagerList } from '../manager-list/manager-list';
+import { usageKey } from '../usage';
 
 export interface CategoryEntry {
   name: string;
@@ -43,7 +48,7 @@ export interface CategoryRow extends CategoryEntry {
 /** The current server's categories. */
 @Component({
   selector: 'app-categories-manager',
-  imports: [ManagerList, BbActionBar, BbTooltip, TranslatePipe],
+  imports: [ManagerList, BbActionBar, BbBtnContent, BbMenuSheet, FontAwesomeModule, TranslatePipe],
   templateUrl: './categories-manager.html',
   styleUrl: '../manager-row.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -58,7 +63,9 @@ export class CategoriesManager implements OnInit {
   private readonly toastService = inject(ToastService);
   private readonly modalLauncher = inject(ModalLauncherService);
   private readonly contextMenuService = inject(ContextMenuService);
-  private readonly isTouch = inject(PlatformService).isTouch;
+  protected readonly isTouch = inject(PlatformService).isTouch;
+  protected readonly icons = { faEllipsis, faPlus, faTrashCan };
+  protected readonly usageKey = usageKey;
 
   private readonly categories = signal<CategoryEntry[]>([]);
   public readonly selected = signal<CategoryRow[]>([]);
@@ -75,31 +82,29 @@ export class CategoriesManager implements OnInit {
   public readonly matches = (category: CategoryRow, text: string): boolean =>
     `${category.name} ${category.savePath}`.toLowerCase().includes(text.toLowerCase());
 
-  public readonly actions = computed<BbAction[]>(() => {
+  /** The category whose menu the touch sheet shows. */
+  public readonly menuRow = signal<CategoryRow | null>(null);
+  public readonly sheetOpen = signal(false);
+  public readonly sheetEntries = computed(() => {
+    const category = this.menuRow();
+    return category ? this.menuEntries([category]) : [];
+  });
+
+  /** A touch selection's bar, at the bottom like the torrent list's. */
+  public readonly selectionActions = computed<BbAction[]>(() => {
     const selected = this.selected();
     const actions: BbAction[] = [
       {
-        id: 'new',
-        labelKey: 'general.button.new',
-        icon: faPlus,
-        run: () => void this.openNew(),
-      },
-      {
-        id: 'edit',
-        labelKey: 'general.button.edit',
-        icon: faPenToSquare,
-        disabled: selected.length !== 1,
-        run: () => {
-          const [category] = this.selected();
-          if (category) void this.openEdit(category);
-        },
+        id: 'cancel',
+        labelKey: 'general.button.cancel',
+        icon: faXmark,
+        run: () => this.selected.set([]),
       },
     ];
-    // Touch has no context menu here, so this is offered in the bar.
-    if (this.isTouch() && selected.some((category) => category.usageCount > 0)) {
+    if (selected.some((category) => category.usageCount > 0)) {
       actions.push({
         id: 'remove-from-torrents',
-        labelKey: 'general.button.clear',
+        labelKey: 'components.manager-list.remove',
         icon: faEraser,
         run: () => void this.removeFromTorrents(this.selected()),
       });
@@ -109,7 +114,6 @@ export class CategoriesManager implements OnInit {
       labelKey: 'general.button.delete',
       icon: faTrashCan,
       danger: true,
-      disabled: selected.length === 0,
       run: () => void this.deleteSelected(),
     });
     return actions;
@@ -152,18 +156,38 @@ export class CategoriesManager implements OnInit {
   }
 
   public onContextMenu({ items, event }: { items: CategoryRow[]; event: MouseEvent }): void {
-    const entries: ContextMenuEntry[] = [
-      ...(items.length === 1
-        ? ([
-            {
-              kind: 'item',
-              id: 'edit',
-              label: 'general.button.edit',
-              icon: faPenToSquare,
-              action: () => void this.openEdit(items[0]),
-            },
-          ] satisfies ContextMenuEntry[])
-        : []),
+    this.contextMenuService.openAt(event.clientX, event.clientY, {
+      items: this.menuEntries(items),
+    });
+  }
+
+  /** The row's ⋯: a context menu under the button with a mouse, the menu sheet on touch. */
+  public openMenu(category: CategoryRow, event: MouseEvent): void {
+    event.stopPropagation();
+    if (this.isTouch()) {
+      this.menuRow.set(category);
+      this.sheetOpen.set(true);
+      return;
+    }
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    this.contextMenuService.openAt(rect.left, rect.bottom, {
+      items: this.menuEntries([category]),
+    });
+  }
+
+  /** The actions for one or more categories, for the context menu and the touch sheet alike. */
+  public menuEntries(items: CategoryRow[]): ContextMenuEntry[] {
+    const entries: ContextMenuEntry[] = [];
+    if (items.length === 1) {
+      entries.push({
+        kind: 'item',
+        id: 'edit',
+        label: 'general.button.edit',
+        icon: faPenToSquare,
+        action: () => void this.openEdit(items[0]),
+      });
+    }
+    entries.push(
       {
         kind: 'item',
         id: 'remove-from-torrents',
@@ -181,8 +205,8 @@ export class CategoriesManager implements OnInit {
         action: () => void this.deleteCategories(items),
         hint: 'Del',
       },
-    ];
-    this.contextMenuService.openAt(event.clientX, event.clientY, { items: entries });
+    );
+    return entries;
   }
 
   private torrentsIn(categories: CategoryRow[]): Torrent[] {

@@ -45,34 +45,33 @@
     }
   </div>
 } @else {
-  <cdk-virtual-scroll-viewport
-    class="bb-manager-viewport"
+  <div
+    class="bb-manager-rows"
     role="listbox"
     aria-multiselectable="true"
     tabindex="0"
-    [itemSize]="itemSize()"
     (keydown.delete)="deleteKey.emit()"
   >
-    <div
-      *cdkVirtualFor="let item of visible(); trackBy: key"
-      class="bb-manager-item"
-      role="option"
-      [class.bb-manager-item--selected]="isSelected(item)"
-      [attr.aria-selected]="isSelected(item)"
-      [style.height.px]="itemSize()"
-      bbLongPress
-      [bbLongPressEnabled]="isTouchDevice()"
-      (bbLongPress)="onLongPress(item)"
-      (click)="onClick(item, $event)"
-      (dblclick)="onDoubleClick(item)"
-      (contextmenu)="onContextMenu(item, $event)"
-    >
-      <ng-container
-        *ngTemplateOutlet="
-          row() ?? null;
-          context: { $implicit: item, narrow: narrow(), selecting: selecting() }
-        "
-      ></ng-container>
-    </div>
-  </cdk-virtual-scroll-viewport>
+    @for (item of visible(); track key($index, item)) {
+      <div
+        class="bb-manager-item"
+        role="option"
+        [class.bb-manager-item--selected]="isSelected(item)"
+        [attr.aria-selected]="isSelected(item)"
+        bbLongPress
+        [bbLongPressEnabled]="isTouchDevice()"
+        (bbLongPress)="onLongPress(item)"
+        (click)="onClick(item, $event)"
+        (dblclick)="onDoubleClick(item)"
+        (contextmenu)="onContextMenu(item, $event)"
+      >
+        <ng-container
+          *ngTemplateOutlet="
+            row() ?? null;
+            context: { $implicit: item, narrow: narrow(), selecting: selecting() }
+          "
+        ></ng-container>
+      </div>
+    }
+  </div>
 }

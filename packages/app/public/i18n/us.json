@@ -813,9 +813,6 @@
         }
       },
       "manage-tags": {
-        "column": {
-          "usage-count": "Usage Count"
-        },
         "delete-confirm": {
           "title": "Delete Tag",
           "message": "Are you sure you want to delete the selected tag(s)? They are used by {{ count }} torrent(s)."
@@ -835,6 +832,9 @@
           "delete-failed": "Could not delete the selected tag(s).",
           "clear-failed-title": "Failed to Remove Tag from Torrents",
           "clear-failed": "Could not remove the selected tag(s) from the torrents."
+        },
+        "button": {
+          "new": "New Tag"
         }
       },
       "manage-servers": {
@@ -1130,9 +1130,6 @@
         }
       },
       "manage-categories": {
-        "column": {
-          "usage-count": "Usage Count"
-        },
         "delete-confirm": {
           "title": "Delete Category",
           "message": "Are you sure you want to delete the selected categories? They are assigned to {{ count }} torrent(s)."
@@ -1156,7 +1153,11 @@
           "delete-failed": "Could not delete the selected categories.",
           "clear-failed-title": "Failed to Remove Category from Torrents",
           "clear-failed": "Could not remove the selected categories from the torrents."
-        }
+        },
+        "button": {
+          "new": "New Category"
+        },
+        "default-path": "Default save path"
       },
       "server-picker": {
         "title": "Servers"
@@ -1264,7 +1265,11 @@
     },
     "manager-list": {
       "search": "Search",
-      "empty": "Nothing to show."
+      "empty": "Nothing to show.",
+      "usage": "{{ count }} torrents",
+      "usage-one": "1 torrent",
+      "usage-none": "No torrents",
+      "remove": "Remove"
     },
     "servers-manager": {
       "default-badge": "Default",

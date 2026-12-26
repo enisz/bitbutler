@@ -24,4 +24,9 @@
   gap: 10px;
   min-height: 44px;
   white-space: normal;
+
+  // Dimmed like a disabled item of the context menu; the theme gives it the normal text color.
+  &:disabled {
+    opacity: 0.42;
+  }
 }

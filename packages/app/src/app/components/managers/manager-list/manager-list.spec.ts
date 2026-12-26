@@ -37,6 +37,13 @@ describe('ManagerList', () => {
     list = fixture.componentInstance;
   });
 
+  it('renders every row in a list that takes the height it needs', () => {
+    const el: HTMLElement = fixture.nativeElement;
+
+    expect(el.querySelector('cdk-virtual-scroll-viewport')).toBeNull();
+    expect(el.querySelectorAll('.bb-manager-item').length).toBe(3);
+  });
+
   it('filters by text', () => {
     const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
     input.value = 'MM';

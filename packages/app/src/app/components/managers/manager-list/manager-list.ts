@@ -1,4 +1,3 @@
-import { CdkVirtualScrollViewport, ScrollingModule } from '@angular/cdk/scrolling';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -13,7 +12,6 @@ import {
   model,
   output,
   untracked,
-  viewChild,
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LongPressDirective } from '../../../directives/long-press';
@@ -21,17 +19,15 @@ import { PlatformService } from '../../../services/platform.service';
 import { isNarrow, observeWidth } from '../../../utils/observe-width';
 
 const NARROW_BELOW = 600;
-const LINE_HEIGHT = 40;
-const TWO_LINE_HEIGHT = 56;
 
 /**
  * The list of the servers, tags and categories managers: a search field (with room for tools
- * next to it) over a virtually scrolled list or a grid of cards. With a mouse it selects like the torrent cards (click, Ctrl, Shift, double click, right
+ * next to it) over a list or a grid of cards, either as tall as its items. With a mouse it selects like the torrent cards (click, Ctrl, Shift, double click, right
  * click); on touch a tap edits and a long press starts selecting.
  */
 @Component({
   selector: 'app-bb-manager-list',
-  imports: [ScrollingModule, NgTemplateOutlet, TranslatePipe, LongPressDirective],
+  imports: [NgTemplateOutlet, TranslatePipe, LongPressDirective],
   templateUrl: './manager-list.html',
   styleUrl: './manager-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -47,7 +43,7 @@ export class ManagerList<T> {
   public readonly contextMenu = output<{ items: T[]; event: MouseEvent }>();
   public readonly deleteKey = output<void>();
 
-  /** `list`: a virtually scrolled list; `cards`: a grid of cards that takes the height it needs. */
+  /** `list`: rows in one frame; `cards`: a grid of cards. Both take the height they need. */
   public readonly layout = input<'list' | 'cards'>('list');
 
   /**
@@ -60,8 +56,6 @@ export class ManagerList<T> {
   private readonly isTouch = inject(PlatformService).isTouch;
   private readonly width = observeWidth(inject(ElementRef));
   protected readonly narrow = isNarrow(this.width, NARROW_BELOW);
-  protected readonly itemSize = computed(() => (this.narrow() ? TWO_LINE_HEIGHT : LINE_HEIGHT));
-  private readonly viewport = viewChild(CdkVirtualScrollViewport);
 
   /** Touch selection mode: a tap toggles, so the row's own buttons step aside. */
   public readonly selecting = computed(() => this.isTouch() && this.selected().length > 0);
@@ -94,13 +88,6 @@ export class ManagerList<T> {
             .filter((item): item is T => item !== undefined),
         );
       });
-    });
-
-    // A list in a hidden settings pane has no size to measure; measure again once it shows.
-    effect(() => {
-      this.width();
-      const viewport = this.viewport();
-      if (viewport) queueMicrotask(() => viewport.checkViewportSize());
     });
   }
 

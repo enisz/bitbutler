@@ -24,7 +24,16 @@ describe('CategoriesManager', () => {
   let setInput: ReturnType<typeof vi.fn>;
 
   const flush = () => new Promise<void>((resolve) => setTimeout(resolve));
-  const action = (id: string) => manager.actions().find((a) => a.id === id);
+  const el = (): HTMLElement => fixture.nativeElement;
+  const testId = (id: string) => el().querySelectorAll<HTMLElement>(`[data-testid="${id}"]`);
+  const entryIds = (names: string[]) =>
+    manager
+      .menuEntries(manager.rows().filter((r) => names.includes(r.name)))
+      .map((e) => (e.kind === 'item' ? e.id : e.kind));
+  const entry = (names: string[], id: string) =>
+    manager
+      .menuEntries(manager.rows().filter((r) => names.includes(r.name)))
+      .find((e) => e.kind === 'item' && e.id === id);
   const select = (...names: string[]) =>
     manager.selected.set(manager.rows().filter((r) => names.includes(r.name)));
 
@@ -76,26 +85,41 @@ describe('CategoriesManager', () => {
     ]);
   });
 
-  it('Edit opens the category editor', async () => {
-    select('iso');
-
-    action('edit')!.run!();
+  it('Edit in the menu opens the category editor', async () => {
+    const edit = entry(['iso'], 'edit');
+    if (edit?.kind === 'item' && typeof edit.action === 'function') edit.action();
 
     await vi.waitFor(() => expect(qb.torrents['categories']).toHaveBeenCalledTimes(2));
     expect(setInput).toHaveBeenCalledWith('category', { name: 'iso', savePath: '/iso' });
   });
 
-  it('allows Edit for exactly one selection', () => {
-    expect(action('edit')!.disabled).toBe(true);
+  it('offers Edit only for one category, and removing only when one is in use', () => {
+    expect(entryIds(['iso'])).toEqual(['edit', 'remove-from-torrents', 'delete']);
+    expect(entryIds(['iso', 'video'])).toEqual(['remove-from-torrents', 'delete']);
+    const remove = entry(['video'], 'remove-from-torrents');
+    expect(remove?.kind === 'item' && remove.disabled).toBe(true);
+  });
+
+  it('shows the rows with a ⋯ and New on top, with no badge and no bottom bar', () => {
+    fixture.detectChanges();
+
+    expect(testId('manager-row-menu').length).toBe(2);
+    expect(testId('manager-new').length).toBe(1);
+    expect(el().querySelector('.badge')).toBeNull();
+    expect(el().querySelector('app-bb-action-bar')).toBeNull();
+  });
+
+  it('shows Delete with the count on a desktop selection', () => {
     select('iso', 'video');
-    expect(action('edit')!.disabled).toBe(true);
-    expect(action('delete')!.disabled).toBe(false);
+    fixture.detectChanges();
+
+    expect(testId('manager-delete-selected')[0].textContent).toContain('(2)');
   });
 
   it('warns about moving files when deleting a category with automatic management', async () => {
     select('iso');
 
-    action('delete')!.run!();
+    void manager.deleteSelected();
     await flush();
 
     expect(confirm.mock.calls[0][6]).toEqual(expect.objectContaining({ variant: 'info' }));
@@ -110,5 +134,12 @@ describe('CategoriesManager', () => {
     await manager.deleteSelected();
 
     expect(qb.torrents['removeCategories']).not.toHaveBeenCalled();
+  });
+
+  it('labels removing from torrents apart from deleting in the selection bar', () => {
+    select('iso');
+
+    const remove = manager.selectionActions().find((a) => a.id === 'remove-from-torrents');
+    expect(remove!.labelKey).toBe('components.manager-list.remove');
   });
 });
