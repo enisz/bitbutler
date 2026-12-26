@@ -135,6 +135,17 @@
             [optionIcon]="modeIndicator"
             (valueChange)="setMode($any($event))"
           />
+          <button
+            type="button"
+            class="btn btn-link bb-quick-setting"
+            data-testid="login-open-settings"
+            [bbTooltip]="'pages.login.open-settings' | translate"
+            [attr.aria-label]="'pages.login.open-settings' | translate"
+            [placement]="'bottom'"
+            (click)="openSettings()"
+          >
+            <fa-icon [icon]="icons.faGear" />
+          </button>
         </div>
       </div>
     </div>

@@ -49,7 +49,7 @@ export function rebuildMenu(mainWindowArg?: Electron.BrowserWindow | null): void
   const cookieJar = getCookieJar();
   const loggedIn = !!cookieJar.size;
 
-  const loggedInItems: Electron.MenuItemConstructorOptions[] = loggedIn
+  const viewMenu: Electron.MenuItemConstructorOptions[] = loggedIn
     ? [
         {
           label: t('electron.menu.view-menu'),
@@ -62,39 +62,46 @@ export function rebuildMenu(mainWindowArg?: Electron.BrowserWindow | null): void
             },
           ],
         },
-        {
-          label: t('electron.menu.settings-menu'),
-          submenu: [
-            {
-              label: t('electron.menu.app-settings'),
-              accelerator: 'CmdOrCtrl+.',
-              click: () => sendMenuAction(mainWindow, 'settings.app'),
-            },
-            {
-              label: t('electron.menu.qb-settings'),
-              accelerator: 'CmdOrCtrl+,',
-              click: () => sendMenuAction(mainWindow, 'settings.qb'),
-            },
-            { type: 'separator' },
-            {
-              label: t('electron.menu.manage-servers'),
-              accelerator: 'CmdOrCtrl+Shift+S',
-              click: () => sendMenuAction(mainWindow, 'server.manage'),
-            },
-            {
-              label: t('electron.menu.manage-tags'),
-              accelerator: 'CmdOrCtrl+Shift+T',
-              click: () => sendMenuAction(mainWindow, 'settings.manage-tags'),
-            },
-            {
-              label: t('electron.menu.manage-categories'),
-              accelerator: 'CmdOrCtrl+Shift+C',
-              click: () => sendMenuAction(mainWindow, 'settings.manage-categories'),
-            },
-          ],
-        },
       ]
     : [];
+
+  const appSettings: Electron.MenuItemConstructorOptions = {
+    label: t('electron.menu.app-settings'),
+    accelerator: 'CmdOrCtrl+.',
+    click: () => sendMenuAction(mainWindow, 'settings.app'),
+  };
+  const manageServers: Electron.MenuItemConstructorOptions = {
+    label: t('electron.menu.manage-servers'),
+    accelerator: 'CmdOrCtrl+Shift+S',
+    click: () => sendMenuAction(mainWindow, 'server.manage'),
+  };
+
+  // Logged out, only what does not need a server.
+  const settingsMenu: Electron.MenuItemConstructorOptions = {
+    label: t('electron.menu.settings-menu'),
+    submenu: loggedIn
+      ? [
+          appSettings,
+          {
+            label: t('electron.menu.qb-settings'),
+            accelerator: 'CmdOrCtrl+,',
+            click: () => sendMenuAction(mainWindow, 'settings.qb'),
+          },
+          { type: 'separator' },
+          manageServers,
+          {
+            label: t('electron.menu.manage-tags'),
+            accelerator: 'CmdOrCtrl+Shift+T',
+            click: () => sendMenuAction(mainWindow, 'settings.manage-tags'),
+          },
+          {
+            label: t('electron.menu.manage-categories'),
+            accelerator: 'CmdOrCtrl+Shift+C',
+            click: () => sendMenuAction(mainWindow, 'settings.manage-categories'),
+          },
+        ]
+      : [appSettings, manageServers],
+  };
 
   const devItems: Electron.MenuItemConstructorOptions[] = isDev
     ? [
@@ -195,7 +202,8 @@ export function rebuildMenu(mainWindowArg?: Electron.BrowserWindow | null): void
         },
       ],
     },
-    ...loggedInItems,
+    ...viewMenu,
+    settingsMenu,
     {
       label: t('electron.menu.help'),
       submenu: [

@@ -16,6 +16,7 @@ import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import {
   faCircleHalfStroke,
   faFileImport,
+  faGear,
   faLanguage,
   faPalette,
   faPlug,
@@ -30,6 +31,7 @@ import { AppLoader } from '../../components/app-loader/app-loader';
 import { BbBtnContent } from '../../components/bb-btn-content/bb-btn-content';
 import { BbLogo } from '../../components/bb-logo/bb-logo';
 import { BbQuickSetting } from '../../components/bb-quick-setting/bb-quick-setting';
+import { BbTooltip } from '../../directives/bb-tooltip';
 import { LANGUAGE_OPTIONS } from '../../models/general-settings.model';
 import { CommandBusService } from '../../services/command-bus.service';
 import { ConfigurationService } from '../../services/configuration.service';
@@ -56,6 +58,7 @@ import { setModalInput } from '../../utils/modal-input';
     NgLabelTemplateDirective,
     TranslatePipe,
     BbBtnContent,
+    BbTooltip,
     BbLogo,
   ],
   templateUrl: './login.html',
@@ -84,6 +87,7 @@ export class Login implements OnInit {
     faPalette,
     faCircleHalfStroke,
     faFileImport,
+    faGear,
     faPlug,
     faPlus,
     faServer,
@@ -272,6 +276,10 @@ export class Login implements OnInit {
     } finally {
       this.addingServer.set(false);
     }
+  }
+
+  public openSettings(): void {
+    this.commandBusService.emit({ type: 'UI_OPEN_SETTINGS' });
   }
 
   public canConnect = () => !this.loading() && this.servers().length > 0;

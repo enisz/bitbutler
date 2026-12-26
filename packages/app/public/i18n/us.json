@@ -1259,7 +1259,8 @@
       },
       "error": {
         "connection-failed": "Connection Failed"
-      }
+      },
+      "open-settings": "Settings"
     },
     "main": {
       "button-bar": {

@@ -213,9 +213,13 @@ describe('rebuildMenu', () => {
   });
 
   describe('Settings menu', () => {
-    it('is hidden when logged out', async () => {
+    it('shows only the app items when logged out', async () => {
       const template = await buildMenu();
-      expect(findItem(template, byLabel('electron.menu.settings-menu'))).toBeUndefined();
+      const menu = findItem(template, byLabel('electron.menu.settings-menu'))!;
+      const labels = (menu.submenu as MenuItemConstructorOptions[])
+        .filter((i) => i.label)
+        .map((i) => i.label);
+      expect(labels).toEqual(['electron.menu.app-settings', 'electron.menu.manage-servers']);
     });
 
     it('is shown with the expected accelerators when logged in', async () => {

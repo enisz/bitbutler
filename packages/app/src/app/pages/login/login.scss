@@ -174,3 +174,20 @@ app-bb-logo.mobile-logo {
   align-items: center;
   gap: 0.5rem;
 }
+
+// The gear beside the quick settings, styled like their buttons.
+.bb-quick-setting {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 !important;
+  border-radius: 7px;
+  color: var(--bb-accent);
+
+  &:hover {
+    color: var(--bs-primary);
+    background-color: var(--bb-control-hover-bg);
+  }
+}
