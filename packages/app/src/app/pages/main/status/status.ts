@@ -145,8 +145,10 @@ export class Status {
 
   readonly hasAnyFilter = computed(() => {
     const f = this.filtersSig();
-    // The search counts too: clearing all filters empties it.
+    // The search counts too: clearing all filters empties it. So do the grid's column filters,
+    // which the sidebar does not show but clearing all filters resets.
     return (
+      Object.keys(this.filterService.columns()).length > 0 ||
       f.search !== '' ||
       f.states.size > 0 ||
       f.trackers.size > 0 ||
