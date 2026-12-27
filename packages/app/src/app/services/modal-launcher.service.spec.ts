@@ -3,21 +3,29 @@ import { TestBed } from '@angular/core/testing';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ModalKind, ModalLauncherService } from './modal-launcher.service';
 import { PlatformService } from './platform.service';
+import { ToastService } from './toast.service';
 
 class Dummy {}
 
 describe('ModalLauncherService', () => {
   const isPhone = signal(false);
   const open = vi.fn();
+  const release = vi.fn();
+  const toast = { registerAnchor: vi.fn(() => release) };
   let service: ModalLauncherService;
 
   beforeEach(() => {
     isPhone.set(false);
     open.mockReset();
+    open.mockReturnValue({ result: new Promise(() => undefined) });
+    toast.registerAnchor.mockClear();
+    release.mockReset();
+    document.body.innerHTML = '';
     TestBed.configureTestingModule({
       providers: [
         { provide: NgbModal, useValue: { open } },
         { provide: PlatformService, useValue: { isPhone } },
+        { provide: ToastService, useValue: toast },
       ],
     });
     service = TestBed.inject(ModalLauncherService);
@@ -98,5 +106,36 @@ describe('ModalLauncherService', () => {
   it('opens the component with the mapped options', () => {
     service.open(Dummy, { kind: 'page' });
     expect(open).toHaveBeenCalledWith(Dummy, expect.objectContaining({ size: 'xl' }));
+  });
+
+  describe('toasts over a full screen modal', () => {
+    let close: () => void;
+
+    beforeEach(() => {
+      open.mockImplementation(() => {
+        document.body.insertAdjacentHTML(
+          'beforeend',
+          '<ngb-modal-window><div class="modal-footer"></div></ngb-modal-window>',
+        );
+        return { result: new Promise<void>((resolve) => (close = resolve)) };
+      });
+    });
+
+    it('sit above its footer until it closes', async () => {
+      isPhone.set(true);
+      service.open(Dummy, { kind: 'page' });
+      const [anchor] = toast.registerAnchor.mock.calls[0] as unknown as [() => Element | null];
+      expect(anchor()).toBe(document.querySelector('.modal-footer'));
+      expect(release).not.toHaveBeenCalled();
+      close();
+      await Promise.resolve();
+      expect(release).toHaveBeenCalledTimes(1);
+    });
+
+    it('stay where they are over a modal that is not full screen', () => {
+      service.open(Dummy, { kind: 'page' });
+      service.open(Dummy, { kind: 'confirm' });
+      expect(toast.registerAnchor).not.toHaveBeenCalled();
+    });
   });
 });

@@ -13,7 +13,7 @@ import { PlatformService } from '../../services/platform.service';
 import { ToastService } from '../../services/toast.service';
 
 /** A phone has room for this many open toasts; the rest wait their turn. */
-export const PHONE_MAX_VISIBLE_TOASTS = 2;
+export const PHONE_MAX_VISIBLE_TOASTS = 3;
 
 @Component({
   selector: 'bb-toast-container',
@@ -54,6 +54,13 @@ export class ToastOverlay {
 
   add(toast: Toast) {
     this.toasts.update((t) => [...t, toast]);
+  }
+
+  /** The same toast was shown again: count it, so it pulses. */
+  repeat(id: string) {
+    this.toasts.update((t) =>
+      t.map((toast) => (toast.id === id ? { ...toast, repeats: (toast.repeats ?? 0) + 1 } : toast)),
+    );
   }
 
   beginDismiss(id: string) {

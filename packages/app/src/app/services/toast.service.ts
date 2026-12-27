@@ -1,6 +1,6 @@
 import { GlobalPositionStrategy, Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
-import { Injectable, SecurityContext, effect, inject, signal, untracked } from '@angular/core';
+import { Injectable, SecurityContext, effect, inject, untracked } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { TranslateService } from '@ngx-translate/core';
 import { ToastOverlay } from '../components/toast-overlay/toast-overlay';
@@ -18,18 +18,21 @@ const MAX_TOAST_ACTIONS = 2;
 
 /**
  * Where the toast stack sits, by form factor: bottom right on a desktop, bottom center at the
- * bottom sheet's width on a tablet, the full width on a phone. `bottom` clears the torrent list's
- * bars (the status bar, and a phone's add button); other pages put it at TOAST_EDGE_BOTTOM.
+ * bottom sheet's width on a tablet, the full width on a phone. Its height is set by the bars at
+ * the bottom of the window (see registerAnchor).
  */
-export const TOAST_PLACEMENT: Record<
-  FormFactor,
-  { width: string; bottom: string; side: 'right' | 'center' }
-> = {
-  desktop: { width: '380px', bottom: '54px', side: 'right' },
-  tablet: { width: 'min(640px, calc(100vw - 32px))', bottom: '54px', side: 'center' },
-  phone: { width: 'calc(100vw - 16px)', bottom: '124px', side: 'center' },
+export const TOAST_PLACEMENT: Record<FormFactor, { width: string; side: 'right' | 'center' }> = {
+  desktop: { width: '380px', side: 'right' },
+  tablet: { width: 'min(640px, calc(100vw - 32px))', side: 'center' },
+  phone: { width: 'calc(100vw - 16px)', side: 'center' },
 };
+/** A bar the toasts sit above, or a function that finds it when they are placed. */
+export type ToastAnchorTarget = Element | (() => Element | null);
+
+/** Above the bottom edge when no bar is there. */
 export const TOAST_EDGE_BOTTOM = '16px';
+/** The gap between the stack and the bar it sits on. */
+const ANCHOR_GAP_PX = 8;
 const DESKTOP_RIGHT_OFFSET = '16px';
 const COPIED_MAX_LENGTH = 200;
 
@@ -58,15 +61,14 @@ export class ToastService {
 
   private timers = new Map<string, TimerState>();
 
-  /** Set by the torrent list page while it is open: its bottom bars push the stack up. */
-  public readonly aboveBars = signal(false);
+  /** The bars at the bottom of the window that the stack sits above (see registerAnchor). */
+  private readonly anchors = new Set<ToastAnchorTarget>();
 
   constructor() {
     // Rotating or resizing across a form factor boundary, or opening or leaving the torrent list,
     // moves and resizes the open stack.
     effect(() => {
       const factor = this.platform.formFactor();
-      this.aboveBars();
       if (!this.overlayRef) return;
       this.overlayRef.updatePositionStrategy(this.getPositionStrategy(factor));
       this.overlayRef.updateSize({ width: TOAST_PLACEMENT[factor].width });
@@ -91,10 +93,49 @@ export class ToastService {
     this.container = ref.instance;
   }
 
+  /**
+   * A bar at the bottom of the window, such as the torrent list's status bar or a full screen
+   * dialog's footer: the stack sits just above the highest one that is on screen and not covered.
+   * A function is called each time the stack is placed, for a bar that comes and goes.
+   * Returns the function that takes it away again.
+   */
+  registerAnchor(el: ToastAnchorTarget): () => void {
+    this.anchors.add(el);
+    this.refreshPosition();
+    return () => {
+      this.anchors.delete(el);
+      this.refreshPosition();
+    };
+  }
+
+  /** Places the open stack again, after a bar moved or changed size. */
+  refreshPosition(): void {
+    this.overlayRef?.updatePositionStrategy(
+      this.getPositionStrategy(untracked(this.platform.formFactor)),
+    );
+  }
+
+  private bottomOffset(): string {
+    let offset = 0;
+    for (const anchor of this.anchors) {
+      const el = typeof anchor === 'function' ? anchor() : anchor;
+      if (!el) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) continue;
+      // A bar under a dialog or its backdrop does not count.
+      const hit = document.elementFromPoint?.(
+        rect.left + rect.width / 2,
+        rect.top + rect.height / 2,
+      );
+      if (hit && !el.contains(hit)) continue;
+      offset = Math.max(offset, window.innerHeight - rect.top);
+    }
+    return offset > 0 ? `${Math.round(offset + ANCHOR_GAP_PX)}px` : TOAST_EDGE_BOTTOM;
+  }
+
   private getPositionStrategy(factor: FormFactor): GlobalPositionStrategy {
     const placement = TOAST_PLACEMENT[factor];
-    const bottom = untracked(this.aboveBars) ? placement.bottom : TOAST_EDGE_BOTTOM;
-    const strategy = this.overlay.position().global().bottom(bottom);
+    const strategy = this.overlay.position().global().bottom(this.bottomOffset());
     return placement.side === 'right'
       ? strategy.right(DESKTOP_RIGHT_OFFSET)
       : strategy.centerHorizontally();
@@ -131,7 +172,29 @@ export class ToastService {
       return '';
     }
 
+    // The same toast again (a second copy, say) restarts the one on screen instead of stacking.
+    const repeat = actions?.length
+      ? undefined
+      : this.container
+          ?.toasts()
+          .find(
+            (t) =>
+              !t.isClosing &&
+              !t.actions?.length &&
+              t.title === title &&
+              t.html === safeHtml &&
+              t.type === type,
+          );
+    if (repeat) {
+      this.container!.repeat(repeat.id);
+      if (repeat.duration > 0) this.startTimer(repeat.id, repeat.duration);
+      this.syncTimers();
+      return repeat.id;
+    }
+
     this.ensureContainer();
+    // The bars may have changed since the stack was placed (a dialog opened over the list).
+    this.refreshPosition();
 
     const toast: Toast = {
       id: crypto.randomUUID(),

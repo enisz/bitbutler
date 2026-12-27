@@ -67,22 +67,36 @@ describe('ToastOverlay', () => {
       expect(ids()).toEqual(['a', 'b', 'c']);
     });
 
-    it('shows the newest 2 open toasts on a phone, and the closing ones until they leave', () => {
+    it('shows the newest 3 open toasts on a phone, and the closing ones until they leave', () => {
       isPhone.set(true);
-      ['a', 'b', 'c'].forEach((id) => component.add(makeToast(id)));
-      expect(ids()).toEqual(['b', 'c']);
-      component.beginDismiss('c');
+      ['a', 'b', 'c', 'd'].forEach((id) => component.add(makeToast(id)));
+      expect(ids()).toEqual(['b', 'c', 'd']);
+      component.beginDismiss('d');
+      expect(ids()).toEqual(['a', 'b', 'c', 'd']);
+      component.remove('d');
       expect(ids()).toEqual(['a', 'b', 'c']);
-      component.remove('c');
-      expect(ids()).toEqual(['a', 'b']);
     });
 
     it('renders only the visible toasts', () => {
       isPhone.set(true);
-      ['a', 'b', 'c'].forEach((id) => component.add(makeToast(id)));
+      ['a', 'b', 'c', 'd'].forEach((id) => component.add(makeToast(id)));
       fixture.detectChanges();
-      expect(fixture.nativeElement.querySelectorAll('.bb-toast')).toHaveLength(2);
+      expect(fixture.nativeElement.querySelectorAll('.bb-toast')).toHaveLength(3);
     });
+  });
+
+  it('pulses a toast each time it is shown again', () => {
+    component.add(makeToast('a'));
+    fixture.detectChanges();
+    const el = () => fixture.nativeElement.querySelector('.bb-toast') as HTMLElement;
+    expect(el().className).not.toContain('bb-toast--pulse');
+    component.repeat('a');
+    fixture.detectChanges();
+    expect(el().classList).toContain('bb-toast--pulse-a');
+    component.repeat('a');
+    fixture.detectChanges();
+    expect(el().classList).toContain('bb-toast--pulse-b');
+    expect(el().classList).not.toContain('bb-toast--pulse-a');
   });
 
   it('should start with no toasts', () => {

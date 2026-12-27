@@ -27,4 +27,6 @@ export interface Toast {
   /** Runs when the toast is closed without one of its actions being chosen. */
   onDismiss?: () => void;
   isClosing?: boolean;
+  /** How many times the same toast was shown again while this one was open. */
+  repeats?: number;
 }

@@ -8,7 +8,7 @@ import { NotificationPolicyService } from './notification-policy.service';
 import { NotificationService } from './notification.service';
 import { FormFactor, PlatformService } from './platform.service';
 import { ThemeService } from './theme.service';
-import { TOAST_EDGE_BOTTOM, TOAST_PLACEMENT, ToastService } from './toast.service';
+import { TOAST_EDGE_BOTTOM, ToastService } from './toast.service';
 
 describe('ToastService - showText()', () => {
   let service: ToastService;
@@ -88,6 +88,36 @@ describe('ToastService - showText()', () => {
   });
 
   describe('placement', () => {
+    /** A bar at the bottom of the window, `height` tall, that is on top unless `covered`. */
+    const bar = (height: number, covered = false) => {
+      const el = document.createElement('footer');
+      el.getBoundingClientRect = () =>
+        ({
+          top: window.innerHeight - height,
+          bottom: window.innerHeight,
+          left: 0,
+          right: 400,
+          width: 400,
+          height,
+        }) as DOMRect;
+      document.body.appendChild(el);
+      hits.set(el, covered ? document.body : el);
+      return el;
+    };
+    const hits = new Map<HTMLElement, Element>();
+    const bottom = () => mockOverlay.position().global().bottom;
+
+    beforeEach(() => {
+      hits.clear();
+      document.elementFromPoint = (x: number, y: number) => {
+        for (const [el, hit] of hits) {
+          const r = el.getBoundingClientRect();
+          if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return hit;
+        }
+        return document.body;
+      };
+    });
+
     it.each([
       ['desktop', '380px', 'right'],
       ['tablet', 'min(640px, calc(100vw - 32px))', 'center'],
@@ -96,10 +126,9 @@ describe('ToastService - showText()', () => {
       'on a %s places the toasts %s wide at the %s of the bottom',
       (factor, width, side) => {
         formFactor.set(factor);
-        service.aboveBars.set(true);
         service.showText('x');
         const strategy = mockOverlay.position().global();
-        expect(strategy.bottom).toHaveBeenCalledWith(TOAST_PLACEMENT[factor].bottom);
+        expect(strategy.bottom).toHaveBeenCalledWith(TOAST_EDGE_BOTTOM);
         expect(side === 'right' ? strategy.right : strategy.centerHorizontally).toHaveBeenCalled();
         expect(mockOverlay.create).toHaveBeenCalledWith(
           expect.objectContaining({ width, panelClass: 'bb-toast-overlay-pane' }),
@@ -107,22 +136,43 @@ describe('ToastService - showText()', () => {
       },
     );
 
-    it('sits at the bottom edge on a page without the torrent list bars', () => {
-      formFactor.set('phone');
+    it('sits just above a bar at the bottom', () => {
+      service.registerAnchor(bar(100));
       service.showText('x');
-      expect(mockOverlay.position().global().bottom).toHaveBeenCalledWith(TOAST_EDGE_BOTTOM);
+      expect(bottom()).toHaveBeenLastCalledWith('108px');
     });
 
-    it('moves the open overlay when the torrent list bars come and go', () => {
+    it('sits above the highest of several bars', () => {
+      service.registerAnchor(bar(40));
+      service.registerAnchor(bar(120));
+      service.showText('x');
+      expect(bottom()).toHaveBeenLastCalledWith('128px');
+    });
+
+    it('looks up a bar given as a function each time it places the stack', () => {
+      let el: HTMLElement | null = null;
+      service.registerAnchor(() => el);
+      service.showText('x');
+      expect(bottom()).toHaveBeenLastCalledWith(TOAST_EDGE_BOTTOM);
+      el = bar(90);
+      service.showText('y');
+      expect(bottom()).toHaveBeenLastCalledWith('98px');
+    });
+
+    it('ignores a bar that something else covers, such as a dialog', () => {
+      service.registerAnchor(bar(120, true));
+      service.showText('x');
+      expect(bottom()).toHaveBeenLastCalledWith(TOAST_EDGE_BOTTOM);
+    });
+
+    it('moves the open overlay when a bar comes and goes', () => {
       service.showText('x');
       const ref = mockOverlay.create.mock.results[0].value;
-      ref.updatePositionStrategy.mockClear();
-      service.aboveBars.set(true);
-      TestBed.tick();
-      expect(ref.updatePositionStrategy).toHaveBeenCalledTimes(1);
-      expect(mockOverlay.position().global().bottom).toHaveBeenLastCalledWith(
-        TOAST_PLACEMENT.desktop.bottom,
-      );
+      const release = service.registerAnchor(bar(100));
+      expect(ref.updatePositionStrategy).toHaveBeenCalled();
+      expect(bottom()).toHaveBeenLastCalledWith('108px');
+      release();
+      expect(bottom()).toHaveBeenLastCalledWith(TOAST_EDGE_BOTTOM);
     });
 
     it('moves and resizes the open overlay when the form factor changes', () => {
@@ -228,10 +278,42 @@ describe('ToastService - showText()', () => {
 
     afterEach(() => vi.useRealTimers());
 
+    it('shows three toasts on a phone', () => {
+      ['a', 'b', 'c', 'd'].forEach((t) => service.showText(t, { duration: 0 }));
+      expect(visibleIds()).toHaveLength(3);
+    });
+
+    it('shows a repeated toast once and starts its countdown again', () => {
+      const first = service.showText('x', { duration: 1000 });
+      vi.advanceTimersByTime(800);
+      const second = service.showText('x', { duration: 1000 });
+      expect(second).toBe(first);
+      expect(toastIds()).toEqual([first]);
+      vi.advanceTimersByTime(800);
+      expect(toastIds()).toEqual([first]);
+      vi.advanceTimersByTime(200 + 400);
+      expect(toastIds()).toEqual([]);
+    });
+
+    it('counts the repeats of a toast, so it can pulse', () => {
+      service.showText('x');
+      service.showText('x');
+      expect(overlay.toasts()[0].repeats).toBe(1);
+    });
+
+    it('keeps toasts apart that differ in title or have actions', () => {
+      service.showText('x', { title: 'A' });
+      service.showText('x', { title: 'B' });
+      service.showText('y', { actions: [action] });
+      service.showText('y', { actions: [action] });
+      expect(toastIds()).toHaveLength(4);
+    });
+
     it('holds the timer of a toast that waits on a phone and starts it when shown', () => {
       const a = service.showText('a', { duration: 1000 });
       service.showText('b', { duration: 0 });
       service.showText('c', { duration: 0 });
+      service.showText('c2', { duration: 0 });
       vi.advanceTimersByTime(5000);
       expect(toastIds()).toContain(a);
       service.dismiss(visibleIds().at(-1)!);
@@ -246,6 +328,7 @@ describe('ToastService - showText()', () => {
       const danger = service.showText('d', { type: 'danger', actions: [action] });
       service.showText('b');
       service.showText('c');
+      service.showText('c2');
       expect(toastIds()).toContain(danger);
       expect(visibleIds()).not.toContain(danger);
       service.dismiss(visibleIds().at(-1)!);
@@ -259,6 +342,7 @@ describe('ToastService - showText()', () => {
       service.pause(a);
       service.showText('b', { duration: 0 });
       service.showText('c', { duration: 0 });
+      service.showText('c2', { duration: 0 });
       service.dismiss(visibleIds().at(-1)!);
       vi.advanceTimersByTime(400);
       expect(visibleIds()).toContain(a);
@@ -286,6 +370,7 @@ describe('ToastService - showText()', () => {
       const a = service.showText('a', { duration: 1000 });
       service.showText('b', { duration: 0 });
       service.showText('c', { duration: 0 });
+      service.showText('c2', { duration: 0 });
       formFactor.set('phone');
       TestBed.tick();
       vi.advanceTimersByTime(5000);

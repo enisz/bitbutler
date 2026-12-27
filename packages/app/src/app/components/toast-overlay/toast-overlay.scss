@@ -103,3 +103,27 @@
     transform: translateX(50px);
   }
 }
+
+// Shown again while open: a short pulse instead of a second toast. Two names for the same
+// keyframes, so that switching the class starts the animation over.
+.bb-toast.bb-toast--pulse-a {
+  animation: toast-pulse-a 360ms ease-out;
+}
+
+.bb-toast.bb-toast--pulse-b {
+  animation: toast-pulse-b 360ms ease-out;
+}
+
+@keyframes toast-pulse-a {
+  40% {
+    transform: scale(1.03);
+    filter: brightness(1.25);
+  }
+}
+
+@keyframes toast-pulse-b {
+  40% {
+    transform: scale(1.03);
+    filter: brightness(1.25);
+  }
+}

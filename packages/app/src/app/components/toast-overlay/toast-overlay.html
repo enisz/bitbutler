@@ -5,6 +5,8 @@
         class="bb-toast"
         [attr.role]="toast.type === 'danger' || toast.type === 'warning' ? 'alert' : 'status'"
         [class]="'bb-toast-' + toast.type"
+        [class.bb-toast--pulse-a]="(toast.repeats ?? 0) % 2 === 1"
+        [class.bb-toast--pulse-b]="!!toast.repeats && toast.repeats % 2 === 0"
         (mouseenter)="onEnter(toast.id)"
         (mouseleave)="onLeave(toast.id)"
       >

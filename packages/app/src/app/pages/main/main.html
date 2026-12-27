@@ -107,6 +107,7 @@
         <button
           type="button"
           class="bb-fab"
+          bbToastAnchor
           [attr.aria-label]="'pages.main.shell.add' | translate"
           (click)="add()"
         >
@@ -115,7 +116,7 @@
       }
     </div>
 
-    <footer class="flex-shrink-0">
+    <footer class="flex-shrink-0" bbToastAnchor>
       @if (selectionMode()) {
         <app-selection-action-bar></app-selection-action-bar>
       } @else if (isPhone()) {

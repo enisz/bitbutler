@@ -1,6 +1,7 @@
 import { Injectable, Type, inject } from '@angular/core';
 import { NgbModal, NgbModalOptions, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { PlatformService } from './platform.service';
+import { ToastService } from './toast.service';
 
 /**
  * - `confirm`: small and centered everywhere
@@ -28,9 +29,24 @@ const DEFAULT_SIZES: Record<ModalKind, 'md' | 'lg' | 'xl'> = {
 export class ModalLauncherService {
   private readonly modalService = inject(NgbModal);
   private readonly platform = inject(PlatformService);
+  private readonly toastService = inject(ToastService);
 
   open<T>(component: Type<T>, options: ModalLaunchOptions): NgbModalRef {
-    return this.modalService.open(component, this.optionsFor(options));
+    const modalOptions = this.optionsFor(options);
+    const ref = this.modalService.open(component, modalOptions);
+    if (modalOptions.fullscreen) {
+      // A full screen modal covers the page's bars: the toasts sit above its footer instead. The
+      // window is in the DOM now, its footer only once the content has rendered.
+      const windows = document.querySelectorAll('ngb-modal-window');
+      const modalWindow = windows[windows.length - 1];
+      if (modalWindow) {
+        const release = this.toastService.registerAnchor(() =>
+          modalWindow.querySelector('.modal-footer'),
+        );
+        ref.result.then(release, release);
+      }
+    }
+    return ref;
   }
 
   optionsFor({ kind, size, ...options }: ModalLaunchOptions): NgbModalOptions {

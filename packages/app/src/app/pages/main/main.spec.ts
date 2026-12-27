@@ -2,6 +2,7 @@ import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateModule, TranslatePipe } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
+import { ToastAnchor } from '../../directives/toast-anchor';
 import { CommandBusService } from '../../services/command-bus.service';
 import { ModalLauncherService } from '../../services/modal-launcher.service';
 import { PlatformService } from '../../services/platform.service';
@@ -78,7 +79,9 @@ describe('Main', () => {
       ],
       schemas: [NO_ERRORS_SCHEMA],
     })
-      .overrideComponent(Main, { set: { imports: [TranslatePipe], schemas: [NO_ERRORS_SCHEMA] } })
+      .overrideComponent(Main, {
+        set: { imports: [TranslatePipe, ToastAnchor], schemas: [NO_ERRORS_SCHEMA] },
+      })
       .compileComponents();
 
     fixture = TestBed.createComponent(Main);
@@ -86,7 +89,7 @@ describe('Main', () => {
     fixture.detectChanges();
   }
 
-  const toastMock = { aboveBars: signal(false) };
+  const toastMock = { registerAnchor: vi.fn(() => () => undefined), refreshPosition: vi.fn() };
   const commandEmit = vi.fn();
   const openModal = vi.fn().mockReturnValue({ result: Promise.resolve() });
   let restoreResizeObserver: () => void;
@@ -117,12 +120,21 @@ describe('Main', () => {
     };
   });
 
-  it('lifts the toasts above its bars while it is open', async () => {
-    toastMock.aboveBars.set(false);
+  it('lifts the toasts above its bottom bar', async () => {
+    toastMock.registerAnchor.mockClear();
     await createComponent();
-    expect(toastMock.aboveBars()).toBe(true);
-    fixture.destroy();
-    expect(toastMock.aboveBars()).toBe(false);
+    expect(toastMock.registerAnchor).toHaveBeenCalledWith(
+      fixture.nativeElement.querySelector('main > footer'),
+    );
+  });
+
+  it('on a phone lifts the toasts above the add button too', async () => {
+    platform.isPhone.set(true);
+    toastMock.registerAnchor.mockClear();
+    await createComponent();
+    expect(toastMock.registerAnchor).toHaveBeenCalledWith(
+      fixture.nativeElement.querySelector('.bb-fab'),
+    );
   });
 
   it('should create', async () => {
