@@ -93,37 +93,63 @@ describe('AddTorrentGeneral', () => {
     expect(component).toBeTruthy();
   });
 
-  // A phone has no folders of its own to scan: only a file or a link there.
-  describe('input modes by platform', () => {
-    const render = (localFileSystem: boolean) => {
-      vi.spyOn(TestBed.inject(PlatformService), 'can').mockImplementation(
-        (capability) => capability !== 'localFileSystem' || localFileSystem,
-      );
+  it.each(['file', 'link', 'folder'] as const)(
+    'has no input type selector, only the %s field in the input card',
+    (mode) => {
+      fixture.componentRef.setInput('inputMode', mode);
+      fixture.detectChanges();
+
+      const root: HTMLElement = fixture.nativeElement;
+      expect(root.querySelector('app-bb-radio-group')).toBeNull();
+      const card = root.querySelector('app-bb-section-card')!;
+      const shown = { file: '#file_browser', link: '#magnet_links', folder: '#folder_browser' };
+      for (const [key, selector] of Object.entries(shown)) {
+        expect(card.querySelector(selector) !== null).toBe(key === mode);
+      }
+    },
+  );
+
+  describe('focus on open', () => {
+    const open = async (mode: 'file' | 'link' | 'folder', file = '', touch = false) => {
+      vi.spyOn(TestBed.inject(PlatformService), 'isTouch').mockReturnValue(touch);
+      fixture.destroy();
       const f = TestBed.createComponent(AddTorrentGeneral);
-      f.componentRef.setInput('form', createForm());
-      f.componentRef.setInput('inputMode', 'file');
+      const form = createForm();
+      form.controls.fileGroup.controls.file.setValue(file);
+      f.componentRef.setInput('form', form);
+      f.componentRef.setInput('inputMode', mode);
       f.detectChanges();
+      await f.whenStable();
+      await new Promise((resolve) => setTimeout(resolve));
       return f.nativeElement as HTMLElement;
     };
-    const values = (root: HTMLElement) =>
-      [...root.querySelectorAll('.bb-input-mode app-bb-radio')].map((r) =>
-        r.querySelector('.bb-radio__label')!.textContent!.trim().split('.').pop(),
-      );
+    const focused = () => document.activeElement as HTMLElement;
 
-    it('offers a folder on a desktop', () => {
-      const root = render(true);
-      expect(values(root)).toEqual(['file', 'link', 'folder']);
-      expect(root.querySelector('.bb-input-mode')!.textContent).toContain(
-        'components.add-torrent.input-mode.sub.file',
-      );
+    beforeEach(() => focused()?.blur());
+
+    it('goes to Browse in file mode without a file', async () => {
+      const root = await open('file');
+      expect(focused()).toBe(root.querySelector('[data-testid="browse-file"]'));
     });
 
-    it('offers only a file or a link on a phone, from this device', () => {
-      const root = render(false);
-      expect(values(root)).toEqual(['file', 'link']);
-      expect(root.querySelector('.bb-input-mode')!.textContent).toContain(
-        'components.add-torrent.input-mode.sub.file-device',
-      );
+    it('goes to the save path once a file is there', async () => {
+      const root = await open('file', 'movie.torrent');
+      expect(root.querySelector('app-save-path-select')!.contains(focused())).toBe(true);
+    });
+
+    it('goes to the links field in link mode', async () => {
+      const root = await open('link');
+      expect(focused()).toBe(root.querySelector('#magnet_links'));
+    });
+
+    it('goes to Browse in folder mode', async () => {
+      const root = await open('folder');
+      expect(focused()).toBe(root.querySelector('[data-testid="browse-folder"]'));
+    });
+
+    it.each(['file', 'link', 'folder'] as const)('stays out of %s mode on touch', async (mode) => {
+      const root = await open(mode, '', true);
+      expect(root.contains(focused())).toBe(false);
     });
   });
 
@@ -138,16 +164,6 @@ describe('AddTorrentGeneral', () => {
 
     expect(fixture.nativeElement.querySelector('#magnet_links')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('#file_browser')).toBeFalsy();
-  });
-
-  it('should emit inputModeChange when the link toggle is selected', () => {
-    const emitSpy = vi.spyOn(component.inputModeChange, 'emit');
-
-    const linkRadio: HTMLInputElement =
-      fixture.nativeElement.querySelectorAll('.bb-input-mode input')[1];
-    linkRadio.click();
-
-    expect(emitSpy).toHaveBeenCalledWith('link');
   });
 
   it('should emit fileSelected when the file input changes', () => {
@@ -251,12 +267,6 @@ describe('AddTorrentGeneral', () => {
       expect(legends[1].textContent).toContain('components.add-torrent.label.torrent');
     });
 
-    it('should render the input mode as option cards', () => {
-      const toggle: HTMLElement = fixture.nativeElement.querySelector('.bb-input-mode');
-
-      expect(toggle.classList.contains('bb-radio-group--cards')).toBe(true);
-    });
-
     it.each(['file', 'link', 'folder'] as const)(
       'should explain the fields inline, without help popovers, in %s mode',
       (mode) => {
@@ -275,19 +285,6 @@ describe('AddTorrentGeneral', () => {
         }
       },
     );
-
-    it('should render one titled card per input mode, with no icons', () => {
-      const toggle: HTMLElement = fixture.nativeElement.querySelector('.bb-input-mode');
-      const labels: HTMLElement[] = Array.from(toggle.querySelectorAll('.bb-radio__label'));
-
-      expect(labels.length).toBe(3);
-      expect(toggle.querySelectorAll('bb-btn-content, fa-icon').length).toBe(0);
-      expect(labels.map((label) => label.textContent?.trim())).toEqual([
-        'components.add-torrent.input-mode.file',
-        'components.add-torrent.input-mode.link',
-        'components.add-torrent.input-mode.folder',
-      ]);
-    });
 
     it('should give the folder picker the full row width', () => {
       fixture.componentRef.setInput('inputMode', 'folder');
@@ -410,16 +407,6 @@ describe('AddTorrentGeneral', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('#rename')).toBeFalsy();
-  });
-
-  it('should emit inputModeChange(folder) when the folder toggle is selected', () => {
-    const emitSpy = vi.spyOn(component.inputModeChange, 'emit');
-
-    const folderRadio: HTMLInputElement =
-      fixture.nativeElement.querySelectorAll('.bb-input-mode input')[2];
-    folderRadio.click();
-
-    expect(emitSpy).toHaveBeenCalledWith('folder');
   });
 
   describe('getSelectedFolderEntries', () => {

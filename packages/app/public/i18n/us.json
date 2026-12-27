@@ -163,13 +163,7 @@
       "input-mode": {
         "file": "File",
         "link": "Link",
-        "folder": "Folder",
-        "sub": {
-          "file": "From this computer",
-          "file-device": "From this device",
-          "link": "Magnet link or URL",
-          "folder": "Every file in a folder"
-        }
+        "folder": "Folder"
       },
       "feedback": {
         "no-server-selected": "No server is selected. Choose a server before adding this torrent.",

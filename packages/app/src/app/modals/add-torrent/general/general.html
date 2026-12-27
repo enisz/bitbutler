@@ -1,40 +1,6 @@
 <div [formGroup]="form()">
   <app-bb-section-card class="mb-4" [title]="'components.add-torrent.label.input' | translate">
     <div class="row mt-3">
-      <div class="col-12 mb-3">
-        <app-bb-radio-group
-          class="bb-input-mode"
-          appearance="cards"
-          [attr.aria-label]="'components.add-torrent.label.input' | translate"
-          [value]="inputMode()"
-          (valueChange)="inputModeChange.emit($any($event))"
-        >
-          <app-bb-radio
-            value="file"
-            [label]="'components.add-torrent.input-mode.file' | translate"
-            [sub]="
-              (localFileSystem
-                ? 'components.add-torrent.input-mode.sub.file'
-                : 'components.add-torrent.input-mode.sub.file-device'
-              ) | translate
-            "
-          />
-          <app-bb-radio
-            value="link"
-            [label]="'components.add-torrent.input-mode.link' | translate"
-            [sub]="'components.add-torrent.input-mode.sub.link' | translate"
-          />
-          <!-- A phone has no folders of its own to scan. -->
-          @if (localFileSystem) {
-            <app-bb-radio
-              value="folder"
-              [label]="'components.add-torrent.input-mode.folder' | translate"
-              [sub]="'components.add-torrent.input-mode.sub.folder' | translate"
-            />
-          }
-        </app-bb-radio-group>
-      </div>
-
       @if (inputMode() === 'folder') {
         <div class="col-12">
           <app-add-torrent-folder-picker [form]="form()"></app-add-torrent-folder-picker>
@@ -69,6 +35,8 @@
                   <button
                     type="button"
                     class="btn btn-outline-primary btn-split"
+                    data-testid="browse-file"
+                    [autofocus]="!hasFile()"
                     (click)="fileInput.click()"
                   >
                     <bb-btn-content
@@ -98,6 +66,7 @@
                   id="magnet_links"
                   aria-describedby="magnet_links_help"
                   style="height: 120px"
+                  autofocus
                   [placeholder]="'components.add-torrent.add-form.magnet-links' | translate"
                   formControlName="magnetLinks"
                   (input)="onMagnetLinksInput($event)"
@@ -221,7 +190,7 @@
         <div class="mb-3">
           <app-save-path-select
             formControlName="savepath"
-            [autofocus]="true"
+            [autofocus]="inputMode() === 'file' && hasFile()"
             [clearable]="true"
             [placeholder]="defaultSavePath()"
             [help]="'components.save-path-select.help' | translate"

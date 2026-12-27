@@ -27,6 +27,7 @@ import { ConfirmService } from './confirm.service';
 import { CredentialPromptService } from './credential-prompt.service';
 import { ElectronService } from './electron.service';
 import { ModalLauncherService } from './modal-launcher.service';
+import { OpenFilesService } from './open-files.service';
 import { PathService } from './path.service';
 import { PlatformService } from './platform.service';
 import { QbPollingService } from './qb-polling.service';
@@ -44,6 +45,7 @@ export class UiCommandHandlerService {
   private readonly commandBusService = inject(CommandBusService);
   private readonly credentialPromptService = inject(CredentialPromptService);
   private readonly selectionStoreService = inject(SelectionStoreService);
+  private readonly openFilesService = inject(OpenFilesService);
   private readonly pathService = inject(PathService);
   private readonly platformService = inject(PlatformService);
   private readonly toastService = inject(ToastService);
@@ -181,7 +183,17 @@ export class UiCommandHandlerService {
             keyboard: false,
           });
 
-          addTorrentModalRef.result.catch(() => {});
+          const mode = command.mode ?? 'file';
+          setModalInput(addTorrentModalRef, 'inputMode', mode);
+
+          addTorrentModalRef.result
+            .catch(() => {})
+            .then(() => {
+              // A .torrent opened from the system meanwhile was left waiting: its turn now.
+              if (mode !== 'file' && this.openFilesService.pendingDrafts().length > 0) {
+                this.commandBusService.emit({ type: 'UI_ADD_TORRENT', mode: 'file' });
+              }
+            });
           break;
         }
 

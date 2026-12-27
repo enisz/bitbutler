@@ -163,13 +163,7 @@
       "input-mode": {
         "file": "Fájl",
         "link": "Link",
-        "folder": "Mappa",
-        "sub": {
-          "file": "Erről a gépről",
-          "file-device": "Erről az eszközről",
-          "link": "Magnet link vagy URL",
-          "folder": "Egy mappa összes fájlja"
-        }
+        "folder": "Mappa"
       },
       "feedback": {
         "no-server-selected": "Nincs kiválasztva szerver. Válassz szervert a torrent hozzáadása előtt.",

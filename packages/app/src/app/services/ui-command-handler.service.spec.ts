@@ -8,6 +8,7 @@ import { ConfigurationService } from './configuration.service';
 import { ConfirmService } from './confirm.service';
 import { ElectronService } from './electron.service';
 import { ModalLauncherService } from './modal-launcher.service';
+import { OpenFilesService, PendingAddTorrent } from './open-files.service';
 import { PathService } from './path.service';
 import { PlatformService } from './platform.service';
 import { QbPollingService } from './qb-polling.service';
@@ -430,6 +431,54 @@ describe('UiCommandHandlerService', () => {
     commands$.next({ type: 'UI_ADD_TORRENT' });
     await flushPromises();
     expect(mockModalService.open).toHaveBeenCalled();
+  });
+
+  describe('add torrent input mode', () => {
+    const waitingFile = {
+      draft: { source: 'manual', receivedAt: 1, originalPath: '/tmp/a.torrent' },
+      selected: { name: 'a.torrent', path: '/tmp/a.torrent' },
+    } as PendingAddTorrent;
+
+    it('passes the mode to the dialog', async () => {
+      commands$.next({ type: 'UI_ADD_TORRENT', mode: 'link' });
+      await flushPromises();
+      expect(setInputSpy).toHaveBeenCalledWith('inputMode', 'link');
+    });
+
+    it('opens in file mode without one', async () => {
+      commands$.next({ type: 'UI_ADD_TORRENT' });
+      await flushPromises();
+      expect(setInputSpy).toHaveBeenCalledWith('inputMode', 'file');
+    });
+
+    // A .torrent opened from the system while links are being typed has to wait for its turn.
+    it.each(['link', 'folder'] as const)(
+      'opens a waiting file after the %s dialog closes',
+      async (mode) => {
+        TestBed.inject(OpenFilesService).pendingDrafts.set([waitingFile]);
+        commands$.next({ type: 'UI_ADD_TORRENT', mode });
+        await flushPromises();
+        expect(commandBusEmit).toHaveBeenCalledWith({ type: 'UI_ADD_TORRENT', mode: 'file' });
+      },
+    );
+
+    it('opens a waiting file after the link dialog is cancelled', async () => {
+      mockModalService.open.mockReturnValueOnce({
+        componentInstance: {},
+        _contentRef: { componentRef: { setInput: setInputSpy } },
+        result: Promise.reject(new Error('dismissed')),
+      });
+      TestBed.inject(OpenFilesService).pendingDrafts.set([waitingFile]);
+      commands$.next({ type: 'UI_ADD_TORRENT', mode: 'link' });
+      await flushPromises();
+      expect(commandBusEmit).toHaveBeenCalledWith({ type: 'UI_ADD_TORRENT', mode: 'file' });
+    });
+
+    it('opens nothing more when no file is waiting', async () => {
+      commands$.next({ type: 'UI_ADD_TORRENT', mode: 'link' });
+      await flushPromises();
+      expect(commandBusEmit).not.toHaveBeenCalled();
+    });
   });
 
   describe('command serialization', () => {

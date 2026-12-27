@@ -1,6 +1,7 @@
 import type { SelectedTorrentInput, TorrentDraft } from '@bitbutler/shared';
 import { QbSettingsPaneId } from '../pages/qb-settings/qb-settings.interface';
 import { SettingsPaneId } from '../pages/settings/settings.interface';
+import { AddTorrentMode } from './add-torrent.model';
 import { Torrent } from './torrent.model';
 
 export type { SelectedTorrentInput };
@@ -17,6 +18,8 @@ export type UiCommand =
   | { type: 'UI_OPEN_TORRENT_DETAILS'; hash: string }
   | {
       type: 'UI_ADD_TORRENT';
+      /** File when left out. */
+      mode?: AddTorrentMode;
       draft?: TorrentDraft;
       selected?: SelectedTorrentInput;
     }

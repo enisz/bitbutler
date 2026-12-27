@@ -6,6 +6,7 @@ import {
   computed,
   effect,
   inject,
+  input,
   signal,
   viewChild,
 } from '@angular/core';
@@ -28,10 +29,10 @@ import { BbBtnContent } from '../../components/bb-btn-content/bb-btn-content';
 import { FileTreeChange, FileTreeStats } from '../../components/bb-file-tree/bb-file-tree';
 import { ShareLimitValue } from '../../components/share-limit/share-limit';
 import { TransferLimitValue } from '../../components/transfer-limit/transfer-limit';
-import { AutofocusDirective } from '../../directives/autofocus';
 import { BbTooltip } from '../../directives/bb-tooltip';
 import {
   AddTorrentFormGroup,
+  AddTorrentMode,
   AddTorrentSettings,
   RootFolderMode,
 } from '../../models/add-torrent.model';
@@ -60,7 +61,6 @@ interface AddTorrentTab {
   selector: 'app-add-torrent',
   imports: [
     ReactiveFormsModule,
-    AutofocusDirective,
     FontAwesomeModule,
     BbTooltip,
     TranslatePipe,
@@ -102,7 +102,8 @@ export class AddTorrent implements OnInit {
   public currentDraftNumber = computed(() => this.initialQueueCount() - this.queueCount() + 1);
 
   public manualDraft = signal<TorrentDraft | null>(null);
-  public inputMode = signal<'file' | 'link' | 'folder'>('file');
+  /** Set by the command that opens the dialog; it does not change while the dialog is open. */
+  public readonly inputMode = input<AddTorrentMode>('file');
   public showTree = signal(false);
   public fileStats = signal<FileTreeStats | null>(null);
   /** From the polling, which keeps it up to date; 0 (shown as '-') until the first poll. */
@@ -219,7 +220,8 @@ export class AddTorrent implements OnInit {
 
   constructor() {
     effect(() => {
-      if (this.inputMode() === 'link') return;
+      // A file opened from the system waits until the link or folder dialog closes.
+      if (this.inputMode() !== 'file') return;
 
       const pending = this.pending();
       if (pending.length > this.initialQueueCount()) {
@@ -289,7 +291,7 @@ export class AddTorrent implements OnInit {
   }
 
   public handleCancel(): void {
-    if (this.queueCount() > 0) {
+    if (this.inputMode() === 'file' && this.queueCount() > 0) {
       this.openFilesService.consumeCurrentDraft();
     } else {
       this.activeModal.dismiss();
@@ -474,15 +476,6 @@ export class AddTorrent implements OnInit {
 
   private getSelectedFolderEntries() {
     return this.generalTab()?.getSelectedFolderEntries() ?? [];
-  }
-
-  public switchInputMode(mode: 'file' | 'link' | 'folder'): void {
-    this.inputMode.set(mode);
-  }
-
-  public handleInputModeChange(mode: 'file' | 'link' | 'folder'): void {
-    if (mode === this.inputMode()) return;
-    this.switchInputMode(mode);
   }
 
   private getMagnetLinks(): string[] {

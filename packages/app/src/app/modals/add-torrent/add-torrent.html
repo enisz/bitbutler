@@ -66,7 +66,6 @@
           [inputMode]="inputMode()"
           [fileStats]="fileStats()"
           [freeSpace]="freeSpace()"
-          (inputModeChange)="handleInputModeChange($event)"
           (fileSelected)="handleFileSelected($event)"
         ></app-add-torrent-general>
       </div>
@@ -109,7 +108,6 @@
     class="btn btn-primary btn-sm btn-split"
     (click)="handleSubmit($event)"
     [disabled]="!canSubmit()"
-    [autofocus]="addForm.controls.fileGroup.controls.file.value.length === 0"
   >
     <bb-btn-content
       [icon]="icons.faPlus"

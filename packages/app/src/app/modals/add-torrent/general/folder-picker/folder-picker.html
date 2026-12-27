@@ -22,7 +22,13 @@
       ></bb-btn-content>
     </button>
 
-    <button type="button" class="btn btn-outline-primary btn-split" (click)="browse()">
+    <button
+      type="button"
+      class="btn btn-outline-primary btn-split"
+      data-testid="browse-folder"
+      autofocus
+      (click)="browse()"
+    >
       <bb-btn-content
         [icon]="icons.faFolderOpen"
         [text]="'general.button.browse' | translate"

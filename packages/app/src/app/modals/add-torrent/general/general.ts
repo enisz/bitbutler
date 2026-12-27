@@ -15,15 +15,12 @@ import { BbBtnContent } from '../../../components/bb-btn-content/bb-btn-content'
 import { FileTreeStats } from '../../../components/bb-file-tree/bb-file-tree';
 import { BbSectionCard } from '../../../components/bb-section-card/bb-section-card';
 import { CategorySelect } from '../../../components/category-select/category-select';
-import { BbRadio } from '../../../components/form-controls/bb-radio-group/bb-radio';
-import { BbRadioGroup } from '../../../components/form-controls/bb-radio-group/bb-radio-group';
 import { SavePathSelect } from '../../../components/save-path-select/save-path-select';
 import { TagSelect } from '../../../components/tag-select/tag-select';
 import { AutofocusDirective } from '../../../directives/autofocus';
 import { ScannedTorrentEntry } from '../../../models/add-torrent-folder.model';
-import { AddTorrentFormGroup } from '../../../models/add-torrent.model';
+import { AddTorrentFormGroup, AddTorrentMode } from '../../../models/add-torrent.model';
 import { FilesizePipe } from '../../../pipes/filesize-pipe';
-import { PlatformService } from '../../../services/platform.service';
 import { QbService } from '../../../services/qb.service';
 import { ServerStoreService } from '../../../services/server-store.service';
 import { AddTorrentFolderPicker } from './folder-picker/folder-picker';
@@ -31,8 +28,6 @@ import { AddTorrentFolderPicker } from './folder-picker/folder-picker';
 @Component({
   selector: 'app-add-torrent-general',
   imports: [
-    BbRadioGroup,
-    BbRadio,
     BbSectionCard,
     ReactiveFormsModule,
     AutofocusDirective,
@@ -52,14 +47,12 @@ export class AddTorrentGeneral {
   public readonly icons = { faFolderOpen };
 
   public form = input.required<AddTorrentFormGroup>();
-  public inputMode = input.required<'file' | 'link' | 'folder'>();
+  public inputMode = input.required<AddTorrentMode>();
   public fileStats = input<FileTreeStats | null>(null);
   public freeSpace = input<number>(0);
-  public inputModeChange = output<'file' | 'link' | 'folder'>();
   public fileSelected = output<Event>();
 
   private readonly qbService = inject(QbService);
-  public readonly localFileSystem = inject(PlatformService).can('localFileSystem');
   private readonly serverStoreService = inject(ServerStoreService);
   private readonly folderPicker = viewChild(AddTorrentFolderPicker);
 
@@ -88,6 +81,11 @@ export class AddTorrentGeneral {
         })
         .catch(() => {});
     }
+  }
+
+  /** Read once, when the dialog opens: decides where the focus goes. */
+  protected hasFile(): boolean {
+    return this.form().controls.fileGroup.controls.file.value.length > 0;
   }
 
   public getSelectedFolderEntries(): ScannedTorrentEntry[] {
