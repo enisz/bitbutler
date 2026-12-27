@@ -5,12 +5,14 @@ import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { of } from 'rxjs';
 import { FileTreeChange } from '../../components/bb-file-tree/bb-file-tree';
 import { DEFAULT_GENERAL_SETTINGS } from '../../models/general-settings.model';
+import type { QbServerState } from '../../models/torrent.model';
 import { AddTorrentSettingsService } from '../../services/add-torrent-settings.service';
 import { CommandBusService } from '../../services/command-bus.service';
 import { ConfirmService } from '../../services/confirm.service';
 import { GeneralSettingsService } from '../../services/general-settings.service';
 import { OpenFilesService } from '../../services/open-files.service';
 import { QbService } from '../../services/qb.service';
+import { ServerStateStoreService } from '../../services/server-state-store.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { ToastService } from '../../services/toast.service';
 import { TorrentAddQueueService } from '../../services/torrent-add-queue.service';
@@ -114,6 +116,29 @@ describe('AddTorrent', () => {
 
   it('should start with showTree = false', () => {
     expect(component.showTree()).toBe(false);
+  });
+
+  // The polling keeps the free space up to date; the modal reads it instead of asking the server.
+  describe('freeSpace', () => {
+    const state = (fields: Record<string, unknown>) => fields as unknown as QbServerState;
+
+    it('shows the free space the polling already has, without a request', () => {
+      TestBed.inject(ServerStateStoreService).state.set(state({ free_space_on_disk: 4096 }));
+      expect(component.freeSpace()).toBe(4096);
+      expect(TestBed.inject(QbService).sync.maindata).not.toHaveBeenCalled();
+    });
+
+    it('follows the polling when the free space changes', () => {
+      const store = TestBed.inject(ServerStateStoreService);
+      store.state.set(state({ free_space_on_disk: 4096 }));
+      store.merge(state({ free_space_on_disk: 2048 }));
+      expect(component.freeSpace()).toBe(2048);
+    });
+
+    it('is 0 while no server state is known', () => {
+      TestBed.inject(ServerStateStoreService).state.set(null);
+      expect(component.freeSpace()).toBe(0);
+    });
   });
 
   describe('canSubmit', () => {

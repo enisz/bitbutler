@@ -39,7 +39,7 @@ import { AddTorrentSettingsService } from '../../services/add-torrent-settings.s
 import { CommandBusService } from '../../services/command-bus.service';
 import { GeneralSettingsService } from '../../services/general-settings.service';
 import { OpenFilesService, PendingAddTorrent } from '../../services/open-files.service';
-import { QbService } from '../../services/qb.service';
+import { ServerStateStoreService } from '../../services/server-state-store.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { ToastService } from '../../services/toast.service';
 import { TorrentAddQueueService } from '../../services/torrent-add-queue.service';
@@ -88,7 +88,7 @@ export class AddTorrent implements OnInit {
   private readonly serverStoreService = inject(ServerStoreService);
   private readonly addTorrentSettings = inject(AddTorrentSettingsService);
   private readonly generalSettingsService = inject(GeneralSettingsService);
-  private readonly qbService = inject(QbService);
+  private readonly serverStateStore = inject(ServerStateStoreService);
   private readonly openFilesService = inject(OpenFilesService);
   private readonly commandBusService = inject(CommandBusService);
   private readonly translateService = inject(TranslateService);
@@ -105,7 +105,10 @@ export class AddTorrent implements OnInit {
   public inputMode = signal<'file' | 'link' | 'folder'>('file');
   public showTree = signal(false);
   public fileStats = signal<FileTreeStats | null>(null);
-  public freeSpace = signal<number>(0);
+  /** From the polling, which keeps it up to date; 0 (shown as '-') until the first poll. */
+  public readonly freeSpace = computed(() =>
+    Number(this.serverStateStore.state()?.free_space_on_disk ?? 0),
+  );
   private savedFileState: FileTreeChange | null = null;
 
   private selectedTorrentFile = signal<SelectedTorrentInput | null>(null);
@@ -282,24 +285,6 @@ export class AddTorrent implements OnInit {
       this.addForm.controls.folderGroup.controls.recursive.setValue(settings.recursive, {
         emitEvent: false,
       });
-    }
-
-    // Fetch free space when modal opens - pre-emptive call to get server state faster
-    const serverId = this.serverStoreService.currentServerId();
-    if (serverId) {
-      // Try to get the current server data immediately, with fallback to default 0
-      const fetchFreeSpace = async () => {
-        try {
-          const data = await this.qbService.sync.maindata(serverId, 0);
-          if (data.server_state?.free_space_on_disk != null) {
-            this.freeSpace.set(data.server_state.free_space_on_disk);
-          }
-        } catch {
-          // If we fail to fetch, keep the default 0 value
-          // This ensures we don't have blank state on failure
-        }
-      };
-      fetchFreeSpace();
     }
   }
 
@@ -590,18 +575,6 @@ export class AddTorrent implements OnInit {
     }
 
     this.showTree.set(!!draft.torrent?.files?.length);
-
-    const serverId = this.serverStoreService.currentServerId();
-    if (serverId) {
-      this.qbService.sync
-        .maindata(serverId, 0)
-        .then((data) => {
-          if (data.server_state?.free_space_on_disk != null) {
-            this.freeSpace.set(data.server_state.free_space_on_disk);
-          }
-        })
-        .catch(() => {});
-    }
   }
 
   // Renames/priorities/share-limits all need the torrent registered server-side first, which can
