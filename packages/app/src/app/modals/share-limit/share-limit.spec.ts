@@ -7,6 +7,7 @@ import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { ToastService } from '../../services/toast.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
+import { footerOrder } from '../../test-utils/footer-order';
 import { ShareLimit } from './share-limit';
 
 const makeTorrent = (overrides: Partial<Torrent> = {}): Torrent =>
@@ -369,5 +370,12 @@ describe('ShareLimit', () => {
       component.form.controls.shareLimits.markAsDirty();
       expect(await component.canDeactivate()).toBe(false);
     });
+  });
+
+  it('puts Cancel first and the main action last in the footer', async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(footerOrder(fixture.nativeElement)).toEqual(['cancel', 'action']);
   });
 });

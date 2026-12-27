@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslateModule } from '@ngx-translate/core';
+import { footerOrder } from '../../test-utils/footer-order';
 import { RenameFile } from './rename-file';
 
 describe('RenameFile', () => {
@@ -46,5 +47,12 @@ describe('RenameFile', () => {
     type(value);
     expect(q('rename-save')!.disabled).toBe(true);
     expect(q('rename-error')!.textContent).toContain(key);
+  });
+
+  it('puts Cancel first and the main action last in the footer', async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(footerOrder(fixture.nativeElement)).toEqual(['cancel', 'action']);
   });
 });

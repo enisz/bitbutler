@@ -5,6 +5,7 @@ import { Torrent } from '../../models/torrent.model';
 import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { ToastService } from '../../services/toast.service';
+import { footerOrder } from '../../test-utils/footer-order';
 import { SetTorrentTags } from './set-torrent-tags';
 
 describe('SetTorrentTags', () => {
@@ -116,5 +117,12 @@ describe('SetTorrentTags', () => {
         'components.modals.set-torrent-tags.toast.set-failed-title',
       );
     });
+  });
+
+  it('puts Cancel first and the main action last in the footer', async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(footerOrder(fixture.nativeElement)).toEqual(['cancel', 'action']);
   });
 });

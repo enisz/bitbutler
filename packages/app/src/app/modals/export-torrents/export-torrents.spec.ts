@@ -1,4 +1,4 @@
-﻿import { signal } from '@angular/core';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
@@ -8,6 +8,7 @@ import { FilterService } from '../../services/filter.service';
 import { SelectionStoreService } from '../../services/selection-store.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
+import { footerOrder } from '../../test-utils/footer-order';
 import { ExportTorrents } from './export-torrents';
 
 describe('ExportTorrents', () => {
@@ -283,4 +284,15 @@ describe('ExportTorrents', () => {
       );
     });
   });
+
+  it.each(['idle', 'error', 'done'])(
+    'puts Cancel first and the main action last in the footer (%s)',
+    async (phase) => {
+      (TestBed.inject(ExportService).exportPhase as ReturnType<typeof signal<string>>).set(phase);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(footerOrder(fixture.nativeElement)).toEqual(['cancel', 'action']);
+    },
+  );
 });

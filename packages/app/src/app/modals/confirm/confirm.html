@@ -19,13 +19,6 @@
   </div>
 }
 <div class="modal-footer">
-  <button type="button" class="btn btn-danger btn-sm btn-split" (click)="activeModal.close(true)">
-    <bb-btn-content
-      [icon]="okIcon()"
-      [text]="btnOkText() | translate"
-      position="end"
-    ></bb-btn-content>
-  </button>
   <button
     type="button"
     class="btn btn-sm btn-outline-secondary btn-split"
@@ -35,6 +28,13 @@
     <bb-btn-content
       [icon]="cancelIcon()"
       [text]="btnCancelText() | translate"
+      position="end"
+    ></bb-btn-content>
+  </button>
+  <button type="button" class="btn btn-danger btn-sm btn-split" (click)="activeModal.close(true)">
+    <bb-btn-content
+      [icon]="okIcon()"
+      [text]="btnOkText() | translate"
       position="end"
     ></bb-btn-content>
   </button>

@@ -462,13 +462,6 @@
       ></bb-btn-content>
     </button>
   } @else if (isError()) {
-    <button type="button" class="btn btn-primary btn-sm bb-pill-btn" (click)="startImport()">
-      <bb-btn-content
-        [icon]="icons.faRotate"
-        [text]="'general.button.retry' | translate"
-        position="end"
-      ></bb-btn-content>
-    </button>
     <button
       type="button"
       class="btn btn-sm btn-outline-secondary btn-split"
@@ -481,19 +474,14 @@
         position="end"
       ></bb-btn-content>
     </button>
-  } @else if (isReady()) {
-    <button
-      type="button"
-      class="btn btn-primary btn-sm bb-pill-btn"
-      (click)="startImport()"
-      [disabled]="selectedHashes().size === 0"
-    >
+    <button type="button" class="btn btn-primary btn-sm bb-pill-btn" (click)="startImport()">
       <bb-btn-content
-        [icon]="icons.faFileImport"
-        [text]="'components.modals.import-torrents.button.import' | translate"
+        [icon]="icons.faRotate"
+        [text]="'general.button.retry' | translate"
         position="end"
       ></bb-btn-content>
     </button>
+  } @else if (isReady()) {
     <button
       type="button"
       class="btn btn-sm btn-outline-secondary btn-split"
@@ -503,6 +491,18 @@
       <bb-btn-content
         [icon]="icons.faXmark"
         [text]="'general.button.cancel' | translate"
+        position="end"
+      ></bb-btn-content>
+    </button>
+    <button
+      type="button"
+      class="btn btn-primary btn-sm bb-pill-btn"
+      (click)="startImport()"
+      [disabled]="selectedHashes().size === 0"
+    >
+      <bb-btn-content
+        [icon]="icons.faFileImport"
+        [text]="'components.modals.import-torrents.button.import' | translate"
         position="end"
       ></bb-btn-content>
     </button>

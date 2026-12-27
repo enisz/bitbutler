@@ -1,8 +1,9 @@
-﻿import { signal } from '@angular/core';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { SelectionStoreService } from '../../services/selection-store.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
+import { footerOrder } from '../../test-utils/footer-order';
 import { DeleteTorrent } from './delete-torrent';
 
 describe('DeleteTorrent', () => {
@@ -161,5 +162,12 @@ describe('DeleteTorrent', () => {
       const button = fixture.nativeElement.querySelector('.modal-footer .btn-danger');
       expect(button.getAttribute('aria-keyshortcuts')).toBe('Delete');
     });
+  });
+
+  it('puts Cancel first and the main action last in the footer', async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(footerOrder(fixture.nativeElement)).toEqual(['cancel', 'action']);
   });
 });

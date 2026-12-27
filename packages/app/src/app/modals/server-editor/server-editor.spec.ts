@@ -1,8 +1,9 @@
-﻿import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { Subject } from 'rxjs';
 import { CommandBusService } from '../../services/command-bus.service';
 import { ServerService } from '../../services/server.service';
+import { footerOrder } from '../../test-utils/footer-order';
 import { ServerEditor } from './server-editor';
 
 describe('ServerEditor', () => {
@@ -185,5 +186,12 @@ describe('ServerEditor', () => {
 
       expect(mockServerService.add).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it('puts Cancel first and the main action last in the footer', async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(footerOrder(fixture.nativeElement)).toEqual(['cancel', 'action']);
   });
 });

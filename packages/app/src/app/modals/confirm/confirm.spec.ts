@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { faCheck, faTrashCan, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { footerOrder } from '../../test-utils/footer-order';
 import { Confirm } from './confirm';
 
 describe('Confirm', () => {
@@ -87,5 +88,12 @@ describe('Confirm', () => {
     const focused = fixture.nativeElement.querySelectorAll('.modal-footer [autofocus]');
     expect(focused).toHaveLength(1);
     expect(focused[0].classList).toContain('btn-outline-secondary');
+  });
+
+  it('puts Cancel first and the main action last in the footer', async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(footerOrder(fixture.nativeElement)).toEqual(['cancel', 'action']);
   });
 });

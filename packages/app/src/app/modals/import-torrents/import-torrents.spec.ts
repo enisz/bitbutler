@@ -1,4 +1,4 @@
-﻿import { signal } from '@angular/core';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BbeTorrentEntry } from '@bitbutler/shared';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
@@ -9,6 +9,7 @@ import { ExportService } from '../../services/export.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { ThemeService } from '../../services/theme.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
+import { footerOrder } from '../../test-utils/footer-order';
 import { ImportTorrents } from './import-torrents';
 
 describe('ImportTorrents', () => {
@@ -646,4 +647,15 @@ describe('ImportTorrents', () => {
       expect(component.doneSkipped()).toBe(1);
     });
   });
+
+  it.each(['ready', 'error'])(
+    'puts Cancel first and the main action last in the footer (%s)',
+    async (phase) => {
+      mockExportService.importPhase.set(phase);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(footerOrder(fixture.nativeElement)).toEqual(['cancel', 'action']);
+    },
+  );
 });

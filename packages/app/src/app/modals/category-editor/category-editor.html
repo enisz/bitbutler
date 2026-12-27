@@ -38,6 +38,17 @@
 <div class="modal-footer">
   <button
     type="button"
+    class="btn btn-sm btn-outline-secondary btn-split"
+    (click)="activeModal.dismiss()"
+  >
+    <bb-btn-content
+      [icon]="icon.faXmark"
+      [text]="'general.button.cancel' | translate"
+      position="end"
+    ></bb-btn-content>
+  </button>
+  <button
+    type="button"
     class="btn btn-primary btn-sm btn-split"
     [disabled]="!nameControl.value.trim() || nameControl.invalid"
     (click)="save()"
@@ -45,17 +56,6 @@
     <bb-btn-content
       [icon]="isEditMode() ? icon.faFloppyDisk : icon.faPlus"
       [text]="(isEditMode() ? 'general.button.update' : 'general.button.add') | translate"
-      position="end"
-    ></bb-btn-content>
-  </button>
-  <button
-    type="button"
-    class="btn btn-sm btn-outline-secondary btn-split"
-    (click)="activeModal.dismiss()"
-  >
-    <bb-btn-content
-      [icon]="icon.faXmark"
-      [text]="'general.button.cancel' | translate"
       position="end"
     ></bb-btn-content>
   </button>

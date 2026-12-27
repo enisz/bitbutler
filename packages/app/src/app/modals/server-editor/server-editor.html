@@ -130,6 +130,13 @@
   </form>
 </div>
 <div class="modal-footer">
+  <button type="button" class="btn btn-sm btn-outline-secondary btn-split" (click)="close()">
+    <bb-btn-content
+      [icon]="icons.faXmark"
+      [text]="'general.button.cancel' | translate"
+      position="end"
+    ></bb-btn-content>
+  </button>
   <button
     type="button"
     class="btn btn-primary btn-sm btn-split"
@@ -139,13 +146,6 @@
     <bb-btn-content
       [icon]="editMode() ? icons.faFloppyDisk : icons.faPlus"
       [text]="(editMode() ? 'general.button.save' : 'general.button.add') | translate"
-      position="end"
-    ></bb-btn-content>
-  </button>
-  <button type="button" class="btn btn-sm btn-outline-secondary btn-split" (click)="close()">
-    <bb-btn-content
-      [icon]="icons.faXmark"
-      [text]="'general.button.cancel' | translate"
       position="end"
     ></bb-btn-content>
   </button>

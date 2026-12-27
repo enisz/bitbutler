@@ -6,6 +6,7 @@ import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { ToastService } from '../../services/toast.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
+import { footerOrder } from '../../test-utils/footer-order';
 import { SetPath } from './set-path';
 
 describe('SetPath', () => {
@@ -134,6 +135,14 @@ describe('SetPath', () => {
       expect(mockActiveModal.close).toHaveBeenCalled();
     });
   });
+
+  it.each(['save', 'download'] as const)(
+    'puts Cancel first and the main action last in the footer (%s)',
+    (pathType) => {
+      setup(pathType, { save_path: '/downloads', download_path: '' });
+      expect(footerOrder(fixture.nativeElement)).toEqual(['cancel', 'action']);
+    },
+  );
 
   describe('pathType: download, none set', () => {
     beforeEach(() => {
