@@ -1062,13 +1062,21 @@ ngb-typeahead-window .dropdown-item:focus {
       margin-top: calc(4px - 0.25rem);
     }
 
+    .bb-modal-tabs .nav-link {
+      padding-block: 0.25rem;
+    }
+
+    .modal-title {
+      font-size: 1.125rem;
+    }
+
     .modal-body {
       padding-block: 8px;
     }
 
     .modal-footer {
-      padding-top: 6px;
-      padding-bottom: calc(6px + env(safe-area-inset-bottom));
+      padding-top: 4px;
+      padding-bottom: calc(4px + env(safe-area-inset-bottom));
     }
   }
 }
