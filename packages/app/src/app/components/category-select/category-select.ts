@@ -4,6 +4,7 @@ import {
   Component,
   ViewChild,
   afterNextRender,
+  computed,
   forwardRef,
   inject,
   input,
@@ -23,6 +24,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { PlatformService } from '../../services/platform.service';
 import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
+import { TorrentStoreService } from '../../services/torrent-store.service';
 import { BbPopover } from '../bb-popover/bb-popover';
 
 @Component({
@@ -54,18 +56,23 @@ export class CategorySelect implements ControlValueAccessor {
   private readonly serverStoreService = inject(ServerStoreService);
   private readonly qbService = inject(QbService);
   private readonly platform = inject(PlatformService);
+  private readonly torrentStore = inject(TorrentStoreService);
 
   public readonly icons = { faTriangleExclamation };
 
-  public categories = signal<string[]>([]);
+  /** Created here (Set category) and not yet in the polling's list. */
+  private readonly created = signal<string[]>([]);
+  /** From the polling, which keeps them up to date, plus the ones created here since. */
+  public readonly categories = computed(() => {
+    const known = [...this.torrentStore.categoriesMap().keys()];
+    return [...known, ...this.created().filter((name) => !known.includes(name))];
+  });
   public selectControl = new FormControl<string | null>(null);
 
   private onChange: (value: string | null) => void = () => {};
   private onTouched: () => void = () => {};
 
   constructor() {
-    this.loadCategories();
-
     this.selectControl.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
       this.onChange(value);
       this.onTouched();
@@ -77,15 +84,6 @@ export class CategorySelect implements ControlValueAccessor {
         this.ngselect.focus();
       }
     });
-  }
-
-  private loadCategories(): void {
-    this.qbService.torrents
-      .categories(this.serverStoreService.currentServerId() as string)
-      .then((categories) => {
-        this.categories.set(Object.keys(categories));
-      })
-      .catch((err) => console.error('Failed to get torrent categories!', err));
   }
 
   writeValue(value: string | null): void {
@@ -123,7 +121,7 @@ export class CategorySelect implements ControlValueAccessor {
         value,
         '',
       );
-      this.categories.update((cats) => [...cats, value]);
+      this.created.update((names) => [...names, value]);
       return true;
     } catch {
       return false;

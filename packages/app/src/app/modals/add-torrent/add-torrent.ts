@@ -322,11 +322,8 @@ export class AddTorrent implements OnInit {
       return;
     }
 
-    if (!(await this.generalTab()?.ensureCategoryExists())) {
-      this.isSubmitting.set(false);
-      return;
-    }
-
+    // A new category is not created here: qBittorrent creates it when the torrent is added with
+    // it, so a cancelled or failed add leaves none behind. New tags work the same way.
     const raw = this.addForm.getRawValue();
     const rename =
       this.inputMode() === 'file'

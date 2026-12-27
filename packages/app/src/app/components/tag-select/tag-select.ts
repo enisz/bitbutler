@@ -4,10 +4,10 @@ import {
   Component,
   ViewChild,
   afterNextRender,
+  computed,
   forwardRef,
   inject,
   input,
-  signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -19,8 +19,7 @@ import {
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { TranslatePipe } from '@ngx-translate/core';
 import { PlatformService } from '../../services/platform.service';
-import { QbService } from '../../services/qb.service';
-import { ServerStoreService } from '../../services/server-store.service';
+import { TorrentStoreService } from '../../services/torrent-store.service';
 import { BbPopover } from '../bb-popover/bb-popover';
 
 @Component({
@@ -42,19 +41,19 @@ export class TagSelect implements ControlValueAccessor {
   readonly autofocus = input(false);
   @ViewChild('ngselect') ngselect!: NgSelectComponent;
 
-  private readonly serverStoreService = inject(ServerStoreService);
-  private readonly qbService = inject(QbService);
   private readonly platform = inject(PlatformService);
+  private readonly torrentStore = inject(TorrentStoreService);
 
-  public tags = signal<string[]>([]);
+  /** From the polling, which keeps them up to date. New tags are created by adding the torrent. */
+  public readonly tags = computed(() =>
+    [...this.torrentStore.tagsSet()].sort((a, b) => a.localeCompare(b)),
+  );
   public selectControl = new FormControl<string[]>([]);
 
   private onChange: (value: string[] | null) => void = () => {};
   private onTouched: () => void = () => {};
 
   constructor() {
-    void this.loadAllTags();
-
     this.selectControl.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
       this.onChange(value);
       this.onTouched();
@@ -89,15 +88,4 @@ export class TagSelect implements ControlValueAccessor {
   }
 
   addTag = (term: string): string => term.trim();
-
-  private async loadAllTags(): Promise<void> {
-    try {
-      const tags = await this.qbService.torrents.tags(
-        this.serverStoreService.currentServerId() as string,
-      );
-      this.tags.set([...tags].sort((a, b) => a.localeCompare(b)));
-    } catch (err) {
-      console.error(TagSelect.name, 'loadAllTags', 'Failed to get torrent tags!', err);
-    }
-  }
 }

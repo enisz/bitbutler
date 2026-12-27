@@ -63,7 +63,6 @@ export class AddTorrentGeneral {
   private readonly qbService = inject(QbService);
   public readonly localFileSystem = inject(PlatformService).can('localFileSystem');
   private readonly serverStoreService = inject(ServerStoreService);
-  private readonly categorySelect = viewChild(CategorySelect);
   private readonly folderPicker = viewChild(AddTorrentFolderPicker);
 
   public readonly defaultSavePath = signal<string>('');
@@ -91,10 +90,6 @@ export class AddTorrentGeneral {
         })
         .catch(() => {});
     }
-  }
-
-  public ensureCategoryExists(): Promise<boolean> | undefined {
-    return this.categorySelect()?.ensureCategoryExists();
   }
 
   public getSelectedFolderEntries(): ScannedTorrentEntry[] {

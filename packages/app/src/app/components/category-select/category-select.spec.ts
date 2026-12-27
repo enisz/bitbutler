@@ -1,17 +1,26 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgSelectComponent } from '@ng-select/ng-select';
+import type { QbCategory } from '../../models/torrent.model';
 import { PlatformService } from '../../services/platform.service';
 import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
+import { TorrentStoreService } from '../../services/torrent-store.service';
 import { CategorySelect } from './category-select';
 
 describe('CategorySelect', () => {
   let component: CategorySelect;
   let fixture: ComponentFixture<CategorySelect>;
   let mockQbService: any;
+  let categoriesMap: ReturnType<typeof signal<Map<string, QbCategory>>>;
 
   beforeEach(async () => {
+    categoriesMap = signal(
+      new Map<string, QbCategory>([
+        ['movies', {} as QbCategory],
+        ['tv', {} as QbCategory],
+      ]),
+    );
     mockQbService = {
       torrents: {
         categories: vi.fn().mockResolvedValue({ movies: {}, tv: {} }),
@@ -24,6 +33,7 @@ describe('CategorySelect', () => {
       providers: [
         { provide: ServerStoreService, useValue: { currentServerId: signal('server-1') } },
         { provide: QbService, useValue: mockQbService },
+        { provide: TorrentStoreService, useValue: { categoriesMap } },
       ],
     }).compileComponents();
 
@@ -104,11 +114,15 @@ describe('CategorySelect', () => {
   });
 
   describe('initialization', () => {
-    it('should load categories on init', async () => {
-      await vi.waitUntil(() => component.categories().length > 0);
-      expect(mockQbService.torrents.categories).toHaveBeenCalled();
-      expect(component.categories()).toContain('movies');
-      expect(component.categories()).toContain('tv');
+    // The polling keeps the categories up to date; the select reads them instead of asking.
+    it('lists the categories the polling already has, without a request', () => {
+      expect(component.categories()).toEqual(['movies', 'tv']);
+      expect(mockQbService.torrents.categories).not.toHaveBeenCalled();
+    });
+
+    it('follows the polling when a category is added or removed elsewhere', () => {
+      categoriesMap.set(new Map([['music', {} as QbCategory]]));
+      expect(component.categories()).toEqual(['music']);
     });
 
     it('should call onChange when selectControl value changes', () => {

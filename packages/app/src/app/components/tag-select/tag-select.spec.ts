@@ -4,14 +4,17 @@ import { NgSelectComponent } from '@ng-select/ng-select';
 import { PlatformService } from '../../services/platform.service';
 import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
+import { TorrentStoreService } from '../../services/torrent-store.service';
 import { TagSelect } from './tag-select';
 
 describe('TagSelect', () => {
   let component: TagSelect;
   let fixture: ComponentFixture<TagSelect>;
   let mockQbService: any;
+  let tagsSet: ReturnType<typeof signal<Set<string>>>;
 
   beforeEach(async () => {
+    tagsSet = signal(new Set(['comedy', 'action']));
     mockQbService = {
       torrents: { tags: vi.fn().mockResolvedValue(['action', 'comedy']) },
     };
@@ -21,6 +24,7 @@ describe('TagSelect', () => {
       providers: [
         { provide: ServerStoreService, useValue: { currentServerId: signal('server-1') } },
         { provide: QbService, useValue: mockQbService },
+        { provide: TorrentStoreService, useValue: { tagsSet } },
       ],
     }).compileComponents();
 
@@ -67,9 +71,15 @@ describe('TagSelect', () => {
   });
 
   describe('initialization', () => {
-    it('should load all tags on init', async () => {
-      await vi.waitUntil(() => component.tags().length > 0);
+    // The polling keeps the tags up to date; the select reads them instead of asking.
+    it('lists the tags the polling already has, sorted, without a request', () => {
       expect(component.tags()).toEqual(['action', 'comedy']);
+      expect(mockQbService.torrents.tags).not.toHaveBeenCalled();
+    });
+
+    it('follows the polling when a tag is added or removed elsewhere', () => {
+      tagsSet.set(new Set(['drama']));
+      expect(component.tags()).toEqual(['drama']);
     });
 
     it('should call onChange when select control value changes', () => {

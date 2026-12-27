@@ -50,7 +50,14 @@ describe('AddTorrentGeneral', () => {
       imports: [AddTorrentGeneral],
       providers: [
         { provide: ServerStoreService, useValue: { currentServerId: signal('server-1') } },
-        { provide: TorrentStoreService, useValue: { torrentsArray: signal([]) } },
+        {
+          provide: TorrentStoreService,
+          useValue: {
+            torrentsArray: signal([]),
+            categoriesMap: signal(new Map()),
+            tagsSet: signal(new Set()),
+          },
+        },
         {
           provide: GeneralSettingsService,
           useValue: {
@@ -159,12 +166,6 @@ describe('AddTorrentGeneral', () => {
     renameInput.dispatchEvent(new Event('input'));
 
     expect(component.form().controls.fileGroup.controls.rename.value).toBe('my-torrent');
-  });
-
-  describe('ensureCategoryExists', () => {
-    it('should delegate to the nested CategorySelect and return true for an empty category', async () => {
-      expect(await component.ensureCategoryExists()).toBe(true);
-    });
   });
 
   describe('defaultSavePath', () => {

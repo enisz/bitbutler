@@ -433,32 +433,16 @@ describe('AddTorrent', () => {
       component.addForm.controls.fileGroup.controls.rename.setValue('test-torrent');
     });
 
-    it('should create a typed category before adding the torrent', async () => {
+    // qBittorrent creates a category it does not know when the torrent is added with it, so a
+    // cancelled or failed add never leaves an empty category behind.
+    it('sends a typed category with the torrent without creating it first', async () => {
       component.addForm.controls.category.setValue('new-category');
 
       await component.handleSubmit({ preventDefault: () => {} } as unknown as SubmitEvent);
 
-      expect(mockQbService.torrents.createCategory).toHaveBeenCalledWith(
-        'server-1',
-        'new-category',
-        '',
-      );
+      expect(mockQbService.torrents.createCategory).not.toHaveBeenCalled();
       expect(torrentsAddSpy).toHaveBeenCalled();
-    });
-
-    it('should abort without adding the torrent when category creation fails', async () => {
-      mockQbService.torrents.createCategory.mockRejectedValueOnce(new Error('failed'));
-      component.addForm.controls.category.setValue('bad-category');
-
-      await component.handleSubmit({ preventDefault: () => {} } as unknown as SubmitEvent);
-
-      expect(mockQbService.torrents.createCategory).toHaveBeenCalledWith(
-        'server-1',
-        'bad-category',
-        '',
-      );
-      expect(torrentsAddSpy).not.toHaveBeenCalled();
-      expect(component.isSubmitting()).toBe(false);
+      expect(JSON.stringify(torrentsAddSpy.mock.calls[0])).toContain('"category":"new-category"');
     });
   });
 
@@ -881,7 +865,6 @@ describe('AddTorrent', () => {
   describe('folder mode', () => {
     function stubSelectedFolderEntries(entries: any[]) {
       (component as any).generalTab = () => ({
-        ensureCategoryExists: () => Promise.resolve(true),
         getSelectedFolderEntries: () => entries,
       });
     }
