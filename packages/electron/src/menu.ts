@@ -154,9 +154,24 @@ export function rebuildMenu(mainWindowArg?: Electron.BrowserWindow | null): void
       submenu: [
         {
           label: t('electron.menu.add-torrent'),
-          enabled: loggedIn,
-          accelerator: 'CmdOrCtrl+N',
-          click: () => sendMenuAction(mainWindow, 'file.addTorrent'),
+          submenu: [
+            {
+              label: t('components.add-torrent.input-mode.file'),
+              enabled: loggedIn,
+              accelerator: 'CmdOrCtrl+N',
+              click: () => sendMenuAction(mainWindow, 'file.addTorrent'),
+            },
+            {
+              label: t('components.add-torrent.input-mode.link'),
+              enabled: loggedIn,
+              click: () => sendMenuAction(mainWindow, 'file.addTorrentLink'),
+            },
+            {
+              label: t('components.add-torrent.input-mode.folder'),
+              enabled: loggedIn,
+              click: () => sendMenuAction(mainWindow, 'file.addTorrentFolder'),
+            },
+          ],
         },
         { type: 'separator' },
         {

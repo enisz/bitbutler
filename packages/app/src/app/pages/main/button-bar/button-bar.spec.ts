@@ -2,6 +2,7 @@ import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CommandBusService } from '../../../services/command-bus.service';
 import { FilterService } from '../../../services/filter.service';
+import { PlatformService } from '../../../services/platform.service';
 import { SelectionStoreService } from '../../../services/selection-store.service';
 import { TorrentStoreService } from '../../../services/torrent-store.service';
 import { ButtonBar } from './button-bar';
@@ -127,6 +128,41 @@ describe('ButtonBar', () => {
     });
   });
 
+  describe('Add', () => {
+    const render = (localFileSystem = true) => {
+      vi.spyOn(TestBed.inject(PlatformService), 'can').mockReturnValue(localFileSystem);
+      const f = TestBed.createComponent(ButtonBar);
+      f.detectChanges();
+      return f.nativeElement as HTMLElement;
+    };
+    const items = (root: HTMLElement) =>
+      [...root.querySelectorAll<HTMLElement>('[data-testid^="add-mode-"]')].map((item) =>
+        item.dataset['testid']!.replace('add-mode-', ''),
+      );
+
+    it('opens the file dialog', () => {
+      render().querySelector<HTMLElement>('.bb-tool--primary')!.click();
+      expect(commandBusMock.emit).toHaveBeenCalledWith({ type: 'UI_ADD_TORRENT', mode: 'file' });
+    });
+
+    it('has a labelled menu next to it with every input type', () => {
+      const root = render();
+      expect(items(root)).toEqual(['file', 'link', 'folder']);
+      expect(root.querySelector('[data-testid="add-menu"]')!.getAttribute('aria-label')).toBe(
+        'pages.main.button-bar.add-menu',
+      );
+    });
+
+    it.each(['file', 'link', 'folder'])('the %s item opens its dialog', (mode) => {
+      render().querySelector<HTMLElement>(`[data-testid="add-mode-${mode}"]`)!.click();
+      expect(commandBusMock.emit).toHaveBeenCalledWith({ type: 'UI_ADD_TORRENT', mode });
+    });
+
+    it('offers no folder without a local file system', () => {
+      expect(items(render(false))).toEqual(['file', 'link']);
+    });
+  });
+
   describe('search field', () => {
     // "Clear all filters" in the sidebar empties the search in the filter: the field follows it.
     it('empties when the search is cleared elsewhere', () => {
@@ -210,7 +246,7 @@ describe('ButtonBar', () => {
 
     it('should emit UI_ADD_TORRENT for new.addTorrent', () => {
       component.onClick('new.addTorrent');
-      expect(commandBusMock.emit).toHaveBeenCalledWith({ type: 'UI_ADD_TORRENT' });
+      expect(commandBusMock.emit).toHaveBeenCalledWith({ type: 'UI_ADD_TORRENT', mode: 'file' });
     });
 
     it('should emit QUEUE_MOVE_TOP for queue.moveTop', () => {

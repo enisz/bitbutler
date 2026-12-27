@@ -60,7 +60,7 @@ describe('Main', () => {
     view: ReturnType<typeof signal<'grid' | 'cards'>>;
     selectionMode: ReturnType<typeof signal<boolean>>;
   };
-  let platform: { isPhone: ReturnType<typeof signal<boolean>> };
+  let platform: { isPhone: ReturnType<typeof signal<boolean>>; can: () => boolean };
 
   async function createComponent(): Promise<void> {
     await TestBed.configureTestingModule({
@@ -100,7 +100,7 @@ describe('Main', () => {
     restoreResizeObserver = FakeResizeObserver.install();
     commandEmit.mockReset();
     listState = { view: signal<'grid' | 'cards'>('grid'), selectionMode: signal(false) };
-    platform = { isPhone: signal(false) };
+    platform = { isPhone: signal(false), can: () => false };
     themeMock = {
       family: signal('bitbutler'),
       effectiveMode: signal<'dark' | 'light'>('dark'),
@@ -280,11 +280,19 @@ describe('Main', () => {
       expect(q('app-card-sort')).toBeNull();
     });
 
-    it('phone shows the add button, which opens add torrent', async () => {
+    it('phone shows the add button, which opens a sheet with file and link', async () => {
       platform.isPhone.set(true);
       await createComponent();
+      expect(component.addSheetOpen()).toBe(false);
+
       q('.bb-fab').click();
-      expect(commandEmit).toHaveBeenCalledWith({ type: 'UI_ADD_TORRENT' });
+
+      expect(component.addSheetOpen()).toBe(true);
+      expect(commandEmit).not.toHaveBeenCalled();
+      expect(component.addEntries.map((e) => e.kind === 'item' && e.action)).toEqual([
+        { type: 'UI_ADD_TORRENT', mode: 'file' },
+        { type: 'UI_ADD_TORRENT', mode: 'link' },
+      ]);
     });
 
     it('docks the sidebar on a wide page', async () => {

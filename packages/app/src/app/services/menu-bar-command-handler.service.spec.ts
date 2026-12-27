@@ -88,9 +88,13 @@ describe('MenuBarCommandHandlerService', () => {
     service.start();
   });
 
-  it('should emit UI_ADD_TORRENT for file.addTorrent', () => {
-    clicks$.next({ action: 'file.addTorrent', ts: 1 });
-    expect(commandBusEmit).toHaveBeenCalledWith({ type: 'UI_ADD_TORRENT' });
+  it.each([
+    ['file.addTorrent', 'file'],
+    ['file.addTorrentLink', 'link'],
+    ['file.addTorrentFolder', 'folder'],
+  ])('should emit UI_ADD_TORRENT for %s in %s mode', (action, mode) => {
+    clicks$.next({ action, ts: 1 });
+    expect(commandBusEmit).toHaveBeenCalledWith({ type: 'UI_ADD_TORRENT', mode });
   });
 
   it('should emit UI_OPEN_SETTINGS for settings.app', () => {

@@ -20,6 +20,7 @@ import {
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { BbLogo } from '../../components/bb-logo/bb-logo';
+import { BbMenuSheet } from '../../components/bb-menu-sheet/bb-menu-sheet';
 import { ToastAnchor } from '../../directives/toast-anchor';
 import { DEFAULT_SIDEBAR_SETTINGS } from '../../models/sidebar-settings.model';
 import { Maindata } from '../../models/torrent.model';
@@ -34,9 +35,11 @@ import { ThemeService } from '../../services/theme.service';
 import { TorrentListStateService } from '../../services/torrent-list-state.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
 import { observeWidth } from '../../utils/observe-width';
+import { addTorrentEntries } from './add-torrent-entries';
 import { ButtonBar } from './button-bar/button-bar';
 import { CardSort } from './card-sort/card-sort';
 import { TorrentCardList } from './cards/torrent-card-list/torrent-card-list';
+import { ContextMenuEntry } from './grid/context-menu/context-menu.types';
 import { Grid } from './grid/grid';
 import { PhoneStatusBar } from './phone-status-bar/phone-status-bar';
 import { PhoneTopBar } from './phone-top-bar/phone-top-bar';
@@ -51,6 +54,7 @@ const DOCKED_SIDEBAR_MIN_WIDTH = 1000;
 @Component({
   selector: 'app-main',
   imports: [
+    BbMenuSheet,
     ToastAnchor,
     Grid,
     Status,
@@ -88,7 +92,8 @@ export class Main implements OnDestroy {
   private readonly width = observeWidth(inject<ElementRef<HTMLElement>>(ElementRef));
 
   public readonly icons = { faBars, faCaretDown, faChevronRight, faPlus, faXmark };
-  public readonly isPhone = inject(PlatformService).isPhone;
+  private readonly platform = inject(PlatformService);
+  public readonly isPhone = this.platform.isPhone;
   public readonly view = this.listState.view;
   public readonly selectionMode = this.listState.selectionMode;
 
@@ -113,9 +118,17 @@ export class Main implements OnDestroy {
     this.modalLauncher.open(ServerPicker, { kind: 'form' }).result.catch(() => {});
   }
 
-  public add(): void {
-    this.commandBus.emit({ type: 'UI_ADD_TORRENT' });
-  }
+  /** The phone's + button asks what to add first. */
+  public readonly addSheetOpen = signal(false);
+  public readonly addEntries: ContextMenuEntry[] = addTorrentEntries(
+    this.platform.can('localFileSystem'),
+  ).map(({ mode, label, icon }) => ({
+    kind: 'item',
+    id: `add-${mode}`,
+    label,
+    icon,
+    action: { type: 'UI_ADD_TORRENT', mode },
+  }));
 
   public toggleSidebar(): void {
     const current = this.sidebarSettings();

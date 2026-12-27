@@ -173,7 +173,7 @@
         "file": "Sent to the server only when you click Add",
         "links": "Magnet links or .torrent URLs",
         "name": "Only the name shown in the list",
-        "size": "Size is known after the metadata is fetched."
+        "size": "Size is known once the metadata is in"
       }
     },
     "app-loader": {
@@ -1112,7 +1112,8 @@
         "search-form": {
           "search": "Search..."
         },
-        "toolbar-label": "Torrent actions"
+        "toolbar-label": "Torrent actions",
+        "add-menu": "More ways to add"
       },
       "grid": {
         "context-menu": {

@@ -38,6 +38,38 @@
 
           <span class="bb-tool__label bb-label">{{ e.label | translate }}</span>
         </button>
+        @if (e.menu; as menu) {
+          <!-- On the body: the action group clips what sticks out of it. -->
+          <div
+            ngbDropdown
+            container="body"
+            placement="bottom-start"
+            [popperOptions]="fitToViewport"
+            class="bb-toolbar__more"
+          >
+            <button
+              type="button"
+              class="bb-tool"
+              [class.bb-tool--primary]="e.variant === 'primary'"
+              ngbDropdownToggle
+              data-testid="add-menu"
+              [attr.aria-label]="'pages.main.button-bar.add-menu' | translate"
+            ></button>
+            <div ngbDropdownMenu class="bb-toolbar-dropdown">
+              @for (item of menu; track item.mode) {
+                <button
+                  type="button"
+                  ngbDropdownItem
+                  [attr.data-testid]="'add-mode-' + item.mode"
+                  (click)="add(item.mode)"
+                >
+                  <fa-icon [icon]="item.icon" [fixedWidth]="true"></fa-icon>
+                  <span>{{ item.label | translate }}</span>
+                </button>
+              }
+            </div>
+          </div>
+        }
       }
     }
   </div>

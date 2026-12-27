@@ -30,20 +30,31 @@ import {
   faTrashCan,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbDropdownModule, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 import { debounceTime, filter } from 'rxjs';
 import { BbTooltip } from '../../../directives/bb-tooltip';
+import { AddTorrentMode } from '../../../models/add-torrent.model';
 import { CommandBusService } from '../../../services/command-bus.service';
 import { FilterService } from '../../../services/filter.service';
+import { PlatformService } from '../../../services/platform.service';
 import { SelectionStoreService } from '../../../services/selection-store.service';
 import { TorrentStoreService } from '../../../services/torrent-store.service';
+import { fitToViewport } from '../../../utils/dropdown-popper';
+import { addTorrentEntries } from '../add-torrent-entries';
 import { ToolbarAction, ToolbarEntry } from './button-bar.menu';
 
 @Component({
   selector: 'app-button-bar',
   standalone: true,
-  imports: [CommonModule, FontAwesomeModule, ReactiveFormsModule, BbTooltip, TranslatePipe],
+  imports: [
+    NgbDropdownModule,
+    CommonModule,
+    FontAwesomeModule,
+    ReactiveFormsModule,
+    BbTooltip,
+    TranslatePipe,
+  ],
   templateUrl: './button-bar.html',
   styleUrl: './button-bar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -55,6 +66,9 @@ export class ButtonBar implements OnInit {
   private readonly torrentStoreService = inject(TorrentStoreService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly modalService = inject(NgbModal);
+
+  private readonly addEntries = addTorrentEntries(inject(PlatformService).can('localFileSystem'));
+  protected readonly fitToViewport = fitToViewport;
 
   private shiftKey = false;
 
@@ -89,6 +103,7 @@ export class ButtonBar implements OnInit {
         label: 'pages.main.button-bar.button.add',
         icon: faPlus,
         variant: 'primary',
+        menu: this.addEntries,
       },
       { kind: 'divider' },
       {
@@ -254,7 +269,7 @@ export class ButtonBar implements OnInit {
         this.commandBusService.emit({ type: 'UI_OPEN_SETTINGS' });
         break;
       case 'new.addTorrent':
-        this.commandBusService.emit({ type: 'UI_ADD_TORRENT' });
+        this.add('file');
         break;
       case 'queue.moveTop':
         this.commandBusService.emit({ type: 'QUEUE_MOVE_TOP' });
@@ -271,6 +286,10 @@ export class ButtonBar implements OnInit {
       default:
         throw new Error(`OnClick action '${id}' not defined`);
     }
+  }
+
+  public add(mode: AddTorrentMode): void {
+    this.commandBusService.emit({ type: 'UI_ADD_TORRENT', mode });
   }
 
   public trackBy(_i: number, e: ToolbarEntry): string {

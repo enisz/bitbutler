@@ -43,7 +43,15 @@ export class MenuBarCommandHandlerService {
 
       switch (action) {
         case 'file.addTorrent':
-          this.commandBusService.emit({ type: 'UI_ADD_TORRENT' });
+          this.commandBusService.emit({ type: 'UI_ADD_TORRENT', mode: 'file' });
+          break;
+
+        case 'file.addTorrentLink':
+          this.commandBusService.emit({ type: 'UI_ADD_TORRENT', mode: 'link' });
+          break;
+
+        case 'file.addTorrentFolder':
+          this.commandBusService.emit({ type: 'UI_ADD_TORRENT', mode: 'folder' });
           break;
 
         case 'settings.app':

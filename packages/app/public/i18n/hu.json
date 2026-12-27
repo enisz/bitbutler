@@ -173,7 +173,7 @@
         "file": "Csak a Hozzáadás után kerül a szerverre",
         "links": "Magnet linkek vagy .torrent URL-ek",
         "name": "Csak a listában megjelenő név",
-        "size": "A méret a metaadatok letöltése után válik ismertté."
+        "size": "A méret a metaadatok után derül ki"
       }
     },
     "app-loader": {
@@ -1112,7 +1112,8 @@
         "search-form": {
           "search": "Keresés..."
         },
-        "toolbar-label": "Torrentműveletek"
+        "toolbar-label": "Torrentműveletek",
+        "add-menu": "További hozzáadási módok"
       },
       "grid": {
         "context-menu": {

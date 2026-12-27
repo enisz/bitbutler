@@ -109,10 +109,15 @@
           class="bb-fab"
           bbToastAnchor
           [attr.aria-label]="'pages.main.shell.add' | translate"
-          (click)="add()"
+          (click)="addSheetOpen.set(true)"
         >
           <fa-icon [icon]="icons.faPlus"></fa-icon>
         </button>
+        <app-bb-menu-sheet
+          [(open)]="addSheetOpen"
+          [title]="'pages.main.shell.add' | translate"
+          [entries]="addEntries"
+        />
       }
     </div>
 
