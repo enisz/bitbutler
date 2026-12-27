@@ -42,23 +42,25 @@
     }
   </div>
 
-  <div class="bb-toolbar__divider" aria-hidden="true"></div>
-  <button
-    type="button"
-    class="bb-tool"
-    data-testid="toolbar-settings"
-    [bbTooltip]="settingsEntry.label | translate"
-    placement="bottom"
-    container="body"
-    [disableTooltip]="!compact"
-    #settingsTooltip="bbTooltip"
-    (click)="onClick(settingsEntry.id); settingsTooltip.close()"
-  >
-    <span class="bb-tool__icon" aria-hidden="true">
-      <fa-icon [icon]="settingsEntry.icon!"></fa-icon>
-    </span>
-    <span class="bb-tool__label bb-label">{{ settingsEntry.label | translate }}</span>
-  </button>
+  <div class="bb-toolbar__fixed">
+    <div class="bb-toolbar__divider" aria-hidden="true"></div>
+    <button
+      type="button"
+      class="bb-tool"
+      data-testid="toolbar-settings"
+      [bbTooltip]="settingsEntry.label | translate"
+      placement="bottom"
+      container="body"
+      [disableTooltip]="!compact"
+      #settingsTooltip="bbTooltip"
+      (click)="onClick(settingsEntry.id); settingsTooltip.close()"
+    >
+      <span class="bb-tool__icon" aria-hidden="true">
+        <fa-icon [icon]="settingsEntry.icon!"></fa-icon>
+      </span>
+      <span class="bb-tool__label bb-label">{{ settingsEntry.label | translate }}</span>
+    </button>
+  </div>
 
   <form
     class="bb-toolbar__search"

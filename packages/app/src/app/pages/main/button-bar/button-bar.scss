@@ -32,6 +32,16 @@
   overflow: hidden;
 }
 
+// Settings sits outside the clipped group, but looks like part of it: same gap, and dividers that
+// stretch to the buttons' height rather than the whole toolbar's.
+.bb-toolbar__fixed {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  margin-left: -2px;
+}
+
 .bb-toolbar__divider {
   width: 1px;
   align-self: stretch;
