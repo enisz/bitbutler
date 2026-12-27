@@ -4,6 +4,7 @@
     type="button"
     class="btn-close"
     [attr.aria-label]="'general.button.close' | translate"
+    [disabled]="isRunning()"
     (click)="close()"
   ></button>
 </div>

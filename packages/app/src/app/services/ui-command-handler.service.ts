@@ -8,6 +8,7 @@ import {
   catchError,
   combineLatest,
   concatMap,
+  exhaustMap,
   filter,
   firstValueFrom,
   map,
@@ -20,6 +21,7 @@ import { AppLoader } from '../components/app-loader/app-loader';
 import { AppCommand, UiCommand } from '../models/command.model';
 import { GuardableModal } from '../models/guardable-modal.interface';
 import { QbTorrentContent } from '../models/torrent.model';
+import { activeViewId } from '../utils/active-view-id';
 import { setModalInput } from '../utils/modal-input';
 import { CommandBusService } from './command-bus.service';
 import { ConfigurationService } from './configuration.service';
@@ -27,6 +29,7 @@ import { ConfirmService } from './confirm.service';
 import { CredentialPromptService } from './credential-prompt.service';
 import { ElectronService } from './electron.service';
 import { ModalLauncherService } from './modal-launcher.service';
+import { ModalLeaveService } from './modal-leave.service';
 import { OpenFilesService } from './open-files.service';
 import { PathService } from './path.service';
 import { PlatformService } from './platform.service';
@@ -38,10 +41,20 @@ import { ServerService } from './server.service';
 import { ToastService } from './toast.service';
 import { TorrentListGridSettingsService } from './torrent-list-grid.settings.service';
 
+/** The commands that change the view. */
+const VIEW_COMMANDS: ReadonlySet<UiCommand['type']> = new Set<UiCommand['type']>([
+  'UI_OPEN_SETTINGS',
+  'UI_MANAGE_TAGS',
+  'UI_MANAGE_CATEGORIES',
+  'UI_MANAGE_SERVERS',
+  'UI_VIEW_SELECT',
+]);
+
 @Injectable({ providedIn: 'root' })
 export class UiCommandHandlerService {
   private readonly modalService = inject(NgbModal);
   private readonly modalLauncher = inject(ModalLauncherService);
+  private readonly modalLeaveService = inject(ModalLeaveService);
   private readonly commandBusService = inject(CommandBusService);
   private readonly credentialPromptService = inject(CredentialPromptService);
   private readonly selectionStoreService = inject(SelectionStoreService);
@@ -103,6 +116,7 @@ export class UiCommandHandlerService {
     this.commandBusService.commands$
       .pipe(
         filter(this.uiCommandGuard),
+        filter((command) => !VIEW_COMMANDS.has(command.type)),
         // Processes one command fully - including its `await import(...)` and isModalOpen()
         // check - before starting the next. commands$ is a plain Subject, so without this a
         // burst of same-type commands (e.g. two UI_ADD_TORRENT in quick succession) could
@@ -113,6 +127,34 @@ export class UiCommandHandlerService {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
+
+    // Not in the queue above, where a question that is still open would hold them back. One at a
+    // time: while a view change asks about unsaved changes, another one is dropped.
+    this.commandBusService.commands$
+      .pipe(
+        filter(this.uiCommandGuard),
+        filter((command) => VIEW_COMMANDS.has(command.type)),
+        exhaustMap((command) => this.handleCommand(command)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
+  }
+
+  /** Closes the open dialogs, then navigates; stays if a dialog has to stay. */
+  private async openView(path: string[]): Promise<void> {
+    if (
+      (await this.modalLeaveService.closeAll()) &&
+      (await this.router.navigate(['/pages', ...path])) !== false
+    )
+      return;
+
+    // The clicked View menu item has already checked itself: put the mark back.
+    const viewId = this.activeViewId();
+    if (viewId) window.bitbutler.view.setActive(viewId);
+  }
+
+  private activeViewId(): string | null {
+    return activeViewId(this.router.url ?? '');
   }
 
   private async handleCommand(command: UiCommand): Promise<void> {
@@ -143,20 +185,9 @@ export class UiCommandHandlerService {
           break;
         }
 
-        case 'UI_OPEN_SETTINGS': {
-          // Navigating would tear down an open dialog and whatever unsaved state it holds.
-          if (this.modalService.hasOpenModals()) break;
-          await this.router.navigate(
-            command.pane ? ['/pages', 'settings', command.pane] : ['/pages', 'settings'],
-          );
+        case 'UI_OPEN_SETTINGS':
+          await this.openView(command.pane ? ['settings', command.pane] : ['settings']);
           break;
-        }
-
-        case 'UI_OPEN_QB_SETTINGS': {
-          if (this.modalService.hasOpenModals()) break;
-          await this.router.navigate(['/pages', 'settings', command.pane ?? 'bandwidth']);
-          break;
-        }
 
         case 'UI_OPEN_TORRENT_DETAILS': {
           if (!command.hash) return;
@@ -409,18 +440,17 @@ export class UiCommandHandlerService {
         }
 
         case 'UI_MANAGE_TAGS':
-        case 'UI_MANAGE_CATEGORIES': {
-          if (this.modalService.hasOpenModals()) break;
-          const pane = command.type === 'UI_MANAGE_TAGS' ? 'tags' : 'categories';
-          await this.router.navigate(['/pages', 'settings', pane]);
+          await this.openView(['settings', 'tags']);
           break;
-        }
+
+        case 'UI_MANAGE_CATEGORIES':
+          await this.openView(['settings', 'categories']);
+          break;
 
         case 'UI_MANAGE_SERVERS': {
           // Settings need a session; the login page has the dialog instead.
           if (!this.router.url.startsWith('/login')) {
-            if (this.modalService.hasOpenModals()) break;
-            await this.router.navigate(['/pages', 'settings', 'servers']);
+            await this.openView(['settings', 'servers']);
             break;
           }
 
@@ -519,7 +549,7 @@ export class UiCommandHandlerService {
           break;
 
         case 'UI_VIEW_SELECT':
-          this.router.navigate(['/pages', command.viewId]);
+          if (command.viewId !== this.activeViewId()) await this.openView([command.viewId]);
           break;
 
         case 'UI_QUIT': {

@@ -1,6 +1,7 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { NgbModalConfig } from '@ng-bootstrap/ng-bootstrap';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TimeagoIntl, provideTimeago } from 'ngx-timeago';
@@ -307,6 +308,13 @@ describe('App', () => {
 
       expect(emitSpy).not.toHaveBeenCalled();
     });
+  });
+
+  it('does not let a click on the backdrop close a dialog', () => {
+    TestBed.createComponent(App);
+    const config = TestBed.inject(NgbModalConfig);
+    expect(config.backdrop).toBe('static');
+    expect(config.keyboard).toBe(true);
   });
 
   describe('active view reporting', () => {

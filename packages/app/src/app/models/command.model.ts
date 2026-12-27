@@ -1,5 +1,4 @@
 import type { SelectedTorrentInput, TorrentDraft } from '@bitbutler/shared';
-import { QbSettingsPaneId } from '../pages/qb-settings/qb-settings.interface';
 import { SettingsPaneId } from '../pages/settings/settings.interface';
 import { AddTorrentMode } from './add-torrent.model';
 import { Torrent } from './torrent.model';
@@ -14,7 +13,6 @@ export type UiCommand =
   | { type: 'UI_OPEN_SETTINGS'; pane?: SettingsPaneId }
   | { type: 'UI_OPEN_LOGS_FOLDER' }
   | { type: 'UI_PICK_CONFIGURATION_IMPORT' }
-  | { type: 'UI_OPEN_QB_SETTINGS'; pane?: QbSettingsPaneId }
   | { type: 'UI_OPEN_TORRENT_DETAILS'; hash: string }
   | {
       type: 'UI_ADD_TORRENT';

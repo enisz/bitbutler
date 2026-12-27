@@ -2118,6 +2118,12 @@
       "title": "Torrent Already Exists",
       "delete-failed-title": "Failed to Delete Torrent File",
       "nothing-added": "Nothing was added."
+    },
+    "modal-leave": {
+      "toast": {
+        "busy-title": "Cannot Switch Views",
+        "busy": "An operation is still running. Wait for it or cancel it first."
+      }
     }
   },
   "utils": {},
@@ -2248,12 +2254,7 @@
       "quit": "Quit",
       "view-menu": "View",
       "view-torrent-list": "Torrent List",
-      "settings-menu": "Settings",
-      "app-settings": "BitButler Settings",
-      "qb-settings": "qBittorrent Settings",
-      "manage-tags": "Manage Tags",
-      "manage-categories": "Manage Categories",
-      "manage-servers": "Manage Servers",
+      "view-settings": "Settings",
       "help": "Help",
       "check-for-updates": "Check for Updates",
       "open-logs-folder": "Open Logs Folder",

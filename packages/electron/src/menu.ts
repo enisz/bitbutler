@@ -49,59 +49,30 @@ export function rebuildMenu(mainWindowArg?: Electron.BrowserWindow | null): void
   const cookieJar = getCookieJar();
   const loggedIn = !!cookieJar.size;
 
+  const viewItem = (
+    viewId: string,
+    label: string,
+    accelerator?: string,
+  ): Electron.MenuItemConstructorOptions => ({
+    label: t(label),
+    type: 'radio',
+    checked: getActiveViewId() === viewId,
+    accelerator,
+    click: () => sendMenuAction(mainWindow, 'view.select', { viewId }),
+  });
+
+  // Logged out there is nothing to switch between; the login page has its own Settings button.
   const viewMenu: Electron.MenuItemConstructorOptions[] = loggedIn
     ? [
         {
           label: t('electron.menu.view-menu'),
           submenu: [
-            {
-              label: t('electron.menu.view-torrent-list'),
-              type: 'radio' as const,
-              checked: getActiveViewId() === 'torrent-list',
-              click: () => sendMenuAction(mainWindow, 'view.select', { viewId: 'torrent-list' }),
-            },
+            viewItem('torrent-list', 'electron.menu.view-torrent-list'),
+            viewItem('settings', 'electron.menu.view-settings', 'CmdOrCtrl+,'),
           ],
         },
       ]
     : [];
-
-  const appSettings: Electron.MenuItemConstructorOptions = {
-    label: t('electron.menu.app-settings'),
-    accelerator: 'CmdOrCtrl+.',
-    click: () => sendMenuAction(mainWindow, 'settings.app'),
-  };
-  const manageServers: Electron.MenuItemConstructorOptions = {
-    label: t('electron.menu.manage-servers'),
-    accelerator: 'CmdOrCtrl+Shift+S',
-    click: () => sendMenuAction(mainWindow, 'server.manage'),
-  };
-
-  // Logged out, only what does not need a server.
-  const settingsMenu: Electron.MenuItemConstructorOptions = {
-    label: t('electron.menu.settings-menu'),
-    submenu: loggedIn
-      ? [
-          appSettings,
-          {
-            label: t('electron.menu.qb-settings'),
-            accelerator: 'CmdOrCtrl+,',
-            click: () => sendMenuAction(mainWindow, 'settings.qb'),
-          },
-          { type: 'separator' },
-          manageServers,
-          {
-            label: t('electron.menu.manage-tags'),
-            accelerator: 'CmdOrCtrl+Shift+T',
-            click: () => sendMenuAction(mainWindow, 'settings.manage-tags'),
-          },
-          {
-            label: t('electron.menu.manage-categories'),
-            accelerator: 'CmdOrCtrl+Shift+C',
-            click: () => sendMenuAction(mainWindow, 'settings.manage-categories'),
-          },
-        ]
-      : [appSettings, manageServers],
-  };
 
   const devItems: Electron.MenuItemConstructorOptions[] = isDev
     ? [
@@ -218,7 +189,6 @@ export function rebuildMenu(mainWindowArg?: Electron.BrowserWindow | null): void
       ],
     },
     ...viewMenu,
-    settingsMenu,
     {
       label: t('electron.menu.help'),
       submenu: [

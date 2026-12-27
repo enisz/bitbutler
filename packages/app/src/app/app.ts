@@ -26,6 +26,7 @@ import { TorrentFinishedEvent, TorrentStoreService } from './services/torrent-st
 import { TransferLimitCommandHandlerService } from './services/transfer-limit-command-handler.service';
 import { UiCommandHandlerService } from './services/ui-command-handler.service';
 import { UpdateCommandHandlerService } from './services/update-command-handler.service';
+import { activeViewId } from './utils/active-view-id';
 
 @Component({
   selector: 'app-root',
@@ -106,6 +107,8 @@ export class App {
 
   constructor() {
     this.modalConfigService.keyboard = true;
+    // A click next to a dialog is easily a slip: only its buttons and Esc close it.
+    this.modalConfigService.backdrop = 'static';
     this.modalConfigService.centered = true;
     this.modalConfigService.animation = true;
     this.tooltipConfigService.container = 'body';
@@ -168,8 +171,8 @@ export class App {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((event) => {
-        const match = event.urlAfterRedirects.match(/^\/pages\/([^/?#]+)/);
-        if (match) window.bitbutler.view.setActive(match[1]);
+        const viewId = activeViewId(event.urlAfterRedirects);
+        if (viewId) window.bitbutler.view.setActive(viewId);
       });
   }
 

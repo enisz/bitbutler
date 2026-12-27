@@ -1,5 +1,6 @@
 import { Injectable, Type, inject } from '@angular/core';
 import { NgbModal, NgbModalOptions, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
+import { ClosableModal } from '../models/guardable-modal.interface';
 import { PlatformService } from './platform.service';
 import { ToastService } from './toast.service';
 
@@ -33,7 +34,13 @@ export class ModalLauncherService {
 
   open<T>(component: Type<T>, options: ModalLaunchOptions): NgbModalRef {
     const modalOptions = this.optionsFor(options);
-    const ref = this.modalService.open(component, modalOptions);
+    // While an operation runs in it, a dialog stays open whatever tries to dismiss it.
+    const ref: NgbModalRef = this.modalService.open(component, {
+      ...modalOptions,
+      beforeDismiss: () =>
+        !(ref.componentInstance as ClosableModal | undefined)?.isBusy?.() &&
+        (modalOptions.beforeDismiss?.() ?? true),
+    });
     if (modalOptions.fullscreen) {
       // A full screen modal covers the page's bars: the toasts sit above its footer instead. The
       // window is in the DOM now, its footer only once the content has rendered.

@@ -166,6 +166,7 @@ export class AddTorrentFolderPicker implements OnInit {
     if (!selected) return;
 
     this.folderControl.setValue(selected);
+    this.folderControl.markAsDirty();
     await this.scan();
   }
 

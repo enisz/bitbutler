@@ -298,6 +298,16 @@ export class AddTorrent implements OnInit {
     }
   }
 
+  /** A loaded file counts too, even before anything about it was edited. */
+  public hasUnsavedChanges(): boolean {
+    return this.addForm.dirty || (this.inputMode() === 'file' && !!this.effectiveDraft());
+  }
+
+  public onLeave(): void {
+    // The files that were waiting in the dialog were given up with it.
+    if (this.inputMode() === 'file') this.openFilesService.pendingDrafts.set([]);
+  }
+
   public onTreeChanged(event: FileTreeChange): void {
     this.savedFileState = event;
   }

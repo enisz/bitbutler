@@ -246,8 +246,17 @@ export class ExportTorrents implements OnInit {
     if (p) void window.bitbutler.electron.showItemInFolder(p);
   }
 
+  isBusy(): boolean {
+    return this.isRunning();
+  }
+
   close(): void {
+    if (this.isRunning()) return;
     this.exportService.resetExport();
     this.activeModal.dismiss();
+  }
+
+  onLeave(): void {
+    this.exportService.resetExport();
   }
 }

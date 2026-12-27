@@ -74,6 +74,10 @@ export class SetTorrentTags implements OnInit {
     }
   }
 
+  public hasUnsavedChanges(): boolean {
+    return this.setTorrentTagsForm.dirty;
+  }
+
   public async handleSubmit(): Promise<void> {
     this.saving.set(true);
 

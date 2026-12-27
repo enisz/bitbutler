@@ -174,4 +174,26 @@ describe('ModalLauncherService', () => {
       expect(closeButton().hasAttribute('tabindex')).toBe(false);
     });
   });
+
+  describe('dismissing', () => {
+    const beforeDismiss = (componentInstance: object, own?: () => boolean) => {
+      open.mockReturnValue({ componentInstance, result: new Promise(() => undefined) });
+      service.open(Dummy, { kind: 'form', beforeDismiss: own });
+      return open.mock.calls[0][1].beforeDismiss() as boolean;
+    };
+
+    it('is refused while an operation runs in the dialog', () => {
+      const own = vi.fn(() => true);
+      expect(beforeDismiss({ isBusy: () => true }, own)).toBe(false);
+      expect(own).not.toHaveBeenCalled();
+    });
+
+    it('is up to the own check of the dialog otherwise', () => {
+      expect(beforeDismiss({ isBusy: () => false }, () => false)).toBe(false);
+    });
+
+    it('is allowed for a dialog without any check', () => {
+      expect(beforeDismiss({})).toBe(true);
+    });
+  });
 });

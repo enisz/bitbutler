@@ -63,6 +63,10 @@ export class RenameFile implements OnInit {
     this.control.setValue(this.name());
   }
 
+  public hasUnsavedChanges(): boolean {
+    return this.control.dirty;
+  }
+
   public submit(): void {
     if (!this.canSave()) return;
     this.activeModal.close(this.control.value.trim());

@@ -91,6 +91,10 @@ export class SetTorrentCategory implements OnInit {
     }
   }
 
+  public hasUnsavedChanges(): boolean {
+    return this.setTorrentCategoryForm.dirty;
+  }
+
   public canSave(): boolean {
     return this.setTorrentCategoryForm.valid && this.setTorrentCategoryForm.dirty && !this.saving;
   }

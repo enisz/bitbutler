@@ -8,6 +8,7 @@ import { ConfigurationService } from './configuration.service';
 import { ConfirmService } from './confirm.service';
 import { ElectronService } from './electron.service';
 import { ModalLauncherService } from './modal-launcher.service';
+import { ModalLeaveService } from './modal-leave.service';
 import { OpenFilesService, PendingAddTorrent } from './open-files.service';
 import { PathService } from './path.service';
 import { PlatformService } from './platform.service';
@@ -47,6 +48,7 @@ describe('UiCommandHandlerService', () => {
   let routerNavigate: ReturnType<typeof vi.fn>;
   let qbAuthLogout: ReturnType<typeof vi.fn>;
   let serverStoreService: any;
+  let closeAllModals: ReturnType<typeof vi.fn>;
 
   beforeAll(async () => {
     // Load all modal chunks into the Node.js ESM cache once before any test runs.
@@ -102,6 +104,7 @@ describe('UiCommandHandlerService', () => {
       selectedHashes: signal(['abc']),
     };
 
+    closeAllModals = vi.fn().mockResolvedValue(true);
     confirmServiceConfirm = vi.fn().mockResolvedValue(true);
     routerNavigate = vi.fn().mockResolvedValue(true);
     qbAuthLogout = vi.fn().mockResolvedValue(undefined);
@@ -151,6 +154,7 @@ describe('UiCommandHandlerService', () => {
           useValue: { asObservable: vi.fn().mockReturnValue(gridSettings$.asObservable()) },
         },
         { provide: ConfirmService, useValue: { confirm: confirmServiceConfirm } },
+        { provide: ModalLeaveService, useValue: { closeAll: closeAllModals } },
         { provide: Router, useValue: { navigate: routerNavigate, url: '/pages/torrent-list' } },
         {
           provide: QbPollingService,
@@ -249,43 +253,69 @@ describe('UiCommandHandlerService', () => {
     expect(routerNavigate).toHaveBeenCalledWith(['/pages', 'settings', 'notifications']);
   });
 
-  it('ignores UI_OPEN_SETTINGS while a modal is open', async () => {
-    mockModalService.hasOpenModals.mockReturnValue(true);
-
-    commands$.next({ type: 'UI_OPEN_SETTINGS' });
-    await flushPromises();
-
-    expect(routerNavigate).not.toHaveBeenCalled();
-  });
-
   it('should navigate to the selected view for UI_VIEW_SELECT', async () => {
+    (TestBed.inject(Router) as any).url = '/pages/settings/general';
     commands$.next({ type: 'UI_VIEW_SELECT', viewId: 'torrent-list' });
     await flushPromises();
     expect(routerNavigate).toHaveBeenCalledWith(['/pages', 'torrent-list']);
   });
 
-  it('navigates to the default qBittorrent settings pane for UI_OPEN_QB_SETTINGS', async () => {
-    commands$.next({ type: 'UI_OPEN_QB_SETTINGS' });
+  it('does nothing for UI_VIEW_SELECT when that view is already open', async () => {
+    commands$.next({ type: 'UI_VIEW_SELECT', viewId: 'torrent-list' });
     await flushPromises();
-
-    expect(routerNavigate).toHaveBeenCalledWith(['/pages', 'settings', 'bandwidth']);
-    expect(mockModalService.open).not.toHaveBeenCalled();
+    expect(closeAllModals).not.toHaveBeenCalled();
+    expect(routerNavigate).not.toHaveBeenCalled();
   });
 
-  it('navigates to the requested pane for UI_OPEN_QB_SETTINGS', async () => {
-    commands$.next({ type: 'UI_OPEN_QB_SETTINGS', pane: 'storage' });
+  it.each([
+    { type: 'UI_VIEW_SELECT', viewId: 'settings' },
+    { type: 'UI_OPEN_SETTINGS' },
+    { type: 'UI_MANAGE_TAGS' },
+    { type: 'UI_MANAGE_CATEGORIES' },
+    { type: 'UI_MANAGE_SERVERS' },
+  ])('closes the open dialogs before $type changes the view', async (command) => {
+    commands$.next(command);
     await flushPromises();
 
-    expect(routerNavigate).toHaveBeenCalledWith(['/pages', 'settings', 'storage']);
+    expect(closeAllModals).toHaveBeenCalledTimes(1);
+    expect(closeAllModals.mock.invocationCallOrder[0]).toBeLessThan(
+      routerNavigate.mock.invocationCallOrder[0],
+    );
   });
 
-  it('ignores UI_OPEN_QB_SETTINGS while a modal is open', async () => {
-    mockModalService.hasOpenModals.mockReturnValue(true);
+  it('stays, and puts the menu mark back, when a dialog has to stay open', async () => {
+    closeAllModals.mockResolvedValue(false);
+    const setActive = vi.spyOn(window.bitbutler.view, 'setActive');
 
-    commands$.next({ type: 'UI_OPEN_QB_SETTINGS' });
+    commands$.next({ type: 'UI_VIEW_SELECT', viewId: 'settings' });
     await flushPromises();
 
     expect(routerNavigate).not.toHaveBeenCalled();
+    expect(setActive).toHaveBeenCalledWith('torrent-list');
+  });
+
+  it('drops a second view change while the first one still asks', async () => {
+    let answer!: (leave: boolean) => void;
+    closeAllModals.mockReturnValue(new Promise<boolean>((resolve) => (answer = resolve)));
+
+    commands$.next({ type: 'UI_OPEN_SETTINGS' });
+    commands$.next({ type: 'UI_MANAGE_TAGS' });
+    answer(true);
+    await flushPromises();
+
+    expect(routerNavigate).toHaveBeenCalledTimes(1);
+    expect(routerNavigate).toHaveBeenCalledWith(['/pages', 'settings']);
+  });
+
+  it('changes the view even while a queued command waits for an answer', async () => {
+    confirmServiceConfirm.mockReturnValue(new Promise(() => undefined));
+    commands$.next({ type: 'UI_QUIT' });
+    await flushPromises();
+
+    commands$.next({ type: 'UI_OPEN_SETTINGS' });
+    await flushPromises();
+
+    expect(routerNavigate).toHaveBeenCalledWith(['/pages', 'settings']);
   });
 
   it.each([

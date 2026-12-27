@@ -857,4 +857,31 @@ describe('ImportTorrents', () => {
       expect(footerOrder(fixture.nativeElement)).toEqual(['cancel', 'action']);
     },
   );
+
+  describe('while the import runs', () => {
+    const phase = () =>
+      TestBed.inject(ExportService).importPhase as ReturnType<typeof signal<string>>;
+    const closeButton = () =>
+      fixture.nativeElement.querySelector('.modal-header .btn-close') as HTMLButtonElement;
+
+    it('cannot be closed, only cancelled', () => {
+      phase().set('running');
+      fixture.detectChanges();
+
+      expect(component.isBusy()).toBe(true);
+      expect(closeButton().disabled).toBe(true);
+      component.close();
+      expect(TestBed.inject(NgbActiveModal).dismiss).not.toHaveBeenCalled();
+    });
+
+    it('can be closed again once it is done', () => {
+      phase().set('done');
+      fixture.detectChanges();
+
+      expect(component.isBusy()).toBe(false);
+      expect(closeButton().disabled).toBe(false);
+      component.close();
+      expect(TestBed.inject(NgbActiveModal).dismiss).toHaveBeenCalled();
+    });
+  });
 });

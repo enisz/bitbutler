@@ -190,6 +190,10 @@ export class ServerEditor implements OnInit {
     }
   }
 
+  public hasUnsavedChanges(): boolean {
+    return this.editorForm.dirty;
+  }
+
   public handleSave(): void {
     if (this.processing()) return;
     this.processing.set(true);

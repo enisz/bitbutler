@@ -811,8 +811,17 @@ export class ImportTorrents implements OnInit {
     this.exportService.cancelImport();
   }
 
+  isBusy(): boolean {
+    return this.isRunning();
+  }
+
   close(): void {
+    if (this.isRunning()) return;
     this.exportService.resetImport();
     this.activeModal.dismiss();
+  }
+
+  onLeave(): void {
+    this.exportService.resetImport();
   }
 }

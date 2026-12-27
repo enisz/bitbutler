@@ -1121,6 +1121,10 @@ ngb-typeahead-window .dropdown-item:focus {
     opacity: 1;
   }
 
+  &:disabled {
+    opacity: 0.35;
+  }
+
   // A modal focuses its first control when it opens, often this button. The ring shows only for
   // keyboard focus, not after a tap or a click.
   &:focus:not(:focus-visible) {

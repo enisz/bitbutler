@@ -54,14 +54,6 @@ export class MenuBarCommandHandlerService {
           this.commandBusService.emit({ type: 'UI_ADD_TORRENT', mode: 'folder' });
           break;
 
-        case 'settings.app':
-          this.commandBusService.emit({ type: 'UI_OPEN_SETTINGS', pane: 'general' });
-          break;
-
-        case 'settings.qb':
-          this.commandBusService.emit({ type: 'UI_OPEN_QB_SETTINGS', pane: 'bandwidth' });
-          break;
-
         case 'file.exportTorrents':
           this.commandBusService.emit({ type: 'UI_EXPORT_TORRENTS' });
           break;
@@ -91,10 +83,6 @@ export class MenuBarCommandHandlerService {
           this.commandBusService.emit({ type: 'UI_SERVER_EDITOR_OPEN' });
           break;
 
-        case 'server.manage':
-          this.commandBusService.emit({ type: 'UI_MANAGE_SERVERS' });
-          break;
-
         case 'view.select': {
           const { viewId } = payload;
           if (viewId) this.commandBusService.emit({ type: 'UI_VIEW_SELECT', viewId });
@@ -107,14 +95,6 @@ export class MenuBarCommandHandlerService {
 
         case 'help.about':
           this.commandBusService.emit({ type: 'UI_OPEN_ABOUT' });
-          break;
-
-        case 'settings.manage-tags':
-          this.commandBusService.emit({ type: 'UI_MANAGE_TAGS' });
-          break;
-
-        case 'settings.manage-categories':
-          this.commandBusService.emit({ type: 'UI_MANAGE_CATEGORIES' });
           break;
 
         case 'debug.notification':

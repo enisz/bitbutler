@@ -141,6 +141,39 @@ describe('AddTorrent', () => {
     });
   });
 
+  describe('leaving for another view', () => {
+    it('has nothing unsaved when it was just opened', () => {
+      expect(component.hasUnsavedChanges()).toBe(false);
+    });
+
+    it('counts a loaded file as unsaved, and drops the waiting ones on leaving', () => {
+      mockOpenFilesService.pendingDrafts.set([
+        { draft: draftWithFiles, selected: { name: 'a.torrent', path: 'a.torrent' } },
+      ]);
+      expect(component.hasUnsavedChanges()).toBe(true);
+
+      component.onLeave();
+      expect(mockOpenFilesService.pendingDrafts()).toEqual([]);
+    });
+
+    it('keeps a file that waits for the link dialog to close', () => {
+      fixture.componentRef.setInput('inputMode', 'link');
+      const waiting = [
+        { draft: draftWithFiles, selected: { name: 'a.torrent', path: 'a.torrent' } },
+      ];
+      mockOpenFilesService.pendingDrafts.set(waiting);
+      expect(component.hasUnsavedChanges()).toBe(false);
+
+      component.onLeave();
+      expect(mockOpenFilesService.pendingDrafts()).toEqual(waiting);
+    });
+
+    it('counts an edited field as unsaved', () => {
+      component.addForm.controls.linkGroup.controls.magnetLinks.markAsDirty();
+      expect(component.hasUnsavedChanges()).toBe(true);
+    });
+  });
+
   describe('canSubmit', () => {
     it('should return false when no torrent file is selected', () => {
       expect(component.canSubmit()).toBe(false);

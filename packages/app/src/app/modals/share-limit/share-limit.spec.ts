@@ -365,6 +365,14 @@ describe('ShareLimit', () => {
       expect(mockConfirmService.confirm).toHaveBeenCalled();
     });
 
+    it('asks only once: leaving runs the check again when the dialog closes', async () => {
+      mockConfirmService.confirm.mockResolvedValue(true);
+      component.form.controls.shareLimits.markAsDirty();
+      expect(await component.canDeactivate()).toBe(true);
+      expect(await component.canDeactivate()).toBe(true);
+      expect(mockConfirmService.confirm).toHaveBeenCalledTimes(1);
+    });
+
     it('returns the confirm result when prompted', async () => {
       mockConfirmService.confirm.mockResolvedValue(false);
       component.form.controls.shareLimits.markAsDirty();

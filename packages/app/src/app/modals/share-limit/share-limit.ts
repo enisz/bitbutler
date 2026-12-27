@@ -183,12 +183,15 @@ export class ShareLimit implements OnInit, GuardableModal {
   public async canDeactivate(): Promise<boolean> {
     if (!this.form.dirty) return true;
 
-    return this.confirmService.confirm(
+    const leave = await this.confirmService.confirm(
       'components.modals.guard.unsaved-title',
       'components.modals.guard.unsaved-message',
       'components.modals.guard.btn-leave',
       'components.modals.guard.btn-stay',
     );
+    // Asked once: closing the dialog runs this check again.
+    if (leave) this.form.markAsPristine();
+    return leave;
   }
 
   public canSave(): boolean {

@@ -114,6 +114,10 @@ export class SetPath implements OnInit {
     }
   }
 
+  public hasUnsavedChanges(): boolean {
+    return this.form.dirty;
+  }
+
   public canSave(): boolean {
     return true;
   }

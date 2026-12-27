@@ -2118,6 +2118,12 @@
       "title": "A torrent már létezik",
       "delete-failed-title": "Nem sikerült törölni a torrent fájlt",
       "nothing-added": "Semmi nem került hozzáadásra."
+    },
+    "modal-leave": {
+      "toast": {
+        "busy-title": "A nézet most nem váltható",
+        "busy": "Egy művelet még fut. Várd meg, vagy előbb szakítsd meg."
+      }
     }
   },
   "utils": {},
@@ -2247,12 +2253,7 @@
       "quit": "Kilépés",
       "view-menu": "Nézet",
       "view-torrent-list": "Torrent lista",
-      "settings-menu": "Beállítások",
-      "app-settings": "BitButler beállítások",
-      "qb-settings": "qBittorrent beállítások",
-      "manage-tags": "Címkék kezelése",
-      "manage-categories": "Kategóriák kezelése",
-      "manage-servers": "Szerverek kezelése",
+      "view-settings": "Beállítások",
       "help": "Súgó",
       "check-for-updates": "Frissítések keresése",
       "open-logs-folder": "Naplómappa megnyitása",
