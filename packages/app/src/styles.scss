@@ -1046,6 +1046,33 @@ ngb-typeahead-window .dropdown-item:focus {
   }
 }
 
+// A phone in landscape has about 390px of height: the header, the tabs and the footer give the body
+// as much of it as they can. Only full screen modals, so a short desktop window keeps its dialogs.
+@media (max-height: 500px) {
+  .modal-fullscreen {
+    .modal-header {
+      padding-block: 6px;
+    }
+
+    .bb-modal-tabs {
+      margin-top: 4px;
+    }
+
+    .bb-modal-tabs--scroll {
+      margin-top: calc(4px - 0.25rem);
+    }
+
+    .modal-body {
+      padding-block: 8px;
+    }
+
+    .modal-footer {
+      padding-top: 6px;
+      padding-bottom: calc(6px + env(safe-area-inset-bottom));
+    }
+  }
+}
+
 // An outlined square icon button: the settings page's back buttons and every modal header's close
 // button. 36px on a touch screen, so it is big enough for a finger.
 .bb-icon-btn,
