@@ -51,7 +51,11 @@ export class CategorySelect implements ControlValueAccessor {
   private readonly torrentStore = inject(TorrentStoreService);
 
   protected readonly helpId = `category-select-help-${nextId++}`;
-  protected readonly inputAttrs = { 'aria-describedby': this.helpId };
+  /** The line under the field that says what a category changes. */
+  readonly help = input(true);
+  protected readonly inputAttrs = computed(
+    (): Record<string, string> => (this.help() ? { 'aria-describedby': this.helpId } : {}),
+  );
 
   /** Created here (Set category) and not yet in the polling's list. */
   private readonly created = signal<string[]>([]);

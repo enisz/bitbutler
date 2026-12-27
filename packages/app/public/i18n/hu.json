@@ -56,7 +56,7 @@
       "add-form": {
         "file-browser": "Torrent fájl",
         "folder-browser": "Mappa",
-        "recursive": "Rekurzív",
+        "recursive": "Almappák is",
         "magnet-links": "Linkek (soronként egy)",
         "link-count": "{{ count }} link(ek)",
         "rename": "Név",
@@ -103,9 +103,6 @@
         },
         "first-last-piece-prio": {
           "sub": "Gyorsabb előnézet médiafájlokhoz"
-        },
-        "recursive": {
-          "sub": "Almappák átvizsgálása is"
         }
       },
       "tab": {
@@ -146,7 +143,7 @@
         "note-title": "Jó tudni",
         "description": {
           "line1": "A fájlok helyben kerülnek feldolgozásra - semmi nem kerül elküldésre a Hozzáadás gombra kattintásig.",
-          "line2": "Kapcsold be a Rekurzív opciót, vagy használd a Frissítés gombot a mappa újbóli beolvasásához, ha fájlokat módosítottál a lemezen.",
+          "line2": "Kapcsold be az \"Almappák is\" opciót, vagy használd a Frissítés gombot a mappa újbóli beolvasásához, ha fájlokat módosítottál a lemezen.",
           "line3": "Egy sor nevére duplán kattintva átnevezheted - az Enter menti, az Esc visszavonja a módosítást.",
           "line4": "Csak az új torrentek választhatók ki."
         },
@@ -168,12 +165,6 @@
       "feedback": {
         "no-server-selected": "Nincs kiválasztva szerver. Válassz szervert a torrent hozzáadása előtt.",
         "add-failed": "A torrent hozzáadása sikertelen. Próbáld újra."
-      },
-      "help": {
-        "file": "Csak a Hozzáadás után kerül a szerverre",
-        "links": "Magnet linkek vagy .torrent URL-ek",
-        "name": "Csak a listában megjelenő név",
-        "size": "A méret a metaadatok után derül ki"
       }
     },
     "app-loader": {
@@ -219,7 +210,6 @@
         "invert": "Kijelölés megfordítása"
       }
     },
-    "bb-popover": {},
     "bb-progress": {},
     "bb-spinner": {},
     "category-select": {
@@ -428,38 +418,6 @@
             "information": "Információ"
           },
           "popover": {
-            "seeds": {
-              "title": "Seeder",
-              "description": "A jelenleg csatlakozott felhasználók száma, akik a fájl 100%-ával rendelkeznek."
-            },
-            "peers": {
-              "title": "Peer",
-              "description": "Felhasználók, akik jelenleg töltik a fájlt (leecherek) és csak részei vannak meg."
-            },
-            "wasted": {
-              "title": "Kárba veszett",
-              "description": "Sérülés vagy hash-hiba miatt eldobott adatok."
-            },
-            "reannounce-in": {
-              "title": "Újrajelentkezés",
-              "description": "A tracker frissített peer-listájának kéréséig hátralévő idő."
-            },
-            "last-seen-complete": {
-              "title": "Utoljára teljesnek látva",
-              "description": "Amikor a kliens utoljára csatlakozott olyan peerhez, akinek megvolt a fájl 100%-a."
-            },
-            "pieces": {
-              "title": "Szeletek",
-              "description": "A szeletek száma, amire a fájl fel van osztva, és ebből mennyi van meg neked."
-            },
-            "info-hash-v1": {
-              "title": "Info Hash v1",
-              "description": "A torrent egyedi SHA-1 azonosítója."
-            },
-            "info-hash-v2": {
-              "title": "Info Hash v2",
-              "description": "Az egyedi SHA-256 azonosító BitTorrent v2 kompatibilis torrentekhez."
-            },
             "auto-tmm": {
               "sub": "A mentési útvonalat a kategória kezeli"
             },
@@ -1003,8 +961,7 @@
       }
     },
     "tag-select": {
-      "label": "Címkék",
-      "placeholder": "Válassz vagy írj be címkéket"
+      "label": "Címkék"
     },
     "save-path-select": {
       "label": "Mentési útvonal",

@@ -436,6 +436,14 @@ describe('General', () => {
     });
   });
 
+  it('has no help popovers in the labels', () => {
+    mockDataService.torrent.set({ data: makeTorrent(), properties: makeProperties() });
+    fixture.detectChanges();
+    const labels = fixture.nativeElement.querySelectorAll('.bb-cell__label');
+    expect(labels.length).toBeGreaterThan(0);
+    expect(fixture.nativeElement.querySelector('.bb-cell__label button')).toBeNull();
+  });
+
   describe('date fields use the configured date format', () => {
     function sectionValueFor(headerFragment: string): string {
       const cells = Array.from(fixture.nativeElement.querySelectorAll('.bb-cell')) as HTMLElement[];

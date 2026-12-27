@@ -56,7 +56,7 @@
       "add-form": {
         "file-browser": "Torrent File",
         "folder-browser": "Folder",
-        "recursive": "Recursive",
+        "recursive": "Include subfolders",
         "magnet-links": "Links (one per line)",
         "link-count": "{{ count }} link(s)",
         "rename": "Name",
@@ -103,9 +103,6 @@
         },
         "first-last-piece-prio": {
           "sub": "Faster media file previews"
-        },
-        "recursive": {
-          "sub": "Also scan subfolders"
         }
       },
       "tab": {
@@ -146,7 +143,7 @@
         "note-title": "Good to know",
         "description": {
           "line1": "Files are parsed locally - nothing is sent anywhere until you click Add.",
-          "line2": "Toggle Recursive or use Refresh to re-scan after files change on disk.",
+          "line2": "Turn on \"Include subfolders\" or use Refresh to re-scan after files change on disk.",
           "line3": "Double-click a row's Name to rename it - press Enter to save, or Esc to cancel.",
           "line4": "Only new torrents can be selected."
         },
@@ -168,12 +165,6 @@
       "feedback": {
         "no-server-selected": "No server is selected. Choose a server before adding this torrent.",
         "add-failed": "Adding the torrent failed. Please try again."
-      },
-      "help": {
-        "file": "Sent to the server only when you click Add",
-        "links": "Magnet links or .torrent URLs",
-        "name": "Only the name shown in the list",
-        "size": "Size is known once the metadata is in"
       }
     },
     "app-loader": {
@@ -219,7 +210,6 @@
         "invert": "Invert selection"
       }
     },
-    "bb-popover": {},
     "bb-progress": {},
     "bb-spinner": {},
     "category-select": {
@@ -428,38 +418,6 @@
             "information": "Information"
           },
           "popover": {
-            "seeds": {
-              "title": "Seeds",
-              "description": "The number of users currently connected who have 100% of the file."
-            },
-            "peers": {
-              "title": "Peers",
-              "description": "Users who are currently downloading the file (leechers) and have only parts of it."
-            },
-            "wasted": {
-              "title": "Wasted",
-              "description": "Data that was discarded due to corruption or hash failures."
-            },
-            "reannounce-in": {
-              "title": "Reannounce In",
-              "description": "Time remaining until the client requests an updated peer list from the tracker."
-            },
-            "last-seen-complete": {
-              "title": "Last Seen Complete",
-              "description": "The last time this client was connected to a peer with 100% of the file."
-            },
-            "pieces": {
-              "title": "Pieces",
-              "description": "The total number of data chunks the file is divided into and how many you currently possess."
-            },
-            "info-hash-v1": {
-              "title": "Info Hash v1",
-              "description": "The unique SHA-1 identifier for this torrent."
-            },
-            "info-hash-v2": {
-              "title": "Info Hash v2",
-              "description": "The unique SHA-256 identifier for BitTorrent v2 compatible torrents."
-            },
             "auto-tmm": {
               "sub": "Save path managed by category"
             },
@@ -1003,8 +961,7 @@
       }
     },
     "tag-select": {
-      "label": "Tags",
-      "placeholder": "Choose or type tags"
+      "label": "Tags"
     },
     "save-path-select": {
       "label": "Save Path",

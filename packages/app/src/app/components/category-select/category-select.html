@@ -9,12 +9,16 @@
           [addTag]="addTag"
           [formControl]="selectControl"
           [openOnEnter]="false"
-          [inputAttrs]="inputAttrs"
+          [inputAttrs]="inputAttrs()"
           #ngselect
         ></ng-select>
         <label>{{ 'components.category-select.label' | translate }}</label>
       </div>
-      <div class="form-text" [id]="helpId">{{ 'components.category-select.help' | translate }}</div>
+      @if (help()) {
+        <div class="form-text" [id]="helpId">
+          {{ 'components.category-select.help' | translate }}
+        </div>
+      }
     </div>
   </div>
 </div>

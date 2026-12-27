@@ -33,11 +33,11 @@ describe('TagSelect', () => {
     fixture.detectChanges();
   });
 
-  it('says what to do in the empty field', () => {
+  it('leaves the empty field without a placeholder, as the category does', () => {
     const select = fixture.debugElement.query(
       (el) => el.componentInstance instanceof NgSelectComponent,
     ).componentInstance as NgSelectComponent;
-    expect(select.placeholder()).toBe('components.tag-select.placeholder');
+    expect(select.placeholder() || '').toBe('');
   });
 
   it('should create', () => {

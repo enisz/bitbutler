@@ -16,7 +16,6 @@
                       type="text"
                       class="form-control"
                       id="file_browser"
-                      aria-describedby="file_browser_help"
                       [placeholder]="'components.add-torrent.add-form.file-browser' | translate"
                       formControlName="file"
                       [class.is-invalid]="
@@ -46,9 +45,6 @@
                     ></bb-btn-content>
                   </button>
                 </div>
-                <div class="form-text" id="file_browser_help">
-                  {{ 'components.add-torrent.help.file' | translate }}
-                </div>
                 <input
                   type="file"
                   #fileInput
@@ -59,12 +55,11 @@
               </div>
             </div>
           } @else {
-            <div formGroupName="linkGroup">
+            <div formGroupName="linkGroup" class="mb-3">
               <div class="form-floating">
                 <textarea
                   class="form-control"
                   id="magnet_links"
-                  aria-describedby="magnet_links_help"
                   style="height: 120px"
                   autofocus
                   [placeholder]="'components.add-torrent.add-form.magnet-links' | translate"
@@ -75,15 +70,13 @@
                   'components.add-torrent.add-form.magnet-links' | translate
                 }}</label>
               </div>
-              <p class="form-text mb-3 link-count-summary" id="magnet_links_help">
-                @if (linkCount() > 0) {
+              @if (linkCount() > 0) {
+                <p class="form-text mb-0 link-count-summary">
                   {{
                     'components.add-torrent.add-form.link-count' | translate: { count: linkCount() }
                   }}
-                } @else {
-                  {{ 'components.add-torrent.help.links' | translate }}
-                }
-              </p>
+                </p>
+              }
             </div>
           }
         </div>
@@ -102,7 +95,6 @@
                   type="text"
                   class="form-control"
                   id="rename"
-                  aria-describedby="rename_help"
                   [placeholder]="'components.add-torrent.add-form.rename' | translate"
                   formControlName="rename"
                   [class.is-invalid]="
@@ -125,9 +117,6 @@
                   </div>
                 }
               </div>
-              <div class="form-text" id="rename_help">
-                {{ 'components.add-torrent.help.name' | translate }}
-              </div>
             </div>
           } @else {
             <div formGroupName="linkGroup" class="mb-3">
@@ -136,7 +125,6 @@
                   type="text"
                   class="form-control"
                   id="rename"
-                  aria-describedby="rename_help"
                   [placeholder]="'components.add-torrent.add-form.rename' | translate"
                   formControlName="rename"
                   [class.is-invalid]="
@@ -159,9 +147,6 @@
                   </div>
                 }
               </div>
-              <div class="form-text" id="rename_help">
-                {{ 'components.add-torrent.help.name' | translate }}
-              </div>
             </div>
           }
         </div>
@@ -178,11 +163,6 @@
                 | translate: { size: freeSpace() > 0 ? (freeSpace() | fileSize) : '-' }
             }}</span>
           </div>
-          @if (inputMode() === 'link') {
-            <div class="form-text" data-testid="size-help">
-              {{ 'components.add-torrent.help.size' | translate }}
-            </div>
-          }
         </div>
       </div>
 
@@ -193,14 +173,13 @@
             [autofocus]="inputMode() === 'file' && hasFile()"
             [clearable]="true"
             [placeholder]="defaultSavePath()"
-            [help]="'components.save-path-select.help' | translate"
           ></app-save-path-select>
         </div>
       </div>
 
       <div class="col-12">
         <div class="mb-3">
-          <app-category-select formControlName="category"></app-category-select>
+          <app-category-select formControlName="category" [help]="false"></app-category-select>
         </div>
       </div>
 

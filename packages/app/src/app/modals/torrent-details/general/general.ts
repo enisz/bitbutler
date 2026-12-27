@@ -13,7 +13,6 @@ import { faArrowDown, faArrowUp, faCircleExclamation } from '@fortawesome/free-s
 import { NgbCollapse } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { TimeagoPipe } from 'ngx-timeago';
-import { BbPopover } from '../../../components/bb-popover/bb-popover';
 import { BbProgress } from '../../../components/bb-progress/bb-progress';
 import { variantForTorrentState } from '../../../components/bb-progress/torrent-state-variant';
 import { BbSectionCard } from '../../../components/bb-section-card/bb-section-card';
@@ -62,7 +61,6 @@ type EditableField = 'name' | 'save-path' | 'category' | 'tags';
     RatioLimitPipe,
     RatioPipe,
     TimeLimitPipe,
-    BbPopover,
     LongPressDirective,
     TranslatePipe,
   ],
@@ -104,10 +102,8 @@ export class General implements TorrentDetailTabComponent {
    * A click or tap on a row copies its value. With a mouse, an editable row waits out the double
    * click time first, so a double click edits without copying as well.
    */
-  public onCopy(fieldKey: string, value: string, editable = false, event?: Event): void {
+  public onCopy(fieldKey: string, value: string, editable = false): void {
     if (!value) return;
-    // The help popovers in a label are buttons of their own.
-    if (event?.target instanceof Element && event.target.closest('bb-popover')) return;
     this.cancelCopy();
     if (editable && !this.isTouch()) {
       this.copyTimer = setTimeout(() => {

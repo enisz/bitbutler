@@ -268,21 +268,14 @@ describe('AddTorrentGeneral', () => {
     });
 
     it.each(['file', 'link', 'folder'] as const)(
-      'should explain the fields inline, without help popovers, in %s mode',
+      'has no help text under the fields in %s mode',
       (mode) => {
         fixture.componentRef.setInput('inputMode', mode);
         fixture.detectChanges();
 
         const root: HTMLElement = fixture.nativeElement;
-        expect(root.querySelector('bb-popover')).toBeNull();
-        expect(root.querySelector('[data-testid="size-help"]') !== null).toBe(mode === 'link');
-
-        const described = Array.from(root.querySelectorAll('[aria-describedby]'));
-        expect(described.length).toBeGreaterThan(0);
-        for (const field of described) {
-          const help = root.querySelector(`#${field.getAttribute('aria-describedby')}`);
-          expect(help?.classList).toContain('form-text');
-        }
+        expect(root.querySelector('bb-popover, .form-text, .bb-option__sub')).toBeNull();
+        expect(root.querySelector('[aria-describedby]')).toBeNull();
       },
     );
 
@@ -343,12 +336,11 @@ describe('AddTorrentGeneral', () => {
   });
 
   describe('link counter', () => {
-    it('should show the help text before the textarea is touched', () => {
+    it('shows no count before a link is typed', () => {
       fixture.componentRef.setInput('inputMode', 'link');
       fixture.detectChanges();
 
-      const counter: HTMLElement = fixture.nativeElement.querySelector('.link-count-summary');
-      expect(counter.textContent).toContain('components.add-torrent.help.links');
+      expect(fixture.nativeElement.querySelector('.link-count-summary')).toBeNull();
     });
 
     it('should count non-empty lines as links when the textarea changes', () => {
@@ -377,7 +369,7 @@ describe('AddTorrentGeneral', () => {
       expect(component.linkCount()).toBe(2);
     });
 
-    it('should go back to the help text when the textarea is cleared', () => {
+    it('hides the count when the textarea is cleared', () => {
       fixture.componentRef.setInput('inputMode', 'link');
       fixture.detectChanges();
 
@@ -388,8 +380,7 @@ describe('AddTorrentGeneral', () => {
       textarea.dispatchEvent(new Event('input'));
       fixture.detectChanges();
 
-      const counter: HTMLElement = fixture.nativeElement.querySelector('.link-count-summary');
-      expect(counter.textContent).toContain('components.add-torrent.help.links');
+      expect(fixture.nativeElement.querySelector('.link-count-summary')).toBeNull();
     });
   });
 
