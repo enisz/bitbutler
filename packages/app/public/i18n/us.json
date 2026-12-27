@@ -1554,7 +1554,7 @@
         "state": {
           "downloading": "Downloading",
           "seeding": "Seeding",
-          "paused": "Paused",
+          "stopped": "Stopped",
           "stalled": "Stalled",
           "queued": "Queued",
           "checking": "Checking",

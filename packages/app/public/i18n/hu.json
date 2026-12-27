@@ -1554,7 +1554,7 @@
         "state": {
           "downloading": "Letöltés",
           "seeding": "Feltöltés",
-          "paused": "Szüneteltetve",
+          "stopped": "Leállítva",
           "stalled": "Elakadt",
           "queued": "Várakozik",
           "checking": "Ellenőrzés",

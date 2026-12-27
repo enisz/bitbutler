@@ -388,8 +388,8 @@ describe('TorrentCardList', () => {
       expect(stateKind('forcedDL')).toBe('downloading');
       expect(stateKind('uploading')).toBe('seeding');
       expect(stateKind('stalledUP')).toBe('seeding');
-      expect(stateKind('pausedDL')).toBe('paused');
-      expect(stateKind('stoppedUP')).toBe('paused');
+      expect(stateKind('pausedDL')).toBe('stopped');
+      expect(stateKind('stoppedUP')).toBe('stopped');
       expect(stateKind('stalledDL')).toBe('stalled');
       expect(stateKind('queuedDL')).toBe('queued');
       expect(stateKind('checkingUP')).toBe('checking');

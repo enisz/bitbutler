@@ -42,7 +42,7 @@ const ETA_INFINITE = 8640000;
 export type StateKind =
   | 'downloading'
   | 'seeding'
-  | 'paused'
+  | 'stopped'
   | 'stalled'
   | 'queued'
   | 'checking'
@@ -62,7 +62,7 @@ export function stateKind(state: string): StateKind {
     case 'pausedUP':
     case 'stoppedDL':
     case 'stoppedUP':
-      return 'paused';
+      return 'stopped';
     case 'stalledDL':
       return 'stalled';
     case 'queuedDL':
