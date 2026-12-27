@@ -1163,6 +1163,27 @@ ngb-typeahead-window .dropdown-item:focus {
   }
 }
 
+// With tabs (add torrent), the tabs start at the page's edge, under the back chevron, as the torrent
+// details' tabs do; only the title sits beside the chevron. The text block's children join the grid.
+.modal-fullscreen .bb-modal-header:has(> .btn-close):has(.bb-modal-tabs) {
+  & > .btn-close {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  & > .bb-modal-header__text {
+    display: contents;
+  }
+
+  & > .bb-modal-header__text > * {
+    grid-column: 2;
+  }
+
+  & > .bb-modal-header__text > .bb-modal-tabs {
+    grid-column: 1 / -1;
+  }
+}
+
 .modal-header .bb-btn-back {
   margin: 0;
 }
