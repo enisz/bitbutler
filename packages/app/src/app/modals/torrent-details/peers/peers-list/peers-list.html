@@ -21,40 +21,58 @@
           ></span>
         }
         <div class="bb-peer-card__addr">{{ address(peer) }}</div>
-        <div class="bb-peer-card__client">{{ peer.client }}</div>
-      </div>
-      <div class="bb-peer-card__stats">
-        @for (stat of stats; track stat.field) {
-          <div class="bb-stat" data-testid="peer-stat">
-            <fa-icon class="bb-stat__icon" [icon]="stat.icon" />
-            <span class="bb-stat__value">{{ statValue(peer, stat.field) }}</span>
-            <span class="bb-stat__label">{{
-              'components.modals.torrent-details.peers.col-def.' + stat.field | translate
-            }}</span>
-          </div>
+        @if (activeFlags(peer).length > 0) {
+          <!-- On tap, not hover: the cards are what phones show. -->
+          <button
+            type="button"
+            class="bb-peer-card__info"
+            data-testid="peer-flags"
+            [attr.aria-label]="
+              'components.modals.torrent-details.peers.flags-tooltip.title' | translate
+            "
+            [ngbPopover]="flagsTip"
+            [popoverTitle]="
+              'components.modals.torrent-details.peers.flags-tooltip.title' | translate
+            "
+            triggers="click"
+            autoClose="outside"
+            container="body"
+            placement="bottom-end"
+            popoverClass="bb-popover"
+          >
+            <fa-icon [icon]="faCircleInfo" />
+          </button>
+          <ng-template #flagsTip>
+            <div class="bb-flags-tip" data-testid="peer-flags-tip">
+              @for (flag of activeFlags(peer); track flag.flag) {
+                <div class="bb-flags-tip__entry">
+                  <span class="bb-flags-tip__flag">{{ flag.flag }}</span>
+                  <span class="bb-flags-tip__name">{{ flag.label | translate }}</span>
+                  <div class="bb-flags-tip__desc">{{ flag.description | translate }}</div>
+                </div>
+              }
+            </div>
+          </ng-template>
         }
       </div>
-      @if (peer.flags) {
-        <div
-          class="bb-peer-card__flags"
-          data-testid="peer-flags"
-          [bbTooltip]="flagsTip"
-          [disableTooltip]="activeFlags(peer).length === 0"
+      <div class="bb-peer-card__meta">{{ meta(peer) }}</div>
+      <div class="bb-peer-card__speeds">
+        <span
+          class="bb-peer-card__speed bb-peer-card__speed--down"
+          [class.bb-peer-card__speed--zero]="!peer.dl_speed"
+          >↓ {{ speed(peer.dl_speed) }}</span
         >
-          {{ peer.flags }}
-        </div>
-        <ng-template #flagsTip>
-          <div class="bb-flags-tip" data-testid="peer-flags-tip">
-            @for (flag of activeFlags(peer); track flag.flag) {
-              <div class="bb-flags-tip__entry">
-                <span class="bb-flags-tip__flag">{{ flag.flag }}</span>
-                <span class="bb-flags-tip__name">{{ flag.label | translate }}</span>
-                <div class="bb-flags-tip__desc">{{ flag.description | translate }}</div>
-              </div>
-            }
-          </div>
-        </ng-template>
-      }
+        <span
+          class="bb-peer-card__speed bb-peer-card__speed--up"
+          [class.bb-peer-card__speed--zero]="!peer.up_speed"
+          >↑ {{ speed(peer.up_speed) }}</span
+        >
+      </div>
+      <div class="bb-peer-card__bar"><i [style.width.%]="progressWidth(peer)"></i></div>
+      <div class="bb-peer-card__progress">
+        <span>{{ 'components.modals.torrent-details.peers.list.progress' | translate }}</span>
+        <span>{{ percent(peer) }}</span>
+      </div>
     </div>
   }
 }

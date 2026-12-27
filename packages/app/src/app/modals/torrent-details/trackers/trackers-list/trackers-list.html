@@ -9,10 +9,18 @@
     </div>
   }
 } @else {
-  @for (tracker of trackers(); track tracker.url) {
+  @if (realTrackers().length > 0) {
+    <h4 class="bb-list-heading" data-testid="trackers-heading">
+      {{
+        'components.modals.torrent-details.trackers.list.trackers'
+          | translate: { count: realTrackers().length }
+      }}
+    </h4>
+  }
+  @for (tracker of realTrackers(); track tracker.url) {
     <div class="bb-tracker" data-testid="tracker-card">
       <div class="bb-tracker__header">
-        <div class="bb-tracker__url">{{ tracker.url }}</div>
+        <div class="bb-tracker__host">{{ host(tracker) }}</div>
         <div
           class="bb-tracker__status"
           data-testid="tracker-status"
@@ -22,19 +30,58 @@
           {{ statusKey(tracker) | translate }}
         </div>
       </div>
+      <div class="bb-tracker__meta">
+        {{ tracker.url }} ·
+        {{
+          'components.modals.torrent-details.trackers.list.tier'
+            | translate: { tier: tracker.tier + 1 }
+        }}
+      </div>
+      @if (tracker.msg) {
+        <div
+          class="bb-tracker__msg"
+          data-testid="tracker-message"
+          [class.bb-tracker__msg--error]="isFailing(tracker)"
+        >
+          {{ tracker.msg }}
+        </div>
+      }
       <div class="bb-tracker__stats">
-        @for (stat of stats; track stat.field) {
+        @for (field of stats; track field) {
           <div class="bb-stat" data-testid="tracker-stat">
-            <fa-icon class="bb-stat__icon" [icon]="stat.icon" />
-            <span class="bb-stat__value">{{ count(tracker[stat.field]) }}</span>
+            <span class="bb-stat__value">{{ count(tracker[field]) }}</span>
             <span class="bb-stat__label">{{
-              'components.modals.torrent-details.trackers.col-def.' + stat.field | translate
+              'components.modals.torrent-details.trackers.col-def.' + field | translate
             }}</span>
           </div>
         }
       </div>
-      @if (tracker.msg) {
-        <div class="bb-tracker__msg" data-testid="tracker-message">{{ tracker.msg }}</div>
+    </div>
+  }
+
+  @if (sources().length > 0) {
+    <h4 class="bb-list-heading">
+      {{ 'components.modals.torrent-details.trackers.list.sources' | translate }}
+    </h4>
+    <div class="bb-tracker bb-sources" data-testid="tracker-sources">
+      @for (source of sources(); track source.name) {
+        <div class="bb-source" data-testid="tracker-source">
+          <span class="bb-source__name">{{ source.name }}</span>
+          <span class="bb-source__peers">
+            {{
+              'components.modals.torrent-details.trackers.list.peers'
+                | translate: { count: count(source.tracker.num_peers) }
+            }}
+          </span>
+          <span
+            class="bb-tracker__status"
+            data-testid="tracker-status"
+            [class.text-success]="isWorking(source.tracker)"
+            [class.text-danger]="isFailing(source.tracker)"
+          >
+            {{ statusKey(source.tracker) | translate }}
+          </span>
+        </div>
       }
     </div>
   }

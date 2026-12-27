@@ -343,8 +343,13 @@ app-bb-progress {
     margin-left: 0 !important;
   }
 
+  .bb-tree-header {
+    padding: 0.625rem 0.75rem;
+  }
+
+  // The search takes a row of its own, so its placeholder is readable.
   .bb-tree-filter {
-    flex: 1 1 140px;
+    flex: 1 0 100%;
   }
 
   .bb-node {

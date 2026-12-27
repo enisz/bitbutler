@@ -78,6 +78,63 @@ describe('TrackersList', () => {
     expect(items[1].querySelector('[data-testid="tracker-message"]')).toBeNull();
   });
 
+  const source = (name: string, patch: Partial<QbTorrentTracker> = {}) =>
+    tracker({ url: `** [${name}] **`, tier: -1, num_peers: 0, ...patch });
+
+  it('puts the real trackers first, under a counted heading, with host, full url and tier', () => {
+    const fixture = create([
+      source('DHT'),
+      tracker({ url: 'https://torrent.ubuntu.com/announce', tier: 0 }),
+      source('PeX'),
+    ]);
+    const root = fixture.nativeElement as HTMLElement;
+    const items = cards(fixture);
+    expect(items).toHaveLength(1);
+    expect(root.querySelector('[data-testid="trackers-heading"]')!.textContent).toContain(
+      'components.modals.torrent-details.trackers.list.trackers',
+    );
+    expect(items[0].querySelector('.bb-tracker__host')!.textContent!.trim()).toBe(
+      'torrent.ubuntu.com',
+    );
+    const meta = items[0].querySelector('.bb-tracker__meta')!.textContent!;
+    expect(meta).toContain('https://torrent.ubuntu.com/announce');
+    expect(meta).toContain('components.modals.torrent-details.trackers.list.tier');
+  });
+
+  it('gathers DHT, PeX and LSD into one card with name, peers and status, without the stars', () => {
+    const fixture = create([
+      source('DHT', { num_peers: 12 }),
+      source('PeX'),
+      source('LSD', { status: 0 }),
+      tracker(),
+    ]);
+    const rows = [
+      ...fixture.nativeElement.querySelectorAll('[data-testid="tracker-source"]'),
+    ] as HTMLElement[];
+    expect(rows.map((r) => r.querySelector('.bb-source__name')!.textContent!.trim())).toEqual([
+      'DHT',
+      'PeX',
+      'LSD',
+    ]);
+    expect(rows[0].textContent).not.toContain('**');
+    expect(rows[0].textContent).toContain('components.modals.torrent-details.trackers.list.peers');
+    expect(rows[2].querySelector('[data-testid="tracker-status"]')!.textContent).toContain(
+      'trackers.status.disabled',
+    );
+  });
+
+  it('leaves out the other sources card when the torrent has none', () => {
+    const fixture = create([tracker()]);
+    expect(fixture.nativeElement.querySelector('[data-testid="tracker-sources"]')).toBeNull();
+  });
+
+  it('marks the message of a failing tracker as an error', () => {
+    const fixture = create([tracker({ status: 4, msg: 'Network is unreachable' })]);
+    const msg = cards(fixture)[0].querySelector('[data-testid="tracker-message"]') as HTMLElement;
+    expect(msg.textContent).toContain('Network is unreachable');
+    expect(msg.classList).toContain('bb-tracker__msg--error');
+  });
+
   it('keeps the loading and empty messages', () => {
     expect(
       create([], true).nativeElement.querySelector('[data-testid="trackers-loading"]'),

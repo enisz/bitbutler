@@ -742,6 +742,9 @@
                 "description": "The connection is using the Micro Transport Protocol (UDP-based)."
               }
             }
+          },
+          "list": {
+            "progress": "The peer has"
           }
         },
         "trackers": {
@@ -773,6 +776,12 @@
             "working": "Working",
             "updating": "Updating",
             "not-working": "Not working"
+          },
+          "list": {
+            "trackers": "Trackers ({{ count }})",
+            "tier": "Tier {{ tier }}",
+            "sources": "Other sources",
+            "peers": "{{ count }} peers"
           }
         },
         "hash": "Hash",

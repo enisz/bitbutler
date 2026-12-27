@@ -34,13 +34,6 @@ describe('PeersList', () => {
   const cards = (fixture: ReturnType<typeof create>): HTMLElement[] =>
     [...fixture.nativeElement.querySelectorAll('[data-testid="peer-card"]')] as HTMLElement[];
 
-  const KEY = 'components.modals.torrent-details.peers.col-def.';
-
-  const statValues = (card: HTMLElement) =>
-    [...card.querySelectorAll('[data-testid="peer-stat"] .bb-stat__value')].map((v) =>
-      v.textContent?.trim(),
-    );
-
   it('renders one card per peer with address and client', () => {
     const fixture = create([
       peer({ ip: '39.40.28.47', port: 52471, client: 'libtorrent/1.2.2.0' }),
@@ -52,37 +45,40 @@ describe('PeersList', () => {
     expect(items[0].textContent).toContain('libtorrent/1.2.2.0');
   });
 
-  it('shows progress, download, upload and connection', () => {
-    const fixture = create([
-      peer({ progress: 0.96, dl_speed: 0, up_speed: 2693, connection: 'BT' }),
-    ]);
+  it('shows the client, the connection and the country on one line under the address', () => {
+    const fixture = create([peer({ client: 'Transmission 4.0.6', connection: 'μTP' })]);
+    const meta = cards(fixture)[0].querySelector('.bb-peer-card__meta')!.textContent!;
+    expect(meta.replace(/\s+/g, ' ').trim()).toBe('Transmission 4.0.6 · μTP · Hungary');
+  });
+
+  it('leaves the country out of the line when it is unknown', () => {
+    const fixture = create([peer({ country: undefined, country_code: undefined })]);
+    const meta = cards(fixture)[0].querySelector('.bb-peer-card__meta')!.textContent!;
+    expect(meta.replace(/\s+/g, ' ').trim()).toBe('qBittorrent/5.0 · BT');
+  });
+
+  it('shows both speeds on one line, a zero speed dimmed', () => {
+    const fixture = create([peer({ dl_speed: 0, up_speed: 2693 })]);
+    const [down, up] = [
+      ...cards(fixture)[0].querySelectorAll('.bb-peer-card__speed'),
+    ] as HTMLElement[];
+    expect(down.textContent).toContain('0 B/s');
+    expect(down.classList).toContain('bb-peer-card__speed--zero');
+    expect(up.textContent).toContain('2.63 KB/s');
+    expect(up.classList).not.toContain('bb-peer-card__speed--zero');
+  });
+
+  it('shows how much the peer has as a bar and a percent', () => {
+    const fixture = create([peer({ progress: 0.96 })]);
     const card = cards(fixture)[0];
-    expect(statValues(card)).toEqual(['96%', '0 B/s', '2.63 KB/s', 'BT']);
-    expect([...card.querySelectorAll('.bb-stat__label')].map((l) => l.textContent?.trim())).toEqual(
-      [KEY + 'progress', KEY + 'dl_speed', KEY + 'up_speed', KEY + 'connection'],
-    );
+    expect(card.querySelector<HTMLElement>('app-bb-progress, .bb-peer-card__bar')).not.toBeNull();
+    expect(card.querySelector('.bb-peer-card__progress')!.textContent).toContain('96%');
   });
 
-  it('shows 0 B/s speeds instead of hiding them', () => {
-    const fixture = create([peer({ dl_speed: 0, up_speed: 0 })]);
-    const values = statValues(cards(fixture)[0]);
-    expect(values[1]).toBe('0 B/s');
-    expect(values[2]).toBe('0 B/s');
-  });
-
-  it('shows the flags row only when flags are present', () => {
-    const none = create([peer({ flags: '' })]);
-    expect(cards(none)[0].querySelector('[data-testid="peer-flags"]')).toBeNull();
-    const some = create([peer({ flags: 'D P', flags_desc: 'Downloading' })]);
-    const el = cards(some)[0].querySelector('[data-testid="peer-flags"]') as HTMLElement;
-    expect(el.textContent?.trim()).toBe('D P');
-    expect(el.getAttribute('title')).toBeNull();
-  });
-
-  it('describes each known flag in a tooltip, one entry per line', () => {
+  it('explains the known flags behind an info button', () => {
     const fixture = create([peer({ flags: 'D U ?' })]);
-    const el = cards(fixture)[0].querySelector('[data-testid="peer-flags"]') as HTMLElement;
-    el.dispatchEvent(new MouseEvent('mouseenter'));
+    const info = cards(fixture)[0].querySelector('[data-testid="peer-flags"]') as HTMLElement;
+    info.click();
     fixture.detectChanges();
     const entries = document.querySelectorAll(
       '[data-testid="peer-flags-tip"] .bb-flags-tip__entry',
@@ -91,6 +87,14 @@ describe('PeersList', () => {
       'D',
       'U',
     ]);
+    expect(cards(fixture)[0].textContent).not.toContain('D U ?');
+  });
+
+  it('has no info button without a known flag', () => {
+    const fixture = create([peer({ flags: '' }), peer({ ip: '10.0.0.9', flags: '?' })]);
+    for (const card of cards(fixture)) {
+      expect(card.querySelector('[data-testid="peer-flags"]')).toBeNull();
+    }
   });
 
   it('shows the country flag before the address when a country code is present', () => {

@@ -742,6 +742,9 @@
                 "description": "A kapcsolat Mikro Átviteli Protokollt (UDP-alapú) használ."
               }
             }
+          },
+          "list": {
+            "progress": "A peernél megvan"
           }
         },
         "trackers": {
@@ -773,6 +776,12 @@
             "working": "Működik",
             "updating": "Frissítés alatt",
             "not-working": "Nem működik"
+          },
+          "list": {
+            "trackers": "Trackerek ({{ count }})",
+            "tier": "{{ tier }}. szint",
+            "sources": "Egyéb források",
+            "peers": "{{ count }} peer"
           }
         },
         "hash": "Hash",

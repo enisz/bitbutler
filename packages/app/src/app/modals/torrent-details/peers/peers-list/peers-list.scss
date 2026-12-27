@@ -1,9 +1,7 @@
 :host {
-  container-type: inline-size;
-  container-name: bb-peers;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 10px;
 }
 
 .bb-list-message {
@@ -14,7 +12,7 @@
 
 .bb-peer-card {
   box-sizing: border-box;
-  padding: 8px 10px;
+  padding: 10px 12px;
   border-radius: 10px;
   background-color: var(--bb-chrome);
   border: 1px solid var(--bs-border-color);
@@ -22,11 +20,8 @@
 
 .bb-peer-card__header {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   column-gap: 8px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--bs-border-color);
 }
 
 .bb-peer-card__flag {
@@ -37,69 +32,69 @@
 }
 
 .bb-peer-card__addr {
+  flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
   font-weight: 600;
 }
 
-// narrow: the client drops onto its own row under the address
-.bb-peer-card__client {
-  flex: 1 0 100%;
-  min-width: 0;
+.bb-peer-card__info {
+  flex: none;
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: var(--bb-control-placeholder);
+  line-height: 1;
+}
+
+.bb-peer-card__meta {
   margin-top: 2px;
-  overflow-wrap: anywhere;
   font-size: 0.78rem;
+  color: var(--bb-control-placeholder);
+  overflow-wrap: anywhere;
+}
+
+.bb-peer-card__speeds {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 14px;
+  margin-top: 6px;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.bb-peer-card__speed--down {
+  color: var(--bs-success);
+}
+
+.bb-peer-card__speed--up {
+  color: var(--bs-info);
+}
+
+.bb-peer-card__speed--zero {
   color: var(--bb-control-placeholder);
 }
 
-// wide (tablet and up): the client shares the row, right-aligned
-@container bb-peers (min-width: 520px) {
-  .bb-peer-card__client {
-    flex: 1 1 0;
-    margin-top: 0;
-    text-align: right;
+.bb-peer-card__bar {
+  height: 5px;
+  margin-top: 8px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--bs-body-color) 10%, transparent);
+
+  i {
+    display: block;
+    height: 100%;
+    background: var(--bb-accent);
   }
 }
 
-.bb-peer-card__stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
-  padding-top: 8px;
-}
-
-.bb-stat {
+.bb-peer-card__progress {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 0;
-  text-align: center;
-}
-
-.bb-stat__icon {
-  font-size: 0.85rem;
-  color: var(--bb-accent);
-}
-
-.bb-stat__value {
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.bb-stat__label {
-  font-size: 0.7rem;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 0.75rem;
   color: var(--bb-control-placeholder);
-  overflow-wrap: anywhere;
-}
-
-.bb-peer-card__flags {
-  // shrink to the text so the tooltip centres on the flags, not on the full card width
-  width: fit-content;
-  max-width: 100%;
-  margin-top: 8px;
-  font-size: 0.78rem;
-  letter-spacing: 0.05em;
-  overflow-wrap: anywhere;
 }
 
 .bb-flags-tip {
