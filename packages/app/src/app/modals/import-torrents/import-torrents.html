@@ -439,6 +439,29 @@
             }
           </div>
 
+          @if (isDone() && importProblems().length) {
+            <ul class="bb-import-problems">
+              @for (problem of importProblems(); track $index) {
+                <li data-testid="import-problem">
+                  <span class="fw-semibold">{{ problem.label }}</span> -
+                  <span class="text-warning">{{ problem.message }}</span
+                  >&ngsp;<span class="text-body-secondary">({{ problem.count }})</span>
+                </li>
+              }
+            </ul>
+            <p class="small text-body-secondary mb-0">
+              {{ 'components.modals.import-torrents.report.log-hint' | translate }}
+              <button
+                type="button"
+                class="btn btn-link btn-sm p-0 align-baseline"
+                data-testid="import-open-log"
+                (click)="openLogsFolder()"
+              >
+                {{ 'components.modals.import-torrents.report.open-log' | translate }}
+              </button>
+            </p>
+          }
+
           @if (isError()) {
             <div class="alert alert-danger mb-0 mt-3 py-2">{{ state().error }}</div>
           }

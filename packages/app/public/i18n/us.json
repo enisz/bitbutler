@@ -980,8 +980,7 @@
             "partial": "Partly imported",
             "failed": "Failed",
             "skipped": "Skipped"
-          },
-          "partial-tooltip": "Not restored: {{settings}}"
+          }
         },
         "restore": {
           "save_path": "Save path",
@@ -1066,7 +1065,9 @@
           "partial-count": "Missing settings",
           "already-existed": "Already existed",
           "skipped": "Skipped",
-          "failed-count": "Failed"
+          "failed-count": "Failed",
+          "log-hint": "The details are in the main.log file of the app log.",
+          "open-log": "Open Log Folder"
         },
         "button": {
           "import": "Import"

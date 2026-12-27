@@ -5,7 +5,7 @@ import type {
   ExportProgressEvent,
   ImportDoneEvent,
   ImportProgressEvent,
-  ImportSettingFailure,
+  ImportSettingProblem,
 } from '@bitbutler/shared';
 import { TranslateService } from '@ngx-translate/core';
 import { ToastService } from './toast.service';
@@ -34,7 +34,7 @@ export interface ImportState {
   error?: string;
   results: Map<string, 'imported' | 'failed'>;
   /** Torrents that were added without every setting, by lower-case hash. */
-  partial: Map<string, ImportSettingFailure[]>;
+  partial: Map<string, ImportSettingProblem[]>;
 }
 
 const EXPORT_IDLE: ExportState = { phase: 'idle', current: 0, total: 0, name: '', skipped: 0 };
@@ -124,13 +124,28 @@ export class ExportService implements OnDestroy {
         }));
         const count = e.total - e.failed;
         if (partial.size) {
-          // Settings that did not come back are the outcome to see; the window lists them.
-          this.toastService.warning(
+          // Settings that did not come back are the outcome to see; the window lists them and the
+          // log has the details.
+          this.toastService.showHtml(
             this.translateService.instant(
               'components.modals.import-torrents.toast.partial-message',
               { count, partial: partial.size },
             ),
-            this.translateService.instant('components.modals.import-torrents.toast.partial-title'),
+            {
+              type: 'warning',
+              title: this.translateService.instant(
+                'components.modals.import-torrents.toast.partial-title',
+              ),
+              actions: [
+                {
+                  label: this.translateService.instant(
+                    'components.modals.import-torrents.report.open-log',
+                  ),
+                  kind: 'primary',
+                  onClick: () => window.bitbutler.electron.openLogsFolder(),
+                },
+              ],
+            },
           );
           return;
         }

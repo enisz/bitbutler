@@ -100,24 +100,33 @@ export async function filePrio(
   await post(serverId, 'filePrio', { hash: h, id: clean.join('|'), priority: String(priority) });
 }
 
+/** A share limit action and mode to set; whatever is left out stays as the torrent has it. */
+export interface ShareLimitBehaviour {
+  action?: string;
+  mode?: string;
+}
+
 export async function setShareLimits(
   serverId: string,
   hashes: string[],
   ratioLimit: number,
   seedingTimeLimit: number,
   inactiveSeedingTimeLimit: number,
+  behaviour: ShareLimitBehaviour = {},
 ): Promise<void> {
   // qBittorrent 5.1+ (WebAPI 2.12.0) requires shareLimitAction, and newer servers also
   // shareLimitsMode; older ones ignore both. Sending Default would reset an action set in another
-  // client, so each torrent keeps the action and mode it has: one request per combination.
+  // client, so each torrent keeps the action and mode it has unless told otherwise: one request
+  // per combination.
   const joined = requireHashes(hashes);
-  const listed = await get<Torrent[]>(serverId, 'info', { hashes: joined });
+  const given = behaviour.action !== undefined && behaviour.mode !== undefined;
+  const listed = given ? [] : await get<Torrent[]>(serverId, 'info', { hashes: joined });
   const byHash = new Map(listed.map((t) => [String(t.hash ?? '').toLowerCase(), t]));
   const groups = new Map<string, { action: string; mode: string; hashes: string[] }>();
   for (const hash of joined.split('|')) {
     const torrent = byHash.get(hash.toLowerCase());
-    const action = torrent?.share_limit_action ?? 'Default';
-    const mode = torrent?.share_limits_mode ?? 'Default';
+    const action = behaviour.action ?? torrent?.share_limit_action ?? 'Default';
+    const mode = behaviour.mode ?? torrent?.share_limits_mode ?? 'Default';
     const key = `${action}|${mode}`;
     const group = groups.get(key) ?? { action, mode, hashes: [] };
     group.hashes.push(hash);

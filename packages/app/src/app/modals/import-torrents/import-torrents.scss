@@ -89,3 +89,13 @@
 .import-grid ::ng-deep .ag-grid-scrolling-rows.ag-layout-auto-height {
   min-height: 0;
 }
+
+// What did not come back, as qBittorrent said it, under the report rows.
+.bb-import-problems {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 12px 0 8px;
+  padding-left: 1.1rem;
+  overflow-wrap: anywhere;
+}

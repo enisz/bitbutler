@@ -12,6 +12,7 @@ import type {
   ImportProgressEvent,
   ImportRestoreField,
   ImportSettingFailure,
+  ImportSettingProblem,
   ImportStartPayload,
   QbTorrentContent,
 } from '@bitbutler/shared';
@@ -384,6 +385,8 @@ export async function buildExportEntry(
       ratio_limit: info.ratio_limit,
       seeding_time_limit: info.seeding_time_limit,
       inactive_seeding_time_limit: info.inactive_seeding_time_limit,
+      share_limit_action: info.share_limit_action,
+      share_limits_mode: info.share_limits_mode,
       super_seeding: info.super_seeding,
       sequential_download: info.seq_dl,
       first_last_piece_prio: info.f_l_piece_prio,
@@ -523,11 +526,11 @@ export async function runImport(
         restoreFields,
         startMode,
         pathMappings,
-      ).catch((err): ImportSettingFailure[] => {
+      ).catch((err): ImportSettingProblem[] => {
         // A step that throws outside its own guard (the file list, say) leaves every setting
         // asked for in doubt.
         console.warn(`[BitButler][export] Failed to restore the settings of ${entry.hash}.`, err);
-        return [...restoreFields];
+        return restoreFields.map((setting) => ({ setting, message: errorMessage(err) }));
       });
       if (failures.length) partial[hash] = failures;
     }
@@ -595,37 +598,41 @@ async function applyTorrentSettings(
   restoreFields: ImportStartPayload['restoreFields'],
   startMode: ImportStartPayload['startMode'],
   pathMappings: ImportStartPayload['pathMappings'],
-): Promise<ImportSettingFailure[]> {
+): Promise<ImportSettingProblem[]> {
   const has = (field: ImportStartPayload['restoreFields'][number]): boolean =>
     restoreFields.includes(field);
-  // What did not come back, in the order it was tried, each setting once.
-  const failures = new Set<ImportSettingFailure>();
+  // What did not come back, in the order it was tried: each setting once, with the first error
+  // qBittorrent gave for it.
+  const failures = new Map<ImportSettingFailure, string>();
+  const fail = (setting: ImportSettingFailure, err: unknown): void => {
+    if (!failures.has(setting)) failures.set(setting, errorMessage(err));
+  };
 
   if (has('save_path') && entry.save_path) {
     await details
       .setLocation(serverId, [entry.hash], applyPathMappings(entry.save_path, pathMappings))
       .catch((err) => {
         console.warn(`[BitButler][export] Failed to restore save_path for ${entry.hash}.`, err);
-        failures.add('save_path');
+        fail('save_path', err);
       });
   }
 
   if (has('categories') && entry.category) {
     await labels.setCategory(serverId, [entry.hash], entry.category).catch((err) => {
       console.warn(`[BitButler][export] Failed to restore category for ${entry.hash}.`, err);
-      failures.add('categories');
+      fail('categories', err);
     });
   }
 
   if (has('tags')) {
     await labels.removeAllTags(serverId, [entry.hash]).catch((err) => {
       console.warn(`[BitButler][export] Failed to clear tags for ${entry.hash}.`, err);
-      failures.add('tags');
+      fail('tags', err);
     });
     if (entry.tags?.length) {
       await labels.addTags(serverId, [entry.hash], entry.tags).catch((err) => {
         console.warn(`[BitButler][export] Failed to restore tags for ${entry.hash}.`, err);
-        failures.add('tags');
+        fail('tags', err);
       });
     }
   }
@@ -648,7 +655,7 @@ async function applyTorrentSettings(
       if (base && base.name !== saved.name) {
         await details.renameFile(serverId, entry.hash, base.name, saved.name).catch((err) => {
           console.warn(`[BitButler][export] Failed to rename file for ${entry.hash}.`, err);
-          failures.add('renames');
+          fail('renames', err);
         });
       }
     }
@@ -667,7 +674,7 @@ async function applyTorrentSettings(
           `[BitButler][export] Failed to restore file priorities for ${entry.hash}.`,
           err,
         );
-        failures.add('priorities');
+        fail('priorities', err);
       });
     }
   }
@@ -676,7 +683,7 @@ async function applyTorrentSettings(
     if (entry.up_limit !== undefined) {
       await details.setUploadLimit(serverId, entry.up_limit, [entry.hash]).catch((err) => {
         console.warn(`[BitButler][export] Failed to restore upload limit for ${entry.hash}.`, err);
-        failures.add('speed_limits');
+        fail('speed_limits', err);
       });
     }
     if (entry.dl_limit !== undefined) {
@@ -685,7 +692,7 @@ async function applyTorrentSettings(
           `[BitButler][export] Failed to restore download limit for ${entry.hash}.`,
           err,
         );
-        failures.add('speed_limits');
+        fail('speed_limits', err);
       });
     }
   }
@@ -698,17 +705,18 @@ async function applyTorrentSettings(
         entry.ratio_limit ?? -1,
         entry.seeding_time_limit ?? -1,
         entry.inactive_seeding_time_limit ?? -1,
+        { action: entry.share_limit_action, mode: entry.share_limits_mode },
       )
       .catch((err) => {
         console.warn(`[BitButler][export] Failed to restore share limits for ${entry.hash}.`, err);
-        failures.add('share_limits');
+        fail('share_limits', err);
       });
   }
 
   if (has('super_seeding') && entry.super_seeding !== undefined) {
     await setSuperSeeding(serverId, [entry.hash], entry.super_seeding).catch((err) => {
       console.warn(`[BitButler][export] Failed to restore super-seeding for ${entry.hash}.`, err);
-      failures.add('super_seeding');
+      fail('super_seeding', err);
     });
   }
 
@@ -717,11 +725,15 @@ async function applyTorrentSettings(
   if (shouldResume) {
     await start(serverId, [entry.hash]).catch((err) => {
       console.warn(`[BitButler][export] Failed to resume ${entry.hash} after import.`, err);
-      failures.add('start');
+      fail('start', err);
     });
   }
 
-  return [...failures];
+  return [...failures].map(([setting, message]) => ({ setting, message }));
+}
+
+function errorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
 }
 
 function sleep(ms: number): Promise<void> {

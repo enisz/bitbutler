@@ -72,12 +72,18 @@ export interface ExportProgressEvent {
 /** A setting the import could not put back on a torrent it added; `start` is the resume after it. */
 export type ImportSettingFailure = ImportRestoreField | 'start';
 
+/** A setting that did not come back, with the error qBittorrent gave, as it gave it. */
+export interface ImportSettingProblem {
+  setting: ImportSettingFailure;
+  message: string;
+}
+
 export interface ImportDoneEvent {
   total: number;
   failed: number;
   alreadyExisted: number;
   /** Torrents that were added without every setting, by lower-case hash. */
-  partial: Record<string, ImportSettingFailure[]>;
+  partial: Record<string, ImportSettingProblem[]>;
 }
 
 export interface ImportProgressEvent {
@@ -128,6 +134,10 @@ export interface BbeTorrentEntry {
   ratio_limit?: number;
   seeding_time_limit?: number;
   inactive_seeding_time_limit?: number;
+  /** qBittorrent 5.1+ only; older archives and servers leave it out. */
+  share_limit_action?: string;
+  /** Newer qBittorrent only. */
+  share_limits_mode?: string;
   super_seeding?: boolean;
   sequential_download?: boolean;
   first_last_piece_prio?: boolean;

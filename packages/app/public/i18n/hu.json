@@ -980,8 +980,7 @@
             "partial": "Részben sikerült",
             "failed": "Sikertelen",
             "skipped": "Kihagyva"
-          },
-          "partial-tooltip": "Nem állt vissza: {{settings}}"
+          }
         },
         "restore": {
           "save_path": "Mentési útvonal",
@@ -1066,7 +1065,9 @@
           "partial-count": "Hiányos beállítások",
           "already-existed": "Már létezett",
           "skipped": "Kihagyva",
-          "failed-count": "Sikertelen"
+          "failed-count": "Sikertelen",
+          "log-hint": "A részleteket az app naplójában, a main.log fájlban találod.",
+          "open-log": "Naplómappa megnyitása"
         },
         "button": {
           "import": "Importálás"

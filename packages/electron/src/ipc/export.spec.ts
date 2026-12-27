@@ -846,8 +846,25 @@ describe('runImport', () => {
 
     expect(qb.setUploadLimit).toHaveBeenCalledWith('server-1', 100, [HA]);
     expect(qb.setDownloadLimit).toHaveBeenCalledWith('server-1', 200, [HA]);
-    expect(qb.setShareLimits).toHaveBeenCalledWith('server-1', [HA], 2, 30, 40);
+    expect(qb.setShareLimits).toHaveBeenCalledWith('server-1', [HA], 2, 30, 40, {
+      action: undefined,
+      mode: undefined,
+    });
     expect(qb.setSuperSeeding).toHaveBeenCalledWith('server-1', [HA], true);
+  }, 10000);
+
+  it('restores the share limit action and mode the archive holds', async () => {
+    archive([
+      existing({ ratio_limit: 2, share_limit_action: 'Remove', share_limits_mode: 'MatchAny' }),
+    ]);
+
+    const { runImport } = await setup();
+    await runImport(fakeEvent() as any, basePayload({ restoreFields: ['share_limits'] }) as any);
+
+    expect(qb.setShareLimits).toHaveBeenCalledWith('server-1', [HA], 2, -1, -1, {
+      action: 'Remove',
+      mode: 'MatchAny',
+    });
   }, 10000);
 
   it('keeps going when a non-critical restore call fails', async () => {
@@ -893,7 +910,13 @@ describe('runImport', () => {
       total: 1,
       failed: 0,
       alreadyExisted: 0,
-      partial: { [HA.toLowerCase()]: ['categories', 'share_limits', 'start'] },
+      partial: {
+        [HA.toLowerCase()]: [
+          { setting: 'categories', message: 'boom' },
+          { setting: 'share_limits', message: 'Missing required parameters: shareLimitAction' },
+          { setting: 'start', message: 'boom' },
+        ],
+      },
     });
   }, 10000);
 
@@ -908,7 +931,9 @@ describe('runImport', () => {
 
     expect(event.sender.send).toHaveBeenCalledWith(
       'import:done',
-      expect.objectContaining({ partial: { [HA.toLowerCase()]: ['priorities'] } }),
+      expect.objectContaining({
+        partial: { [HA.toLowerCase()]: [{ setting: 'priorities', message: 'gone' }] },
+      }),
     );
   }, 10000);
 
@@ -1110,6 +1135,20 @@ describe('buildExportEntry', () => {
     });
     expect(qb.info).toHaveBeenCalledWith('server-1', HA);
     expect(stub.append).not.toHaveBeenCalled();
+  });
+
+  it("keeps the torrent's share limit action and mode", async () => {
+    qb.info.mockResolvedValue({
+      name: 'Film',
+      tags: '',
+      share_limit_action: 'Stop',
+      share_limits_mode: 'MatchAll',
+    });
+    qb.files.mockResolvedValue([]);
+    const { buildExportEntry } = await import('./export.js');
+    const entry = await buildExportEntry('server-1', HA, false, archiveStub() as any);
+
+    expect(entry).toMatchObject({ share_limit_action: 'Stop', share_limits_mode: 'MatchAll' });
   });
 
   it('returns a failed entry when the torrent is not found', async () => {

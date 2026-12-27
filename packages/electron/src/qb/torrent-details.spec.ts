@@ -231,6 +231,31 @@ describe('torrent details domain', () => {
       ]);
     });
 
+    it('uses the action and mode it is given, without asking the server', async () => {
+      await details.setShareLimits('s', ['a'], 1.5, 60, -2, { action: 'Stop', mode: 'MatchAll' });
+
+      expect(mockQbCall).toHaveBeenCalledTimes(1);
+      expect(posts()[0].form).toEqual({
+        hashes: 'a',
+        ...limits,
+        shareLimitAction: 'Stop',
+        shareLimitsMode: 'MatchAll',
+      });
+    });
+
+    it('fills in from the torrent whatever it is not given', async () => {
+      mockQbCall.mockResolvedValueOnce([
+        { hash: 'a', share_limit_action: 'Stop', share_limits_mode: 'MatchAll' },
+      ]);
+
+      await details.setShareLimits('s', ['a'], 1.5, 60, -2, { action: 'Remove' });
+
+      expect(posts()[0].form).toMatchObject({
+        shareLimitAction: 'Remove',
+        shareLimitsMode: 'MatchAll',
+      });
+    });
+
     it('matches hashes case-insensitively', async () => {
       mockQbCall.mockResolvedValueOnce([{ hash: 'abc', share_limit_action: 'Remove' }]);
 

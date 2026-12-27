@@ -1,8 +1,8 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { BbeTorrentEntry, ImportSettingFailure } from '@bitbutler/shared';
+import { BbeTorrentEntry, ImportSettingProblem } from '@bitbutler/shared';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateModule } from '@ngx-translate/core';
 import { TimeagoIntl, provideTimeago } from 'ngx-timeago';
 import { GRID_ROW_MUTED_CLASS } from '../../app.const';
 import { ExportService } from '../../services/export.service';
@@ -30,6 +30,7 @@ describe('ImportTorrents', () => {
   beforeEach(async () => {
     (window as any).bitbutler = {
       export: { importStart: vi.fn(), importCancel: vi.fn(), readBbe: vi.fn() },
+      electron: { openLogsFolder: vi.fn() },
     };
 
     mockExportService = {
@@ -153,7 +154,7 @@ describe('ImportTorrents', () => {
     function setMetadata(
       torrents: BbeTorrentEntry[],
       results: Map<string, 'imported' | 'failed'> = new Map(),
-      partial: Map<string, ImportSettingFailure[]> = new Map(),
+      partial: Map<string, ImportSettingProblem[]> = new Map(),
     ) {
       mockExportService.importState.set({
         phase: 'ready',
@@ -247,37 +248,43 @@ describe('ImportTorrents', () => {
             ['aaa', 'imported'],
             ['bbb', 'imported'],
           ]),
-          new Map([['aaa', ['share_limits', 'start']]]),
+          new Map([
+            [
+              'aaa',
+              [
+                { setting: 'save_path', message: 'Cannot make save path' },
+                { setting: 'start', message: 'boom' },
+              ],
+            ],
+            ['bbb', [{ setting: 'save_path', message: 'Cannot make save path' }]],
+          ]),
         );
 
       it('marks an imported torrent that lost settings as partial', () => {
         seed();
-        expect(component.importRows().map((r) => r.importState)).toEqual(['partial', 'imported']);
+        expect(component.importRows().map((r) => r.importState)).toEqual(['partial', 'partial']);
       });
 
       it('counts a partial torrent as imported, and on its own as partial', () => {
         seed();
         expect(component.doneImported()).toBe(2);
-        expect(component.donePartial()).toBe(1);
+        expect(component.donePartial()).toBe(2);
       });
 
-      it('lists the missing settings in the state cell tooltip', () => {
+      it('groups the problems by setting and error, counting the torrents', () => {
         seed();
-        const instant = vi.spyOn(TestBed.inject(TranslateService), 'instant');
-        const col = component.importColDefs.find((c) => c.colId === 'importState')!;
-        const tooltip = (data: unknown) => (col.tooltipValueGetter as any)({ data });
-        const [partialRow, fullRow] = component.importRows();
-
-        expect(tooltip(partialRow)).toBe('components.modals.import-torrents.grid.partial-tooltip');
-        expect(instant).toHaveBeenCalledWith(
-          'components.modals.import-torrents.grid.partial-tooltip',
+        expect(component.importProblems()).toEqual([
           {
-            settings:
-              'components.modals.import-torrents.restore.share_limits, ' +
-              'components.modals.import-torrents.restore-failure.start',
+            label: 'components.modals.import-torrents.restore.save_path',
+            message: 'Cannot make save path',
+            count: 2,
           },
-        );
-        expect(tooltip(fullRow)).toBeUndefined();
+          {
+            label: 'components.modals.import-torrents.restore-failure.start',
+            message: 'boom',
+            count: 1,
+          },
+        ]);
       });
     });
 
@@ -706,7 +713,7 @@ describe('ImportTorrents', () => {
         failed: 0,
         alreadyExisted: 0,
         results: new Map([['aaa', 'imported']]),
-        partial: new Map([['aaa', ['share_limits']]]),
+        partial: new Map([['aaa', [{ setting: 'share_limits', message: 'Missing parameter' }]]]),
         metadata: {
           version: 1,
           exported_at: 1700000000,
@@ -717,8 +724,21 @@ describe('ImportTorrents', () => {
       } as any);
       fixture.detectChanges();
 
-      const text = (fixture.nativeElement as HTMLElement).textContent!;
+      const root = fixture.nativeElement as HTMLElement;
+      const text = root.textContent!;
       expect(text).toContain('components.modals.import-torrents.report.partial-count');
+
+      // Each problem as qBittorrent put it, then where to read more.
+      const problems = [...root.querySelectorAll('[data-testid="import-problem"]')].map((li) =>
+        li.textContent!.replace(/\s+/g, ' ').trim(),
+      );
+      expect(problems).toEqual([
+        'components.modals.import-torrents.restore.share_limits - Missing parameter (1)',
+      ]);
+      expect(text).toContain('components.modals.import-torrents.report.log-hint');
+      const openLogs = (window as any).bitbutler.electron.openLogsFolder;
+      (root.querySelector('[data-testid="import-open-log"]') as HTMLButtonElement).click();
+      expect(openLogs).toHaveBeenCalled();
       expect(text).toContain('components.modals.import-torrents.report.partial');
       expect(text).not.toContain('components.modals.import-torrents.report.success');
     });

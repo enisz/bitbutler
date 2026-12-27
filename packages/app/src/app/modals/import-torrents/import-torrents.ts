@@ -39,7 +39,6 @@ import {
   GetRowIdParams,
   GridOptions,
   IOverlayParams,
-  ITooltipParams,
   RowClassParams,
   SelectionChangedEvent,
   ValueFormatterParams,
@@ -260,6 +259,32 @@ export class ImportTorrents implements OnInit {
         .length,
   );
 
+  /** The settings that did not come back, one line per setting and error, with how many torrents. */
+  readonly importProblems = computed(() => {
+    const groups = new Map<string, { label: string; message: string; count: number }>();
+    for (const problems of this.exportService.importState().partial.values()) {
+      for (const { setting, message } of problems) {
+        const key = `${setting}\u0000${message}`;
+        const group = groups.get(key) ?? {
+          label: this.translateService.instant(
+            setting === 'start'
+              ? 'components.modals.import-torrents.restore-failure.start'
+              : 'components.modals.import-torrents.restore.' + setting,
+          ),
+          message,
+          count: 0,
+        };
+        group.count++;
+        groups.set(key, group);
+      }
+    }
+    return [...groups.values()];
+  });
+
+  openLogsFolder(): void {
+    window.bitbutler.electron.openLogsFolder();
+  }
+
   readonly donePartial = computed(
     () => this.importRows().filter((r) => r.importState === 'partial').length,
   );
@@ -337,24 +362,6 @@ export class ImportTorrents implements OnInit {
     e.api.autoSizeAllColumns();
   }
 
-  /** Which settings a partly imported torrent is missing; nothing for any other row. */
-  private partialTooltip(row: ImportGridRow | undefined): string | undefined {
-    if (row?.importState !== 'partial') return undefined;
-    const failures = this.exportService.importState().partial.get(row.hash.toLowerCase()) ?? [];
-    const settings = failures
-      .map((failure) =>
-        this.translateService.instant(
-          failure === 'start'
-            ? 'components.modals.import-torrents.restore-failure.start'
-            : 'components.modals.import-torrents.restore.' + failure,
-        ),
-      )
-      .join(', ');
-    return this.translateService.instant('components.modals.import-torrents.grid.partial-tooltip', {
-      settings,
-    });
-  }
-
   private importStateLabel(state: ImportRowStatus | null | undefined): string {
     return state
       ? this.translateService.instant(
@@ -382,8 +389,6 @@ export class ImportTorrents implements OnInit {
         ),
         valueFormatter: (params: ValueFormatterParams<ImportGridRow, ImportRowStatus>) =>
           this.importStateLabel(params.value),
-        tooltipValueGetter: (params: ITooltipParams<ImportGridRow>) =>
-          this.partialTooltip(params.data),
         filterValueGetter: (params: ValueGetterParams<ImportGridRow>) =>
           this.importStateLabel(params.data?.importState),
         sortable: true,

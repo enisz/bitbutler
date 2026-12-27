@@ -86,6 +86,7 @@ export type {
   ImportDoneEvent,
   ImportProgressEvent,
   ImportSettingFailure,
+  ImportSettingProblem,
   ImportRestoreField,
   ImportStartMode,
   ImportStartPayload,

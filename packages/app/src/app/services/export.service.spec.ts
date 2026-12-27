@@ -96,27 +96,41 @@ describe('ExportService', () => {
     it('keeps them per torrent and warns instead of reporting success', () => {
       const toast = TestBed.inject(ToastService);
       const success = vi.spyOn(toast, 'success');
-      const warning = vi.spyOn(toast, 'warning');
+      const show = vi.spyOn(toast, 'showHtml');
+      const openLogs = vi.spyOn((window as any).bitbutler.electron, 'openLogsFolder');
       service.startImport(3);
+      show.mockClear();
 
       onImportDoneCb({
         total: 3,
         failed: 0,
         alreadyExisted: 0,
-        partial: { aaa: ['share_limits'], bbb: ['share_limits', 'start'] },
+        partial: {
+          aaa: [{ setting: 'save_path', message: 'Cannot make save path' }],
+          bbb: [{ setting: 'start', message: 'boom' }],
+        },
       });
 
       expect(service.importState().partial).toEqual(
         new Map([
-          ['aaa', ['share_limits']],
-          ['bbb', ['share_limits', 'start']],
+          ['aaa', [{ setting: 'save_path', message: 'Cannot make save path' }]],
+          ['bbb', [{ setting: 'start', message: 'boom' }]],
         ]),
       );
       expect(success).not.toHaveBeenCalled();
-      expect(warning).toHaveBeenCalledWith(
+      expect(show).toHaveBeenCalledWith(
         'components.modals.import-torrents.toast.partial-message',
-        'components.modals.import-torrents.toast.partial-title',
+        expect.objectContaining({
+          type: 'warning',
+          title: 'components.modals.import-torrents.toast.partial-title',
+        }),
       );
+
+      // The details are in the log: the toast opens its folder.
+      const [action] = show.mock.calls[0][1]!.actions!;
+      expect(action.label).toBe('components.modals.import-torrents.report.open-log');
+      action.onClick();
+      expect(openLogs).toHaveBeenCalled();
     });
 
     it('reports success when every setting came back', () => {
@@ -131,7 +145,12 @@ describe('ExportService', () => {
 
     it('forgets them when a new import starts', () => {
       service.startImport(1);
-      onImportDoneCb({ total: 1, failed: 0, alreadyExisted: 0, partial: { aaa: ['tags'] } });
+      onImportDoneCb({
+        total: 1,
+        failed: 0,
+        alreadyExisted: 0,
+        partial: { aaa: [{ setting: 'tags', message: 'x' }] },
+      });
 
       service.resetImport();
 
