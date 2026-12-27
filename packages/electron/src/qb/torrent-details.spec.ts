@@ -120,7 +120,18 @@ describe('torrent details domain', () => {
         {
           method: 'POST',
           path: '/api/v2/torrents/setDownloadPath',
-          form: { hashes: 'a|b', path: '/p' },
+          // qBittorrent names the hashes `id` here, not `hashes`.
+          form: { id: 'a|b', path: '/p' },
+        },
+      ],
+      [
+        // An empty path clears the torrent's own download path: it downloads into its save path.
+        'setDownloadPath with an empty path',
+        () => details.setDownloadPath('s', ['a'], ' '),
+        {
+          method: 'POST',
+          path: '/api/v2/torrents/setDownloadPath',
+          form: { id: 'a', path: '' },
         },
       ],
     ] as const)('%s', async (_name, run, expected) => {
@@ -173,7 +184,6 @@ describe('torrent details domain', () => {
         () => details.setDownloadPath('s', [], '/p'),
         'No hashes provided',
       ],
-      ['setDownloadPath path', () => details.setDownloadPath('s', ['a'], ' '), 'path is required'],
     ] as const)('%s rejects INVALID', async (_name, run, message) => {
       await expect(run()).rejects.toMatchObject({ code: 'INVALID', message });
       expect(mockQbCall).not.toHaveBeenCalled();

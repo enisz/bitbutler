@@ -123,8 +123,24 @@ describe('SetPath', () => {
       expect(mockActiveModal.close).toHaveBeenCalled();
     });
 
-    it('closes the modal without calling the API when the path is cleared', async () => {
+    it('clears the download path on the server when the field is emptied', async () => {
       component.form.get('path')?.setValue(null);
+      await component.handleSubmit();
+      expect(mockQbService.torrents.setDownloadPath).toHaveBeenCalledWith(
+        'server-1',
+        ['hash-1'],
+        '',
+      );
+      expect(mockActiveModal.close).toHaveBeenCalled();
+    });
+  });
+
+  describe('pathType: download, none set', () => {
+    beforeEach(() => {
+      setup('download', { download_path: '' });
+    });
+
+    it('closes without calling the API when the field stays empty', async () => {
       await component.handleSubmit();
       expect(mockQbService.torrents.setDownloadPath).not.toHaveBeenCalled();
       expect(mockActiveModal.close).toHaveBeenCalled();

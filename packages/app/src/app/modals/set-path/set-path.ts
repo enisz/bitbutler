@@ -95,9 +95,10 @@ export class SetPath implements OnInit {
       return;
     }
 
-    const newPath = this.form.get('path')?.value;
+    // Emptied: the torrent downloads straight into its save path. Nothing to clear if none was set.
+    const newPath = this.form.get('path')?.value?.trim() ?? '';
 
-    if (!newPath) {
+    if (!newPath && !this.torrent().download_path) {
       this.activeModal.close();
       return;
     }

@@ -140,9 +140,9 @@ export async function setDownloadPath(
   path: string,
 ): Promise<void> {
   const joined = requireHashes(hashes);
-  const p = (path ?? '').trim();
-  if (!p) throw invalid('path is required');
-  await post(serverId, 'setDownloadPath', { hashes: joined, path: p });
+  // qBittorrent takes the hashes as `id` here. An empty path clears the torrent's own download
+  // path: it then downloads into its save path.
+  await post(serverId, 'setDownloadPath', { id: joined, path: (path ?? '').trim() });
 }
 
 // Main-process only helpers (not part of the renderer bridge).

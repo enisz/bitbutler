@@ -46,7 +46,12 @@
 </div>
 
 <div class="modal-footer">
-  <button type="button" class="btn btn-danger btn-sm btn-split" (click)="closeModal()">
+  <button
+    type="button"
+    class="btn btn-danger btn-sm btn-split"
+    aria-keyshortcuts="Delete"
+    (click)="closeModal()"
+  >
     <bb-btn-content
       [icon]="icons.faTrashCan"
       [text]="'general.button.delete' | translate"

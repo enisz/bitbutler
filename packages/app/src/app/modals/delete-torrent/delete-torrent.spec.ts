@@ -116,4 +116,50 @@ describe('DeleteTorrent', () => {
       expect(fixture.nativeElement.querySelectorAll('.modal-footer [autofocus]')).toHaveLength(1);
     });
   });
+
+  // Del opened the dialog, so Del again deletes without reaching for the mouse.
+  describe('Del key', () => {
+    const press = (init: KeyboardEventInit) =>
+      document.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, ...init }));
+
+    it('deletes, keeping the remove-files choice', () => {
+      component.deleteForm.get('removeFiles')?.setValue(true);
+      press({ code: 'Delete', key: 'Delete' });
+      expect(mockActiveModal.close).toHaveBeenCalledWith({ removeFiles: true });
+    });
+
+    // The list listens on window for Del: the same key must not open a new dialog once this closes.
+    it('keeps the Del it used from reaching the list', () => {
+      const onWindow = vi.fn();
+      window.addEventListener('keyup', onWindow);
+      press({ code: 'Delete', key: 'Delete' });
+      window.removeEventListener('keyup', onWindow);
+      expect(mockActiveModal.close).toHaveBeenCalled();
+      expect(onWindow).not.toHaveBeenCalled();
+    });
+
+    it('lets other keys through', () => {
+      const onWindow = vi.fn();
+      window.addEventListener('keyup', onWindow);
+      press({ code: 'KeyA', key: 'a' });
+      window.removeEventListener('keyup', onWindow);
+      expect(onWindow).toHaveBeenCalled();
+    });
+
+    it('deletes on Shift+Del too', () => {
+      press({ code: 'Delete', key: 'Delete', shiftKey: true });
+      expect(mockActiveModal.close).toHaveBeenCalledWith({ removeFiles: false });
+    });
+
+    it('ignores Ctrl+Del and other keys', () => {
+      press({ code: 'Delete', key: 'Delete', ctrlKey: true });
+      press({ code: 'Backspace', key: 'Backspace' });
+      expect(mockActiveModal.close).not.toHaveBeenCalled();
+    });
+
+    it('tells assistive tech about the shortcut', () => {
+      const button = fixture.nativeElement.querySelector('.modal-footer .btn-danger');
+      expect(button.getAttribute('aria-keyshortcuts')).toBe('Delete');
+    });
+  });
 });

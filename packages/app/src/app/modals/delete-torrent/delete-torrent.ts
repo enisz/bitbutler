@@ -29,6 +29,9 @@ import { TorrentStoreService } from '../../services/torrent-store.service';
   templateUrl: './delete-torrent.html',
   styleUrl: './delete-torrent.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:keyup)': 'onKeyUp($event)',
+  },
 })
 export class DeleteTorrent implements OnInit {
   readonly defaultRemoveFiles = input(false);
@@ -59,6 +62,15 @@ export class DeleteTorrent implements OnInit {
 
   public closeModal(): void {
     this.activeModal.close({ removeFiles: !!this.deleteForm.get('removeFiles')?.value });
+  }
+
+  // Del opened this dialog (on key up), so Del again deletes. Cancel keeps the focus, so a stray
+  // Enter deletes nothing. The list listens for Del on window: once this dialog has closed, the
+  // same key would open a new one, so it stops here.
+  public onKeyUp(event: KeyboardEvent): void {
+    if (event.code !== 'Delete' || event.ctrlKey || event.altKey || event.metaKey) return;
+    event.stopPropagation();
+    this.closeModal();
   }
 
   public dismissModal(): void {
