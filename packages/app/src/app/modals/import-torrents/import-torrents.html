@@ -104,8 +104,9 @@
             {{ 'components.modals.import-torrents.grid.description' | translate }}
           </p>
           <ag-grid-angular
-            class="w-100 d-block mb-2"
-            style="height: 420px"
+            class="import-grid w-100 d-block mb-2"
+            [style.height]="gridFitsRows() ? null : '420px'"
+            [domLayout]="gridFitsRows() ? 'autoHeight' : 'normal'"
             [loading]="false"
             [rowData]="importRows()"
             [columnDefs]="importColDefs"

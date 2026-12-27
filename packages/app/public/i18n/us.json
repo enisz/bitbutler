@@ -227,6 +227,7 @@
         "folder": "Folder",
         "sub": {
           "file": "From this computer",
+          "file-device": "From this device",
           "link": "Magnet link or URL",
           "folder": "Every file in a folder"
         }

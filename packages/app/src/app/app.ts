@@ -128,6 +128,8 @@ export class App {
       .subscribe((event: LangChangeEvent) => {
         this.setTimeagoLanguage(event.lang);
         this.setNgSelectTranslations();
+        // Screen readers pick their voice from the page language. The app calls US English 'us'.
+        document.documentElement.lang = event.lang === 'us' ? 'en' : event.lang;
         window.bitbutler.i18n.languageChanged(event.lang);
       });
 

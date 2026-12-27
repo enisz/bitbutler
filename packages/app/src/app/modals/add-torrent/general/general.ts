@@ -24,6 +24,7 @@ import { AutofocusDirective } from '../../../directives/autofocus';
 import { ScannedTorrentEntry } from '../../../models/add-torrent-folder.model';
 import { AddTorrentFormGroup } from '../../../models/add-torrent.model';
 import { FilesizePipe } from '../../../pipes/filesize-pipe';
+import { PlatformService } from '../../../services/platform.service';
 import { QbService } from '../../../services/qb.service';
 import { ServerStoreService } from '../../../services/server-store.service';
 import { AddTorrentFolderPicker } from './folder-picker/folder-picker';
@@ -60,6 +61,7 @@ export class AddTorrentGeneral {
   public fileSelected = output<Event>();
 
   private readonly qbService = inject(QbService);
+  public readonly localFileSystem = inject(PlatformService).can('localFileSystem');
   private readonly serverStoreService = inject(ServerStoreService);
   private readonly categorySelect = viewChild(CategorySelect);
   private readonly folderPicker = viewChild(AddTorrentFolderPicker);

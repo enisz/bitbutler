@@ -83,3 +83,9 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+
+// A table that fits its rows has no room to keep for AG Grid's "no rows" message: an archive
+// always holds at least one torrent.
+.import-grid ::ng-deep .ag-grid-scrolling-rows.ag-layout-auto-height {
+  min-height: 0;
+}

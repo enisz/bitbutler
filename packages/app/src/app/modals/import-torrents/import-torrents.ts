@@ -209,6 +209,10 @@ export class ImportTorrents implements OnInit {
 
   private readonly skippedAtStart = signal<Set<string>>(new Set());
 
+  /** Up to this many rows the table grows with them; past it, it scrolls inside a fixed height. */
+  private static readonly GRID_FIT_ROWS = 10;
+  readonly gridFitsRows = computed(() => this.importRows().length <= ImportTorrents.GRID_FIT_ROWS);
+
   readonly importRows = computed<ImportGridRow[]>(() => {
     const dupes = this.duplicateHashes();
     const results = this.exportService.importState().results;

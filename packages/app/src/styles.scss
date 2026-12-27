@@ -1480,11 +1480,14 @@ ngb-typeahead-window .dropdown-item:focus {
   }
 }
 
-// One line of tabs that scrolls sideways when it does not fit.
+// One line of tabs that scrolls sideways when it does not fit. A scroll box clips what sticks out,
+// so it keeps room for a tab's focus ring and gives it back in its margins: the tabs stay put.
 .bb-modal-tabs--scroll {
   flex-wrap: nowrap;
   overflow-x: auto;
   overflow-y: hidden;
+  padding: 0.25rem;
+  margin: calc(15px - 0.25rem) -0.25rem -0.25rem;
   scrollbar-width: none;
 
   &::-webkit-scrollbar {

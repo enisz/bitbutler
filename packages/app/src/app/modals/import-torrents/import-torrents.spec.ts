@@ -175,6 +175,33 @@ describe('ImportTorrents', () => {
       expect(component.duplicateHashes()).toEqual(new Set());
     });
 
+    // A few torrents should not sit in a tall, mostly empty table: it grows with its rows up to
+    // ten, then scrolls inside a fixed height.
+    const entries = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({ hash: `h${i}`, name: `T${i}`, failed: false }));
+
+    it.each([
+      [2, true],
+      [10, true],
+      [11, false],
+    ])('sizes the table to its rows with %i torrents: %s', (count, fits) => {
+      setMetadata(entries(count));
+      expect(component.gridFitsRows()).toBe(fits);
+    });
+
+    it('drops the fixed height from the table when it fits its rows', async () => {
+      mockExportService.importPhase.set('ready');
+      setMetadata(entries(2));
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const grid = fixture.nativeElement.querySelector('ag-grid-angular') as HTMLElement;
+      expect(grid.style.height).toBe('');
+
+      setMetadata(entries(11));
+      fixture.detectChanges();
+      expect(grid.style.height).toBe('420px');
+    });
+
     it('duplicateHashes finds hashes that already exist on the target server, case-insensitively', () => {
       torrentStoreMock().torrentsMap.set(new Map([['AAA', {}]]));
       setMetadata([

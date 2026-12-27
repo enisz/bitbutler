@@ -107,6 +107,20 @@ describe('App', () => {
     expect(ngSelectConfig.typeToSearchText).toBe('general.form.ng-select.type-to-search');
   });
 
+  // Screen readers pick their voice from the page language, so it follows the UI language. The
+  // app calls US English 'us'; the page needs a real language tag.
+  it.each([
+    ['hu', 'hu'],
+    ['us', 'en'],
+  ])('sets the page language when the UI switches to %s', (lang, expected) => {
+    TestBed.createComponent(App);
+    document.documentElement.lang = 'xx';
+
+    TestBed.inject(TranslateService).use(lang);
+
+    expect(document.documentElement.lang).toBe(expected);
+  });
+
   it('should re-apply ng-select labels when the language changes', () => {
     TestBed.createComponent(App);
 

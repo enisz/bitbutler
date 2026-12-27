@@ -7,6 +7,7 @@ import { TransferLimitValue } from '../../../components/transfer-limit/transfer-
 import { AddTorrentFormGroup, RootFolderMode } from '../../../models/add-torrent.model';
 import { DEFAULT_GENERAL_SETTINGS } from '../../../models/general-settings.model';
 import { GeneralSettingsService } from '../../../services/general-settings.service';
+import { PlatformService } from '../../../services/platform.service';
 import { QbService } from '../../../services/qb.service';
 import { ServerStoreService } from '../../../services/server-store.service';
 import { TorrentStoreService } from '../../../services/torrent-store.service';
@@ -83,6 +84,40 @@ describe('AddTorrentGeneral', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  // A phone has no folders of its own to scan: only a file or a link there.
+  describe('input modes by platform', () => {
+    const render = (localFileSystem: boolean) => {
+      vi.spyOn(TestBed.inject(PlatformService), 'can').mockImplementation(
+        (capability) => capability !== 'localFileSystem' || localFileSystem,
+      );
+      const f = TestBed.createComponent(AddTorrentGeneral);
+      f.componentRef.setInput('form', createForm());
+      f.componentRef.setInput('inputMode', 'file');
+      f.detectChanges();
+      return f.nativeElement as HTMLElement;
+    };
+    const values = (root: HTMLElement) =>
+      [...root.querySelectorAll('.bb-input-mode app-bb-radio')].map((r) =>
+        r.querySelector('.bb-radio__label')!.textContent!.trim().split('.').pop(),
+      );
+
+    it('offers a folder on a desktop', () => {
+      const root = render(true);
+      expect(values(root)).toEqual(['file', 'link', 'folder']);
+      expect(root.querySelector('.bb-input-mode')!.textContent).toContain(
+        'components.add-torrent.input-mode.sub.file',
+      );
+    });
+
+    it('offers only a file or a link on a phone, from this device', () => {
+      const root = render(false);
+      expect(values(root)).toEqual(['file', 'link']);
+      expect(root.querySelector('.bb-input-mode')!.textContent).toContain(
+        'components.add-torrent.input-mode.sub.file-device',
+      );
+    });
   });
 
   it('should show the file picker in file mode', () => {

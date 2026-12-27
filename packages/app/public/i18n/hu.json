@@ -227,6 +227,7 @@
         "folder": "Mappa",
         "sub": {
           "file": "Erről a gépről",
+          "file-device": "Erről az eszközről",
           "link": "Magnet link vagy URL",
           "folder": "Egy mappa összes fájlja"
         }
