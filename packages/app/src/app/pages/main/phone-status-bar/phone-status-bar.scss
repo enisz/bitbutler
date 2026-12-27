@@ -20,6 +20,10 @@
   white-space: nowrap;
 }
 
+.bb-status__reconnecting {
+  color: var(--bs-warning-text-emphasis);
+}
+
 .bb-status__dl {
   color: var(--bs-success);
 }

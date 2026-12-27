@@ -1,12 +1,22 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { faChevronUp, faDownload, faHdd, faUpload } from '@fortawesome/free-solid-svg-icons';
+import {
+  faChevronUp,
+  faDownload,
+  faHdd,
+  faRotate,
+  faUpload,
+} from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { formatBytes, formatBytesPerSec } from '../../../pipes/format-bytes';
+import { QbPollingService } from '../../../services/qb-polling.service';
 import { ServerStateStoreService } from '../../../services/server-state-store.service';
 import { TransferSheet } from '../transfer-sheet/transfer-sheet';
 
-/** The phone footer: live speeds and free space. Tapping it opens the transfer sheet. */
+/**
+ * The phone footer: live speeds and free space, or a reconnecting notice while the server is
+ * unreachable. Tapping it opens the transfer sheet.
+ */
 @Component({
   selector: 'app-phone-status-bar',
   imports: [FontAwesomeModule, TranslatePipe, TransferSheet],
@@ -16,8 +26,10 @@ import { TransferSheet } from '../transfer-sheet/transfer-sheet';
 })
 export class PhoneStatusBar {
   private readonly serverState = inject(ServerStateStoreService);
+  private readonly polling = inject(QbPollingService);
 
-  protected readonly icons = { faChevronUp, faDownload, faHdd, faUpload };
+  protected readonly icons = { faChevronUp, faDownload, faHdd, faRotate, faUpload };
+  protected readonly reconnecting = computed(() => this.polling.linkState() === 'reconnecting');
   protected readonly sheetOpen = signal(false);
 
   protected readonly down = computed(() =>
