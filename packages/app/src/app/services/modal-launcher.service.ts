@@ -46,6 +46,15 @@ export class ModalLauncherService {
         ref.result.then(release, release);
       }
     }
+    if (options.kind === 'dialog' || options.kind === 'confirm') {
+      // Their header X is hidden, but Bootstrap's focus trap still counts it as the first stop, so
+      // Tab from the last button would go nowhere. Its content has rendered once it is shown.
+      const windows = document.querySelectorAll('ngb-modal-window');
+      const modalWindow = windows[windows.length - 1];
+      ref.shown?.subscribe(() =>
+        modalWindow?.querySelector('.modal-header .btn-close')?.setAttribute('tabindex', '-1'),
+      );
+    }
     return ref;
   }
 

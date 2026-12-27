@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { Subject } from 'rxjs';
 import { ModalKind, ModalLauncherService } from './modal-launcher.service';
 import { PlatformService } from './platform.service';
 import { ToastService } from './toast.service';
@@ -140,6 +141,37 @@ describe('ModalLauncherService', () => {
       service.open(Dummy, { kind: 'page' });
       service.open(Dummy, { kind: 'confirm' });
       expect(toast.registerAnchor).not.toHaveBeenCalled();
+    });
+  });
+
+  // The X is hidden in these, but Bootstrap's focus trap still takes it as the first stop: Tab
+  // from the last button would go nowhere.
+  describe('the hidden header X', () => {
+    let shown: Subject<void>;
+
+    beforeEach(() => {
+      shown = new Subject<void>();
+      open.mockImplementation(() => {
+        document.body.insertAdjacentHTML(
+          'beforeend',
+          '<ngb-modal-window><div class="modal-header"><button class="btn-close"></button></div></ngb-modal-window>',
+        );
+        return { result: new Promise(() => undefined), shown };
+      });
+    });
+
+    const closeButton = () => document.querySelector('.btn-close') as HTMLButtonElement;
+
+    it.each(['dialog', 'confirm'] as ModalKind[])('is out of the Tab order in a %s', (kind) => {
+      service.open(Dummy, { kind });
+      shown.next();
+      expect(closeButton().tabIndex).toBe(-1);
+    });
+
+    it('stays in the Tab order in a form, where it shows', () => {
+      service.open(Dummy, { kind: 'form' });
+      shown.next();
+      expect(closeButton().hasAttribute('tabindex')).toBe(false);
     });
   });
 });
