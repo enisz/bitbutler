@@ -80,6 +80,15 @@ import { ThemeService } from '../../services/theme.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
 import { UiFormatService } from '../../services/ui-format.service';
 
+/** The share limit actions qBittorrent knows (5.1+). */
+const SHARE_LIMIT_ACTIONS: readonly string[] = [
+  'Default',
+  'Stop',
+  'Remove',
+  'RemoveWithContent',
+  'EnableSuperSeeding',
+];
+
 /** `partial`: added, but some of its settings did not come back. */
 export type ImportRowStatus =
   | 'pending'
@@ -134,6 +143,7 @@ export class ImportTorrents implements OnInit {
   importForm!: FormGroup;
   private savePathEnabled!: ReturnType<typeof toSignal<boolean>>;
   private categoriesEnabled!: ReturnType<typeof toSignal<boolean>>;
+  private shareLimitsEnabled!: ReturnType<typeof toSignal<boolean>>;
 
   readonly restoreFieldKeys: ImportRestoreField[] = [
     'save_path',
@@ -285,6 +295,21 @@ export class ImportTorrents implements OnInit {
     window.bitbutler.electron.openLogsFolder();
   }
 
+  /**
+   * Archive torrents that remove themselves once they reach their share limit, and how many of
+   * them take their files along: restoring share limits brings that back.
+   */
+  readonly removingShareActions = computed(() => {
+    const torrents = (this.metadata()?.torrents ?? []).filter((t) => !t.failed);
+    const withContent = torrents.filter((t) => t.share_limit_action === 'RemoveWithContent').length;
+    const count = withContent + torrents.filter((t) => t.share_limit_action === 'Remove').length;
+    return { count, withContent };
+  });
+
+  readonly showShareActionNote = computed(
+    () => this.shareLimitsEnabled?.() === true && this.removingShareActions().count > 0,
+  );
+
   readonly donePartial = computed(
     () => this.importRows().filter((r) => r.importState === 'partial').length,
   );
@@ -362,6 +387,15 @@ export class ImportTorrents implements OnInit {
     e.api.autoSizeAllColumns();
   }
 
+  /** The archive's share limit action in words; nothing for a value qBittorrent does not know. */
+  private shareLimitActionLabel(action: string | null | undefined): string {
+    return action && SHARE_LIMIT_ACTIONS.includes(action)
+      ? this.translateService.instant(
+          'components.modals.import-torrents.grid.share-limit-action.' + action,
+        )
+      : '';
+  }
+
   private importStateLabel(state: ImportRowStatus | null | undefined): string {
     return state
       ? this.translateService.instant(
@@ -372,6 +406,9 @@ export class ImportTorrents implements OnInit {
 
   private getImportColDefs(): ColDef<ImportGridRow>[] {
     const stateItems = computed(() => buildValueCounts(this.importRows(), (t) => t.state));
+    const shareActionItems = computed(() =>
+      buildValueCounts(this.importRows(), (t) => this.shareLimitActionLabel(t.share_limit_action)),
+    );
     const importStateItems = computed(() =>
       buildValueCounts(this.importRows(), (t) => this.importStateLabel(t.importState)),
     );
@@ -544,6 +581,27 @@ export class ImportTorrents implements OnInit {
         filter: TimeLimitColumnFilter,
       },
       {
+        colId: 'share_limit_action',
+        field: 'share_limit_action',
+        width: 170,
+        headerName: this.translateService.instant(
+          'components.modals.import-torrents.grid.col-def.share_limit_action',
+        ),
+        headerTooltip: this.translateService.instant(
+          'components.modals.import-torrents.grid.col-def.share_limit_action',
+        ),
+        valueFormatter: (params: ValueFormatterParams<ImportGridRow, string>) =>
+          this.shareLimitActionLabel(params.value),
+        filterValueGetter: (params: ValueGetterParams<ImportGridRow>) =>
+          this.shareLimitActionLabel(params.data?.share_limit_action),
+        sortable: true,
+        resizable: true,
+        filter: SetColumnFilter,
+        filterParams: {
+          getItems: () => shareActionItems(),
+        } satisfies Partial<SetColumnFilterParams>,
+      },
+      {
         colId: 'auto_tmm',
         field: 'auto_tmm',
         width: 130,
@@ -663,6 +721,13 @@ export class ImportTorrents implements OnInit {
     this.categoriesEnabled = runInInjectionContext(this.injector, () =>
       toSignal(categoriesControl.valueChanges, {
         initialValue: categoriesControl.value as boolean,
+      }),
+    );
+
+    const shareLimitsControl = this.importForm.get('restoreFields.share_limits')!;
+    this.shareLimitsEnabled = runInInjectionContext(this.injector, () =>
+      toSignal(shareLimitsControl.valueChanges, {
+        initialValue: shareLimitsControl.value as boolean,
       }),
     );
 

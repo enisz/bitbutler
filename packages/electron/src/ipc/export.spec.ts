@@ -867,6 +867,28 @@ describe('runImport', () => {
     });
   }, 10000);
 
+  // An archive can come from anywhere: only the values qBittorrent knows are passed on, and the
+  // torrent keeps its own for anything else.
+  it.each([
+    ['an unknown action', 'DeleteEverything', 'MatchAll', undefined, 'MatchAll'],
+    ['a value that is not text', 7, { x: 1 }, undefined, undefined],
+    ['a differently cased one', 'stop', 'matchany', undefined, undefined],
+  ])(
+    'ignores %s from the archive',
+    async (_name, action, mode, expectedAction, expectedMode) => {
+      archive([existing({ ratio_limit: 2, share_limit_action: action, share_limits_mode: mode })]);
+
+      const { runImport } = await setup();
+      await runImport(fakeEvent() as any, basePayload({ restoreFields: ['share_limits'] }) as any);
+
+      expect(qb.setShareLimits).toHaveBeenCalledWith('server-1', [HA], 2, -1, -1, {
+        action: expectedAction,
+        mode: expectedMode,
+      });
+    },
+    10000,
+  );
+
   it('keeps going when a non-critical restore call fails', async () => {
     archive([existing({ up_limit: 100, category: 'Movies' })]);
     qb.setCategory.mockRejectedValue(new Error('boom'));

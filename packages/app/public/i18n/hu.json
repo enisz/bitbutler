@@ -966,6 +966,7 @@
             "ratio_limit": "Arány korlát",
             "seeding_time_limit": "Seedelési idő korlát",
             "inactive_seeding_time_limit": "Inaktív seedelési idő korlát",
+            "share_limit_action": "Megosztási művelet",
             "auto_tmm": "Auto-TMM",
             "sequential_download": "Sorrendi letöltés",
             "super_seeding": "Super seeding",
@@ -980,6 +981,13 @@
             "partial": "Részben sikerült",
             "failed": "Sikertelen",
             "skipped": "Kihagyva"
+          },
+          "share-limit-action": {
+            "Default": "Alapértelmezett",
+            "Stop": "Torrent leállítása",
+            "Remove": "Torrent eltávolítása",
+            "RemoveWithContent": "Torrent és fájlok törlése",
+            "EnableSuperSeeding": "Super seeding"
           }
         },
         "restore": {
@@ -1045,6 +1053,10 @@
           "note-prefix": "Ha a <strong>Kategória mentési útvonalának módosításakor</strong> beállítás értéke <em>Váltás kézi módra</em>, egy kategória mentési útvonalának módosítása minden hozzá jelenleg hozzárendelt torrentnél kikapcsolja az Auto TMM-et - nem csak az importáltaknál. Ezt a beállítást itt találod: <strong>{{location}}</strong>.",
           "overwrite": "Meglévő kategóriák felülírása",
           "overwrite-description": "Frissíti a meglévő kategóriák mentési útvonalát a qBittorrent szerkesztési végpontjának használatával. Ez megőrzi a meglévő torrent-hozzárendeléseket, de a 'Kategória mentési útvonalának módosításakor' beállítástól függően kiválthatja az Auto TMM viselkedést. Ha ki van kapcsolva, a meglévő kategóriák változatlanok maradnak."
+        },
+        "share-action-note": {
+          "title": "Önmagukat törlő torrentek",
+          "message": "Az archívumban {{count}} torrent eltávolítja magát, amikor eléri a megosztási korlátot, ebből {{withContent}} a letöltött fájlokkal együtt. Ha ezt nem szeretnéd, kapcsold ki a Megosztási korlátok visszaállítását."
         },
         "start-mode": {
           "paused": "Szüneteltetve marad",

@@ -966,6 +966,7 @@
             "ratio_limit": "Ratio Limit",
             "seeding_time_limit": "Seeding Time Limit",
             "inactive_seeding_time_limit": "Inactive Seeding Time Limit",
+            "share_limit_action": "Share limit action",
             "auto_tmm": "Auto TMM",
             "sequential_download": "Sequential Download",
             "super_seeding": "Super Seeding",
@@ -980,6 +981,13 @@
             "partial": "Partly imported",
             "failed": "Failed",
             "skipped": "Skipped"
+          },
+          "share-limit-action": {
+            "Default": "Default",
+            "Stop": "Stop torrent",
+            "Remove": "Remove torrent",
+            "RemoveWithContent": "Remove torrent and files",
+            "EnableSuperSeeding": "Super seeding"
           }
         },
         "restore": {
@@ -1045,6 +1053,10 @@
           "note-prefix": "If <strong>When category save path changes</strong> is set to <em>Switch to Manual mode</em>, changing a category's save path will disable Auto TMM on every torrent currently assigned to it - not just the ones being imported. You can review this setting in <strong>{{location}}</strong>.",
           "overwrite": "Overwrite existing categories",
           "overwrite-description": "Updates the save path of existing categories using qBittorrent's edit endpoint. This preserves existing torrent assignments but may trigger Auto TMM behavior depending on your 'When category save path changes' setting. If disabled, existing categories are left untouched."
+        },
+        "share-action-note": {
+          "title": "Torrents That Remove Themselves",
+          "message": "In this archive {{count}} torrents are removed once they reach their share limit, {{withContent}} of them with their downloaded files. To keep them, turn off restoring Share limits."
         },
         "start-mode": {
           "paused": "Keep paused",

@@ -138,6 +138,20 @@
               />
             }
           </div>
+          @if (showShareActionNote()) {
+            <bb-callout
+              class="d-block mt-3"
+              variant="warning"
+              data-testid="share-action-note"
+              [icon]="icons.faTriangleExclamation"
+              [title]="'components.modals.import-torrents.share-action-note.title' | translate"
+            >
+              <span class="mt-3">{{
+                'components.modals.import-torrents.share-action-note.message'
+                  | translate: removingShareActions()
+              }}</span>
+            </bb-callout>
+          }
         </app-bb-section-card>
 
         @if (showPathRemap()) {

@@ -462,6 +462,7 @@ describe('ImportTorrents', () => {
           'sequential_download',
           'super_seeding',
           'first_last_piece_prio',
+          'share_limit_action',
           'state',
           'importState',
         ]),
@@ -618,6 +619,73 @@ describe('ImportTorrents', () => {
       expect(callout).not.toBeNull();
       expect(callout?.querySelector('button')).toBeNull();
       expect(callout?.querySelector('span.mt-3')).not.toBeNull();
+    });
+  });
+
+  // An archive can ask a torrent to remove itself, even with its files, once it reaches its share
+  // limit: the window shows that before the import, and in its own column.
+  describe('share limit actions that remove torrents', () => {
+    function ready(torrents: Partial<BbeTorrentEntry>[]) {
+      mockExportService.importPhase.set('ready');
+      mockExportService.importState.set({
+        phase: 'ready',
+        current: 0,
+        total: 0,
+        name: '',
+        failed: 0,
+        alreadyExisted: 0,
+        results: new Map(),
+        partial: new Map(),
+        metadata: {
+          version: 1,
+          exported_at: 1700000000,
+          source_server: 'srv',
+          export_mode: 'full',
+          torrents: torrents.map((t, i) => ({ hash: `h${i}`, name: `T${i}`, failed: false, ...t })),
+        },
+      } as any);
+    }
+    const note = () =>
+      (fixture.nativeElement as HTMLElement).querySelector('[data-testid="share-action-note"]');
+
+    it('counts the torrents that remove themselves, and those that take their files along', () => {
+      ready([
+        { share_limit_action: 'Remove' },
+        { share_limit_action: 'RemoveWithContent' },
+        { share_limit_action: 'RemoveWithContent', failed: true },
+        { share_limit_action: 'Stop' },
+        {},
+      ]);
+      expect(component.removingShareActions()).toEqual({ count: 2, withContent: 1 });
+    });
+
+    it('warns while share limits are restored', () => {
+      ready([{ share_limit_action: 'RemoveWithContent' }]);
+      component.importForm.get('restoreFields.share_limits')?.setValue(true);
+      fixture.detectChanges();
+      expect(note()).not.toBeNull();
+
+      component.importForm.get('restoreFields.share_limits')?.setValue(false);
+      fixture.detectChanges();
+      expect(note()).toBeNull();
+    });
+
+    it('stays quiet when no torrent removes itself', () => {
+      ready([{ share_limit_action: 'Stop' }, {}]);
+      fixture.detectChanges();
+      expect(note()).toBeNull();
+    });
+
+    it.each([
+      [
+        'RemoveWithContent',
+        'components.modals.import-torrents.grid.share-limit-action.RemoveWithContent',
+      ],
+      ['Bogus', ''],
+      [undefined, ''],
+    ])('names the action %s in its column', (value, label) => {
+      const col = component.importColDefs.find((c) => c.colId === 'share_limit_action')!;
+      expect((col.valueFormatter as any)({ value })).toBe(label);
     });
   });
 

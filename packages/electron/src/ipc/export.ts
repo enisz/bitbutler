@@ -705,7 +705,10 @@ async function applyTorrentSettings(
         entry.ratio_limit ?? -1,
         entry.seeding_time_limit ?? -1,
         entry.inactive_seeding_time_limit ?? -1,
-        { action: entry.share_limit_action, mode: entry.share_limits_mode },
+        {
+          action: knownValue(entry.share_limit_action, SHARE_LIMIT_ACTIONS),
+          mode: knownValue(entry.share_limits_mode, SHARE_LIMITS_MODES),
+        },
       )
       .catch((err) => {
         console.warn(`[BitButler][export] Failed to restore share limits for ${entry.hash}.`, err);
@@ -730,6 +733,21 @@ async function applyTorrentSettings(
   }
 
   return [...failures].map(([setting, message]) => ({ setting, message }));
+}
+
+// The values qBittorrent knows (sharelimits.h). An archive can come from anywhere, so anything else
+// is dropped and the torrent keeps its own.
+const SHARE_LIMIT_ACTIONS: ReadonlySet<string> = new Set([
+  'Default',
+  'Stop',
+  'Remove',
+  'RemoveWithContent',
+  'EnableSuperSeeding',
+]);
+const SHARE_LIMITS_MODES: ReadonlySet<string> = new Set(['Default', 'MatchAny', 'MatchAll']);
+
+function knownValue(value: unknown, known: ReadonlySet<string>): string | undefined {
+  return typeof value === 'string' && known.has(value) ? value : undefined;
 }
 
 function errorMessage(err: unknown): string {
