@@ -34,9 +34,9 @@ describe('CredentialPrompt', () => {
   it('shows the name and url in the subtitle when a url is given', () => {
     fixture.componentRef.setInput('serverUrl', 'http://my.host:8090');
     fixture.detectChanges();
-    expect(component.subtitle()).toBe('My Server <http://my.host:8090>');
+    expect(component.subtitle()).toBe('My Server · http://my.host:8090');
     expect(fixture.nativeElement.querySelector('.modal-header').textContent).toContain(
-      'My Server <http://my.host:8090>',
+      'My Server · http://my.host:8090',
     );
   });
 

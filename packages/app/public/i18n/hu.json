@@ -359,7 +359,7 @@
         "title": "Új címke",
         "name-label": "Címke neve",
         "name-placeholder": "Címke neve",
-        "hint": "Vesszővel elválasztott lista használatával egyszerre több cimkét is hozzáadhatsz",
+        "hint": "Vesszővel elválasztott lista használatával egyszerre több címkét is hozzáadhatsz",
         "toast": {
           "create-failed-title": "Nem sikerült létrehozni a címkét",
           "create-failed": "Nem sikerült létrehozni a címké(ke)t."
@@ -382,7 +382,7 @@
         }
       },
       "credential-prompt": {
-        "title": "Csatlakozás",
+        "title": "Bejelentkezés",
         "save-credentials": "Hitelesítő adatok mentése",
         "save-credentials-sub": "Biztonságosan tárolva ezen az eszközön"
       },
@@ -414,7 +414,7 @@
       "set-torrent-tags": {
         "title": "Címkék beállítása",
         "toast": {
-          "set-failed-title": "Nem sikerült beállítani a torrent cimkéit"
+          "set-failed-title": "Nem sikerült beállítani a torrent címkéit"
         }
       },
       "torrent-details": {
@@ -803,8 +803,8 @@
       },
       "manage-tags": {
         "delete-confirm": {
-          "title": "Cimke törlése",
-          "message": "Biztosan törölni szeretnéd a kijelölt cimké(ke)t? {{ count }} torrent használja őket."
+          "title": "Címke törlése",
+          "message": "Biztosan törölni szeretnéd a kijelölt címké(ke)t? {{ count }} torrent használja őket."
         },
         "menu": {
           "remove-from-torrents": "Eltávolítás az összes torrentről"
@@ -2474,7 +2474,7 @@
       "settings-menu": "Beállítások",
       "app-settings": "BitButler beállítások",
       "qb-settings": "qBittorrent beállítások",
-      "manage-tags": "Cimkék kezelése",
+      "manage-tags": "Címkék kezelése",
       "manage-categories": "Kategóriák kezelése",
       "manage-servers": "Szerverek kezelése",
       "help": "Súgó",

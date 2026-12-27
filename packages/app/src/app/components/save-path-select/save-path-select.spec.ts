@@ -214,4 +214,16 @@ describe('SavePathSelect', () => {
     expect(document.activeElement).toBe(input);
     fixture.nativeElement.remove();
   });
+
+  // ng-select takes '' as a chosen value and shows its clear button over an empty field.
+  it.each([
+    ['empty', '', false],
+    ['no', null, false],
+    ['a', '/downloads', true],
+  ])('shows the clear button only with a value (%s path)', (_label, value, shown) => {
+    fixture.componentRef.setInput('clearable', true);
+    component.writeValue(value);
+    fixture.detectChanges();
+    expect(!!fixture.nativeElement.querySelector('.ng-clear-wrapper')).toBe(shown);
+  });
 });

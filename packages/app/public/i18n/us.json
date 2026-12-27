@@ -382,7 +382,7 @@
         }
       },
       "credential-prompt": {
-        "title": "Connect",
+        "title": "Sign In",
         "save-credentials": "Save credentials",
         "save-credentials-sub": "Stored securely on this device"
       },

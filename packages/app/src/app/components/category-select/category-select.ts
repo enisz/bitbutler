@@ -58,7 +58,7 @@ export class CategorySelect implements ControlValueAccessor {
   public readonly icons = { faTriangleExclamation };
 
   public categories = signal<string[]>([]);
-  public selectControl = new FormControl('');
+  public selectControl = new FormControl<string | null>(null);
 
   private onChange: (value: string | null) => void = () => {};
   private onTouched: () => void = () => {};
@@ -89,7 +89,8 @@ export class CategorySelect implements ControlValueAccessor {
   }
 
   writeValue(value: string | null): void {
-    this.selectControl.setValue(value, { emitEvent: false });
+    // ng-select takes '' as a chosen value and would show its clear button over an empty field.
+    this.selectControl.setValue(value || null, { emitEvent: false });
   }
 
   registerOnChange(fn: (value: string | null) => void): void {

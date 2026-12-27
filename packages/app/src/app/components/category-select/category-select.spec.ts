@@ -134,4 +134,15 @@ describe('CategorySelect', () => {
     expect(focus).toHaveBeenCalledTimes(calls);
     focus.mockRestore();
   });
+
+  // ng-select takes '' as a chosen value and shows its clear button over an empty field.
+  it.each([
+    ['empty', '', false],
+    ['no', null, false],
+    ['a', 'movies', true],
+  ])('shows the clear button only with a value (%s category)', (_label, value, shown) => {
+    component.writeValue(value);
+    fixture.detectChanges();
+    expect(!!fixture.nativeElement.querySelector('.ng-clear-wrapper')).toBe(shown);
+  });
 });
