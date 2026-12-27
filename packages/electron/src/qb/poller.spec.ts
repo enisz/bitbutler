@@ -5,6 +5,7 @@ import * as poller from './poller.js';
 const mockSend = vi.fn();
 const mockDestroyed = vi.fn(() => false);
 const mockMaindata = vi.fn();
+const mockObserve = vi.fn();
 const mockTorrentPeers = vi.fn();
 
 vi.mock('../main.js', () => ({
@@ -12,6 +13,9 @@ vi.mock('../main.js', () => ({
     isDestroyed: () => mockDestroyed(),
     webContents: { send: (...args: unknown[]) => mockSend(...args) },
   }),
+}));
+vi.mock('./global-limits.js', () => ({
+  observeServerState: (...args: unknown[]) => mockObserve(...args),
 }));
 vi.mock('./app.js', () => ({
   maindata: (...args: unknown[]) => mockMaindata(...args),
@@ -67,6 +71,14 @@ describe('poller', () => {
         serverId: 'srv-1',
         data: { rid: 1 },
       });
+    });
+
+    it('hands the server state to the global limits', async () => {
+      const server_state = { up_rate_limit: 0 };
+      mockMaindata.mockResolvedValueOnce({ rid: 1, server_state });
+      poller.start('srv-1', true);
+      await advance(0);
+      expect(mockObserve).toHaveBeenCalledWith('srv-1', server_state);
     });
 
     it('polls again every interval with the rid of the last chunk, and ticks each time', async () => {

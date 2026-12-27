@@ -70,3 +70,25 @@ describe('legacy logs table', () => {
     expect(namesOf(db, 'table')).toContain('servers');
   });
 });
+
+describe('servers table migration', () => {
+  it('adds removed_limits to an older database and keeps the servers', async () => {
+    vi.resetModules();
+    legacySetup.run = (legacy) =>
+      legacy.exec(`
+        CREATE TABLE servers (
+          id TEXT PRIMARY KEY, name TEXT NOT NULL, host TEXT NOT NULL, protocol TEXT NOT NULL,
+          port INTEGER NOT NULL, username TEXT NOT NULL DEFAULT '', password BLOB,
+          auto_login INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL,
+          export_available INTEGER, webapi_version TEXT, qb_version TEXT
+        );
+        INSERT INTO servers (id, name, host, protocol, port, created_at)
+        VALUES ('a', 'A', 'h', 'http', 1, '');
+      `);
+    const { default: db } = await import('./db.js');
+    legacySetup.run = null;
+    expect(db.prepare('SELECT id, removed_limits FROM servers').all()).toEqual([
+      { id: 'a', removed_limits: null },
+    ]);
+  });
+});

@@ -9,11 +9,21 @@ const mockGetActiveServerId = vi.hoisted(() => vi.fn<() => string | null>(() => 
 const qb = vi.hoisted(() => ({
   start: vi.fn(() => Promise.resolve()),
   stop: vi.fn(() => Promise.resolve()),
-  setUploadLimit: vi.fn(() => Promise.resolve()),
-  setDownloadLimit: vi.fn(() => Promise.resolve()),
   speedLimitsMode: vi.fn(() => Promise.resolve(false)),
   toggleSpeedLimitsMode: vi.fn(() => Promise.resolve()),
 }));
+const limits = vi.hoisted(() => {
+  class LimitChangedError extends Error {}
+  return {
+    LimitChangedError,
+    known: null as { alternative: boolean; upload: number; download: number } | null,
+    removed: null as number | null,
+    listener: (): void => undefined,
+    remove: vi.fn((_id: string, _kind: string) => Promise.resolve({ alternative: false })),
+    restore: vi.fn(() => Promise.resolve()),
+    refresh: vi.fn(() => Promise.resolve()),
+  };
+});
 const mockNotify = vi.hoisted(() => vi.fn());
 const osSettings = vi.hoisted(() => ({ enabled: true, onlyWhenMinimized: false, errors: true }));
 
@@ -37,10 +47,17 @@ vi.mock('./ipc/settings.js', () => ({ getOsNotificationSettings: () => osSetting
 vi.mock('./notification.js', () => ({ notify: mockNotify }));
 vi.mock('./qb/torrents.js', () => ({ start: qb.start, stop: qb.stop }));
 vi.mock('./qb/transfer.js', () => ({
-  setUploadLimit: qb.setUploadLimit,
-  setDownloadLimit: qb.setDownloadLimit,
   speedLimitsMode: qb.speedLimitsMode,
   toggleSpeedLimitsMode: qb.toggleSpeedLimitsMode,
+}));
+vi.mock('./qb/global-limits.js', () => ({
+  LimitChangedError: limits.LimitChangedError,
+  getGlobalLimits: () => limits.known,
+  getRemovedLimit: () => limits.removed,
+  onGlobalLimitsChange: (listener: () => void) => (limits.listener = listener),
+  removeGlobalLimit: limits.remove,
+  restoreGlobalLimit: limits.restore,
+  refreshGlobalLimits: limits.refresh,
 }));
 
 describe('tray menu', () => {
@@ -48,6 +65,8 @@ describe('tray menu', () => {
     vi.clearAllMocks();
     vi.resetModules();
     mockGetActiveServerId.mockReturnValue('srv');
+    limits.known = null;
+    limits.removed = null;
     Object.assign(osSettings, { enabled: true, onlyWhenMinimized: false, errors: true });
   });
 
@@ -65,8 +84,8 @@ describe('tray menu', () => {
   it.each([
     ['electron.tray.start-all-torrents', () => qb.start, ['srv', 'all']],
     ['electron.tray.stop-all-torrents', () => qb.stop, ['srv', 'all']],
-    ['electron.tray.remove-upload-limit', () => qb.setUploadLimit, ['srv', 0]],
-    ['electron.tray.remove-download-limit', () => qb.setDownloadLimit, ['srv', 0]],
+    ['electron.tray.remove-upload-limit', () => limits.remove, ['srv', 'upload']],
+    ['electron.tray.remove-download-limit', () => limits.remove, ['srv', 'download']],
     ['electron.tray.toggle-alt-speed', () => qb.toggleSpeedLimitsMode, ['srv']],
   ])('%s calls the matching domain function', async (label, fn, args) => {
     const list = await items();
@@ -79,6 +98,68 @@ describe('tray menu', () => {
     const list = await items();
     await click(list, 'electron.tray.toggle-alt-speed');
     expect(qb.toggleSpeedLimitsMode).not.toHaveBeenCalled();
+  });
+
+  describe('limit items', () => {
+    const labels = (list: MenuItemConstructorOptions[]) => list.map((i) => i.label);
+
+    it('offers to restore a removed limit, with its value', async () => {
+      limits.known = { alternative: false, upload: 0, download: 100 };
+      limits.removed = 5 * 1024 * 1024;
+      const list = await items();
+      const label = 'electron.tray.restore-upload-limit (5 MB/s)';
+      expect(labels(list)).toContain(label);
+      expect(labels(list)).toContain('electron.tray.remove-download-limit');
+
+      await click(list, label);
+      expect(limits.restore).toHaveBeenCalledWith('srv', 'upload', false);
+      expect(mockNotify).toHaveBeenCalledExactlyOnceWith(
+        'electron.tray.notification.upload-limit-restored',
+        'Home',
+      );
+    });
+
+    it('names the alternative limits while they are in use', async () => {
+      limits.known = { alternative: true, upload: 100, download: 0 };
+      limits.removed = 1536;
+      limits.remove.mockResolvedValueOnce({ alternative: true });
+      const list = await items();
+      expect(labels(list)).toContain('electron.tray.restore-alt-download-limit (1.5 KB/s)');
+      await click(list, 'electron.tray.remove-alt-upload-limit');
+      expect(mockNotify).toHaveBeenCalledExactlyOnceWith(
+        'electron.tray.notification.alt-upload-limit-removed',
+        'Home',
+      );
+    });
+
+    it('says so when the limit has changed on the server', async () => {
+      const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      limits.known = { alternative: false, upload: 0, download: 0 };
+      limits.removed = 1024;
+      limits.restore.mockRejectedValueOnce(new limits.LimitChangedError());
+      await click(await items(), 'electron.tray.restore-upload-limit (1 KB/s)');
+      expect(mockNotify).toHaveBeenCalledExactlyOnceWith(
+        'electron.tray.notification.upload-limit-restore-failed',
+        'Home\nelectron.tray.notification.limit-changed',
+      );
+      log.mockRestore();
+    });
+
+    it('rebuilds the menu when the limits change', async () => {
+      await items();
+      mockSetContextMenu.mockClear();
+      limits.listener();
+      expect(mockSetContextMenu).toHaveBeenCalledOnce();
+    });
+
+    it('still reports the alternative speed when reading the limits after it fails', async () => {
+      limits.refresh.mockRejectedValueOnce(new Error('offline'));
+      await click(await items(), 'electron.tray.toggle-alt-speed');
+      expect(mockNotify).toHaveBeenCalledExactlyOnceWith(
+        'electron.tray.notification.alt-speed-on',
+        'Home',
+      );
+    });
   });
 
   describe('notifications', () => {
@@ -126,8 +207,8 @@ describe('tray menu', () => {
     it.each([
       ['start-all-torrents', () => qb.start, 'start-failed'],
       ['stop-all-torrents', () => qb.stop, 'stop-failed'],
-      ['remove-upload-limit', () => qb.setUploadLimit, 'upload-limit-failed'],
-      ['remove-download-limit', () => qb.setDownloadLimit, 'download-limit-failed'],
+      ['remove-upload-limit', () => limits.remove, 'upload-limit-failed'],
+      ['remove-download-limit', () => limits.remove, 'download-limit-failed'],
       ['toggle-alt-speed', () => qb.toggleSpeedLimitsMode, 'alt-speed-failed'],
     ])('%s reports a failure with its reason', async (item, fn, title) => {
       const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);

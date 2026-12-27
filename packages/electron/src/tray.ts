@@ -6,13 +6,18 @@ import { getActiveServerId, getServerName } from './ipc/server.js';
 import { getOsNotificationSettings } from './ipc/settings.js';
 import { notify } from './notification.js';
 import { toQbError } from './qb/errors.js';
-import { start, stop } from './qb/torrents.js';
 import {
-  setDownloadLimit,
-  setUploadLimit,
-  speedLimitsMode,
-  toggleSpeedLimitsMode,
-} from './qb/transfer.js';
+  LimitChangedError,
+  getGlobalLimits,
+  getRemovedLimit,
+  onGlobalLimitsChange,
+  refreshGlobalLimits,
+  removeGlobalLimit,
+  restoreGlobalLimit,
+} from './qb/global-limits.js';
+import type { LimitKind } from './qb/global-limits.js';
+import { start, stop } from './qb/torrents.js';
+import { speedLimitsMode, toggleSpeedLimitsMode } from './qb/transfer.js';
 
 let tray: Tray | null = null;
 let mainWindowRef: Electron.BrowserWindow | null = null;
@@ -75,14 +80,64 @@ async function trayAction(
     notifyOutcome('success', await run(id), serverName);
   } catch (e) {
     console.error('[tray]', failedTitle, e);
-    notifyOutcome('error', failedTitle, `${serverName}\n${toQbError(e).message}`.trim());
+    const reason =
+      e instanceof LimitChangedError
+        ? t('electron.tray.notification.limit-changed')
+        : toQbError(e).message;
+    notifyOutcome('error', failedTitle, `${serverName}\n${reason}`.trim());
   }
 }
 
 async function toggleAltSpeed(serverId: string): Promise<string> {
   const wasOn = await speedLimitsMode(serverId);
   await toggleSpeedLimitsMode(serverId);
+  // The other set of limits is in use now. The switch itself is done, so a failure here is not its.
+  await refreshGlobalLimits(serverId).catch((e: unknown) => {
+    console.warn('[tray] Could not read the limits after the switch.', e);
+  });
   return wasOn ? 'alt-speed-off' : 'alt-speed-on';
+}
+
+/** Bytes/s in the units the renderer uses, for example "5 MB/s". */
+function formatSpeed(bytes: number): string {
+  const units = ['B', 'KB', 'MB', 'GB'];
+  let value = bytes;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit++;
+  }
+  return `${Number(value.toFixed(2))} ${units[unit]}/s`;
+}
+
+/** Removes the limit in use, or puts back the one that was removed while there is none. */
+function limitItem(kind: LimitKind, connected: boolean): Electron.MenuItemConstructorOptions {
+  const id = getActiveServerId();
+  const limits = connected && id ? getGlobalLimits(id) : null;
+  const alternative = limits?.alternative ?? false;
+  const name = (alt: boolean): string => `${alt ? 'alt-' : ''}${kind}-limit`;
+  const removed = id && limits?.[kind] === 0 ? getRemovedLimit(id, kind, alternative) : null;
+
+  if (removed !== null) {
+    return {
+      label: `${t(`electron.tray.restore-${name(alternative)}`)} (${formatSpeed(removed)})`,
+      enabled: connected,
+      click: () =>
+        trayAction(`${kind}-limit-restore-failed`, (serverId) =>
+          restoreGlobalLimit(serverId, kind, alternative).then(
+            () => `${name(alternative)}-restored`,
+          ),
+        ),
+    };
+  }
+  return {
+    label: t(`electron.tray.remove-${name(alternative)}`),
+    enabled: connected,
+    click: () =>
+      trayAction(`${kind}-limit-failed`, (serverId) =>
+        removeGlobalLimit(serverId, kind).then((before) => `${name(before.alternative)}-removed`),
+      ),
+  };
 }
 
 function buildContextMenu(): Electron.Menu {
@@ -105,22 +160,8 @@ function buildContextMenu(): Electron.Menu {
         trayAction('stop-failed', (id) => stop(id, 'all').then(() => 'torrents-stopped')),
     },
     { type: 'separator' },
-    {
-      label: t('electron.tray.remove-upload-limit'),
-      enabled: connected,
-      click: () =>
-        trayAction('upload-limit-failed', (id) =>
-          setUploadLimit(id, 0).then(() => 'upload-limit-removed'),
-        ),
-    },
-    {
-      label: t('electron.tray.remove-download-limit'),
-      enabled: connected,
-      click: () =>
-        trayAction('download-limit-failed', (id) =>
-          setDownloadLimit(id, 0).then(() => 'download-limit-removed'),
-        ),
-    },
+    limitItem('upload', connected),
+    limitItem('download', connected),
     {
       label: t('electron.tray.toggle-alt-speed'),
       enabled: connected,
@@ -149,6 +190,7 @@ export function createTray(mainWindow: Electron.BrowserWindow): void {
 
   tray = new Tray(getTrayIconPath());
   tray.setToolTip('BitButler');
+  onGlobalLimitsChange(rebuildTrayMenu);
   tray.setContextMenu(buildContextMenu());
 
   tray.on('click', () => {

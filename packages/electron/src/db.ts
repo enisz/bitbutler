@@ -22,7 +22,8 @@ db.exec(`
     created_at   TEXT NOT NULL,
     export_available INTEGER CHECK (export_available IN (0,1)),
     webapi_version TEXT,
-    qb_version   TEXT
+    qb_version   TEXT,
+    removed_limits TEXT
   );
 `);
 
@@ -87,6 +88,11 @@ if (!colsAfterExportAvailableMigration.find((c) => c.name === 'webapi_version'))
 }
 if (!colsAfterExportAvailableMigration.find((c) => c.name === 'qb_version')) {
   db.exec(`ALTER TABLE servers ADD COLUMN qb_version TEXT`);
+}
+
+// Migrate: add removed_limits column (JSON: the global limits removed from the tray menu).
+if (!colsAfterExportAvailableMigration.find((c) => c.name === 'removed_limits')) {
+  db.exec(`ALTER TABLE servers ADD COLUMN removed_limits TEXT`);
 }
 
 db.exec(`
