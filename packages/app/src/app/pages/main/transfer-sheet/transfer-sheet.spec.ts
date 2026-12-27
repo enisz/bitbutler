@@ -78,6 +78,12 @@ describe('TransferSheet', () => {
     expect(q('transfer-free').textContent).toContain('5');
   });
 
+  it('renders the alternative limits switch with the app switch style', () => {
+    const toggle = q('transfer-turtle') as HTMLInputElement;
+    expect(toggle.classList.contains('bb-ctl-input')).toBe(true);
+    expect(toggle.parentElement?.classList.contains('bb-ctl')).toBe(true);
+  });
+
   it('turtle switch falls back to the server state when the toggle did not take', () => {
     const toggle = q('transfer-turtle') as HTMLInputElement;
     toggle.click();

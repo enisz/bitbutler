@@ -47,17 +47,20 @@
     <span>{{ 'pages.main.server-state.free-space' | translate }}</span>
     <span class="bb-transfer__value">{{ freeSpace() }}</span>
   </div>
-  <label class="bb-transfer__row form-switch">
+  <label class="bb-transfer__row">
     <span>{{ 'pages.main.transfer.alternative' | translate }}</span>
-    <input
-      type="checkbox"
-      role="switch"
-      class="form-check-input m-0"
-      #turtle
-      data-testid="transfer-turtle"
-      [checked]="alternative()"
-      (change)="toggleAlternative()"
-    />
+    <span class="bb-ctl">
+      <input
+        type="checkbox"
+        role="switch"
+        class="bb-ctl-input"
+        #turtle
+        data-testid="transfer-turtle"
+        [checked]="alternative()"
+        (change)="toggleAlternative()"
+      />
+      <span class="bb-ctl-switch"></span>
+    </span>
   </label>
   <div class="bb-transfer__buttons">
     <button

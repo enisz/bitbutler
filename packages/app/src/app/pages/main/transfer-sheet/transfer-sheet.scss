@@ -11,11 +11,6 @@
   background: transparent;
   color: inherit;
   text-align: left;
-
-  // Bootstrap's form-switch pulls the input into a left padding the row does not have.
-  &.form-switch .form-check-input {
-    float: none;
-  }
 }
 
 .bb-transfer__value {
