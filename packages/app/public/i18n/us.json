@@ -953,12 +953,7 @@
       "ratio-limit": "Ratio Limit",
       "seeding-time-limit": "Seeding Time Limit",
       "inactive-seeding-time-limit": "Inactive Seeding Time Limit",
-      "unit-minutes": "min",
-      "sub": {
-        "ratio-limit": "Stops at this ratio",
-        "seeding-time-limit": "Stops after this many minutes of seeding",
-        "inactive-seeding-time-limit": "Stops after this many minutes of inactivity"
-      }
+      "unit-minutes": "min"
     },
     "tag-select": {
       "label": "Tags"

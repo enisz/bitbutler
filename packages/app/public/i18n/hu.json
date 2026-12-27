@@ -388,7 +388,7 @@
           "last-seen-complete": "Utoljára teljesnek látva",
           "ratio-limit": "Arány korlát",
           "seeding-time-limit": "Seedelési időkorlát",
-          "inactive-seeding-time-limit": "Inaktív seedelési időkorlát",
+          "inactive-seeding-time-limit": "Tétlenségi időkorlát",
           "edit-share-limits": "Megosztási korlátok",
           "total-size": "Teljes méret",
           "pieces": "Szeletek",
@@ -769,7 +769,7 @@
             "up_limit": "Feltöltési korlát",
             "ratio_limit": "Arány korlát",
             "seeding_time_limit": "Seedelési időkorlát",
-            "inactive_seeding_time_limit": "Inaktív seedelési időkorlát",
+            "inactive_seeding_time_limit": "Tétlenségi időkorlát",
             "share_limit_action": "Megosztási művelet",
             "auto_tmm": "Auto TMM",
             "sequential_download": "Sorrendi letöltés",
@@ -952,13 +952,8 @@
     "share-limit": {
       "ratio-limit": "Arány korlát",
       "seeding-time-limit": "Seedelési időkorlát",
-      "inactive-seeding-time-limit": "Inaktív seedelési időkorlát",
-      "unit-minutes": "perc",
-      "sub": {
-        "ratio-limit": "Leállítás ennél az aránynál",
-        "seeding-time-limit": "Leállítás ennyi perc seedelés után",
-        "inactive-seeding-time-limit": "Leállítás ennyi perc tétlenség után"
-      }
+      "inactive-seeding-time-limit": "Tétlenségi időkorlát",
+      "unit-minutes": "perc"
     },
     "tag-select": {
       "label": "Címkék"
@@ -1233,7 +1228,7 @@
             "availability": "Elérhetőség",
             "max_seeding_time": "Maximális seedelési idő",
             "max_inactive_seeding_time": "Maximális inaktív seedelési idő",
-            "inactive_seeding_time_limit": "Inaktív seedelési időkorlát",
+            "inactive_seeding_time_limit": "Tétlenségi időkorlát",
             "content_path": "Tartalom útvonala",
             "save_path": "Mentési útvonal",
             "download_path": "Letöltési útvonal",
@@ -1261,7 +1256,7 @@
             "time_active_raw": "Aktív idő (nyers)",
             "max_seeding_time_raw": "Maximális seedelési idő (nyers)",
             "max_inactive_seeding_time_raw": "Maximális inaktív seedelési idő (nyers)",
-            "inactive_seeding_time_limit_raw": "Inaktív seedelési időkorlát (nyers)",
+            "inactive_seeding_time_limit_raw": "Tétlenségi időkorlát (nyers)",
             "progress_percentage": "Haladás (%)",
             "progress_raw": "Haladás (nyers)",
             "state_hr": "Állapot (lefordítva)"
