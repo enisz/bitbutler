@@ -21,6 +21,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { MarkdownComponent } from 'ngx-markdown';
+import { TimeagoPipe } from 'ngx-timeago';
 import { BbBtnContent } from '../../../components/bb-btn-content/bb-btn-content';
 import { BbCallout } from '../../../components/bb-callout/bb-callout';
 import { BbProgress } from '../../../components/bb-progress/bb-progress';
@@ -54,6 +55,7 @@ type ResultState = 'error' | 'up-to-date' | 'skipped' | 'available' | 'downloadi
     TranslatePipe,
     MarkdownComponent,
     LocalTimestampPipe,
+    TimeagoPipe,
     BbBtnContent,
     BbCallout,
     BbProgress,
@@ -116,7 +118,6 @@ export class Updates {
   protected readonly currentVersion = computed(() =>
     normalizeVersionTag(this.updateCheck.result()?.currentVersion ?? this.version ?? ''),
   );
-  protected readonly behindCount = computed(() => this.releases().length);
 
   /** A new answer starts folded again. */
   protected readonly showEarlier = linkedSignal({

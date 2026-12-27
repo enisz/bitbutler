@@ -47,28 +47,6 @@ app-bb-progress {
   margin-top: 8px;
 }
 
-.bb-updates__hero {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
-}
-
-.bb-updates__version {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--bb-accent);
-}
-
-.bb-updates__eyebrow {
-  margin: 16px 0 0;
-  font-size: 0.65625rem;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--bb-control-placeholder);
-}
-
 .bb-updates__releases {
   margin-bottom: 12px;
 }
@@ -84,13 +62,15 @@ app-bb-progress {
 
 .bb-updates__release-head {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
   gap: 12px;
 }
 
 .bb-updates__release-version {
-  font-size: 0.85rem;
+  font-size: 1.0625rem;
   font-weight: 700;
+  color: var(--bb-accent);
 }
 
 .bb-updates__earlier,
@@ -121,10 +101,16 @@ app-bb-progress {
       color: var(--bs-primary);
     }
 
+    // No bullets: release-drafter starts every item with its PR number, which leads the line.
     ul,
     ol {
-      padding-left: 1.1rem;
+      list-style: none;
+      padding-left: 1.75rem;
       margin-bottom: 0.375rem;
+    }
+
+    li + li {
+      margin-top: 2px;
     }
 
     p {

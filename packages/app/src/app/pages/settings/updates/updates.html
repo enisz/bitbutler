@@ -172,27 +172,14 @@
 </div>
 
 <ng-template #newVersion>
-  <div class="bb-updates__hero">
-    <span class="bb-updates__version">v{{ latestVersion() }}</span>
-    <span class="bb-updates__muted">
-      {{
-        (behindCount() === 1
-          ? 'pages.settings.tab.updates.result.behind-one'
-          : 'pages.settings.tab.updates.result.behind'
-        ) | translate: { date: (latest()?.published_at | localTimestamp), count: behindCount() }
-      }}
-    </span>
-  </div>
-
-  <h4 class="bb-updates__eyebrow">
-    {{ 'pages.settings.tab.updates.result.changes' | translate }}
-  </h4>
   <div class="bb-updates__releases">
     @for (release of shownReleases(); track release.id) {
       <div class="bb-updates__release" data-testid="updates-release">
         <div class="bb-updates__release-head">
           <span class="bb-updates__release-version">v{{ versionOf(release) }}</span>
-          <span class="bb-updates__muted">{{ release.published_at | localTimestamp }}</span>
+          <span class="bb-updates__muted bb-updates__release-date">
+            {{ release.published_at | localTimestamp }} ({{ release.published_at | timeago }})
+          </span>
         </div>
         <markdown class="bb-updates__notes" [data]="cleanedBody(release)"></markdown>
       </div>

@@ -4,6 +4,7 @@ import { FormControl, FormGroup } from '@angular/forms';
 import type { UpdateCapability, UpdateCheckResponse } from '@bitbutler/shared';
 import { TranslateService, provideTranslateService } from '@ngx-translate/core';
 import { provideMarkdown } from 'ngx-markdown';
+import { TimeagoIntl, provideTimeago } from 'ngx-timeago';
 import { ElectronService } from '../../../services/electron.service';
 import { UpdateCheckService } from '../../../services/update-check.service';
 import { UpdaterService, UpdaterStatus } from '../../../services/updater.service';
@@ -81,6 +82,7 @@ describe('Updates', () => {
       providers: [
         provideTranslateService(),
         provideMarkdown(),
+        provideTimeago({ intl: { provide: TimeagoIntl, useClass: TimeagoIntl } }),
         {
           provide: UpdateCheckService,
           useValue: {
@@ -240,6 +242,34 @@ describe('Updates', () => {
     await create();
 
     expect(byId('updates-release')!.textContent).toContain('v2.1.0');
+  });
+
+  it('shows every release the same way, the newest without a headline of its own', async () => {
+    result.set(found(many(2)));
+    await create();
+
+    const heads = allById('updates-release').map((release) =>
+      release.querySelector('.bb-updates__release-head'),
+    );
+    expect(heads[0]!.textContent).toContain('v2.2.0');
+    expect(heads[1]!.textContent).toContain('v2.1.0');
+    expect(root().querySelector('.bb-updates__hero')).toBeNull();
+    expect(root().textContent).not.toContain('pages.settings.tab.updates.result.behind');
+    expect(root().textContent).not.toContain('pages.settings.tab.updates.result.changes');
+  });
+
+  it('adds how long ago each release came out to its date', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-04T10:00:00Z'), toFake: ['Date'] });
+    try {
+      result.set(found(many(1)));
+      await create();
+
+      expect(
+        byId('updates-release')!.querySelector('.bb-updates__release-date')!.textContent,
+      ).toMatch(/\(.*3.*\)/);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("drops the What's Changed heading from the notes", async () => {
