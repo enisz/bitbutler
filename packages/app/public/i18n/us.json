@@ -308,7 +308,8 @@
       },
       "delete-torrent": {
         "title": "Delete Torrent",
-        "message": "Are you sure you want to remove {{count}} torrent(s) from the list?",
+        "message-one": "Are you sure you want to remove this torrent from the list?",
+        "message-many": "Are you sure you want to remove these torrents from the list?",
         "disk-space": "This will free up {{size}} of disk space.",
         "delete-form": {
           "confirmation": "Remove the files as well"
@@ -1143,6 +1144,7 @@
     },
     "tag-select": {
       "label": "Tags",
+      "placeholder": "Choose or type tags",
       "popover": {
         "title": "Tags",
         "description": {

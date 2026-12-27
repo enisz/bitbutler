@@ -42,6 +42,11 @@
             [autofocus]="true"
             [clearable]="true"
             [placeholder]="pathType() === 'save' ? defaultSavePath() : ''"
+            [label]="
+              pathType() === 'save'
+                ? null
+                : ('components.modals.set-path.popover.download-path.title' | translate)
+            "
           >
             <bb-popover
               bbLabelExtra

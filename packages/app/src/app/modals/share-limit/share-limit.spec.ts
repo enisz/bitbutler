@@ -323,6 +323,33 @@ describe('ShareLimit', () => {
       component.clearAll();
       expect(component.form.controls.shareLimits.dirty).toBe(true);
     });
+
+    it('is a button under the limits, not a third one in the footer', async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      component.form.controls.shareLimits.setValue({
+        ratioLimit: 1.5,
+        seedingTimeLimit: null,
+        inactiveSeedingTimeLimit: null,
+      });
+      fixture.componentRef.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+      const root = fixture.nativeElement as HTMLElement;
+      const button = root.querySelector('.modal-body [data-testid="share-limit-clear"]');
+      expect(button).not.toBeNull();
+      expect(root.querySelectorAll('.modal-footer button')).toHaveLength(2);
+      (button as HTMLButtonElement).click();
+      expect(component.form.controls.shareLimits.value?.ratioLimit).toBeNull();
+    });
+
+    it('is not there when no limit is set', async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      component.clearAll();
+      fixture.componentRef.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('[data-testid="share-limit-clear"]')).toBeNull();
+    });
   });
 
   describe('canDeactivate', () => {

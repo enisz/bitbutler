@@ -19,12 +19,7 @@
   </div>
 }
 <div class="modal-footer">
-  <button
-    type="button"
-    class="btn btn-danger btn-sm btn-split"
-    (click)="activeModal.close(true)"
-    autofocus
-  >
+  <button type="button" class="btn btn-danger btn-sm btn-split" (click)="activeModal.close(true)">
     <bb-btn-content
       [icon]="okIcon()"
       [text]="btnOkText() | translate"
@@ -35,6 +30,7 @@
     type="button"
     class="btn btn-sm btn-outline-secondary btn-split"
     (click)="activeModal.close(false)"
+    autofocus
   >
     <bb-btn-content
       [icon]="cancelIcon()"

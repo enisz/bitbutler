@@ -81,4 +81,11 @@ describe('Confirm', () => {
     expect(callout.textContent).toContain('Automatic Torrent Management');
     expect(callout.textContent).toContain('2 torrents will move.');
   });
+
+  it('focuses Cancel, not the confirming button', () => {
+    fixture.detectChanges();
+    const focused = fixture.nativeElement.querySelectorAll('.modal-footer [autofocus]');
+    expect(focused).toHaveLength(1);
+    expect(focused[0].classList).toContain('btn-outline-secondary');
+  });
 });

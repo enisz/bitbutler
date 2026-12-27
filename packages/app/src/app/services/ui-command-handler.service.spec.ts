@@ -629,6 +629,7 @@ describe('UiCommandHandlerService', () => {
     [{ type: 'UI_SET_DOWNLOAD_PATH', torrent: { hash: 'abc' } }, 'lg'],
     [{ type: 'UI_SET_TORRENT_TAGS', torrent: { hash: 'abc' } }, 'md'],
     [{ type: 'UI_SET_TORRENT_CATEGORY', torrent: { hash: 'abc' } }, 'md'],
+    [{ type: 'UI_LIMIT_TRANSFER', target: 'torrent', hashes: ['abc'] }, 'md'],
   ])('opens %o as a dialog', async (command, size) => {
     const open = vi.spyOn(TestBed.inject(ModalLauncherService), 'optionsFor');
     commands$.next(command as never);

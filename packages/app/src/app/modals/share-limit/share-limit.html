@@ -38,6 +38,20 @@
   } @else {
     <form [formGroup]="form" (submit)="handleSubmit()">
       <app-share-limit formControlName="shareLimits"></app-share-limit>
+      @if (hasClearableValues()) {
+        <div class="bb-clear-all">
+          <button
+            type="button"
+            class="btn btn-link btn-sm text-danger"
+            data-testid="share-limit-clear"
+            (click)="clearAll()"
+            [disabled]="!canSave()"
+          >
+            <fa-icon [icon]="icons.faEraser" class="me-1"></fa-icon>
+            {{ 'general.button.clear-all' | translate }}
+          </button>
+        </div>
+      }
       <button type="submit" hidden [disabled]="!canSave()"></button>
     </form>
   }
@@ -57,20 +71,6 @@
       position="end"
     ></bb-btn-content>
   </button>
-  @if (hasClearableValues()) {
-    <button
-      type="button"
-      class="btn btn-dashed-danger btn-sm btn-split"
-      (click)="clearAll()"
-      [disabled]="!canSave()"
-    >
-      <bb-btn-content
-        [icon]="icons.faEraser"
-        [text]="'general.button.clear-all' | translate"
-        position="end"
-      ></bb-btn-content>
-    </button>
-  }
   <button
     type="button"
     class="btn btn-sm btn-outline-secondary btn-split"

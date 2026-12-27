@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faEraser, faFloppyDisk, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -30,6 +31,7 @@ import { TorrentStoreService } from '../../services/torrent-store.service';
 @Component({
   selector: 'app-share-limit-modal',
   imports: [
+    FaIconComponent,
     ReactiveFormsModule,
     TranslatePipe,
     ShareLimitForm,

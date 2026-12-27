@@ -1,12 +1,28 @@
-<div class="modal-header">
-  <h4 class="modal-title text-danger">
-    {{ 'components.modals.delete-torrent.title' | translate }}
-  </h4>
+<div class="modal-header bb-modal-header">
+  <div class="bb-modal-header__text">
+    <h5 class="modal-title bb-title-clamp text-danger">
+      {{ 'components.modals.delete-torrent.title' | translate }}
+    </h5>
+    <div class="small text-body-secondary mt-1 bb-hash-clamp">
+      @if (selected().length === 1) {
+        {{ selected()[0].name }}
+      } @else {
+        {{ 'general.label.torrent-selected' | translate: { count: selected().length } }}
+      }
+    </div>
+  </div>
   <button type="button" class="btn-close" aria-label="Close" (click)="dismissModal()"></button>
 </div>
 
 <div class="modal-body">
-  <p>{{ 'components.modals.delete-torrent.message' | translate: { count: selected().length } }}</p>
+  <p>
+    {{
+      (selected().length === 1
+        ? 'components.modals.delete-torrent.message-one'
+        : 'components.modals.delete-torrent.message-many'
+      ) | translate
+    }}
+  </p>
   <form [formGroup]="deleteForm">
     <app-bb-checkbox
       inputId="remove-files"
@@ -30,14 +46,19 @@
 </div>
 
 <div class="modal-footer">
-  <button type="button" class="btn btn-danger btn-sm btn-split" (click)="closeModal()" autofocus>
+  <button type="button" class="btn btn-danger btn-sm btn-split" (click)="closeModal()">
     <bb-btn-content
       [icon]="icons.faTrashCan"
       [text]="'general.button.delete' | translate"
       position="end"
     ></bb-btn-content>
   </button>
-  <button type="button" class="btn btn-sm btn-outline-secondary btn-split" (click)="dismissModal()">
+  <button
+    type="button"
+    class="btn btn-sm btn-outline-secondary btn-split"
+    (click)="dismissModal()"
+    autofocus
+  >
     <bb-btn-content
       [icon]="icons.faXmark"
       [text]="'general.button.cancel' | translate"

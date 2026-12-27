@@ -29,6 +29,13 @@ describe('TagSelect', () => {
     fixture.detectChanges();
   });
 
+  it('says what to do in the empty field', () => {
+    const select = fixture.debugElement.query(
+      (el) => el.componentInstance instanceof NgSelectComponent,
+    ).componentInstance as NgSelectComponent;
+    expect(select.placeholder()).toBe('components.tag-select.placeholder');
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });

@@ -52,20 +52,6 @@
       position="end"
     ></bb-btn-content>
   </button>
-  @if (hasClearableValue()) {
-    <button
-      type="button"
-      class="btn btn-dashed-danger btn-sm btn-split"
-      (click)="clear()"
-      [disabled]="saving()"
-    >
-      <bb-btn-content
-        [icon]="icons.faEraser"
-        [text]="'general.button.clear' | translate"
-        position="end"
-      ></bb-btn-content>
-    </button>
-  }
   <button
     type="button"
     class="btn btn-sm btn-outline-secondary btn-split"

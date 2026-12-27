@@ -254,7 +254,7 @@ export class UiCommandHandlerService {
             command.hashes ??
             (command.target === 'torrent' ? this.selectionStoreService.selectedHashes() : []);
           const limitTransferModalRef: NgbModalRef = this.modalLauncher.open(TransferLimit, {
-            kind: 'form',
+            kind: 'dialog',
             centered: true,
             beforeDismiss: () =>
               (limitTransferModalRef.componentInstance as GuardableModal).canDeactivate(),

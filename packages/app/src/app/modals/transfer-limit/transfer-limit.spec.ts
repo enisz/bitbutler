@@ -228,6 +228,34 @@ describe('TransferLimit', () => {
       component.clearAll();
       expect(component.form.controls.transferRateLimits.dirty).toBe(true);
     });
+
+    it('is a button under the limits, not a third one in the footer', async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      component.form.controls.transferRateLimits.setValue({
+        uploadLimit: null,
+        downloadLimit: 2048,
+      });
+      fixture.componentRef.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+      const root = fixture.nativeElement as HTMLElement;
+      const button = root.querySelector('.modal-body [data-testid="transfer-limit-clear"]');
+      expect(button).not.toBeNull();
+      expect(root.querySelectorAll('.modal-footer button')).toHaveLength(2);
+      (button as HTMLButtonElement).click();
+      expect(component.form.controls.transferRateLimits.value?.downloadLimit).toBeNull();
+    });
+
+    it('is not there when no limit is set', async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      component.clearAll();
+      fixture.componentRef.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+      expect(
+        fixture.nativeElement.querySelector('[data-testid="transfer-limit-clear"]'),
+      ).toBeNull();
+    });
   });
 
   describe('canDeactivate', () => {

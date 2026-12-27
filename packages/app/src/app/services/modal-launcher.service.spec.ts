@@ -64,6 +64,10 @@ describe('ModalLauncherService', () => {
     expect(service.optionsFor({ kind: 'form' }).windowClass).toBeUndefined();
   });
 
+  it('confirm hides the header X too: its footer has the cancel button', () => {
+    expect(service.optionsFor({ kind: 'confirm' }).windowClass).toBe('bb-modal-dialog');
+  });
+
   it('form is lg and not fullscreen on desktop', () => {
     expect(service.optionsFor({ kind: 'form' })).toMatchObject({ size: 'lg', fullscreen: false });
   });

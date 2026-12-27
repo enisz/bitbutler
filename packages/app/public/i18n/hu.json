@@ -308,7 +308,8 @@
       },
       "delete-torrent": {
         "title": "Torrent törlése",
-        "message": "Biztosan el akarod távolítani a(z) {{count}} kijelölt torrent(ek)et a listából?",
+        "message-one": "Biztosan eltávolítod ezt a torrentet a listából?",
+        "message-many": "Biztosan eltávolítod ezeket a torrenteket a listából?",
         "disk-space": "Ez {{size}} lemezterületet szabadít fel.",
         "delete-form": {
           "confirmation": "A fájlok törlése a lemezről is"
@@ -1143,6 +1144,7 @@
     },
     "tag-select": {
       "label": "Címkék",
+      "placeholder": "Válassz vagy írj be címkéket",
       "popover": {
         "title": "Címkék",
         "description": {

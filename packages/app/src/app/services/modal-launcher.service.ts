@@ -56,7 +56,8 @@ export class ModalLauncherService {
       ...(kind === 'confirm' || (kind === 'dialog' && phone) ? { centered: true } : {}),
       size: size ?? DEFAULT_SIZES[kind],
       fullscreen: (kind === 'form' || kind === 'page') && phone,
-      ...(kind === 'dialog'
+      // Their footer has the cancel button: no header X.
+      ...(kind === 'dialog' || kind === 'confirm'
         ? { windowClass: [options.windowClass, 'bb-modal-dialog'].filter(Boolean).join(' ') }
         : {}),
     };

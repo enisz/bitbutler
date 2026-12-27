@@ -62,6 +62,11 @@ describe('SetPath', () => {
       setup('save', { save_path: '/downloads' });
     });
 
+    it('labels the field as the save path', () => {
+      const label = fixture.nativeElement.querySelector('app-save-path-select label');
+      expect(label.textContent).toContain('components.save-path-select.label');
+    });
+
     it('should pre-fill the path field with the torrent save path', () => {
       expect(component.form.get('path')?.value).toBe('/downloads');
     });
@@ -91,6 +96,12 @@ describe('SetPath', () => {
   describe('pathType: download', () => {
     beforeEach(() => {
       setup('download', { download_path: '/tmp/downloads' });
+    });
+
+    it('labels the field as the download path', () => {
+      const label = fixture.nativeElement.querySelector('app-save-path-select label');
+      expect(label.textContent).toContain('components.modals.set-path.popover.download-path.title');
+      expect(label.textContent).not.toContain('components.save-path-select.label');
     });
 
     it('should pre-fill the path field with the torrent download path', () => {
