@@ -61,6 +61,10 @@ export interface Torrent {
   seeding_time_limit: number;
   seen_complete: number;
   seq_dl: boolean;
+  /** qBittorrent 5.1+ only: Default, Stop, Remove, RemoveWithContent or EnableSuperSeeding. */
+  share_limit_action?: string;
+  /** Newer qBittorrent only: Default, MatchAny or MatchAll. */
+  share_limits_mode?: string;
   size: number;
   state: TorrentState;
   super_seeding: boolean;
