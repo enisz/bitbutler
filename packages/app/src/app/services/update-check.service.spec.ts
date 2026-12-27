@@ -15,12 +15,7 @@ describe('UpdateCheckService', () => {
 
   const found = { updateAvailable: true, releases: [{ tag_name: 'v2.1.0' }] };
 
-  beforeEach(() => {
-    updaterStatus.set('idle');
-    checkForUpdate = vi.fn().mockResolvedValue(found);
-    load = vi.fn().mockResolvedValue({ skippedVersion: null });
-    save = vi.fn().mockResolvedValue(undefined);
-    reset = vi.fn();
+  const setup = () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: ElectronService, useValue: { checkForUpdate } },
@@ -29,6 +24,22 @@ describe('UpdateCheckService', () => {
       ],
     });
     service = TestBed.inject(UpdateCheckService);
+  };
+
+  /** As after a restart: a fresh service that reads what the last one stored. */
+  const restart = () => {
+    TestBed.resetTestingModule();
+    setup();
+  };
+
+  beforeEach(() => {
+    localStorage.clear();
+    updaterStatus.set('idle');
+    checkForUpdate = vi.fn().mockResolvedValue(found);
+    load = vi.fn().mockResolvedValue({ skippedVersion: null });
+    save = vi.fn().mockResolvedValue(undefined);
+    reset = vi.fn();
+    setup();
   });
 
   it('stores the result and the time of a successful check', async () => {
@@ -57,7 +68,37 @@ describe('UpdateCheckService', () => {
     expect(service.error()).toBe('rate limit');
     expect(service.result()).toBeNull();
     expect(service.checking()).toBe(false);
-    expect(service.lastCheckedAt()).toEqual(expect.any(Number));
+    expect(service.lastCheckedAt()).toBeNull();
+  });
+
+  it('remembers the time of the last successful check after a restart', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(1_700_000_000_500);
+    await service.check();
+    vi.restoreAllMocks();
+
+    restart();
+
+    expect(service.lastCheckedAt()).toBe(1_700_000_000);
+  });
+
+  it('keeps the stored time when a check fails or the main process rejects', async () => {
+    localStorage.setItem('bb.updates.lastCheckedAt', '1600000000');
+    restart();
+
+    checkForUpdate.mockResolvedValueOnce({ updateAvailable: false, error: 'rate limit' });
+    await service.check();
+    checkForUpdate.mockRejectedValueOnce(new Error('offline'));
+    await service.check();
+    restart();
+
+    expect(service.lastCheckedAt()).toBe(1_600_000_000);
+  });
+
+  it('ignores a stored time that is not a number', () => {
+    localStorage.setItem('bb.updates.lastCheckedAt', 'garbage');
+    restart();
+
+    expect(service.lastCheckedAt()).toBeNull();
   });
 
   it('clears checking when the main process rejects', async () => {

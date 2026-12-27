@@ -6,6 +6,18 @@ import { UpdateSettingsService } from './update-settings.service';
 import { UpdaterService } from './updater.service';
 
 /** The last look for a new release, kept for the session so the Updates pane can show it. */
+/**
+ * In localStorage, not in the settings table: the time belongs to this device and must not travel
+ * with an exported configuration.
+ */
+const LAST_CHECKED_AT_KEY = 'bb.updates.lastCheckedAt';
+
+/** Unix seconds, `null` when never stored or unreadable. */
+function readLastCheckedAt(): number | null {
+  const seconds = Number(localStorage.getItem(LAST_CHECKED_AT_KEY));
+  return Number.isInteger(seconds) && seconds > 0 ? seconds : null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class UpdateCheckService {
   private readonly electronService = inject(ElectronService);
@@ -15,7 +27,7 @@ export class UpdateCheckService {
   private readonly _checking = signal(false);
   private readonly _result = signal<UpdateCheckResponse | null>(null);
   private readonly _error = signal<string | null>(null);
-  private readonly _lastCheckedAt = signal<number | null>(null);
+  private readonly _lastCheckedAt = signal<number | null>(readLastCheckedAt());
   private readonly _skippedVersion = signal<string | null>(null);
 
   readonly checking = this._checking.asReadonly();
@@ -46,6 +58,7 @@ export class UpdateCheckService {
         this._error.set(String(response.error));
       } else {
         this._result.set(response);
+        this.rememberLastCheckedAt();
       }
       return response;
     } catch (error) {
@@ -53,7 +66,6 @@ export class UpdateCheckService {
       this._error.set(message);
       return { updateAvailable: false, error: message };
     } finally {
-      this._lastCheckedAt.set(Math.floor(Date.now() / 1000));
       this._checking.set(false);
     }
   }
@@ -65,6 +77,13 @@ export class UpdateCheckService {
     const skippedVersion = normalizeVersionTag(latest.tag_name);
     await this.updateSettingsService.save({ skippedVersion });
     this._skippedVersion.set(skippedVersion);
+  }
+
+  /** Only a successful check counts: a failed one says nothing about whether the app is current. */
+  private rememberLastCheckedAt(): void {
+    const seconds = Math.floor(Date.now() / 1000);
+    this._lastCheckedAt.set(seconds);
+    localStorage.setItem(LAST_CHECKED_AT_KEY, String(seconds));
   }
 
   private async loadSkippedVersion(): Promise<void> {

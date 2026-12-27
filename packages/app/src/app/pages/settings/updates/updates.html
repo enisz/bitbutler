@@ -39,12 +39,13 @@
       </form>
     }
     <div class="bb-updates__bar">
-      <p class="bb-updates__muted">
+      <p class="bb-updates__muted bb-updates__last-checked">
         @if (updateCheck.lastCheckedAt(); as checkedAt) {
           {{
             'pages.settings.tab.updates.search.last-checked'
               | translate: { time: (checkedAt | localTimestamp) }
           }}
+          ({{ checkedAt * 1000 | timeago }})
         } @else {
           {{ 'pages.settings.tab.updates.search.never' | translate }}
         }

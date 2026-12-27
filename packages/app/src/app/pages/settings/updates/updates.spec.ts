@@ -155,6 +155,18 @@ describe('Updates', () => {
     expect(root().textContent).toContain('pages.settings.tab.updates.search.last-checked');
   });
 
+  it('adds how long ago the last check was', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-04T10:00:00Z'), toFake: ['Date'] });
+    try {
+      lastCheckedAt.set(Math.floor(new Date('2026-12-01T10:00:00Z').getTime() / 1000));
+      await create();
+
+      expect(root().querySelector('.bb-updates__last-checked')!.textContent).toMatch(/\(.*3.*\)/);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('checks from the Check now button', async () => {
     await create();
 
