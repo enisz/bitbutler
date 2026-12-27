@@ -328,6 +328,23 @@ describe('torrent details domain', () => {
       expect(text).not.toContain('name="skip"');
     });
 
+    it.each([
+      ['true', 'Subfolder'],
+      ['false', 'NoSubfolder'],
+    ])('sends root_folder %s as contentLayout %s too', async (rootFolder, contentLayout) => {
+      await details.addTorrent('s', { urls: ['magnet:a'], options: { root_folder: rootFolder } });
+      const text = lastCall().body.toString();
+      expect(text).toContain(`name="root_folder"\r\n\r\n${rootFolder}\r\n`);
+      expect(text).toContain(`name="contentLayout"\r\n\r\n${contentLayout}\r\n`);
+    });
+
+    it('sends neither root_folder nor contentLayout when the option is unset', async () => {
+      await details.addTorrent('s', { urls: ['magnet:a'], options: { root_folder: undefined } });
+      const text = lastCall().body.toString();
+      expect(text).not.toContain('root_folder');
+      expect(text).not.toContain('contentLayout');
+    });
+
     it('strips CR, LF and double quotes from the multipart filename', async () => {
       await details.addTorrent('s', {
         torrents: [{ name: 'a"\r\nX-Evil: 1\r\n.torrent', bytes: [65] }],

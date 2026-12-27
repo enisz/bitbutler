@@ -176,9 +176,9 @@
         "add-failed": "A torrent hozzáadása sikertelen. Próbáld újra."
       },
       "help": {
-        "file": "Helyben kerül beolvasásra. Semmi nem kerül elküldésre, amíg a Hozzáadás gombra nem kattintasz.",
-        "links": "Soronként egy mágneslink vagy .torrent URL",
-        "name": "Csak a listában megjelenő név. A fájlok és mappák neve nem változik.",
+        "file": "Csak a Hozzáadás után kerül a szerverre",
+        "links": "Magnet linkek vagy .torrent URL-ek",
+        "name": "Csak a listában megjelenő név",
         "size": "A méret a metaadatok letöltése után válik ismertté."
       }
     },
@@ -230,7 +230,7 @@
     "bb-spinner": {},
     "category-select": {
       "label": "Kategória",
-      "help": "Bekapcsolt automatikus torrentkezelésnél (TMM) módosíthatja a mentési útvonalat. Az új kategóriák üres mentési útvonallal jönnek létre."
+      "help": "Auto TMM-nél a mentési útvonalat is ez adja"
     },
     "datepicker-filter": {},
     "datepicker-range-filter": {
@@ -342,7 +342,7 @@
         },
         "download-path": {
           "label": "Letöltési útvonal",
-          "help": "Csak letöltés közben használatos. Üresen hagyva a torrent egyenesen a mentési útvonalra tölt le."
+          "help": "Üresen: egyből a mentési útvonalra tölt"
         }
       },
       "set-torrent-tags": {
@@ -713,7 +713,7 @@
           "full-export": "Teljes export",
           "legacy-export": "Örökölt export",
           "full-help": "A .torrent fájlok is bekerülnek, így importálás után minden visszaállítható.",
-          "legacy-help": "Ez a szerver nem tud .torrent fájlt adni, csak mágneslinkek kerülnek mentésre. A fájlok átnevezése és prioritása nem állítható vissza."
+          "legacy-help": "Ez a szerver nem tud .torrent fájlt adni, csak magnet linkek kerülnek mentésre. A fájlok átnevezése és prioritása nem állítható vissza."
         },
         "scope": {
           "all": "Összes",
@@ -893,7 +893,7 @@
         "restore-failure": {
           "start": "Indítás"
         },
-        "legacy-unsupported": "Legacy exportban nem elérhető - a mágneslinks nem tartalmaz fájlszerkezeti információt.",
+        "legacy-unsupported": "Legacy exportban nem elérhető - a magnet link nem tartalmaz fájlszerkezeti információt.",
         "path-remap": {
           "description": "Mentési útvonalak átírása, ha a forrás és a cél szerver eltérő könyvtárszerkezetet használ. Minden szabály lecseréli az illeszkedő útvonal-előtagot - az első találat nyer.",
           "from": "Forrás előtag",
@@ -1003,9 +1003,9 @@
       "inactive-seeding-time-limit": "Inaktív seedelési időkorlát",
       "unit-minutes": "perc",
       "sub": {
-        "ratio-limit": "Seedelés leállítása, ha a feltöltés/letöltés arány eléri ezt az értéket.",
-        "seeding-time-limit": "Seedelés leállítása, miután a torrent ennyi percig seedelt.",
-        "inactive-seeding-time-limit": "Seedelés leállítása, ha a torrent ennyi percig inaktív volt."
+        "ratio-limit": "Leállítás ennél az aránynál",
+        "seeding-time-limit": "Leállítás ennyi perc seedelés után",
+        "inactive-seeding-time-limit": "Leállítás ennyi perc tétlenség után"
       }
     },
     "tag-select": {
@@ -1014,7 +1014,7 @@
     },
     "save-path-select": {
       "label": "Mentési útvonal",
-      "help": "Hagyd üresen a qBittorrent alapértelmezett útvonalának használatához."
+      "help": "Üresen: a qBittorrent alapértelmezése"
     },
     "toast-overlay": {},
     "column-filters": {

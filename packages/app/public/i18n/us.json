@@ -176,9 +176,9 @@
         "add-failed": "Adding the torrent failed. Please try again."
       },
       "help": {
-        "file": "Read locally. Nothing is sent until you click Add.",
-        "links": "One magnet link or .torrent URL per line",
-        "name": "Only the name shown in the list. Files and folders keep theirs.",
+        "file": "Sent to the server only when you click Add",
+        "links": "Magnet links or .torrent URLs",
+        "name": "Only the name shown in the list",
         "size": "Size is known after the metadata is fetched."
       }
     },
@@ -230,7 +230,7 @@
     "bb-spinner": {},
     "category-select": {
       "label": "Category",
-      "help": "Can change the save path when Auto TMM is on. New categories start with an empty save path."
+      "help": "With Auto TMM it also sets the save path"
     },
     "datepicker-filter": {},
     "datepicker-range-filter": {
@@ -342,7 +342,7 @@
         },
         "download-path": {
           "label": "Download Path",
-          "help": "Used only while downloading. Leave blank to download straight into the save path."
+          "help": "Blank: downloads straight to the save path"
         }
       },
       "set-torrent-tags": {
@@ -1003,9 +1003,9 @@
       "inactive-seeding-time-limit": "Inactive Seeding Time Limit",
       "unit-minutes": "min",
       "sub": {
-        "ratio-limit": "Stop seeding when the upload/download ratio reaches this value.",
-        "seeding-time-limit": "Stop seeding after the torrent has been seeding for this many minutes.",
-        "inactive-seeding-time-limit": "Stop seeding after the torrent has been inactive for this many minutes."
+        "ratio-limit": "Stops at this ratio",
+        "seeding-time-limit": "Stops after this many minutes of seeding",
+        "inactive-seeding-time-limit": "Stops after this many minutes of inactivity"
       }
     },
     "tag-select": {
@@ -1014,7 +1014,7 @@
     },
     "save-path-select": {
       "label": "Save Path",
-      "help": "Leave blank to use the qBittorrent default."
+      "help": "Blank: the qBittorrent default"
     },
     "toast-overlay": {},
     "column-filters": {

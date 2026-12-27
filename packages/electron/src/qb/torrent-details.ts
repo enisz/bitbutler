@@ -224,6 +224,10 @@ export async function addTorrent(
     if (v === undefined || v === null) continue;
     if (typeof v === 'string' && v.trim() === '') continue;
     if (k === 'paused') fd.append('stopped', String(v));
+    // qBittorrent reads root_folder up to 4.3.1 and contentLayout from 4.3.2; each ignores the other.
+    if (k === 'root_folder') {
+      fd.append('contentLayout', String(v) === 'true' ? 'Subfolder' : 'NoSubfolder');
+    }
     fd.append(k, String(v));
   }
 
