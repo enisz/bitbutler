@@ -182,6 +182,33 @@ describe('Updates', () => {
     expect(byId<HTMLButtonElement>('updates-check')!.disabled).toBe(true);
   });
 
+  it('turns the icon and hides the last answer while checking, then shows the new one', async () => {
+    result.set({ updateAvailable: false, currentVersion: '2.0.6' } as UpdateCheckResponse);
+    await create();
+    const button = byId('updates-check')!;
+    expect(byId('updates-up-to-date')).not.toBeNull();
+    expect(button.querySelector('.fa-spin')).toBeNull();
+
+    checking.set(true);
+    fixture.detectChanges();
+    expect(byId('updates-up-to-date')).toBeNull();
+    expect(button.querySelector('.fa-spin')).not.toBeNull();
+    expect(button.textContent).toContain('pages.settings.tab.updates.button.checking');
+
+    checking.set(false);
+    fixture.detectChanges();
+    expect(byId('updates-up-to-date')).not.toBeNull();
+    expect(button.querySelector('.fa-spin')).toBeNull();
+  });
+
+  it('keeps showing a running download when a check starts next to it', async () => {
+    status.set('downloading');
+    checking.set(true);
+    await create();
+
+    expect(byId('updates-downloading')).not.toBeNull();
+  });
+
   it.each(['checking', 'downloading', 'downloaded'] as const)(
     'disables Check now while the updater is %s',
     async (value) => {

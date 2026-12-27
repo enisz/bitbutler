@@ -93,11 +93,13 @@ export class Updates {
     return this.updateCheck.checking() || (status !== 'idle' && status !== 'error');
   });
 
-  /** What the result card shows; `null` before the first check. */
+  /** What the result card shows; `null` before the first check and while one runs. */
   protected readonly state = computed<ResultState | null>(() => {
     const status = this.updater.status();
     if (status === 'error') return 'error';
     if (status !== 'idle') return 'downloading';
+    // Gone while searching, so that the card that comes back is clearly the new answer.
+    if (this.updateCheck.checking()) return null;
     if (this.updateCheck.error() !== null) return 'error';
 
     const result = this.updateCheck.result();

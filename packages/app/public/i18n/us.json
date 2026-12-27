@@ -1762,6 +1762,7 @@
           },
           "button": {
             "check": "Check now",
+            "checking": "Checking…",
             "update-now": "Update now",
             "skip": "Skip",
             "retry": "Try again",

@@ -1762,6 +1762,7 @@
           },
           "button": {
             "check": "Keresés most",
+            "checking": "Keresés…",
             "update-now": "Frissítés most",
             "skip": "Kihagyom",
             "retry": "Újra",
