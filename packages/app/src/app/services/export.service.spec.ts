@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
+import type { ImportDoneEvent } from '@bitbutler/shared';
 import { ExportService } from './export.service';
+import { ToastService } from './toast.service';
 
 describe('ExportService', () => {
   let service: ExportService;
@@ -10,7 +12,7 @@ describe('ExportService', () => {
     hash: string;
     success: boolean;
   }) => void;
-  let onImportDoneCb: (e: { total: number; failed: number; alreadyExisted: number }) => void;
+  let onImportDoneCb: (e: ImportDoneEvent) => void;
 
   beforeEach(() => {
     (window as any).bitbutler.export.onImportProgress = (cb: typeof onImportProgressCb) => {
@@ -81,12 +83,60 @@ describe('ExportService', () => {
 
   it('maps the import done event to failed and alreadyExisted', () => {
     service.startImport(3);
-    onImportDoneCb({ total: 3, failed: 1, alreadyExisted: 2 });
+    onImportDoneCb({ total: 3, failed: 1, alreadyExisted: 2, partial: {} });
     const state = service.importState();
     expect(state.phase).toBe('done');
     expect(state.current).toBe(3);
     expect(state.failed).toBe(1);
     expect(state.alreadyExisted).toBe(2);
+  });
+
+  // An import that left settings behind must not pass for a full success.
+  describe('settings that did not come back', () => {
+    it('keeps them per torrent and warns instead of reporting success', () => {
+      const toast = TestBed.inject(ToastService);
+      const success = vi.spyOn(toast, 'success');
+      const warning = vi.spyOn(toast, 'warning');
+      service.startImport(3);
+
+      onImportDoneCb({
+        total: 3,
+        failed: 0,
+        alreadyExisted: 0,
+        partial: { aaa: ['share_limits'], bbb: ['share_limits', 'start'] },
+      });
+
+      expect(service.importState().partial).toEqual(
+        new Map([
+          ['aaa', ['share_limits']],
+          ['bbb', ['share_limits', 'start']],
+        ]),
+      );
+      expect(success).not.toHaveBeenCalled();
+      expect(warning).toHaveBeenCalledWith(
+        'components.modals.import-torrents.toast.partial-message',
+        'components.modals.import-torrents.toast.partial-title',
+      );
+    });
+
+    it('reports success when every setting came back', () => {
+      const success = vi.spyOn(TestBed.inject(ToastService), 'success');
+      service.startImport(1);
+
+      onImportDoneCb({ total: 1, failed: 0, alreadyExisted: 0, partial: {} });
+
+      expect(service.importState().partial.size).toBe(0);
+      expect(success).toHaveBeenCalled();
+    });
+
+    it('forgets them when a new import starts', () => {
+      service.startImport(1);
+      onImportDoneCb({ total: 1, failed: 0, alreadyExisted: 0, partial: { aaa: ['tags'] } });
+
+      service.resetImport();
+
+      expect(service.importState().partial.size).toBe(0);
+    });
   });
 
   it('cancelImport resets phase to ready and calls the cancel IPC', () => {
@@ -107,7 +157,7 @@ describe('ExportService', () => {
   it('ignores a stray import:done event that arrives after cancelImport', () => {
     service.startImport(1);
     service.cancelImport();
-    onImportDoneCb({ total: 1, failed: 0, alreadyExisted: 0 });
+    onImportDoneCb({ total: 1, failed: 0, alreadyExisted: 0, partial: {} });
     expect(service.importPhase()).toBe('ready');
   });
 

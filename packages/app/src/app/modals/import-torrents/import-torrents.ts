@@ -39,6 +39,7 @@ import {
   GetRowIdParams,
   GridOptions,
   IOverlayParams,
+  ITooltipParams,
   RowClassParams,
   SelectionChangedEvent,
   ValueFormatterParams,
@@ -80,7 +81,14 @@ import { ThemeService } from '../../services/theme.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
 import { UiFormatService } from '../../services/ui-format.service';
 
-export type ImportRowStatus = 'pending' | 'duplicate' | 'imported' | 'failed' | 'skipped';
+/** `partial`: added, but some of its settings did not come back. */
+export type ImportRowStatus =
+  | 'pending'
+  | 'duplicate'
+  | 'imported'
+  | 'partial'
+  | 'failed'
+  | 'skipped';
 type ImportGridRow = BbeTorrentEntry & { importState: ImportRowStatus };
 
 @Component({
@@ -215,7 +223,7 @@ export class ImportTorrents implements OnInit {
 
   readonly importRows = computed<ImportGridRow[]>(() => {
     const dupes = this.duplicateHashes();
-    const results = this.exportService.importState().results;
+    const { results, partial } = this.exportService.importState();
     const skipped = this.skippedAtStart();
     const importStarted = this.phase() === 'running' || this.phase() === 'done';
     return (this.metadata()?.torrents ?? []).map((entry) => {
@@ -224,7 +232,8 @@ export class ImportTorrents implements OnInit {
       if (entry.failed) {
         importState = 'failed';
       } else if (results.has(hashLower)) {
-        importState = results.get(hashLower)!;
+        const result = results.get(hashLower)!;
+        importState = result === 'imported' && partial.has(hashLower) ? 'partial' : result;
       } else if (dupes.has(hashLower)) {
         importState = 'duplicate';
       } else if (importStarted && skipped.has(hashLower)) {
@@ -246,7 +255,13 @@ export class ImportTorrents implements OnInit {
   );
 
   readonly doneImported = computed(
-    () => this.importRows().filter((r) => r.importState === 'imported').length,
+    () =>
+      this.importRows().filter((r) => r.importState === 'imported' || r.importState === 'partial')
+        .length,
+  );
+
+  readonly donePartial = computed(
+    () => this.importRows().filter((r) => r.importState === 'partial').length,
   );
 
   readonly doneSkipped = computed(
@@ -322,6 +337,24 @@ export class ImportTorrents implements OnInit {
     e.api.autoSizeAllColumns();
   }
 
+  /** Which settings a partly imported torrent is missing; nothing for any other row. */
+  private partialTooltip(row: ImportGridRow | undefined): string | undefined {
+    if (row?.importState !== 'partial') return undefined;
+    const failures = this.exportService.importState().partial.get(row.hash.toLowerCase()) ?? [];
+    const settings = failures
+      .map((failure) =>
+        this.translateService.instant(
+          failure === 'start'
+            ? 'components.modals.import-torrents.restore-failure.start'
+            : 'components.modals.import-torrents.restore.' + failure,
+        ),
+      )
+      .join(', ');
+    return this.translateService.instant('components.modals.import-torrents.grid.partial-tooltip', {
+      settings,
+    });
+  }
+
   private importStateLabel(state: ImportRowStatus | null | undefined): string {
     return state
       ? this.translateService.instant(
@@ -349,6 +382,8 @@ export class ImportTorrents implements OnInit {
         ),
         valueFormatter: (params: ValueFormatterParams<ImportGridRow, ImportRowStatus>) =>
           this.importStateLabel(params.value),
+        tooltipValueGetter: (params: ITooltipParams<ImportGridRow>) =>
+          this.partialTooltip(params.data),
         filterValueGetter: (params: ValueGetterParams<ImportGridRow>) =>
           this.importStateLabel(params.data?.importState),
         sortable: true,

@@ -977,9 +977,11 @@
             "pending": "Függőben",
             "duplicate": "Duplikátum",
             "imported": "Importálva",
+            "partial": "Részben sikerült",
             "failed": "Sikertelen",
             "skipped": "Kihagyva"
-          }
+          },
+          "partial-tooltip": "Nem állt vissza: {{settings}}"
         },
         "restore": {
           "save_path": "Mentési útvonal",
@@ -1029,6 +1031,9 @@
             }
           }
         },
+        "restore-failure": {
+          "start": "Indítás"
+        },
         "legacy-unsupported": "Legacy exportban nem elérhető - a mágneslinks nem tartalmaz fájlszerkezeti információt.",
         "path-remap": {
           "description": "Mentési útvonalak átírása, ha a forrás és a cél szerver eltérő könyvtárszerkezetet használ. Minden szabály lecseréli az illeszkedő útvonal-előtagot - az első találat nyer.",
@@ -1055,8 +1060,10 @@
         "report": {
           "status": "Állapot",
           "success": "Sikeres",
+          "partial": "Részben sikeres",
           "failed": "Sikertelen",
           "imported": "Importálva",
+          "partial-count": "Hiányos beállítások",
           "already-existed": "Már létezett",
           "skipped": "Kihagyva",
           "failed-count": "Sikertelen"
@@ -1070,6 +1077,8 @@
           "cancelled-message": "Az importálás megszakadt.",
           "success-title": "Import kész",
           "success-message": "{{count}} torrent importálva.",
+          "partial-title": "Import kész, hiányosan",
+          "partial-message": "{{count}} torrent importálva, ebből {{partial}} nem minden beállítással.",
           "failed-title": "Import sikertelen"
         }
       },

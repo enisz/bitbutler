@@ -977,9 +977,11 @@
             "pending": "Pending",
             "duplicate": "Duplicate",
             "imported": "Imported",
+            "partial": "Partly imported",
             "failed": "Failed",
             "skipped": "Skipped"
-          }
+          },
+          "partial-tooltip": "Not restored: {{settings}}"
         },
         "restore": {
           "save_path": "Save path",
@@ -1029,6 +1031,9 @@
             }
           }
         },
+        "restore-failure": {
+          "start": "Start"
+        },
         "legacy-unsupported": "Not available in legacy export - magnet links do not contain file structure information.",
         "path-remap": {
           "description": "Rewrite save paths when the source and destination servers use different directory structures. Each rule replaces a matching path prefix - the first match wins.",
@@ -1055,8 +1060,10 @@
         "report": {
           "status": "Status",
           "success": "Success",
+          "partial": "Partly successful",
           "failed": "Failed",
           "imported": "Imported",
+          "partial-count": "Missing settings",
           "already-existed": "Already existed",
           "skipped": "Skipped",
           "failed-count": "Failed"
@@ -1070,6 +1077,8 @@
           "cancelled-message": "The import was cancelled.",
           "success-title": "Import Complete",
           "success-message": "{{count}} torrent(s) imported.",
+          "partial-title": "Import Finished With Gaps",
+          "partial-message": "{{count}} torrents imported, {{partial}} of them without every setting.",
           "failed-title": "Import Failed"
         }
       },

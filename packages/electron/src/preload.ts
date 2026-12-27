@@ -8,6 +8,7 @@ import type {
   ExportStartPayload,
   ExportTorrentFileItem,
   ExportTorrentFilesResult,
+  ImportDoneEvent,
   ImportProgressEvent,
   ImportStartPayload,
   MenuClickPayload,
@@ -287,12 +288,8 @@ const api: BitButlerAPI = {
       makeIpcSubscription('export:error', (e) => e as { message: string }, cb),
     onImportProgress: (cb: (e: ImportProgressEvent) => void) =>
       makeIpcSubscription('import:progress', (e) => e as ImportProgressEvent, cb),
-    onImportDone: (cb: (e: { total: number; failed: number; alreadyExisted: number }) => void) =>
-      makeIpcSubscription(
-        'import:done',
-        (e) => e as { total: number; failed: number; alreadyExisted: number },
-        cb,
-      ),
+    onImportDone: (cb: (e: ImportDoneEvent) => void) =>
+      makeIpcSubscription('import:done', (e) => e as ImportDoneEvent, cb),
     onImportError: (cb: (e: { message: string }) => void) =>
       makeIpcSubscription('import:error', (e) => e as { message: string }, cb),
   },

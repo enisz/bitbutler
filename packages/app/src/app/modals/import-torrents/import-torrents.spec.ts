@@ -1,8 +1,8 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { BbeTorrentEntry } from '@bitbutler/shared';
+import { BbeTorrentEntry, ImportSettingFailure } from '@bitbutler/shared';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TimeagoIntl, provideTimeago } from 'ngx-timeago';
 import { GRID_ROW_MUTED_CLASS } from '../../app.const';
 import { ExportService } from '../../services/export.service';
@@ -42,6 +42,7 @@ describe('ImportTorrents', () => {
         failed: 0,
         alreadyExisted: 0,
         results: new Map(),
+        partial: new Map(),
       }),
       setImportLoading: vi.fn(),
       setImportReady: vi.fn(),
@@ -96,6 +97,7 @@ describe('ImportTorrents', () => {
       failed: 0,
       alreadyExisted: 0,
       results: new Map(),
+      partial: new Map(),
       metadata: {
         version: 1,
         exported_at: 1700000000,
@@ -151,6 +153,7 @@ describe('ImportTorrents', () => {
     function setMetadata(
       torrents: BbeTorrentEntry[],
       results: Map<string, 'imported' | 'failed'> = new Map(),
+      partial: Map<string, ImportSettingFailure[]> = new Map(),
     ) {
       mockExportService.importState.set({
         phase: 'ready',
@@ -160,6 +163,7 @@ describe('ImportTorrents', () => {
         failed: 0,
         alreadyExisted: 0,
         results,
+        partial,
         metadata: {
           version: 1,
           exported_at: 1700000000,
@@ -228,6 +232,53 @@ describe('ImportTorrents', () => {
       const rows = component.importRows();
       expect(rows.find((r) => r.hash === 'aaa')?.importState).toBe('pending');
       expect(rows.find((r) => r.hash === 'bbb')?.importState).toBe('failed');
+    });
+
+    // A torrent that came in without every setting is told apart from a full success, and its
+    // state cell says which settings are missing.
+    describe('settings that did not come back', () => {
+      const seed = () =>
+        setMetadata(
+          [
+            { hash: 'aaa', name: 'A', failed: false },
+            { hash: 'bbb', name: 'B', failed: false },
+          ],
+          new Map([
+            ['aaa', 'imported'],
+            ['bbb', 'imported'],
+          ]),
+          new Map([['aaa', ['share_limits', 'start']]]),
+        );
+
+      it('marks an imported torrent that lost settings as partial', () => {
+        seed();
+        expect(component.importRows().map((r) => r.importState)).toEqual(['partial', 'imported']);
+      });
+
+      it('counts a partial torrent as imported, and on its own as partial', () => {
+        seed();
+        expect(component.doneImported()).toBe(2);
+        expect(component.donePartial()).toBe(1);
+      });
+
+      it('lists the missing settings in the state cell tooltip', () => {
+        seed();
+        const instant = vi.spyOn(TestBed.inject(TranslateService), 'instant');
+        const col = component.importColDefs.find((c) => c.colId === 'importState')!;
+        const tooltip = (data: unknown) => (col.tooltipValueGetter as any)({ data });
+        const [partialRow, fullRow] = component.importRows();
+
+        expect(tooltip(partialRow)).toBe('components.modals.import-torrents.grid.partial-tooltip');
+        expect(instant).toHaveBeenCalledWith(
+          'components.modals.import-torrents.grid.partial-tooltip',
+          {
+            settings:
+              'components.modals.import-torrents.restore.share_limits, ' +
+              'components.modals.import-torrents.restore-failure.start',
+          },
+        );
+        expect(tooltip(fullRow)).toBeUndefined();
+      });
     });
 
     it('importRows marks a hash present in torrentsMap as duplicate', () => {
@@ -490,6 +541,7 @@ describe('ImportTorrents', () => {
         failed: 0,
         alreadyExisted: 0,
         results: new Map(),
+        partial: new Map(),
         metadata: {
           version: 1,
           exported_at: 1700000000,
@@ -514,6 +566,7 @@ describe('ImportTorrents', () => {
         failed: 0,
         alreadyExisted: 0,
         results: new Map(),
+        partial: new Map(),
         metadata: {
           version: 1,
           exported_at: 1700000000,
@@ -541,6 +594,7 @@ describe('ImportTorrents', () => {
         failed: 0,
         alreadyExisted: 0,
         results: new Map(),
+        partial: new Map(),
         metadata: {
           version: 1,
           exported_at: 1700000000,
@@ -576,6 +630,7 @@ describe('ImportTorrents', () => {
         failed,
         alreadyExisted,
         results: new Map(),
+        partial: new Map(),
         metadata: {
           version: 1,
           exported_at: 1700000000,
@@ -623,6 +678,7 @@ describe('ImportTorrents', () => {
           ['aaa', 'imported'],
           ['bbb', 'imported'],
         ]),
+        partial: new Map(),
         metadata: {
           version: 1,
           exported_at: 1700000000,
@@ -640,6 +696,33 @@ describe('ImportTorrents', () => {
       expect((fixture.nativeElement as HTMLElement).textContent).toContain('2');
     });
 
+    it('shows how many torrents lost settings, and a partial status', () => {
+      mockExportService.importPhase.set('done');
+      mockExportService.importState.set({
+        phase: 'done',
+        current: 1,
+        total: 1,
+        name: '',
+        failed: 0,
+        alreadyExisted: 0,
+        results: new Map([['aaa', 'imported']]),
+        partial: new Map([['aaa', ['share_limits']]]),
+        metadata: {
+          version: 1,
+          exported_at: 1700000000,
+          source_server: 'srv',
+          export_mode: 'full',
+          torrents: [{ hash: 'aaa', name: 'A', failed: false }],
+        },
+      } as any);
+      fixture.detectChanges();
+
+      const text = (fixture.nativeElement as HTMLElement).textContent!;
+      expect(text).toContain('components.modals.import-torrents.report.partial-count');
+      expect(text).toContain('components.modals.import-torrents.report.partial');
+      expect(text).not.toContain('components.modals.import-torrents.report.success');
+    });
+
     it('doneSkipped counts rows the user manually deselected and are not duplicates', () => {
       torrentStoreMock().torrentsMap.set(new Map());
       mockExportService.importPhase.set('ready');
@@ -651,6 +734,7 @@ describe('ImportTorrents', () => {
         failed: 0,
         alreadyExisted: 0,
         results: new Map(),
+        partial: new Map(),
         metadata: {
           version: 1,
           exported_at: 1700000000,

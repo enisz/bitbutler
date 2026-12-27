@@ -379,7 +379,11 @@
                 'components.modals.import-torrents.report.status' | translate
               }}</span>
               <span class="bb-row__value">
-                @if (isDone()) {
+                @if (isDone() && donePartial() > 0) {
+                  <span class="text-warning">{{
+                    'components.modals.import-torrents.report.partial' | translate
+                  }}</span>
+                } @else if (isDone()) {
                   <span class="text-success">{{
                     'components.modals.import-torrents.report.success' | translate
                   }}</span>
@@ -398,6 +402,14 @@
                     'components.modals.import-torrents.report.imported' | translate
                   }}</span>
                   <span class="bb-row__value">{{ doneImported() }}</span>
+                </div>
+              }
+              @if (donePartial() > 0) {
+                <div class="bb-row">
+                  <span class="bb-row__label">{{
+                    'components.modals.import-torrents.report.partial-count' | translate
+                  }}</span>
+                  <span class="bb-row__value text-warning">{{ donePartial() }}</span>
                 </div>
               }
               @if (doneAlreadyExisted() > 0) {

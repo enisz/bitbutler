@@ -8,8 +8,10 @@ import type {
   ExportStartPayload,
   ExportTorrentFileItem,
   ExportTorrentFilesResult,
+  ImportDoneEvent,
   ImportProgressEvent,
   ImportRestoreField,
+  ImportSettingFailure,
   ImportStartPayload,
   QbTorrentContent,
 } from '@bitbutler/shared';
@@ -509,15 +511,33 @@ export async function runImport(
       }
     }
 
+    // Torrents that were added but did not get every setting back, by lower-case hash.
+    const partial: ImportDoneEvent['partial'] = {};
     for (const entry of toProcess) {
       if (importCancelled) break;
-      if (!confirmedHashes.has(String(entry.hash ?? '').toLowerCase())) continue;
-      await applyTorrentSettings(serverId, entry, restoreFields, startMode, pathMappings).catch(
-        () => {},
-      );
+      const hash = String(entry.hash ?? '').toLowerCase();
+      if (!confirmedHashes.has(hash)) continue;
+      const failures = await applyTorrentSettings(
+        serverId,
+        entry,
+        restoreFields,
+        startMode,
+        pathMappings,
+      ).catch((err): ImportSettingFailure[] => {
+        // A step that throws outside its own guard (the file list, say) leaves every setting
+        // asked for in doubt.
+        console.warn(`[BitButler][export] Failed to restore the settings of ${entry.hash}.`, err);
+        return [...restoreFields];
+      });
+      if (failures.length) partial[hash] = failures;
     }
 
-    send('import:done', { total: toProcess.length, failed, alreadyExisted: alreadyExisted.length });
+    send('import:done', {
+      total: toProcess.length,
+      failed,
+      alreadyExisted: alreadyExisted.length,
+      partial,
+    } satisfies ImportDoneEvent);
   } catch (err) {
     send('import:error', { message: (err as Error)?.message ?? String(err) });
   }
@@ -575,31 +595,37 @@ async function applyTorrentSettings(
   restoreFields: ImportStartPayload['restoreFields'],
   startMode: ImportStartPayload['startMode'],
   pathMappings: ImportStartPayload['pathMappings'],
-): Promise<void> {
+): Promise<ImportSettingFailure[]> {
   const has = (field: ImportStartPayload['restoreFields'][number]): boolean =>
     restoreFields.includes(field);
+  // What did not come back, in the order it was tried, each setting once.
+  const failures = new Set<ImportSettingFailure>();
 
   if (has('save_path') && entry.save_path) {
     await details
       .setLocation(serverId, [entry.hash], applyPathMappings(entry.save_path, pathMappings))
       .catch((err) => {
         console.warn(`[BitButler][export] Failed to restore save_path for ${entry.hash}.`, err);
+        failures.add('save_path');
       });
   }
 
   if (has('categories') && entry.category) {
     await labels.setCategory(serverId, [entry.hash], entry.category).catch((err) => {
       console.warn(`[BitButler][export] Failed to restore category for ${entry.hash}.`, err);
+      failures.add('categories');
     });
   }
 
   if (has('tags')) {
     await labels.removeAllTags(serverId, [entry.hash]).catch((err) => {
       console.warn(`[BitButler][export] Failed to clear tags for ${entry.hash}.`, err);
+      failures.add('tags');
     });
     if (entry.tags?.length) {
       await labels.addTags(serverId, [entry.hash], entry.tags).catch((err) => {
         console.warn(`[BitButler][export] Failed to restore tags for ${entry.hash}.`, err);
+        failures.add('tags');
       });
     }
   }
@@ -622,6 +648,7 @@ async function applyTorrentSettings(
       if (base && base.name !== saved.name) {
         await details.renameFile(serverId, entry.hash, base.name, saved.name).catch((err) => {
           console.warn(`[BitButler][export] Failed to rename file for ${entry.hash}.`, err);
+          failures.add('renames');
         });
       }
     }
@@ -640,6 +667,7 @@ async function applyTorrentSettings(
           `[BitButler][export] Failed to restore file priorities for ${entry.hash}.`,
           err,
         );
+        failures.add('priorities');
       });
     }
   }
@@ -648,6 +676,7 @@ async function applyTorrentSettings(
     if (entry.up_limit !== undefined) {
       await details.setUploadLimit(serverId, entry.up_limit, [entry.hash]).catch((err) => {
         console.warn(`[BitButler][export] Failed to restore upload limit for ${entry.hash}.`, err);
+        failures.add('speed_limits');
       });
     }
     if (entry.dl_limit !== undefined) {
@@ -656,6 +685,7 @@ async function applyTorrentSettings(
           `[BitButler][export] Failed to restore download limit for ${entry.hash}.`,
           err,
         );
+        failures.add('speed_limits');
       });
     }
   }
@@ -671,12 +701,14 @@ async function applyTorrentSettings(
       )
       .catch((err) => {
         console.warn(`[BitButler][export] Failed to restore share limits for ${entry.hash}.`, err);
+        failures.add('share_limits');
       });
   }
 
   if (has('super_seeding') && entry.super_seeding !== undefined) {
     await setSuperSeeding(serverId, [entry.hash], entry.super_seeding).catch((err) => {
       console.warn(`[BitButler][export] Failed to restore super-seeding for ${entry.hash}.`, err);
+      failures.add('super_seeding');
     });
   }
 
@@ -685,8 +717,11 @@ async function applyTorrentSettings(
   if (shouldResume) {
     await start(serverId, [entry.hash]).catch((err) => {
       console.warn(`[BitButler][export] Failed to resume ${entry.hash} after import.`, err);
+      failures.add('start');
     });
   }
+
+  return [...failures];
 }
 
 function sleep(ms: number): Promise<void> {

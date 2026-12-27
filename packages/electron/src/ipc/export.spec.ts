@@ -552,6 +552,7 @@ describe('runImport', () => {
       total: 0,
       failed: 0,
       alreadyExisted: 2,
+      partial: {},
     });
   });
 
@@ -582,6 +583,7 @@ describe('runImport', () => {
       total: 1,
       failed: 0,
       alreadyExisted: 1,
+      partial: {},
     });
   });
 
@@ -623,6 +625,7 @@ describe('runImport', () => {
       total: 1,
       failed: 1,
       alreadyExisted: 0,
+      partial: {},
     });
   });
 
@@ -643,6 +646,7 @@ describe('runImport', () => {
       total: 2,
       failed: 1,
       alreadyExisted: 0,
+      partial: {},
     });
     expect(event.sender.send).not.toHaveBeenCalledWith('import:error', expect.anything());
     expect(qb.addTorrent).toHaveBeenCalledTimes(1);
@@ -749,6 +753,7 @@ describe('runImport', () => {
       total: 2,
       failed: 1,
       alreadyExisted: 0,
+      partial: {},
     });
   });
 
@@ -787,6 +792,7 @@ describe('runImport', () => {
       total: 2,
       failed: 2,
       alreadyExisted: 0,
+      partial: {},
     });
     expect(event.sender.send).not.toHaveBeenCalledWith('import:error', expect.anything());
   });
@@ -802,6 +808,7 @@ describe('runImport', () => {
       total: 2,
       failed: 2,
       alreadyExisted: 0,
+      partial: {},
     });
     expect(event.sender.send).not.toHaveBeenCalledWith('import:error', expect.anything());
   });
@@ -859,6 +866,50 @@ describe('runImport', () => {
       expect.any(Error),
     );
     expect(qb.setUploadLimit).toHaveBeenCalledWith('server-1', 100, [HA]);
+  }, 10000);
+
+  // A torrent that was added but lost some of its settings must not pass for a full success: the
+  // window shows which settings did not come back.
+  it('reports the settings it could not put back on each torrent', async () => {
+    archive([existing({ category: 'Movies', ratio_limit: 2, up_limit: 100, state: 'stopped' })]);
+    qb.setCategory.mockRejectedValueOnce(new Error('boom'));
+    qb.setShareLimits.mockRejectedValueOnce(
+      new Error('Missing required parameters: shareLimitAction'),
+    );
+    qb.start.mockRejectedValueOnce(new Error('boom'));
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const { runImport } = await setup();
+    const event = fakeEvent();
+    await runImport(
+      event as any,
+      basePayload({
+        restoreFields: ['categories', 'speed_limits', 'share_limits'],
+        startMode: 'all',
+      }) as any,
+    );
+
+    expect(event.sender.send).toHaveBeenCalledWith('import:done', {
+      total: 1,
+      failed: 0,
+      alreadyExisted: 0,
+      partial: { [HA.toLowerCase()]: ['categories', 'share_limits', 'start'] },
+    });
+  }, 10000);
+
+  it('reports a whole failure of the restore step as every setting asked for', async () => {
+    archive([existing({ files: [{ index: 0, name: 'a', priority: 1 }] })]);
+    qb.files.mockRejectedValue(new Error('gone'));
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const { runImport } = await setup();
+    const event = fakeEvent();
+    await runImport(event as any, basePayload({ restoreFields: ['priorities'] }) as any);
+
+    expect(event.sender.send).toHaveBeenCalledWith(
+      'import:done',
+      expect.objectContaining({ partial: { [HA.toLowerCase()]: ['priorities'] } }),
+    );
   }, 10000);
 
   it.each([

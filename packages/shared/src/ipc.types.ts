@@ -69,6 +69,17 @@ export interface ExportProgressEvent {
   skipped: number;
 }
 
+/** A setting the import could not put back on a torrent it added; `start` is the resume after it. */
+export type ImportSettingFailure = ImportRestoreField | 'start';
+
+export interface ImportDoneEvent {
+  total: number;
+  failed: number;
+  alreadyExisted: number;
+  /** Torrents that were added without every setting, by lower-case hash. */
+  partial: Record<string, ImportSettingFailure[]>;
+}
+
 export interface ImportProgressEvent {
   current: number;
   total: number;
@@ -289,9 +300,7 @@ export interface BitButlerAPI {
     onDone(cb: (e: ExportDoneEvent) => void): () => void;
     onError(cb: (e: { message: string }) => void): () => void;
     onImportProgress(cb: (e: ImportProgressEvent) => void): () => void;
-    onImportDone(
-      cb: (e: { total: number; failed: number; alreadyExisted: number }) => void,
-    ): () => void;
+    onImportDone(cb: (e: ImportDoneEvent) => void): () => void;
     onImportError(cb: (e: { message: string }) => void): () => void;
   };
 }
