@@ -44,8 +44,9 @@
   opacity: 0.8;
 }
 
+// The search gives way first (shrink 100) down to 140px; only then does the action group clip.
 .bb-toolbar__search {
-  flex: 0 1 auto;
+  flex: 0 100 auto;
   min-width: 140px;
   margin-left: auto;
 }
@@ -63,6 +64,7 @@
 }
 
 .bb-search {
+  flex-wrap: nowrap;
   border: 1px solid var(--bb-control-border);
   border-radius: var(--bb-control-radius);
   background-color: var(--bb-control-bg);
@@ -89,7 +91,7 @@
 }
 
 .bb-search__input {
-  min-width: 220px;
+  min-width: 0;
   padding-left: 0;
 }
 
