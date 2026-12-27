@@ -38,7 +38,7 @@ import { CommandBusService } from '../../../services/command-bus.service';
 import { FilterService } from '../../../services/filter.service';
 import { SelectionStoreService } from '../../../services/selection-store.service';
 import { TorrentStoreService } from '../../../services/torrent-store.service';
-import { ToolbarEntry } from './button-bar.menu';
+import { ToolbarAction, ToolbarEntry } from './button-bar.menu';
 
 @Component({
   selector: 'app-button-bar',
@@ -132,7 +132,7 @@ export class ButtonBar implements OnInit {
         variant: 'warning',
         disabled: this.torrentStoreService.totalCount() === 0,
       },
-      { kind: 'divider' },
+      { kind: 'divider', group: 'queue' },
       {
         kind: 'action',
         id: 'queue.moveTop',
@@ -140,6 +140,7 @@ export class ButtonBar implements OnInit {
         icon: faArrowsUpToLine,
         variant: 'info',
         disabled: !this.hasSelection(),
+        group: 'queue',
       },
       {
         kind: 'action',
@@ -148,6 +149,7 @@ export class ButtonBar implements OnInit {
         icon: faArrowUp,
         variant: 'info',
         disabled: !this.hasSelection(),
+        group: 'queue',
       },
       {
         kind: 'action',
@@ -156,6 +158,7 @@ export class ButtonBar implements OnInit {
         icon: faArrowDown,
         variant: 'info',
         disabled: !this.hasSelection(),
+        group: 'queue',
       },
       {
         kind: 'action',
@@ -164,17 +167,19 @@ export class ButtonBar implements OnInit {
         icon: faArrowsDownToLine,
         variant: 'info',
         disabled: !this.hasSelection(),
-      },
-      { kind: 'divider' },
-      {
-        kind: 'action',
-        id: 'settings.open',
-        label: 'pages.main.button-bar.button.settings',
-        icon: faGear,
-        variant: 'default',
+        group: 'queue',
       },
     ];
   });
+
+  /** Outside the action group, which clips what does not fit: Settings must stay reachable. */
+  readonly settingsEntry: ToolbarAction = {
+    kind: 'action',
+    id: 'settings.open',
+    label: 'pages.main.button-bar.button.settings',
+    icon: faGear,
+    variant: 'default',
+  };
 
   @HostListener('window:keyup', ['$event'])
   public onWindowKeyUp(event: KeyboardEvent): void {

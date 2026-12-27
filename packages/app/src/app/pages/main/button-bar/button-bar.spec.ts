@@ -90,9 +90,35 @@ describe('ButtonBar', () => {
   });
 
   describe('entries', () => {
-    it('ends with a divider and the Settings button, after the queue buttons', () => {
+    it('ends with the queue buttons; Settings is its own entry', () => {
       const ids = component.entries().map((e) => (e.kind === 'action' ? e.id : e.kind));
-      expect(ids.slice(-3)).toEqual(['queue.moveBottom', 'divider', 'settings.open']);
+      expect(ids.slice(-1)).toEqual(['queue.moveBottom']);
+      expect(ids).not.toContain('settings.open');
+      expect(component.settingsEntry.id).toBe('settings.open');
+    });
+
+    it('marks the queue buttons and their divider for the narrow layout', () => {
+      const queue = fixture.nativeElement.querySelectorAll('.bb-toolbar__left .bb-toolbar__queue');
+      expect(queue.length).toBe(5);
+    });
+
+    // The action group clips what does not fit; Settings must never be clipped away.
+    it('renders Settings outside the clipped action group, before the search', () => {
+      const el: HTMLElement = fixture.nativeElement;
+      const settings = el.querySelector('[data-testid="toolbar-settings"]') as HTMLElement;
+      const search = el.querySelector('.bb-toolbar__search') as HTMLElement;
+      expect(settings).toBeTruthy();
+      expect(settings.closest('.bb-toolbar__left')).toBeNull();
+      expect(
+        settings.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
+    it('clicking Settings emits the settings command', () => {
+      (
+        fixture.nativeElement.querySelector('[data-testid="toolbar-settings"]') as HTMLElement
+      ).click();
+      expect(commandBusMock.emit).toHaveBeenCalledWith({ type: 'UI_OPEN_SETTINGS' });
     });
 
     it('has no settings or manage menus', () => {

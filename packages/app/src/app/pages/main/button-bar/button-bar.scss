@@ -18,14 +18,16 @@
   border-bottom: 1px solid var(--bs-border-color);
 
   background: var(--bs-body-bg);
+  container-type: inline-size;
 }
 
+// Shrinks only as far as needed, so Settings stays right after the queue buttons on a wide toolbar.
 .bb-toolbar__left {
   display: flex;
   align-items: center;
   gap: 8px;
 
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
 }
@@ -43,12 +45,21 @@
 }
 
 .bb-toolbar__search {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-width: 140px;
+  margin-left: auto;
 }
 
 .bb-toolbar__search .form-control {
   width: 270px;
   max-width: 100%;
+}
+
+// A tablet in portrait: the queue buttons give way; the tablet selection bar still has them.
+@container (max-width: 760px) {
+  .bb-toolbar__queue {
+    display: none;
+  }
 }
 
 .bb-search {

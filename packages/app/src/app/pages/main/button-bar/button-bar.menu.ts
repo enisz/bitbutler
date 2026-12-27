@@ -18,8 +18,11 @@ export interface ToolbarAction {
   icon?: IconDefinition;
   disabled?: boolean;
   variant?: ToolbarVariant;
+  /** Queue buttons hide when the toolbar is narrow; the tablet selection bar still has them. */
+  group?: 'queue';
 }
 
 export interface ToolbarDivider {
   kind: 'divider';
+  group?: 'queue';
 }

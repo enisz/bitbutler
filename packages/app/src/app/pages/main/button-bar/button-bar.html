@@ -2,11 +2,16 @@
   <div class="bb-toolbar__left">
     @for (e of entries(); track trackBy($index, e)) {
       @if (e.kind === 'divider') {
-        <div class="bb-toolbar__divider" aria-hidden="true"></div>
+        <div
+          class="bb-toolbar__divider"
+          [class.bb-toolbar__queue]="e.group === 'queue'"
+          aria-hidden="true"
+        ></div>
       } @else {
         <button
           type="button"
           class="bb-tool"
+          [class.bb-toolbar__queue]="e.group === 'queue'"
           [disabled]="e.disabled"
           [class.bb-tool--primary]="e.variant === 'primary'"
           [class.bb-tool--secondary]="e.variant === 'secondary'"
@@ -32,6 +37,24 @@
       }
     }
   </div>
+
+  <div class="bb-toolbar__divider" aria-hidden="true"></div>
+  <button
+    type="button"
+    class="bb-tool"
+    data-testid="toolbar-settings"
+    [bbTooltip]="settingsEntry.label | translate"
+    placement="bottom"
+    container="body"
+    [disableTooltip]="!compact"
+    #settingsTooltip="bbTooltip"
+    (click)="onClick(settingsEntry.id); settingsTooltip.close()"
+  >
+    <span class="bb-tool__icon" aria-hidden="true">
+      <fa-icon [icon]="settingsEntry.icon!"></fa-icon>
+    </span>
+    <span class="bb-tool__label bb-label">{{ settingsEntry.label | translate }}</span>
+  </button>
 
   <form
     class="bb-toolbar__search"
