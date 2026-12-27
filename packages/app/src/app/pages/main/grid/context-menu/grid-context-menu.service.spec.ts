@@ -88,7 +88,11 @@ describe('GridContextMenuService', () => {
   let clipboard: { copy: ReturnType<typeof vi.fn> };
   let qbService: { torrents: { files: ReturnType<typeof vi.fn> } };
   let pathService: { resolveLocalPath: ReturnType<typeof vi.fn> };
-  let toastService: { danger: ReturnType<typeof vi.fn>; info: ReturnType<typeof vi.fn> };
+  let toastService: {
+    danger: ReturnType<typeof vi.fn>;
+    info: ReturnType<typeof vi.fn>;
+    copied: ReturnType<typeof vi.fn>;
+  };
   let translateService: { instant: ReturnType<typeof vi.fn> };
   let torrentExportService: { exportTorrentFiles: ReturnType<typeof vi.fn> };
   let localFileSystem: boolean;
@@ -99,7 +103,7 @@ describe('GridContextMenuService', () => {
     clipboard = { copy: vi.fn() };
     qbService = { torrents: { files: vi.fn().mockResolvedValue([{}, {}]) } };
     pathService = { resolveLocalPath: vi.fn().mockResolvedValue('/local/path') };
-    toastService = { danger: vi.fn(), info: vi.fn() };
+    toastService = { danger: vi.fn(), info: vi.fn(), copied: vi.fn() };
     translateService = { instant: vi.fn((key: string) => key) };
     torrentExportService = { exportTorrentFiles: vi.fn().mockResolvedValue(undefined) };
 
@@ -138,13 +142,7 @@ describe('GridContextMenuService', () => {
     it('copies the value and shows a toast with the given field', () => {
       service.copyToClipboard('some-value', 'Some Field');
       expect(clipboard.copy).toHaveBeenCalledWith('some-value');
-      expect(translateService.instant).toHaveBeenCalledWith(
-        'pages.main.grid.context-menu.toast.copied-to-clipboard',
-        { field: 'Some Field' },
-      );
-      expect(toastService.info).toHaveBeenCalledWith(
-        'pages.main.grid.context-menu.toast.copied-to-clipboard',
-      );
+      expect(toastService.copied).toHaveBeenCalledWith('some-value', 'Some Field');
     });
   });
 
@@ -385,8 +383,9 @@ describe('GridContextMenuService', () => {
         );
         (findItem(entries, 'torrent.copyCellValue')!.action as () => void)();
         expect(clipboard.copy).toHaveBeenCalledWith('Downloading');
-        expect(toastService.info).toHaveBeenCalledWith(
-          'pages.main.grid.context-menu.toast.copied-to-clipboard',
+        expect(toastService.copied).toHaveBeenCalledWith(
+          clipboard.copy.mock.calls[0][0],
+          expect.any(String),
         );
       });
 
@@ -407,8 +406,9 @@ describe('GridContextMenuService', () => {
         const entries = await service.buildTorrentMenu(makeData({ row, selected: [row] }));
         (findItem(entries, 'torrent.copyName')!.action as () => void)();
         expect(clipboard.copy).toHaveBeenCalledWith('My Film');
-        expect(toastService.info).toHaveBeenCalledWith(
-          'pages.main.grid.context-menu.toast.copied-to-clipboard',
+        expect(toastService.copied).toHaveBeenCalledWith(
+          clipboard.copy.mock.calls[0][0],
+          expect.any(String),
         );
       });
 
@@ -420,8 +420,9 @@ describe('GridContextMenuService', () => {
         );
         (findItem(entries, 'torrent.copyName')!.action as () => void)();
         expect(clipboard.copy).toHaveBeenCalledWith('Film A\nFilm B');
-        expect(toastService.info).toHaveBeenCalledWith(
-          'pages.main.grid.context-menu.toast.copied-to-clipboard',
+        expect(toastService.copied).toHaveBeenCalledWith(
+          clipboard.copy.mock.calls[0][0],
+          expect.any(String),
         );
       });
 
@@ -430,8 +431,9 @@ describe('GridContextMenuService', () => {
         const entries = await service.buildTorrentMenu(makeData({ row, selected: [row] }));
         (findItem(entries, 'torrent.copySavePath')!.action as () => void)();
         expect(clipboard.copy).toHaveBeenCalledWith('/downloads/movies');
-        expect(toastService.info).toHaveBeenCalledWith(
-          'pages.main.grid.context-menu.toast.copied-to-clipboard',
+        expect(toastService.copied).toHaveBeenCalledWith(
+          clipboard.copy.mock.calls[0][0],
+          expect.any(String),
         );
       });
 
@@ -443,8 +445,9 @@ describe('GridContextMenuService', () => {
         );
         (findItem(entries, 'torrent.copySavePath')!.action as () => void)();
         expect(clipboard.copy).toHaveBeenCalledWith('/downloads/a\n/downloads/b');
-        expect(toastService.info).toHaveBeenCalledWith(
-          'pages.main.grid.context-menu.toast.copied-to-clipboard',
+        expect(toastService.copied).toHaveBeenCalledWith(
+          clipboard.copy.mock.calls[0][0],
+          expect.any(String),
         );
       });
 
@@ -453,8 +456,9 @@ describe('GridContextMenuService', () => {
         const entries = await service.buildTorrentMenu(makeData({ row, selected: [row] }));
         (findItem(entries, 'torrent.copyJson')!.action as () => void)();
         expect(clipboard.copy).toHaveBeenCalledWith(JSON.stringify([row], null, 2));
-        expect(toastService.info).toHaveBeenCalledWith(
-          'pages.main.grid.context-menu.toast.copied-to-clipboard',
+        expect(toastService.copied).toHaveBeenCalledWith(
+          clipboard.copy.mock.calls[0][0],
+          expect.any(String),
         );
       });
 
@@ -462,8 +466,9 @@ describe('GridContextMenuService', () => {
         const entries = await service.buildTorrentMenu(makeData());
         (findItem(entries, 'torrent.copyInfoHash')!.action as () => void)();
         expect(clipboard.copy).toHaveBeenCalledWith('abc123');
-        expect(toastService.info).toHaveBeenCalledWith(
-          'pages.main.grid.context-menu.toast.copied-to-clipboard',
+        expect(toastService.copied).toHaveBeenCalledWith(
+          clipboard.copy.mock.calls[0][0],
+          expect.any(String),
         );
       });
 
@@ -471,8 +476,9 @@ describe('GridContextMenuService', () => {
         const entries = await service.buildTorrentMenu(makeData());
         (findItem(entries, 'torrent.copyMagnet')!.action as () => void)();
         expect(clipboard.copy).toHaveBeenCalledWith('magnet:?xt=abc123');
-        expect(toastService.info).toHaveBeenCalledWith(
-          'pages.main.grid.context-menu.toast.copied-to-clipboard',
+        expect(toastService.copied).toHaveBeenCalledWith(
+          clipboard.copy.mock.calls[0][0],
+          expect.any(String),
         );
       });
 
@@ -481,8 +487,9 @@ describe('GridContextMenuService', () => {
         const entries = await service.buildTorrentMenu(makeData({ row }));
         (findItem(entries, 'torrent.copyJson')!.action as () => void)();
         expect(clipboard.copy).toHaveBeenCalledWith(JSON.stringify([row], null, 2));
-        expect(toastService.info).toHaveBeenCalledWith(
-          'pages.main.grid.context-menu.toast.copied-to-clipboard',
+        expect(toastService.copied).toHaveBeenCalledWith(
+          clipboard.copy.mock.calls[0][0],
+          expect.any(String),
         );
       });
 

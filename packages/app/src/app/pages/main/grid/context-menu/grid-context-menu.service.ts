@@ -66,11 +66,7 @@ export class GridContextMenuService {
 
   public copyToClipboard(value: string, field: string): void {
     this.clipboard.copy(value);
-    this.toastService.info(
-      this.translateService.instant('pages.main.grid.context-menu.toast.copied-to-clipboard', {
-        field,
-      }),
-    );
+    this.toastService.copied(value, field);
   }
 
   public async buildTorrentMenu(data: GridContextMenuData): Promise<ContextMenuEntry[]> {

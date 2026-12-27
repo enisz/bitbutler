@@ -371,6 +371,31 @@ describe('ToastService - showText()', () => {
     });
   });
 
+  describe('copied()', () => {
+    const lastToast = () => mockContainer.add.mock.calls.at(-1)[0];
+
+    it('titles the toast as copied and shows the value as the message', () => {
+      service.copied('ubuntu-26.04.iso', 'Name');
+      expect(lastToast().title).toBe('general.toast.copied-to-clipboard');
+      expect(lastToast().html).toBe('ubuntu-26.04.iso');
+    });
+
+    it('escapes the value', () => {
+      service.copied('<b>x</b>', 'Name');
+      expect(lastToast().html).toBe('&lt;b&gt;x&lt;/b&gt;');
+    });
+
+    it('cuts a long value short', () => {
+      service.copied('a'.repeat(500), 'Path');
+      expect(lastToast().html).toBe('a'.repeat(200) + '…');
+    });
+
+    it('shows the field instead of a value of several lines', () => {
+      service.copied('hash1\nhash2', 'Info hashes');
+      expect(lastToast().html).toBe('Info hashes');
+    });
+  });
+
   describe('actions', () => {
     const action = (label: string, kind?: 'primary' | 'outline' | 'text') => ({
       label,

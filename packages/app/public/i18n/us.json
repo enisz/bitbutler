@@ -637,7 +637,6 @@
             "removing-all-tags": "Removing all tags…",
             "remove-all-tags-failed": "Failed to Remove All Tags",
             "local-path-failed": "Failed to Resolve Local Path",
-            "copied-to-clipboard": "Copied {{field}} to clipboard.",
             "rechecking": "Rechecking torrent…",
             "recheck-failed": "Failed to Recheck Torrent",
             "toggle-sequential-download-failed": "Failed to Toggle Sequential Download",
@@ -1352,8 +1351,7 @@
           },
           "toast": {
             "export-failed-title": "Export Failed",
-            "export-failed-count": "Failed to export {{failed}} of {{total}} torrent(s).",
-            "copied-to-clipboard": "Copied {{field}} to clipboard."
+            "export-failed-count": "Failed to export {{failed}} of {{total}} torrent(s)."
           },
           "field": {
             "name": "Name",
@@ -2446,7 +2444,8 @@
       "warning": "Warning",
       "info": "Info",
       "notification": "Notification",
-      "save-setting-failed-title": "Failed to Save Setting"
+      "save-setting-failed-title": "Failed to Save Setting",
+      "copied-to-clipboard": "Copied to Clipboard"
     }
   },
   "language": {

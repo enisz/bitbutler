@@ -124,7 +124,7 @@ describe('General', () => {
   const isTouch = signal(false);
   let actions: Record<string, ReturnType<typeof vi.fn>>;
   let clipboard: { copy: ReturnType<typeof vi.fn> };
-  let toast: { info: ReturnType<typeof vi.fn>; danger: ReturnType<typeof vi.fn> };
+  let toast: Record<'info' | 'danger' | 'copied', ReturnType<typeof vi.fn>>;
   let mockDataService: {
     torrent: ReturnType<typeof signal<MergedTorrent | null>>;
     localPath: ReturnType<typeof signal<string | null>>;
@@ -145,7 +145,7 @@ describe('General', () => {
       changeTags: vi.fn(),
     };
     clipboard = { copy: vi.fn() };
-    toast = { info: vi.fn(), danger: vi.fn() };
+    toast = { info: vi.fn(), danger: vi.fn(), copied: vi.fn() };
     mockDataService = {
       torrent: signal(null),
       localPath: signal(null),
@@ -319,7 +319,10 @@ describe('General', () => {
 
       vi.advanceTimersByTime(COPY_DELAY_MS);
       expect(clipboard.copy).toHaveBeenCalledWith('My Torrent');
-      expect(toast.info).toHaveBeenCalledTimes(1);
+      expect(toast.copied).toHaveBeenCalledWith(
+        'My Torrent',
+        'components.modals.torrent-details.general.name',
+      );
     });
 
     it('with a mouse, a click on a read-only row or cell copies at once', () => {
@@ -343,7 +346,7 @@ describe('General', () => {
 
       expect(actions[action]).toHaveBeenCalledTimes(1);
       expect(clipboard.copy).not.toHaveBeenCalled();
-      expect(toast.info).not.toHaveBeenCalled();
+      expect(toast.copied).not.toHaveBeenCalled();
     });
 
     it('an empty editable row still looks pressable, an empty read-only one does not', () => {

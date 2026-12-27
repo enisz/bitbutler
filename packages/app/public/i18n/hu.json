@@ -637,7 +637,6 @@
             "removing-all-tags": "Az összes címke eltávolítása…",
             "remove-all-tags-failed": "Nem sikerült eltávolítani az összes címkét",
             "local-path-failed": "A helyi elérési út feloldása sikertelen!",
-            "copied-to-clipboard": "{{field}} a vágólapra másolva.",
             "rechecking": "Torrent ellenőrzése…",
             "recheck-failed": "Nem sikerült ellenőrizni a torrentet",
             "toggle-sequential-download-failed": "Nem sikerült átváltani a szekvenciális letöltést",
@@ -1352,8 +1351,7 @@
           },
           "toast": {
             "export-failed-title": "Exportálás sikertelen",
-            "export-failed-count": "{{total}} torrentből {{failed}} exportálása sikertelen.",
-            "copied-to-clipboard": "{{field}} a vágólapra másolva."
+            "export-failed-count": "{{total}} torrentből {{failed}} exportálása sikertelen."
           },
           "field": {
             "name": "Név",
@@ -2445,7 +2443,8 @@
       "warning": "Figyelmeztetés",
       "info": "Infó",
       "notification": "Értesítés",
-      "save-setting-failed-title": "Nem sikerült menteni a beállítást"
+      "save-setting-failed-title": "Nem sikerült menteni a beállítást",
+      "copied-to-clipboard": "Vágólapra másolva"
     }
   },
   "language": {

@@ -31,6 +31,7 @@ export const TOAST_PLACEMENT: Record<
 };
 export const TOAST_EDGE_BOTTOM = '16px';
 const DESKTOP_RIGHT_OFFSET = '16px';
+const COPIED_MAX_LENGTH = 200;
 
 // A countdown runs only while its toast is shown and not hovered: a toast that waits its turn
 // on a phone keeps the time it had left.
@@ -169,6 +170,22 @@ export class ToastService {
       .replaceAll('>', '&gt;')
       .replaceAll('\n', '<br>');
     return this.showHtml(html, opts);
+  }
+
+  /**
+   * The toast after a copy to the clipboard: the value itself, or, for a value of several lines,
+   * the name of what was copied.
+   */
+  copied(value: string, field: string): string {
+    const message = value.includes('\n')
+      ? field
+      : value.length > COPIED_MAX_LENGTH
+        ? value.slice(0, COPIED_MAX_LENGTH) + '…'
+        : value;
+    return this.showText(message, {
+      title: this.translateService.instant('general.toast.copied-to-clipboard'),
+      type: 'info',
+    });
   }
 
   private defaultDuration(type: ToastType, actions?: ToastAction[]): number {

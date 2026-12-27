@@ -153,13 +153,8 @@ export class General implements TorrentDetailTabComponent {
     const field = this.translateService.instant(
       `components.modals.torrent-details.general.${fieldKey}`,
     );
-    this.toastService.info(
-      this.translateService.instant(
-        'components.modals.torrent-details.general.toast.copied-to-clipboard',
-        { field },
-      ),
-    );
     this.clipboard.copy(value);
+    this.toastService.copied(value, field);
   }
 
   public tagList(): string[] {

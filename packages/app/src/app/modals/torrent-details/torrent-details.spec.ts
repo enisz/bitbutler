@@ -5,6 +5,7 @@ import { By } from '@angular/platform-browser';
 import { NgbActiveModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { TimeagoIntl, provideTimeago } from 'ngx-timeago';
 import { Subject } from 'rxjs';
+import { Torrent } from '../../models/torrent.model';
 import { CommandBusService } from '../../services/command-bus.service';
 import { PlatformService } from '../../services/platform.service';
 import { ToastService } from '../../services/toast.service';
@@ -39,8 +40,12 @@ describe('TorrentDetails', () => {
     context: ReturnType<typeof vi.fn>;
   };
   let mockActionsService: Record<string, ReturnType<typeof vi.fn>>;
+  let torrentsMap: ReturnType<typeof signal<Map<string, Torrent>>>;
+  let toast: Record<'info' | 'danger' | 'copied', ReturnType<typeof vi.fn>>;
 
   beforeEach(async () => {
+    torrentsMap = signal(new Map<string, Torrent>());
+    toast = { info: vi.fn(), danger: vi.fn(), copied: vi.fn() };
     isPhone.set(false);
     mockActiveModal = { close: vi.fn(), dismiss: vi.fn() };
     commands$ = new Subject();
@@ -90,13 +95,13 @@ describe('TorrentDetails', () => {
           provide: PlatformService,
           useValue: { isPhone, isTouch: signal(false), can: () => true },
         },
-        { provide: TorrentStoreService, useValue: { torrentsMap: signal(new Map()) } },
+        { provide: TorrentStoreService, useValue: { torrentsMap } },
         {
           provide: CommandBusService,
           useValue: { commands$: commands$.asObservable(), emit: vi.fn() },
         },
         { provide: Clipboard, useValue: { copy: vi.fn() } },
-        { provide: ToastService, useValue: { info: vi.fn(), danger: vi.fn() } },
+        { provide: ToastService, useValue: toast },
         provideTimeago({ intl: { provide: TimeagoIntl, useClass: TimeagoIntl } }),
       ],
     })
@@ -141,6 +146,16 @@ describe('TorrentDetails', () => {
       component.selectTab('trackers');
       expect(mockDataService.selectTab).toHaveBeenCalledWith('trackers');
       expect(component.activeTabId()).toBe('trackers');
+    });
+  });
+
+  describe('copyHash', () => {
+    it('copies the hash and shows it in the copied toast', () => {
+      torrentsMap.set(new Map([['abc123', { hash: 'abc123' } as Torrent]]));
+      fixture.componentRef.setInput('hash', 'abc123');
+      component.copyHash();
+      expect(TestBed.inject(Clipboard).copy).toHaveBeenCalledWith('abc123');
+      expect(toast.copied).toHaveBeenCalledWith('abc123', 'components.modals.torrent-details.hash');
     });
   });
 

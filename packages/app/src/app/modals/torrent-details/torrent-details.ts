@@ -173,12 +173,7 @@ export class TorrentDetails implements OnInit {
     if (!hash) return;
 
     const field = this.translateService.instant('components.modals.torrent-details.hash');
-    this.toastService.info(
-      this.translateService.instant(
-        'components.modals.torrent-details.general.toast.copied-to-clipboard',
-        { field },
-      ),
-    );
     this.clipboard.copy(hash);
+    this.toastService.copied(hash, field);
   }
 }
