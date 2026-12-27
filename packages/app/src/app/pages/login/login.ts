@@ -23,7 +23,6 @@ import {
   faPlus,
   faServer,
 } from '@fortawesome/free-solid-svg-icons';
-import '@ng-bootstrap/ng-bootstrap';
 import { NgLabelTemplateDirective, NgSelectComponent } from '@ng-select/ng-select';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { debounceTime, firstValueFrom, fromEvent } from 'rxjs';
