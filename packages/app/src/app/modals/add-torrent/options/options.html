@@ -1,11 +1,5 @@
 <div [formGroup]="form()">
   <app-bb-section-card class="mb-4" [title]="'components.add-torrent.label.layout' | translate">
-    <bb-popover
-      bbCardTitleExtra
-      [subject]="'components.add-torrent.popover.root-folder.title' | translate"
-      [description]="rootFolder"
-      placement="top"
-    ></bb-popover>
     <div class="row mt-3">
       <div class="col-12">
         <app-bb-radio-group
@@ -51,12 +45,6 @@
         [label]="'components.add-torrent.add-form.skip-hash-checking' | translate"
         [sub]="'components.add-torrent.popover.skip-hash-checking.sub' | translate"
       >
-        <bb-popover
-          bbLabelExtra
-          [subject]="'components.add-torrent.popover.skip-hash-checking.title' | translate"
-          [description]="skipChecking"
-          placement="top"
-        ></bb-popover>
       </app-bb-switch>
 
       <app-bb-switch
@@ -86,41 +74,7 @@
         [label]="'components.add-torrent.add-form.first-last-piece-prio' | translate"
         [sub]="'components.add-torrent.popover.first-last-piece-prio.sub' | translate"
       >
-        <bb-popover
-          bbLabelExtra
-          [subject]="'components.add-torrent.popover.first-last-piece-prio.title' | translate"
-          [description]="firstLastPiecePrio"
-          placement="top"
-        ></bb-popover>
       </app-bb-switch>
     </div>
   </app-bb-section-card>
 </div>
-
-<ng-template #skipChecking>
-  <p>{{ 'components.add-torrent.popover.skip-hash-checking.description.line1' | translate }}</p>
-  <p class="text-warning">
-    <fa-icon [icon]="faExclamationTriangle" class="me-1"></fa-icon>
-    {{ 'components.add-torrent.popover.skip-hash-checking.description.line2' | translate }}
-  </p>
-</ng-template>
-
-<ng-template #firstLastPiecePrio>
-  <p>{{ 'components.add-torrent.popover.first-last-piece-prio.description.line1' | translate }}</p>
-  <p>{{ 'components.add-torrent.popover.first-last-piece-prio.description.line2' | translate }}</p>
-</ng-template>
-
-<ng-template #rootFolder>
-  <p>{{ 'components.add-torrent.popover.root-folder.description.line1' | translate }}</p>
-  <ul class="mb-0">
-    <li
-      [innerHTML]="'components.add-torrent.popover.root-folder.description.line2' | translate"
-    ></li>
-    <li
-      [innerHTML]="'components.add-torrent.popover.root-folder.description.line3' | translate"
-    ></li>
-    <li
-      [innerHTML]="'components.add-torrent.popover.root-folder.description.line4' | translate"
-    ></li>
-  </ul>
-</ng-template>

@@ -20,12 +20,11 @@ import { NgSelectComponent } from '@ng-select/ng-select';
 import { TranslatePipe } from '@ngx-translate/core';
 import { PlatformService } from '../../services/platform.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
-import { BbPopover } from '../bb-popover/bb-popover';
 
 @Component({
   selector: 'app-tag-select',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, NgSelectComponent, TranslatePipe, BbPopover],
+  imports: [CommonModule, ReactiveFormsModule, NgSelectComponent, TranslatePipe],
   templateUrl: './tag-select.html',
   styleUrls: ['./tag-select.scss'],
   providers: [

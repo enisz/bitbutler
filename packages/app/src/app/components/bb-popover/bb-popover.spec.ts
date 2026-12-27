@@ -51,4 +51,33 @@ describe('BbPopover', () => {
     fixture.componentRef.setInput('placement', 'top');
     expect(component.placements()).toEqual(['top', 'bottom', 'right', 'left']);
   });
+
+  describe('the button', () => {
+    const button = (): HTMLButtonElement => fixture.nativeElement.querySelector('button');
+    const popover = () => document.querySelector('ngb-popover-window');
+
+    afterEach(() => fixture.destroy());
+
+    it('opens on click, not on hover, and is named by the subject', () => {
+      fixture.componentRef.setInput('subject', 'Seeds');
+      fixture.componentRef.setInput('description', 'Some description');
+      fixture.detectChanges();
+      expect(button().getAttribute('aria-label')).toBe('Seeds');
+
+      button().dispatchEvent(new MouseEvent('mouseenter'));
+      fixture.detectChanges();
+      expect(popover()).toBeNull();
+
+      button().click();
+      fixture.detectChanges();
+      expect(popover()?.textContent).toContain('Some description');
+    });
+
+    it('keeps Enter from a pressable row around it', () => {
+      const onEnter = vi.fn();
+      fixture.nativeElement.addEventListener('keydown', onEnter);
+      button().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      expect(onEnter).not.toHaveBeenCalled();
+    });
+  });
 });

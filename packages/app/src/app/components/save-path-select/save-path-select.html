@@ -13,11 +13,12 @@
       container="body"
       [popperOptions]="typeaheadPopperOptions"
       autocomplete="off"
+      [attr.aria-describedby]="help() ? helpId : null"
       #typeaheadInput
       (blur)="onTypeaheadBlur()"
       (keydown.enter)="onTypeaheadBlur()"
     />
-    <label>{{ resolvedLabel }}<ng-container *ngTemplateOutlet="labelExtra"></ng-container></label>
+    <label>{{ resolvedLabel }}</label>
     @if (controlValue()) {
       <button
         type="button"
@@ -40,14 +41,17 @@
       [editableSearchTerm]="true"
       [formControl]="selectControl"
       [openOnEnter]="false"
+      [inputAttrs]="inputAttrs()"
       [placeholder]="placeholder() ?? ''"
       [fixedPlaceholder]="false"
       [dropdownPosition]="resolvedDropdownPosition()"
       #ngselect
     >
     </ng-select>
-    <label>{{ resolvedLabel }}<ng-container *ngTemplateOutlet="labelExtra"></ng-container></label>
+    <label>{{ resolvedLabel }}</label>
   </div>
 }
 
-<ng-template #labelExtra><ng-content select="[bbLabelExtra]"></ng-content></ng-template>
+@if (help(); as text) {
+  <div class="form-text" [id]="helpId">{{ text }}</div>
+}

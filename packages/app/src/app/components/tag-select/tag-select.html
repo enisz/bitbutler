@@ -15,20 +15,8 @@
           [placeholder]="'components.tag-select.placeholder' | translate"
           #ngselect
         ></ng-select>
-        <label
-          >{{ 'components.tag-select.label' | translate }}
-          <bb-popover
-            [subject]="'components.tag-select.popover.title' | translate"
-            [description]="tagPopover"
-            placement="top"
-          ></bb-popover
-        ></label>
+        <label>{{ 'components.tag-select.label' | translate }}</label>
       </div>
     </div>
   </div>
 </div>
-
-<ng-template #tagPopover>
-  <p>{{ 'components.tag-select.popover.description.line1' | translate }}</p>
-  <p>{{ 'components.tag-select.popover.description.line2' | translate }}</p>
-</ng-template>

@@ -17,27 +17,19 @@ import {
   NG_VALUE_ACCESSOR,
   ReactiveFormsModule,
 } from '@angular/forms';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faTriangleExclamation } from '@fortawesome/free-solid-svg-icons';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { TranslatePipe } from '@ngx-translate/core';
 import { PlatformService } from '../../services/platform.service';
 import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
-import { BbPopover } from '../bb-popover/bb-popover';
+
+let nextId = 0;
 
 @Component({
   selector: 'app-category-select',
   standalone: true,
-  imports: [
-    CommonModule,
-    ReactiveFormsModule,
-    NgSelectComponent,
-    FaIconComponent,
-    TranslatePipe,
-    BbPopover,
-  ],
+  imports: [CommonModule, ReactiveFormsModule, NgSelectComponent, TranslatePipe],
   templateUrl: './category-select.html',
   styleUrls: ['./category-select.scss'],
   providers: [
@@ -58,7 +50,8 @@ export class CategorySelect implements ControlValueAccessor {
   private readonly platform = inject(PlatformService);
   private readonly torrentStore = inject(TorrentStoreService);
 
-  public readonly icons = { faTriangleExclamation };
+  protected readonly helpId = `category-select-help-${nextId++}`;
+  protected readonly inputAttrs = { 'aria-describedby': this.helpId };
 
   /** Created here (Set category) and not yet in the polling's list. */
   private readonly created = signal<string[]>([]);

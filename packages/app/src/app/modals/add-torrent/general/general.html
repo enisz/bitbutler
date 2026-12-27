@@ -1,11 +1,5 @@
 <div [formGroup]="form()">
   <app-bb-section-card class="mb-4" [title]="'components.add-torrent.label.input' | translate">
-    <bb-popover
-      bbCardTitleExtra
-      [subject]="'components.add-torrent.popover.input-mode.title' | translate"
-      [description]="inputModePopover"
-      placement="top"
-    ></bb-popover>
     <div class="row mt-3">
       <div class="col-12 mb-3">
         <app-bb-radio-group
@@ -49,13 +43,14 @@
         <div class="col-12">
           @if (inputMode() === 'file') {
             <div formGroupName="fileGroup">
-              <div class="form-floating mb-3">
-                <div class="input-group mb-1">
+              <div class="mb-3">
+                <div class="input-group">
                   <div class="form-floating">
                     <input
                       type="text"
                       class="form-control"
                       id="file_browser"
+                      aria-describedby="file_browser_help"
                       [placeholder]="'components.add-torrent.add-form.file-browser' | translate"
                       formControlName="file"
                       [class.is-invalid]="
@@ -66,14 +61,9 @@
                       readonly
                       (click)="fileInput.click()"
                     />
-                    <label for="file_browser"
-                      >{{ 'components.add-torrent.add-form.file-browser' | translate
-                      }}<bb-popover
-                        [subject]="'components.add-torrent.popover.file.title' | translate"
-                        [description]="filePopover"
-                        placement="top"
-                      ></bb-popover
-                    ></label>
+                    <label for="file_browser">{{
+                      'components.add-torrent.add-form.file-browser' | translate
+                    }}</label>
                   </div>
 
                   <button
@@ -88,6 +78,9 @@
                     ></bb-btn-content>
                   </button>
                 </div>
+                <div class="form-text" id="file_browser_help">
+                  {{ 'components.add-torrent.help.file' | translate }}
+                </div>
                 <input
                   type="file"
                   #fileInput
@@ -99,31 +92,27 @@
             </div>
           } @else {
             <div formGroupName="linkGroup">
-              <div class="form-floating mb-1">
+              <div class="form-floating">
                 <textarea
                   class="form-control"
                   id="magnet_links"
+                  aria-describedby="magnet_links_help"
                   style="height: 120px"
                   [placeholder]="'components.add-torrent.add-form.magnet-links' | translate"
                   formControlName="magnetLinks"
                   (input)="onMagnetLinksInput($event)"
                 ></textarea>
-                <label for="magnet_links"
-                  >{{ 'components.add-torrent.add-form.magnet-links' | translate
-                  }}<bb-popover
-                    [subject]="'components.add-torrent.popover.links.title' | translate"
-                    [description]="linksPopover"
-                    placement="top"
-                  ></bb-popover
-                ></label>
+                <label for="magnet_links">{{
+                  'components.add-torrent.add-form.magnet-links' | translate
+                }}</label>
               </div>
-              <p class="small mb-3 link-count-summary">
+              <p class="form-text mb-3 link-count-summary" id="magnet_links_help">
                 @if (linkCount() > 0) {
                   {{
                     'components.add-torrent.add-form.link-count' | translate: { count: linkCount() }
                   }}
                 } @else {
-                  {{ 'components.add-torrent.add-form.no-links' | translate }}
+                  {{ 'components.add-torrent.help.links' | translate }}
                 }
               </p>
             </div>
@@ -138,94 +127,93 @@
       @if (inputMode() !== 'folder') {
         <div class="col-12">
           @if (inputMode() === 'file') {
-            <div formGroupName="fileGroup" class="form-floating mb-3">
-              <input
-                type="text"
-                class="form-control"
-                id="rename"
-                [placeholder]="'components.add-torrent.add-form.rename' | translate"
-                formControlName="rename"
-                [class.is-invalid]="
+            <div formGroupName="fileGroup" class="mb-3">
+              <div class="form-floating">
+                <input
+                  type="text"
+                  class="form-control"
+                  id="rename"
+                  aria-describedby="rename_help"
+                  [placeholder]="'components.add-torrent.add-form.rename' | translate"
+                  formControlName="rename"
+                  [class.is-invalid]="
+                    form().controls.fileGroup.controls.rename.invalid &&
+                    (form().controls.fileGroup.controls.rename.touched ||
+                      form().controls.fileGroup.controls.rename.dirty)
+                  "
+                />
+                <label for="rename">{{
+                  'components.add-torrent.add-form.rename' | translate
+                }}</label>
+                @if (
                   form().controls.fileGroup.controls.rename.invalid &&
                   (form().controls.fileGroup.controls.rename.touched ||
-                    form().controls.fileGroup.controls.rename.dirty)
-                "
-              />
-              <label for="rename"
-                >{{ 'components.add-torrent.add-form.rename' | translate
-                }}<bb-popover
-                  [subject]="'components.add-torrent.popover.name.title' | translate"
-                  [description]="namePopover"
-                  placement="top"
-                ></bb-popover
-              ></label>
-              @if (
-                form().controls.fileGroup.controls.rename.invalid &&
-                (form().controls.fileGroup.controls.rename.touched ||
-                  form().controls.fileGroup.controls.rename.dirty) &&
-                form().controls.fileGroup.controls.rename.hasError('pattern')
-              ) {
-                <div class="invalid-feedback px-2">
-                  {{ 'general.form.feedback.pattern' | translate }}
-                </div>
-              }
+                    form().controls.fileGroup.controls.rename.dirty) &&
+                  form().controls.fileGroup.controls.rename.hasError('pattern')
+                ) {
+                  <div class="invalid-feedback px-2">
+                    {{ 'general.form.feedback.pattern' | translate }}
+                  </div>
+                }
+              </div>
+              <div class="form-text" id="rename_help">
+                {{ 'components.add-torrent.help.name' | translate }}
+              </div>
             </div>
           } @else {
-            <div formGroupName="linkGroup" class="form-floating mb-3">
-              <input
-                type="text"
-                class="form-control"
-                id="rename"
-                [placeholder]="'components.add-torrent.add-form.rename' | translate"
-                formControlName="rename"
-                [class.is-invalid]="
+            <div formGroupName="linkGroup" class="mb-3">
+              <div class="form-floating">
+                <input
+                  type="text"
+                  class="form-control"
+                  id="rename"
+                  aria-describedby="rename_help"
+                  [placeholder]="'components.add-torrent.add-form.rename' | translate"
+                  formControlName="rename"
+                  [class.is-invalid]="
+                    form().controls.linkGroup.controls.rename.invalid &&
+                    (form().controls.linkGroup.controls.rename.touched ||
+                      form().controls.linkGroup.controls.rename.dirty)
+                  "
+                />
+                <label for="rename">{{
+                  'components.add-torrent.add-form.rename' | translate
+                }}</label>
+                @if (
                   form().controls.linkGroup.controls.rename.invalid &&
                   (form().controls.linkGroup.controls.rename.touched ||
-                    form().controls.linkGroup.controls.rename.dirty)
-                "
-              />
-              <label for="rename"
-                >{{ 'components.add-torrent.add-form.rename' | translate
-                }}<bb-popover
-                  [subject]="'components.add-torrent.popover.name.title' | translate"
-                  [description]="namePopover"
-                  placement="top"
-                ></bb-popover
-              ></label>
-              @if (
-                form().controls.linkGroup.controls.rename.invalid &&
-                (form().controls.linkGroup.controls.rename.touched ||
-                  form().controls.linkGroup.controls.rename.dirty) &&
-                form().controls.linkGroup.controls.rename.hasError('pattern')
-              ) {
-                <div class="invalid-feedback px-2">
-                  {{ 'general.form.feedback.pattern' | translate }}
-                </div>
-              }
+                    form().controls.linkGroup.controls.rename.dirty) &&
+                  form().controls.linkGroup.controls.rename.hasError('pattern')
+                ) {
+                  <div class="invalid-feedback px-2">
+                    {{ 'general.form.feedback.pattern' | translate }}
+                  </div>
+                }
+              </div>
+              <div class="form-text" id="rename_help">
+                {{ 'components.add-torrent.help.name' | translate }}
+              </div>
             </div>
           }
         </div>
       }
       <div class="col-12">
-        <div class="bb-size-line mb-3">
-          <span class="bb-size-value">{{
-            sizeValue() !== null ? (sizeValue() | fileSize) : '-'
-          }}</span>
-          <bb-popover
-            [subject]="'components.add-torrent.popover.size.title' | translate"
-            [description]="sizePopover"
-            placement="top"
-          ></bb-popover>
-          <span aria-hidden="true">·</span>
-          <span class="bb-free-value">{{
-            'components.add-torrent.add-form.free-space-value'
-              | translate: { size: freeSpace() > 0 ? (freeSpace() | fileSize) : '-' }
-          }}</span>
-          <bb-popover
-            [subject]="'components.add-torrent.popover.free-space.title' | translate"
-            [description]="freeSpacePopover"
-            placement="top"
-          ></bb-popover>
+        <div class="mb-3">
+          <div class="bb-size-line">
+            <span class="bb-size-value">{{
+              sizeValue() !== null ? (sizeValue() | fileSize) : '-'
+            }}</span>
+            <span aria-hidden="true">·</span>
+            <span class="bb-free-value">{{
+              'components.add-torrent.add-form.free-space-value'
+                | translate: { size: freeSpace() > 0 ? (freeSpace() | fileSize) : '-' }
+            }}</span>
+          </div>
+          @if (inputMode() === 'link') {
+            <div class="form-text" data-testid="size-help">
+              {{ 'components.add-torrent.help.size' | translate }}
+            </div>
+          }
         </div>
       </div>
 
@@ -236,14 +224,8 @@
             [autofocus]="true"
             [clearable]="true"
             [placeholder]="defaultSavePath()"
-          >
-            <bb-popover
-              bbLabelExtra
-              [subject]="'components.save-path-select.popover.title' | translate"
-              [description]="savePathPopover"
-              placement="top"
-            ></bb-popover>
-          </app-save-path-select>
+            [help]="'components.save-path-select.help' | translate"
+          ></app-save-path-select>
         </div>
       </div>
 
@@ -261,37 +243,3 @@
     </div>
   </app-bb-section-card>
 </div>
-
-<ng-template #filePopover>
-  <p>{{ 'components.add-torrent.popover.file.description.line1' | translate }}</p>
-  <p>{{ 'components.add-torrent.popover.file.description.line2' | translate }}</p>
-</ng-template>
-
-<ng-template #linksPopover>
-  <p>{{ 'components.add-torrent.popover.links.description.line1' | translate }}</p>
-  <p>{{ 'components.add-torrent.popover.links.description.line2' | translate }}</p>
-</ng-template>
-
-<ng-template #namePopover>
-  <p>{{ 'components.add-torrent.popover.name.description.line1' | translate }}</p>
-  <p>{{ 'components.add-torrent.popover.name.description.line2' | translate }}</p>
-</ng-template>
-
-<ng-template #inputModePopover>
-  <p>{{ 'components.add-torrent.popover.input-mode.description.line1' | translate }}</p>
-</ng-template>
-
-<ng-template #savePathPopover>
-  <p>{{ 'components.save-path-select.popover.description.line1' | translate }}</p>
-  <p>{{ 'components.save-path-select.popover.description.line2' | translate }}</p>
-</ng-template>
-
-<ng-template #sizePopover>
-  <p>{{ 'components.add-torrent.popover.size.description.line1' | translate }}</p>
-  <p>{{ 'components.add-torrent.popover.size.description.line2' | translate }}</p>
-</ng-template>
-
-<ng-template #freeSpacePopover>
-  <p>{{ 'components.add-torrent.popover.free-space.description.line1' | translate }}</p>
-  <p>{{ 'components.add-torrent.popover.free-space.description.line2' | translate }}</p>
-</ng-template>

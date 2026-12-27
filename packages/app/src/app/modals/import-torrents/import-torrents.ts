@@ -53,7 +53,6 @@ import {
 } from '../../app.const';
 import { BbBtnContent } from '../../components/bb-btn-content/bb-btn-content';
 import { BbCallout } from '../../components/bb-callout/bb-callout';
-import { BbPopover } from '../../components/bb-popover/bb-popover';
 import { BbProgress } from '../../components/bb-progress/bb-progress';
 import { BbSectionCard } from '../../components/bb-section-card/bb-section-card';
 import { BooleanColumnFilter } from '../../components/column-filters/boolean-column-filter/boolean-column-filter';
@@ -113,7 +112,6 @@ type ImportGridRow = BbeTorrentEntry & { importState: ImportRowStatus };
     DecimalPipe,
     FaIconComponent,
     BbProgress,
-    BbPopover,
     BbCallout,
     LocalTimestampPipe,
     TimeagoPipe,
@@ -192,14 +190,6 @@ export class ImportTorrents implements OnInit {
   readonly showCategoryPathMapping = computed(() => this.categoriesEnabled?.() === true);
 
   readonly metadata = computed(() => this.state().metadata);
-
-  readonly exportTypePopoverDescription = computed(() =>
-    this.translateService.instant(
-      this.metadata()?.export_mode === 'full'
-        ? 'components.modals.import-torrents.archive.popover.export-type.full-description'
-        : 'components.modals.import-torrents.archive.popover.export-type.legacy-description',
-    ),
-  );
 
   readonly tagsCount = computed(() => this.metadata()?.tags?.length ?? 0);
   readonly categoriesCount = computed(() => Object.keys(this.metadata()?.categories ?? {}).length);

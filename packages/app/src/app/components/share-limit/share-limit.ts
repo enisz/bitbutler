@@ -19,7 +19,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { BbOptionText } from '../../directives/bb-option-text';
 import { RatioLimitPipe } from '../../pipes/ratio-limit-pipe';
 import { TimeLimitPipe } from '../../pipes/time-limit-pipe';
-import { BbPopover } from '../bb-popover/bb-popover';
 import { BbRadio } from '../form-controls/bb-radio-group/bb-radio';
 import { BbRadioGroup } from '../form-controls/bb-radio-group/bb-radio-group';
 
@@ -39,7 +38,6 @@ export type ShareLimitValue = {
     BbOptionText,
     ReactiveFormsModule,
     TranslatePipe,
-    BbPopover,
     TimeLimitPipe,
     RatioLimitPipe,
   ],

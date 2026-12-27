@@ -101,7 +101,7 @@ describe('SetPath', () => {
 
     it('labels the field as the download path', () => {
       const label = fixture.nativeElement.querySelector('app-save-path-select label');
-      expect(label.textContent).toContain('components.modals.set-path.popover.download-path.title');
+      expect(label.textContent).toContain('components.modals.set-path.download-path.label');
       expect(label.textContent).not.toContain('components.save-path-select.label');
     });
 

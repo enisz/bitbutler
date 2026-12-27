@@ -453,8 +453,23 @@ describe('General', () => {
       fixture.detectChanges();
     });
 
-    it('renders blank for last-seen-complete when last_activity is 0', () => {
-      expect(sectionValueFor('last-seen-complete')).toBe('');
+    // qBittorrent sends -1 when nobody with the whole torrent was seen.
+    it.each([0, -1])('renders a dash for last-seen-complete when seen_complete is %s', (seen) => {
+      mockDataService.torrent.set({
+        data: makeTorrent({ last_activity: 1700000000, seen_complete: seen }),
+        properties: makeProperties(),
+      });
+      fixture.detectChanges();
+      expect(sectionValueFor('last-seen-complete')).toBe('-');
+    });
+
+    it('renders seen_complete, not last_activity, for last-seen-complete', () => {
+      mockDataService.torrent.set({
+        data: makeTorrent({ last_activity: 0, seen_complete: 1700000000 }),
+        properties: makeProperties(),
+      });
+      fixture.detectChanges();
+      expect(sectionValueFor('last-seen-complete')).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
     });
 
     it('renders a configured-format date for added-on', () => {

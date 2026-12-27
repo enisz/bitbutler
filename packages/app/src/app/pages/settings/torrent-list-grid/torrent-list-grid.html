@@ -76,13 +76,6 @@
                   'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.row-double-click.title'
                     | translate
                 }}</span>
-                <bb-popover
-                  [subject]="
-                    'pages.settings.tab.torrent-list-grid.popover.double-click-behavior.title'
-                      | translate
-                  "
-                  [description]="doubleClickBehavior"
-                ></bb-popover>
               </span>
               <span class="bb-option__sub">{{
                 'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.row-double-click.touch-note'
@@ -199,15 +192,6 @@
           <div class="col-6">
             <p>
               {{ 'pages.settings.tab.torrent-list-grid.label.order' | translate }}
-              <bb-popover
-                [subject]="
-                  'pages.settings.tab.torrent-list-grid.popover.column-order.title' | translate
-                "
-                [description]="
-                  'pages.settings.tab.torrent-list-grid.popover.column-order.description'
-                    | translate
-                "
-              ></bb-popover>
             </p>
             <div class="column-reorder-container">
               <div cdkDropList class="column-drop-list" (cdkDropListDropped)="drop($event)">
@@ -336,15 +320,6 @@
             <div class="d-flex justify-content-between align-items-center mb-2">
               <p class="mb-0">
                 {{ 'pages.settings.tab.torrent-list-grid.label.column-pool' | translate }}
-                <bb-popover
-                  [subject]="
-                    'pages.settings.tab.torrent-list-grid.popover.column-pool.title' | translate
-                  "
-                  [description]="
-                    'pages.settings.tab.torrent-list-grid.popover.column-pool.description'
-                      | translate
-                  "
-                ></bb-popover>
               </p>
             </div>
             <div class="form-floating mb-3">
@@ -388,33 +363,3 @@
 } @else {
   <app-bb-spinner></app-bb-spinner>
 }
-
-<ng-template #doubleClickBehavior>
-  <p>
-    {{
-      'pages.settings.tab.torrent-list-grid.popover.double-click-behavior.description' | translate
-    }}
-  </p>
-  <ul class="mb-0">
-    <li
-      [innerHTML]="
-        'pages.settings.tab.torrent-list-grid.popover.double-click-behavior.list-item-1' | translate
-      "
-    ></li>
-    <li
-      [innerHTML]="
-        'pages.settings.tab.torrent-list-grid.popover.double-click-behavior.list-item-2' | translate
-      "
-    ></li>
-    <li
-      [innerHTML]="
-        'pages.settings.tab.torrent-list-grid.popover.double-click-behavior.list-item-4' | translate
-      "
-    ></li>
-    <li
-      [innerHTML]="
-        'pages.settings.tab.torrent-list-grid.popover.double-click-behavior.list-item-3' | translate
-      "
-    ></li>
-  </ul>
-</ng-template>

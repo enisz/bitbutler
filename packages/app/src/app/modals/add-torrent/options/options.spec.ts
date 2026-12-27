@@ -61,19 +61,16 @@ describe('AddTorrentOptions', () => {
     expect(fieldsets[1].querySelectorAll('.bb-option').length).toBe(5);
   });
 
-  it('should show a popover for the root folder field, the skip hash checking warning, and the first/last piece priority switch', () => {
-    expect(fixture.nativeElement.querySelectorAll('bb-popover').length).toBe(3);
+  it('should have no help popovers', () => {
+    expect(fixture.nativeElement.querySelector('bb-popover')).toBeNull();
   });
 
   describe('root folder field', () => {
-    it('should render option cards with the popover next to the section title', () => {
+    it('should render option cards', () => {
       const group: HTMLElement = fixture.nativeElement.querySelector('#root_folder');
 
       expect(group.classList).toContain('bb-radio-group--cards');
       expect(fixture.nativeElement.querySelector('.col-1')).toBeNull();
-      expect(
-        fixture.nativeElement.querySelector('app-bb-section-card > header bb-popover'),
-      ).toBeTruthy();
     });
 
     it('should offer the three root folder modes and write the chosen one to the form', () => {

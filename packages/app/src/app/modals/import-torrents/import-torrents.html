@@ -78,11 +78,6 @@
             <div class="bb-row">
               <span class="bb-row__label">
                 {{ 'components.modals.import-torrents.archive.export-type' | translate }}
-                <bb-popover
-                  [subject]="'components.modals.import-torrents.archive.export-type' | translate"
-                  [description]="exportTypePopoverDescription()"
-                  placement="right"
-                ></bb-popover>
               </span>
               <span class="bb-row__value">
                 <span
@@ -94,6 +89,11 @@
                       : ('components.modals.import-torrents.archive.legacy-mode' | translate)
                   }}
                 </span>
+                @if (metadata()!.export_mode !== 'full') {
+                  <span class="bb-row__sub d-block" data-testid="legacy-help">{{
+                    'components.modals.import-torrents.archive.legacy-help' | translate
+                  }}</span>
+                }
               </span>
             </div>
           </div>
@@ -239,18 +239,11 @@
                 [label]="
                   'components.modals.import-torrents.category-path-mapping.overwrite' | translate
                 "
+                [sub]="
+                  'components.modals.import-torrents.category-path-mapping.overwrite-sub'
+                    | translate
+                "
               >
-                <bb-popover
-                  bbLabelExtra
-                  [subject]="
-                    'components.modals.import-torrents.category-path-mapping.overwrite' | translate
-                  "
-                  [description]="
-                    'components.modals.import-torrents.category-path-mapping.overwrite-description'
-                      | translate
-                  "
-                  placement="right"
-                ></bb-popover>
               </app-bb-switch>
             </div>
             <p class="small mb-3">

@@ -5,12 +5,8 @@
         <span class="bb-option__label-text" id="ratioLimit-label">{{
           'components.share-limit.ratio-limit' | translate
         }}</span>
-        <bb-popover
-          [subject]="'components.share-limit.popover.ratio-limit.title' | translate"
-          [description]="'components.share-limit.popover.ratio-limit.description' | translate"
-          placement="top"
-        ></bb-popover>
       </span>
+      <span class="bb-option__sub">{{ 'components.share-limit.sub.ratio-limit' | translate }}</span>
     </div>
     <app-bb-radio-group
       appearance="cards"
@@ -60,14 +56,10 @@
         <span class="bb-option__label-text" id="seedingTimeLimit-label">{{
           'components.share-limit.seeding-time-limit' | translate
         }}</span>
-        <bb-popover
-          [subject]="'components.share-limit.popover.seeding-time-limit.title' | translate"
-          [description]="
-            'components.share-limit.popover.seeding-time-limit.description' | translate
-          "
-          placement="top"
-        ></bb-popover>
       </span>
+      <span class="bb-option__sub">{{
+        'components.share-limit.sub.seeding-time-limit' | translate
+      }}</span>
     </div>
     <app-bb-radio-group
       appearance="cards"
@@ -121,14 +113,10 @@
         <span class="bb-option__label-text" id="inactiveSeedingTimeLimit-label">{{
           'components.share-limit.inactive-seeding-time-limit' | translate
         }}</span>
-        <bb-popover
-          [subject]="'components.share-limit.popover.inactive-seeding-time-limit.title' | translate"
-          [description]="
-            'components.share-limit.popover.inactive-seeding-time-limit.description' | translate
-          "
-          placement="top"
-        ></bb-popover>
       </span>
+      <span class="bb-option__sub">{{
+        'components.share-limit.sub.inactive-seeding-time-limit' | translate
+      }}</span>
     </div>
     <app-bb-radio-group
       appearance="cards"

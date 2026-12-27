@@ -11,7 +11,6 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BbBtnContent } from '../../../components/bb-btn-content/bb-btn-content';
-import { BbPopover } from '../../../components/bb-popover/bb-popover';
 import { BbSectionCard } from '../../../components/bb-section-card/bb-section-card';
 import { BbSpinner } from '../../../components/bb-spinner/bb-spinner';
 import { SavePathSelect } from '../../../components/save-path-select/save-path-select';
@@ -29,7 +28,6 @@ import { SettingsTabComponent } from '../settings.interface';
     FontAwesomeModule,
     BbTooltip,
     BbSpinner,
-    BbPopover,
     TranslatePipe,
     SavePathSelect,
     BbBtnContent,

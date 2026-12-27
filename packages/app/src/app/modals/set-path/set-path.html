@@ -45,20 +45,15 @@
             [label]="
               pathType() === 'save'
                 ? null
-                : ('components.modals.set-path.popover.download-path.title' | translate)
+                : ('components.modals.set-path.download-path.label' | translate)
+            "
+            [help]="
+              (pathType() === 'save'
+                ? 'components.save-path-select.help'
+                : 'components.modals.set-path.download-path.help'
+              ) | translate
             "
           >
-            <bb-popover
-              bbLabelExtra
-              [subject]="
-                (pathType() === 'save'
-                  ? 'components.save-path-select.popover.title'
-                  : 'components.modals.set-path.popover.download-path.title'
-                ) | translate
-              "
-              [description]="pathType() === 'save' ? savePathPopover : downloadPathPopover"
-              placement="top"
-            ></bb-popover>
           </app-save-path-select>
         </div>
       </div>
@@ -91,13 +86,3 @@
     ></bb-btn-content>
   </button>
 </div>
-
-<ng-template #savePathPopover>
-  <p>{{ 'components.save-path-select.popover.description.line1' | translate }}</p>
-  <p>{{ 'components.save-path-select.popover.description.line2' | translate }}</p>
-</ng-template>
-
-<ng-template #downloadPathPopover>
-  <p>{{ 'components.modals.set-path.popover.download-path.description.line1' | translate }}</p>
-  <p>{{ 'components.modals.set-path.popover.download-path.description.line2' | translate }}</p>
-</ng-template>

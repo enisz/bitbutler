@@ -1,9 +1,14 @@
-<fa-icon
-  class="info-icon ms-1"
-  [icon]="faCircleQuestion"
+<!-- Enter must not reach a pressable row around it, which would copy its value. -->
+<button
+  type="button"
+  class="bb-popover-btn"
+  [attr.aria-label]="subject()"
   [popoverTitle]="subject()"
   [ngbPopover]="description()"
-  triggers="mouseenter:mouseleave"
+  triggers="click"
   [placement]="placements()"
   popoverClass="bb-popover"
-/>
+  (keydown.enter)="$event.stopPropagation()"
+>
+  <fa-icon [icon]="faCircleQuestion" />
+</button>

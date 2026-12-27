@@ -18,7 +18,6 @@ import {
   faArrowsRotate,
   faArrowsUpToLine,
   faGripVertical,
-  faTriangleExclamation,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import {
@@ -30,7 +29,6 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { type ColDef, type ColumnState } from 'ag-grid-community';
 import { take, tap } from 'rxjs';
 import { BbBtnContent } from '../../../components/bb-btn-content/bb-btn-content';
-import { BbPopover } from '../../../components/bb-popover/bb-popover';
 import { BbSectionCard } from '../../../components/bb-section-card/bb-section-card';
 import { BbSpinner } from '../../../components/bb-spinner/bb-spinner';
 import { BbRadio } from '../../../components/form-controls/bb-radio-group/bb-radio';
@@ -88,7 +86,6 @@ const FOCUS_FALLBACKS: Record<ColumnAction, ColumnAction[]> = {
     NgOptionTemplateDirective,
     DragDropModule,
     FaIconComponent,
-    BbPopover,
     FontAwesomeModule,
     TranslatePipe,
     BbTooltip,
@@ -107,7 +104,6 @@ export class TorrentListGrid implements SettingsTabComponent {
   private readonly torrentStoreService = inject(TorrentStoreService);
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  faTriangleExclamation = faTriangleExclamation;
   protected readonly icons = { faArrowsRotate };
 
   // A phone always shows cards, so there is nothing to choose.

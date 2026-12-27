@@ -251,26 +251,30 @@ describe('AddTorrentGeneral', () => {
       expect(legends[1].textContent).toContain('components.add-torrent.label.torrent');
     });
 
-    it('should render the input mode as option cards and show a popover beside it', () => {
+    it('should render the input mode as option cards', () => {
       const toggle: HTMLElement = fixture.nativeElement.querySelector('.bb-input-mode');
 
       expect(toggle.classList.contains('bb-radio-group--cards')).toBe(true);
-
-      // 6 popovers defined directly in general.html (input-mode, file/links, name, size,
-      // free-space, save-path) plus 1 each from the nested category/tag select components.
-      expect(fixture.nativeElement.querySelectorAll('bb-popover').length).toBe(8);
     });
 
-    it('should keep every help popover next to a label or title, not in a column of its own', () => {
-      const popovers: HTMLElement[] = Array.from(
-        fixture.nativeElement.querySelectorAll('bb-popover'),
-      );
+    it.each(['file', 'link', 'folder'] as const)(
+      'should explain the fields inline, without help popovers, in %s mode',
+      (mode) => {
+        fixture.componentRef.setInput('inputMode', mode);
+        fixture.detectChanges();
 
-      expect(fixture.nativeElement.querySelectorAll('.col-1, .col-11').length).toBe(0);
-      for (const popover of popovers) {
-        expect(popover.closest('label, app-bb-section-card > header, .bb-size-line')).toBeTruthy();
-      }
-    });
+        const root: HTMLElement = fixture.nativeElement;
+        expect(root.querySelector('bb-popover')).toBeNull();
+        expect(root.querySelector('[data-testid="size-help"]') !== null).toBe(mode === 'link');
+
+        const described = Array.from(root.querySelectorAll('[aria-describedby]'));
+        expect(described.length).toBeGreaterThan(0);
+        for (const field of described) {
+          const help = root.querySelector(`#${field.getAttribute('aria-describedby')}`);
+          expect(help?.classList).toContain('form-text');
+        }
+      },
+    );
 
     it('should render one titled card per input mode, with no icons', () => {
       const toggle: HTMLElement = fixture.nativeElement.querySelector('.bb-input-mode');
@@ -285,7 +289,7 @@ describe('AddTorrentGeneral', () => {
       ]);
     });
 
-    it('should give the folder picker the full row width with no adjacent popover', () => {
+    it('should give the folder picker the full row width', () => {
       fixture.componentRef.setInput('inputMode', 'folder');
       fixture.detectChanges();
 
@@ -293,14 +297,6 @@ describe('AddTorrentGeneral', () => {
         'app-add-torrent-folder-picker',
       );
       expect(picker.parentElement?.classList.contains('col-12')).toBe(true);
-
-      // In folder mode the "Torrent" fieldset's rename/name-popover never renders (guarded by
-      // `inputMode() !== 'folder'`), but the size/free-space popovers now render unconditionally,
-      // so 4 direct popovers remain (input-mode, size, free-space, save-path) - the removed
-      // folder popover is not one of them - plus 1 each from the nested category/tag select
-      // components. The folder picker's own "recursive" toggle no longer uses a popover (it has
-      // an inline sub-label instead), so no extra popover comes from it.
-      expect(fixture.nativeElement.querySelectorAll('bb-popover').length).toBe(6);
     });
   });
 
@@ -350,12 +346,12 @@ describe('AddTorrentGeneral', () => {
   });
 
   describe('link counter', () => {
-    it('should show "no links" before the textarea is touched', () => {
+    it('should show the help text before the textarea is touched', () => {
       fixture.componentRef.setInput('inputMode', 'link');
       fixture.detectChanges();
 
       const counter: HTMLElement = fixture.nativeElement.querySelector('.link-count-summary');
-      expect(counter.textContent).toContain('components.add-torrent.add-form.no-links');
+      expect(counter.textContent).toContain('components.add-torrent.help.links');
     });
 
     it('should count non-empty lines as links when the textarea changes', () => {
@@ -384,7 +380,7 @@ describe('AddTorrentGeneral', () => {
       expect(component.linkCount()).toBe(2);
     });
 
-    it('should go back to "no links" when the textarea is cleared', () => {
+    it('should go back to the help text when the textarea is cleared', () => {
       fixture.componentRef.setInput('inputMode', 'link');
       fixture.detectChanges();
 
@@ -396,7 +392,7 @@ describe('AddTorrentGeneral', () => {
       fixture.detectChanges();
 
       const counter: HTMLElement = fixture.nativeElement.querySelector('.link-count-summary');
-      expect(counter.textContent).toContain('components.add-torrent.add-form.no-links');
+      expect(counter.textContent).toContain('components.add-torrent.help.links');
     });
   });
 

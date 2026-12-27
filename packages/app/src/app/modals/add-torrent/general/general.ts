@@ -13,7 +13,6 @@ import { faFolderOpen } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BbBtnContent } from '../../../components/bb-btn-content/bb-btn-content';
 import { FileTreeStats } from '../../../components/bb-file-tree/bb-file-tree';
-import { BbPopover } from '../../../components/bb-popover/bb-popover';
 import { BbSectionCard } from '../../../components/bb-section-card/bb-section-card';
 import { CategorySelect } from '../../../components/category-select/category-select';
 import { BbRadio } from '../../../components/form-controls/bb-radio-group/bb-radio';
@@ -37,7 +36,6 @@ import { AddTorrentFolderPicker } from './folder-picker/folder-picker';
     BbSectionCard,
     ReactiveFormsModule,
     AutofocusDirective,
-    BbPopover,
     TranslatePipe,
     CategorySelect,
     SavePathSelect,

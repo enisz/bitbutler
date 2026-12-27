@@ -29,6 +29,8 @@ import { SavePathTypeaheadService } from './save-path-typeahead.service';
 
 export type SavePathSelectPosition = 'top' | 'bottom';
 
+let nextId = 0;
+
 @Component({
   selector: 'app-save-path-select',
   standalone: true,
@@ -57,6 +59,8 @@ export class SavePathSelect implements ControlValueAccessor {
   readonly clearable = input(false);
   readonly label = input<string | null>(null);
   readonly placeholder = input<string | null>(null);
+  /** One short line shown under the field. */
+  readonly help = input<string | null>(null);
   readonly inputType = input<SavePathInputType | null>(null);
   readonly position = input<SavePathSelectPosition | null>(null);
 
@@ -68,6 +72,11 @@ export class SavePathSelect implements ControlValueAccessor {
   public readonly typeaheadService = inject(SavePathTypeaheadService);
 
   public readonly icons = { faXmark };
+
+  protected readonly helpId = `save-path-select-help-${nextId++}`;
+  protected readonly inputAttrs = computed(
+    (): Record<string, string> => (this.help() ? { 'aria-describedby': this.helpId } : {}),
+  );
 
   private readonly generalSettings = toSignal(this.generalSettingsService.asObservable(), {
     initialValue: DEFAULT_GENERAL_SETTINGS,
