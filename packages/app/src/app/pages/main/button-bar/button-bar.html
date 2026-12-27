@@ -1,4 +1,8 @@
-<div class="bb-toolbar" role="toolbar" aria-label="Torrent actions">
+<div
+  class="bb-toolbar"
+  role="toolbar"
+  [attr.aria-label]="'pages.main.button-bar.toolbar-label' | translate"
+>
   <div class="bb-toolbar__left">
     @for (e of entries(); track trackBy($index, e)) {
       @if (e.kind === 'divider') {
@@ -80,7 +84,7 @@
         class="input-group-text bb-search__addon bb-search__clear"
         [class.bb-search__clear--hidden]="!searchForm.get('search')?.value?.trim().length"
         (click)="clearSearchField()"
-        aria-label="Clear search"
+        [attr.aria-label]="'pages.main.shell.clear-search' | translate"
       >
         <fa-icon [icon]="icons.faXmark"></fa-icon>
       </button>

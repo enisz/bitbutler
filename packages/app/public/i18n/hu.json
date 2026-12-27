@@ -1263,7 +1263,8 @@
       "import-configuration-hint": "Vagy importálj egy konfigurációt.",
       "connecting": "Csatlakozás...",
       "server-form": {
-        "host": "Gép (Host)"
+        "host": "Gép (Host)",
+        "no-servers": "Nincs szerver"
       },
       "error": {
         "connection-failed": "A csatlakozás sikertelen."
@@ -1286,7 +1287,8 @@
         },
         "search-form": {
           "search": "Keresés..."
-        }
+        },
+        "toolbar-label": "Torrentműveletek"
       },
       "grid": {
         "context-menu": {
@@ -1545,7 +1547,8 @@
           "categories": "Kategóriák",
           "tags": "Címkék",
           "save-paths": "Mentési útvonalak"
-        }
+        },
+        "clear-filter": "Szűrő törlése"
       },
       "cards": {
         "loading": "Torrentek betöltése…",
@@ -1586,7 +1589,8 @@
         "settings": "Beállítások",
         "clear-search": "Keresés törlése",
         "search": "Torrentek keresése",
-        "add": "Torrent hozzáadása"
+        "add": "Torrent hozzáadása",
+        "collapse-sidebar": "Oldalsáv összecsukása"
       },
       "transfer": {
         "title": "Átvitel",

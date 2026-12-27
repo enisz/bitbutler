@@ -1263,7 +1263,8 @@
       "import-configuration-hint": "Or import a configuration.",
       "connecting": "Connecting...",
       "server-form": {
-        "host": "Host"
+        "host": "Host",
+        "no-servers": "No servers"
       },
       "error": {
         "connection-failed": "Connection Failed"
@@ -1286,7 +1287,8 @@
         },
         "search-form": {
           "search": "Search..."
-        }
+        },
+        "toolbar-label": "Torrent actions"
       },
       "grid": {
         "context-menu": {
@@ -1545,7 +1547,8 @@
           "categories": "Categories",
           "tags": "Tags",
           "save-paths": "Save Paths"
-        }
+        },
+        "clear-filter": "Clear filter"
       },
       "cards": {
         "loading": "Loading torrents…",
@@ -1586,7 +1589,8 @@
         "settings": "Settings",
         "clear-search": "Clear search",
         "search": "Search torrents",
-        "add": "Add torrent"
+        "add": "Add torrent",
+        "collapse-sidebar": "Collapse sidebar"
       },
       "transfer": {
         "title": "Transfer",

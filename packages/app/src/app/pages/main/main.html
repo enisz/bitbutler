@@ -57,7 +57,7 @@
           <button
             type="button"
             class="bb-sidebar-toggle"
-            aria-label="Collapse sidebar"
+            [attr.aria-label]="'pages.main.shell.collapse-sidebar' | translate"
             (click)="toggleSidebar()"
           >
             <fa-icon [icon]="icons.faBars"></fa-icon>

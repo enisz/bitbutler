@@ -11,7 +11,12 @@
       }
     </div>
   </div>
-  <button type="button" class="btn-close" aria-label="Close" (click)="dismissModal()"></button>
+  <button
+    type="button"
+    class="btn-close"
+    [attr.aria-label]="'general.button.close' | translate"
+    (click)="dismissModal()"
+  ></button>
 </div>
 
 <div class="modal-body">

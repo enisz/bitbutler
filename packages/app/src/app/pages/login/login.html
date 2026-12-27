@@ -42,7 +42,7 @@
                 bindLabel="name"
                 bindValue="id"
                 formControlName="server"
-                placeholder="No hosts"
+                [placeholder]="'pages.login.server-form.no-servers' | translate"
                 [searchable]="false"
                 [clearable]="false"
                 [items]="servers()"

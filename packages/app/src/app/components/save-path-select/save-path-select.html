@@ -19,7 +19,12 @@
     />
     <label>{{ resolvedLabel }}<ng-container *ngTemplateOutlet="labelExtra"></ng-container></label>
     @if (controlValue()) {
-      <button type="button" class="bb-filter-clear" (click)="clearValue()" aria-label="Clear">
+      <button
+        type="button"
+        class="bb-filter-clear"
+        (click)="clearValue()"
+        [attr.aria-label]="'general.button.clear' | translate"
+      >
         <fa-icon [icon]="icons.faXmark"></fa-icon>
       </button>
     }

@@ -49,7 +49,12 @@
     </ul>
   </div>
 
-  <button type="button" class="btn-close" aria-label="Close" (click)="handleCancel()"></button>
+  <button
+    type="button"
+    class="btn-close"
+    [attr.aria-label]="'general.button.close' | translate"
+    (click)="handleCancel()"
+  ></button>
 </div>
 
 <div class="modal-body">
