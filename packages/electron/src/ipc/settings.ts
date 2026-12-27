@@ -85,3 +85,24 @@ export function getStartupSettings(): { openAtLogin: boolean; startMinimized: bo
     return { openAtLogin: false, startMinimized: false };
   }
 }
+
+/** The OS notification switches the main process needs; the defaults match the renderer's. */
+export function getOsNotificationSettings(): {
+  enabled: boolean;
+  onlyWhenMinimized: boolean;
+  errors: boolean;
+} {
+  let os: Record<string, unknown> | undefined;
+  try {
+    const row = stmtGet.get('GeneralSettingsService');
+    const settings = row?.json ? (JSON.parse(row.json) as Record<string, unknown>) : null;
+    os = (settings?.notifications as Record<string, unknown> | undefined)?.os as typeof os;
+  } catch {
+    // Unreadable settings: the defaults below apply.
+  }
+  return {
+    enabled: os?.enabled !== false,
+    onlyWhenMinimized: os?.onlyWhenMinimized === true,
+    errors: os?.errors !== false,
+  };
+}

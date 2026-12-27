@@ -2246,7 +2246,20 @@
       "remove-upload-limit": "Remove Global Upload Limit",
       "remove-download-limit": "Remove Global Download Limit",
       "toggle-alt-speed": "Toggle Alternative Speed",
-      "quit": "Quit"
+      "quit": "Quit",
+      "notification": {
+        "torrents-started": "Torrents Started",
+        "torrents-stopped": "Torrents Stopped",
+        "upload-limit-removed": "Global Upload Limit Removed",
+        "download-limit-removed": "Global Download Limit Removed",
+        "alt-speed-on": "Alternative Speed Turned On",
+        "alt-speed-off": "Alternative Speed Turned Off",
+        "start-failed": "Failed to Start Torrents",
+        "stop-failed": "Failed to Stop Torrents",
+        "upload-limit-failed": "Failed to Remove Upload Limit",
+        "download-limit-failed": "Failed to Remove Download Limit",
+        "alt-speed-failed": "Failed to Toggle Alternative Speed"
+      }
     },
     "menu": {
       "file": "File",

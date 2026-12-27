@@ -50,6 +50,35 @@ describe('getInitialLanguage', () => {
   });
 });
 
+describe('getOsNotificationSettings', () => {
+  const defaults = { enabled: true, onlyWhenMinimized: false, errors: true };
+
+  beforeEach(() => {
+    vi.resetModules();
+  });
+
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it.each([
+    ['no row', null],
+    ['settings without notifications', { json: JSON.stringify({ language: {} }) }],
+    ['broken JSON', { json: '{' }],
+  ])('falls back to the defaults: %s', async (_name, row) => {
+    mockGet.mockReturnValue(row);
+    const { getOsNotificationSettings } = await import('./settings.js');
+    expect(getOsNotificationSettings()).toEqual(defaults);
+  });
+
+  it('returns the stored switches', async () => {
+    const os = { enabled: false, onlyWhenMinimized: true, errors: false };
+    mockGet.mockReturnValue({ json: JSON.stringify({ notifications: { os } }) });
+    const { getOsNotificationSettings } = await import('./settings.js');
+    expect(getOsNotificationSettings()).toEqual(os);
+  });
+});
+
 describe('settingsGet (via IPC handler)', () => {
   beforeEach(() => {
     vi.resetModules();
