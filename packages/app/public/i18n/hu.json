@@ -76,7 +76,7 @@
             "do-not-create-root-folder": "Közvetlenül a célba"
           }
         },
-        "auto-tmm": "Automatikus Torrentkezelés (TMM) használata",
+        "auto-tmm": "Automatikus torrentkezelés (TMM) használata",
         "sequential-download": "Sorrendi letöltés engedélyezése",
         "first-last-piece-prio": "Első és utolsó szelet priorizálása",
         "free-space-value": "{{size}} szabad"
@@ -207,8 +207,8 @@
         "note-title": "Jó tudni",
         "description": {
           "line1": "A fájlok helyben kerülnek feldolgozásra - semmi nem kerül elküldésre a Hozzáadás gombra kattintásig.",
-          "line2": "Kapcsolja be a Rekurzív opciót vagy használja a Frissítés gombot a mappa újbóli beolvasásához, ha fájlokat módosított a lemezen.",
-          "line3": "Egy sor Nevére duplán kattintva átnevezheti azt - az Enter menti, az Esc visszavonja a módosítást.",
+          "line2": "Kapcsold be a Rekurzív opciót, vagy használd a Frissítés gombot a mappa újbóli beolvasásához, ha fájlokat módosítottál a lemezen.",
+          "line3": "Egy sor nevére duplán kattintva átnevezheted - az Enter menti, az Esc visszavonja a módosítást.",
           "line4": "Csak az új torrentek választhatók ki."
         },
         "grid": {
@@ -334,8 +334,8 @@
         }
       },
       "server-editor": {
-        "title-new": "Új Kapcsolat",
-        "title-edit": "Kapcsolat Szerkesztése",
+        "title-new": "Új kapcsolat",
+        "title-edit": "Kapcsolat szerkesztése",
         "editor-form": {
           "connection-name": "Kapcsolat neve",
           "protocol": "Protokoll",
@@ -470,8 +470,8 @@
           "force-reannounce": "Kényszerített újrajelentkezés",
           "last-seen-complete": "Utoljára teljesnek látva",
           "ratio-limit": "Arány korlát",
-          "seeding-time-limit": "Seedelési idő korlát",
-          "inactive-seeding-time-limit": "Inaktív seedelési idő korlát",
+          "seeding-time-limit": "Seedelési időkorlát",
+          "inactive-seeding-time-limit": "Inaktív seedelési időkorlát",
           "edit-share-limits": "Megosztási korlátok",
           "total-size": "Teljes méret",
           "pieces": "Szeletek",
@@ -489,7 +489,7 @@
           "sequential-download": "Szekvenciális letöltés",
           "first-last-piece-prio": "Első/utolsó szelet prioritása",
           "auto-tmm": "Auto TMM",
-          "super-seeding": "Super Seeding",
+          "super-seeding": "Super seeding",
           "force-start": "Kényszerített indítás",
           "tooltip": {
             "open-destination-unresolved": "A torrent mentési útvonala nem feloldható ezen a gépen."
@@ -566,11 +566,11 @@
               "description": "A feltöltési/letöltési arány, amelynél ez a torrent leáll a seedeléssel."
             },
             "seeding-time-limit": {
-              "title": "Seedelési idő korlát",
+              "title": "Seedelési időkorlát",
               "description": "Mennyi ideig (percben) seedel ez a torrent a befejezés után."
             },
             "inactive-seeding-time-limit": {
-              "title": "Inaktív seedelési idő korlát",
+              "title": "Inaktív seedelési időkorlát",
               "description": "Mennyi ideig (percben) maradhat inaktív ez a torrent seedelés közben, mielőtt leáll."
             },
             "total-size": {
@@ -615,12 +615,12 @@
               "sub": "A szeletek sorrendben töltődnek le"
             },
             "first-last-piece-prio": {
-              "title": "Első/Utolsó Szelet Prioritás",
+              "title": "Első/utolsó szelet prioritása",
               "description": "Az első és utolsó szeletek letöltését helyezi előtérbe, hogy a médialejátszók hamarabb meg tudják nyitni és keresni a fájlban.",
               "sub": "Gyorsabb előnézet médiafájlokhoz"
             },
             "super-seeding": {
-              "title": "Super Seeding",
+              "title": "Super seeding",
               "description": "Egy speciális seedelési mód, amely gondosan szabályozza, mely szeleteket osztja meg a partnerekkel, így hatékonyabban terjeszti a torrentet, ha korlátozott feltöltési sávszélességgel te vagy az egyetlen seeder.",
               "sub": "Csak seedeléskor hasznos"
             }
@@ -964,10 +964,10 @@
             "dl_limit": "Letöltési korlát",
             "up_limit": "Feltöltési korlát",
             "ratio_limit": "Arány korlát",
-            "seeding_time_limit": "Seedelési idő korlát",
-            "inactive_seeding_time_limit": "Inaktív seedelési idő korlát",
+            "seeding_time_limit": "Seedelési időkorlát",
+            "inactive_seeding_time_limit": "Inaktív seedelési időkorlát",
             "share_limit_action": "Megosztási művelet",
-            "auto_tmm": "Auto-TMM",
+            "auto_tmm": "Auto TMM",
             "sequential_download": "Sorrendi letöltés",
             "super_seeding": "Super seeding",
             "first_last_piece_prio": "Első/utolsó szelet prioritása",
@@ -998,7 +998,7 @@
           "share_limits": "Megosztási korlátok",
           "renames": "Fájlok átnevezése",
           "priorities": "Fájl prioritások",
-          "auto_tmm": "Auto-TMM",
+          "auto_tmm": "Auto TMM",
           "sequential_download": "Sorrendi letöltés",
           "super_seeding": "Super seeding",
           "first_last_piece_prio": "Első/utolsó szelet prioritása",
@@ -1016,7 +1016,7 @@
               "sub": "Letöltési és feltöltési korlátok visszaállítása torrentenként"
             },
             "share_limits": {
-              "sub": "Arány- és seedelési idő korlátok visszaállítása torrentenként"
+              "sub": "Arány- és seedelési időkorlátok visszaállítása torrentenként"
             },
             "renames": {
               "sub": "Fájl- és mappa-átnevezések visszaállítása a torrenten belül"
@@ -1025,7 +1025,7 @@
               "sub": "Az egyes fájlok letöltési prioritásának visszaállítása"
             },
             "auto_tmm": {
-              "sub": "Az Automatikus Torrent Kezelés beállításának visszaállítása"
+              "sub": "Az automatikus torrentkezelés beállításának visszaállítása"
             },
             "sequential_download": {
               "sub": "A sorrendi letöltés beállításának visszaállítása"
@@ -1182,7 +1182,7 @@
         "title": "Mentési útvonal",
         "description": {
           "line1": "Az a mappa a lemezen, ahova a letöltött fájlok kerülnek.",
-          "line2": "Hagyja üresen, ha az alapértelmezett letöltési helyet szeretné használni (a qBittorrent beállításaiban megadott)."
+          "line2": "Hagyd üresen, ha az alapértelmezett letöltési helyet szeretnéd használni (a qBittorrent beállításaiban megadott)."
         }
       }
     },
@@ -1387,8 +1387,8 @@
             "magnet-links": "Magnet Linkek",
             "info-hash": "Info Hash",
             "info-hashes": "Info Hash-ek",
-            "save-path": "Mentési Útvonal",
-            "save-paths": "Mentési Útvonalak",
+            "save-path": "Mentési útvonal",
+            "save-paths": "Mentési útvonalak",
             "json": "JSON",
             "row-as-json": "Sor JSON-ként"
           }
@@ -1424,9 +1424,9 @@
             "completed": "Befejezve",
             "amount_left": "Hátralévő",
             "downloaded": "Letöltve",
-            "downloaded_session": "Letöltve (Munkamenet)",
+            "downloaded_session": "Letöltve (munkamenet)",
             "uploaded": "Feltöltve",
-            "uploaded_session": "Feltöltve (Munkamenet)",
+            "uploaded_session": "Feltöltve (munkamenet)",
             "dl_limit": "Letöltési korlát",
             "up_limit": "Feltöltési korlát",
             "ratio": "Arány",
@@ -1446,7 +1446,7 @@
             "auto_tmm": "Auto TMM",
             "seq_dl": "Sorrendi letöltés",
             "force_start": "Kényszerített indítás",
-            "super_seeding": "Super Seeding",
+            "super_seeding": "Super seeding",
             "f_l_piece_prio": "Első/utolsó rész prioritizálva",
             "availability": "Elérhetőség",
             "max_seeding_time": "Maximális seedelési idő",
@@ -1569,7 +1569,7 @@
           "added_on": "Hozzáadás ideje",
           "name": "Név",
           "size": "Méret",
-          "progress": "Folyamat",
+          "progress": "Haladás",
           "dlspeed": "Letöltési sebesség",
           "upspeed": "Feltöltési sebesség",
           "ratio": "Arány",
@@ -2084,10 +2084,10 @@
       "tab": {
         "bandwidth": {
           "title": "Sávszélesség",
-          "description": "Konfigurálja a le- és feltöltési sebességkorlátokat, a Teknős Módhoz tartozó alternatív korlátokat és az időalapú sebességütemezőt.",
+          "description": "Itt állíthatod be a le- és feltöltési sebességkorlátokat, a teknős módhoz tartozó alternatív korlátokat és az időalapú sebességütemezőt.",
           "label": {
             "global-rate-limits": "Globális sebességkorlátok",
-            "alt-rate-limits": "Alternatív sebességkorlátok (Teknős Mód)",
+            "alt-rate-limits": "Alternatív sebességkorlátok (teknős mód)",
             "scheduler": "Sebességütemező"
           },
           "field": {
@@ -2114,11 +2114,11 @@
           },
           "hint": {
             "global-rate-limits": "Beállítja az összes torrent kombinált maximális le- és feltöltési sebességét.",
-            "alt-rate-limits": "A Teknős Mód bekapcsolt állapotában érvényes sebességek. Az állapotsor teknős gombjával kapcsolható, vagy az alábbi ütemező kapcsolja automatikusan.",
+            "alt-rate-limits": "A teknős mód bekapcsolt állapotában érvényes sebességek. Az állapotsor teknős gombjával kapcsolható, vagy az alábbi ütemező kapcsolja automatikusan.",
             "scheduler": "Automatikusan az alternatív sebességkorlátokra vált egy beállított időablakban, a kiválasztott napokon."
           },
           "alt-limit-sub": {
-            "no-limit": "A Teknős Mód nem lassít",
+            "no-limit": "A teknős mód nem lassít",
             "custom": "Bekapcsolva erre lassít"
           }
         },
@@ -2177,7 +2177,7 @@
           }
         },
         "seeding-ratios": {
-          "title": "Terjesztési arányok",
+          "title": "Megosztási korlátok",
           "description": "Állítson be automatikus korlátokat a feltöltési arány vagy az idő alapján a terjesztés leállításához.",
           "label": {
             "stop-seeding": "Terjesztés leállítása"
@@ -2185,7 +2185,7 @@
           "field": {
             "max-ratio": "Megosztási arány",
             "max-ratio-act": "Ha egy korlát teljesül",
-            "max-seeding-time": "Terjesztési idő"
+            "max-seeding-time": "Seedelési idő"
           },
           "ratio-act": {
             "pause": "Torrent szüneteltetése",
