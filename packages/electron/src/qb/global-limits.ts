@@ -1,12 +1,12 @@
-import type { QbServerState } from '@bitbutler/shared';
-import db from '../db.js';
 import {
   downloadLimit,
   setDownloadLimit,
   setUploadLimit,
   speedLimitsMode,
   uploadLimit,
-} from './transfer.js';
+} from '@bitbutler/core/qb/transfer.js';
+import type { QbServerState } from '@bitbutler/shared';
+import db from '../db.js';
 
 export type LimitKind = 'upload' | 'download';
 

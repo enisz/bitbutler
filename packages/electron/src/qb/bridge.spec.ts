@@ -80,10 +80,10 @@ vi.mock('electron', () => ({
 vi.mock('@bitbutler/core/qb/session.js', () => mocks.auth);
 vi.mock('./poller.js', () => mocks.poller);
 vi.mock('@bitbutler/core/qb/torrents.js', () => mocks.torrents);
-vi.mock('./torrent-details.js', () => mocks.details);
-vi.mock('./labels.js', () => mocks.labels);
-vi.mock('./transfer.js', () => mocks.transfer);
-vi.mock('./app.js', () => mocks.app);
+vi.mock('@bitbutler/core/qb/torrent-details.js', () => mocks.details);
+vi.mock('@bitbutler/core/qb/labels.js', () => mocks.labels);
+vi.mock('@bitbutler/core/qb/transfer.js', () => mocks.transfer);
+vi.mock('@bitbutler/core/qb/app.js', () => mocks.app);
 
 describe('qbHandlers', () => {
   it('has exactly one handler per bridge method', async () => {

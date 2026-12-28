@@ -1,17 +1,20 @@
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { type CorePlatform, setCorePlatform } from '../platform.js';
+import { createFakePlatform } from '../testing/fake-platform.js';
 import * as details from './torrent-details.js';
 
 const mockQbCall = vi.fn();
 
-vi.mock('@bitbutler/core/qb/client.js', () => ({
+vi.mock('./client.js', () => ({
   qbCall: (...args: unknown[]) => mockQbCall(...args),
 }));
 
 describe('torrent details domain', () => {
+  let platform: CorePlatform;
+
   beforeEach(() => {
+    platform = createFakePlatform();
+    setCorePlatform(platform);
     mockQbCall.mockReset();
     mockQbCall.mockResolvedValue('');
   });
@@ -349,18 +352,14 @@ describe('torrent details domain', () => {
     });
 
     it('attaches files from bytes and from a path', async () => {
-      const file = path.join(os.tmpdir(), `bb-task5-${process.pid}.torrent`);
-      fs.writeFileSync(file, 'FROMDISK');
-      try {
-        await details.addTorrent('s', {
-          torrents: [
-            { name: 'a.torrent', bytes: [65, 66, 67] },
-            { name: 'b.torrent', path: file },
-          ] as never,
-        });
-      } finally {
-        fs.unlinkSync(file);
-      }
+      vi.mocked(platform.files.read).mockResolvedValue(Buffer.from('FROMDISK'));
+      await details.addTorrent('s', {
+        torrents: [
+          { name: 'a.torrent', bytes: [65, 66, 67] },
+          { name: 'b.torrent', path: '/in/b.torrent' },
+        ] as never,
+      });
+      expect(platform.files.read).toHaveBeenCalledWith('/in/b.torrent');
       expect(lastCall().multipart.map((p) => [p.name, p.filename, text(p)])).toEqual([
         ['torrents', 'a.torrent', 'ABC'],
         ['torrents', 'b.torrent', 'FROMDISK'],

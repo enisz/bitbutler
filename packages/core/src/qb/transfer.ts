@@ -1,4 +1,4 @@
-import { qbCall } from '@bitbutler/core/qb/client.js';
+import { qbCall } from './client.js';
 
 async function post(serverId: string, endpoint: string, form?: Record<string, string>) {
   await qbCall<void>(serverId, { method: 'POST', path: `/api/v2/transfer/${endpoint}`, form });

@@ -17,7 +17,7 @@ vi.mock('../main.js', () => ({
 vi.mock('./global-limits.js', () => ({
   observeServerState: (...args: unknown[]) => mockObserve(...args),
 }));
-vi.mock('./app.js', () => ({
+vi.mock('@bitbutler/core/qb/app.js', () => ({
   maindata: (...args: unknown[]) => mockMaindata(...args),
   torrentPeers: (...args: unknown[]) => mockTorrentPeers(...args),
 }));

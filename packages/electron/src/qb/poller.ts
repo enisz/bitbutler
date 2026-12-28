@@ -1,7 +1,7 @@
+import { maindata, torrentPeers } from '@bitbutler/core/qb/app.js';
 import { QbBridgeError } from '@bitbutler/core/qb/errors.js';
 import type { QbPollConfig, QbPollEvent } from '@bitbutler/shared';
 import { getMainWindow } from '../main.js';
-import { maindata, torrentPeers } from './app.js';
 import { observeServerState } from './global-limits.js';
 
 // Delay before the next attempt after the 1st, 2nd, 3rd... failed poll; the last value repeats.

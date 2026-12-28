@@ -1,7 +1,3 @@
-import type { MultipartPart } from '@bitbutler/core/platform.js';
-import { qbCall } from '@bitbutler/core/qb/client.js';
-import { QbBridgeError } from '@bitbutler/core/qb/errors.js';
-import { cleanHashes } from '@bitbutler/core/qb/hashes.js';
 import type {
   BitButlerQbTorrentsAddPayload,
   QbTorrentContent,
@@ -9,7 +5,10 @@ import type {
   QbTorrentTracker,
   Torrent,
 } from '@bitbutler/shared';
-import fs from 'node:fs';
+import { type MultipartPart, getCorePlatform } from '../platform.js';
+import { qbCall } from './client.js';
+import { QbBridgeError } from './errors.js';
+import { cleanHashes } from './hashes.js';
 
 const invalid = (message: string): QbBridgeError => new QbBridgeError('INVALID', message);
 
@@ -210,7 +209,7 @@ export async function addTorrent(
     if (!t?.name) continue;
 
     if ('path' in t && t.path) {
-      const buf = await fs.promises.readFile(t.path);
+      const buf = await getCorePlatform().files.read(t.path);
       attach(t.name, buf);
       appended++;
     } else if ('bytes' in t && Array.isArray(t.bytes)) {

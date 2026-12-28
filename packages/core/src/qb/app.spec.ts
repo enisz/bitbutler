@@ -3,7 +3,7 @@ import * as app from './app.js';
 
 const mockQbCall = vi.fn();
 
-vi.mock('@bitbutler/core/qb/client.js', () => ({
+vi.mock('./client.js', () => ({
   qbCall: (...args: unknown[]) => mockQbCall(...args),
 }));
 

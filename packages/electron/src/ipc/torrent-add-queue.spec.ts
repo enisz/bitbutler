@@ -20,7 +20,7 @@ vi.mock('electron', () => ({
 }));
 vi.mock('node:fs', () => ({ default: { promises: { unlink: mockUnlink } } }));
 vi.mock('../main.js', () => ({ getMainWindow: () => ({ webContents: { send: mockSend } }) }));
-vi.mock('../qb/torrent-details.js', () => ({
+vi.mock('@bitbutler/core/qb/torrent-details.js', () => ({
   addTorrent: mockAddTorrent,
   renameFile: mockRenameFile,
   files: mockFiles,

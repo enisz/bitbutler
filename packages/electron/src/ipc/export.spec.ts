@@ -56,7 +56,7 @@ beforeEach(() => {
   Object.values(qb).forEach((fn) => fn.mockReset().mockResolvedValue(undefined));
 });
 
-vi.mock('../qb/labels.js', () => ({
+vi.mock('@bitbutler/core/qb/labels.js', () => ({
   tags: qb.tags,
   createTags: qb.createTags,
   categories: qb.categories,
@@ -66,7 +66,7 @@ vi.mock('../qb/labels.js', () => ({
   addTags: qb.addTags,
   removeAllTags: qb.removeAllTags,
 }));
-vi.mock('../qb/torrent-details.js', () => ({
+vi.mock('@bitbutler/core/qb/torrent-details.js', () => ({
   info: qb.info,
   infoByHashes: qb.infoByHashes,
   files: qb.files,

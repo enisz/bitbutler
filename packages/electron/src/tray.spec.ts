@@ -48,7 +48,7 @@ vi.mock('./ipc/server.js', () => ({
 vi.mock('./ipc/settings.js', () => ({ getOsNotificationSettings: () => osSettings }));
 vi.mock('./notification.js', () => ({ notify: mockNotify }));
 vi.mock('@bitbutler/core/qb/torrents.js', () => ({ start: qb.start, stop: qb.stop }));
-vi.mock('./qb/transfer.js', () => ({
+vi.mock('@bitbutler/core/qb/transfer.js', () => ({
   speedLimitsMode: qb.speedLimitsMode,
   toggleSpeedLimitsMode: qb.toggleSpeedLimitsMode,
 }));

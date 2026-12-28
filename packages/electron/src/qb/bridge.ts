@@ -1,13 +1,13 @@
+import * as app from '@bitbutler/core/qb/app.js';
 import { toQbError, toResult } from '@bitbutler/core/qb/errors.js';
+import * as labels from '@bitbutler/core/qb/labels.js';
 import { hasCookieFor, loginServer, logoutServer } from '@bitbutler/core/qb/session.js';
+import * as details from '@bitbutler/core/qb/torrent-details.js';
 import * as torrents from '@bitbutler/core/qb/torrents.js';
+import * as transfer from '@bitbutler/core/qb/transfer.js';
 import type { BitButlerQbAPI, IpcResult, QbMethodName } from '@bitbutler/shared';
 import { ipcMain } from 'electron';
-import * as app from './app.js';
-import * as labels from './labels.js';
 import * as poller from './poller.js';
-import * as details from './torrent-details.js';
-import * as transfer from './transfer.js';
 
 /** A bridge method with `IpcResult` stripped: what its main-process handler resolves to. */
 type Unwrap<F> = F extends (...args: infer A) => Promise<IpcResult<infer T>>
