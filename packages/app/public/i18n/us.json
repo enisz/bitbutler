@@ -1717,6 +1717,28 @@
           "title": "Categories",
           "description": "The categories of the connected server."
         },
+        "server-log": {
+          "title": "Server Log",
+          "description": "What the connected qBittorrent server has logged. Click an entry to copy its message.",
+          "search": "Search the log",
+          "level": {
+            "normal": "Normal",
+            "info": "Info",
+            "warning": "Warning",
+            "critical": "Critical"
+          },
+          "col": {
+            "timestamp": "Date",
+            "age": "Time Ago",
+            "type": "Level",
+            "type_raw": "Level (raw)",
+            "message": "Message"
+          },
+          "empty": "The log is empty.",
+          "no-matches": "No entry matches the filters.",
+          "load-failed": "The server log could not be loaded.",
+          "secret-warning": "The message may contain a secret key. Check it before you share it."
+        },
         "backup": {
           "title": "Backup & Restore",
           "description": "Save the torrents and the settings to a file, and load them back here or on another computer.",

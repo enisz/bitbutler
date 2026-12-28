@@ -38,6 +38,9 @@ export class GridRowNavigationDirective {
   /** The Delete key was pressed while rows are selected in the active grid. */
   readonly gridDelete = output<void>();
 
+  /** Enter was pressed while rows are selected in the active grid. */
+  readonly gridEnter = output<void>();
+
   constructor() {
     this.grid.gridReady.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
       this.api = event.api;
@@ -138,6 +141,8 @@ export class GridRowNavigationDirective {
     const element = this.elementRef.nativeElement;
     const active = this.active ?? element.closest('ngb-modal-window') !== null;
     if (!active || !element.isConnected) return false;
+    // A settings pane that is not selected stays in the page, hidden.
+    if (element.checkVisibility?.() === false) return false;
 
     const modals = document.querySelectorAll('ngb-modal-window');
     if (modals.length === 0) return true;
@@ -171,6 +176,13 @@ export class GridRowNavigationDirective {
     }
 
     if (event.altKey) return;
+    if (event.code === 'Enter' || event.code === 'NumpadEnter') {
+      // On a button or a link, Enter belongs to that.
+      if (event.repeat || modifier || event.shiftKey) return;
+      if (event.target instanceof Element && event.target.closest('button, a')) return;
+      if (api.getSelectedNodes().length > 0) this.gridEnter.emit();
+      return;
+    }
     this.navigate(api, event);
   }
 
