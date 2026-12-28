@@ -4,6 +4,7 @@ import {
   faBell,
   faBoxArchive,
   faCircleInfo,
+  faFileLines,
   faFolderOpen,
   faFolderTree,
   faGauge,
@@ -191,6 +192,15 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
               import('../../components/managers/categories-manager/categories-manager').then(
                 (m) => m.CategoriesManager,
               ),
+          },
+          {
+            kind: 'pane',
+            id: 'server-log',
+            fillHeight: 'always',
+            labelKey: 'pages.settings.tab.server-log.title',
+            descriptionKey: 'pages.settings.tab.server-log.description',
+            icon: faFileLines,
+            loadComponent: () => import('./server-log/server-log').then((m) => m.ServerLog),
           },
         ],
       },

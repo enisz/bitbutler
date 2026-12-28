@@ -100,7 +100,9 @@ export class QbService {
         critical?: boolean;
         last_known_id?: number;
       },
-    ): Promise<QbLogEntry[]> => this.call(serverId, () => this.qb.log.main(serverId, options)),
+      callOptions: CallOptions = {},
+    ): Promise<QbLogEntry[]> =>
+      this.call(serverId, () => this.qb.log.main(serverId, options), callOptions),
 
     peers: (serverId: string, options?: { last_known_id?: number }): Promise<QbLogPeerEntry[]> =>
       this.call(serverId, () => this.qb.log.peers(serverId, options)),

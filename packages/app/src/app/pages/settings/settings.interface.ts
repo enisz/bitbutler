@@ -12,6 +12,7 @@ export const SETTINGS_PANE_IDS = [
   'path-mappings',
   'tags',
   'categories',
+  'server-log',
   'backup',
   'about',
   'updates',

@@ -381,6 +381,39 @@ describe('GridRowNavigationDirective', () => {
     });
   });
 
+  describe('Enter', () => {
+    let entered: ReturnType<typeof vi.fn<() => void>>;
+
+    beforeEach(() => {
+      entered = vi.fn<() => void>();
+      directive.gridEnter.subscribe(entered);
+      select(5);
+    });
+
+    it('emits with a selection only', () => {
+      press('Enter');
+      expect(entered).toHaveBeenCalledTimes(1);
+      select();
+      press('Enter');
+      expect(entered).toHaveBeenCalledTimes(1);
+    });
+
+    it('leaves Enter to a focused button', () => {
+      const button = document.body.appendChild(document.createElement('button'));
+      button.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', bubbles: true }));
+      button.remove();
+      expect(entered).not.toHaveBeenCalled();
+    });
+
+    it('does nothing while the grid is hidden', () => {
+      const original = Element.prototype.checkVisibility;
+      Element.prototype.checkVisibility = () => false;
+      press('Enter');
+      Element.prototype.checkVisibility = original;
+      expect(entered).not.toHaveBeenCalled();
+    });
+  });
+
   describe('Delete key', () => {
     let deleted: () => void;
 

@@ -1,0 +1,9 @@
+<ag-grid-angular
+  class="bb-log-grid"
+  [rowData]="rowData()"
+  [columnDefs]="colDefs()"
+  [gridOptions]="gridOptions"
+  [theme]="mode() === 'dark' ? dark : light"
+  (gridReady)="onGridReady($event)"
+  (gridEnter)="copySelected()"
+/>

@@ -153,7 +153,7 @@ describe('SettingsPage', () => {
     expect(qbState.preferences()).toEqual({ save_path: '/new' });
   });
 
-  it.each(['servers', 'tags', 'categories'])(
+  it.each(['servers', 'tags', 'categories', 'server-log'])(
     'lets the %s pane fill the screen at every width, so its touch bar sits at the bottom',
     (id) => {
       const pane = buildSettingsPageConfig(() => 'x')
@@ -189,6 +189,7 @@ describe('SettingsPage', () => {
         'polling',
         'queue-limits',
         'seeding-ratios',
+        'server-log',
         'storage',
         'tags',
       ].sort(),

@@ -1717,6 +1717,28 @@
           "title": "Kategóriák",
           "description": "A csatlakoztatott szerver kategóriái."
         },
+        "server-log": {
+          "title": "Szervernapló",
+          "description": "A csatlakoztatott qBittorrent szerver naplója. Egy bejegyzésre kattintva a szövege a vágólapra kerül.",
+          "search": "Keresés a naplóban",
+          "level": {
+            "normal": "Normál",
+            "info": "Infó",
+            "warning": "Figyelmeztetés",
+            "critical": "Kritikus"
+          },
+          "col": {
+            "timestamp": "Dátum",
+            "age": "Eltelt idő",
+            "type": "Szint",
+            "type_raw": "Szint (nyers)",
+            "message": "Üzenet"
+          },
+          "empty": "A napló üres.",
+          "no-matches": "Nincs a szűrőknek megfelelő bejegyzés.",
+          "load-failed": "Nem sikerült betölteni a szervernaplót.",
+          "secret-warning": "A szöveg titkos kulcsot tartalmazhat. Megosztás előtt ellenőrizd."
+        },
         "backup": {
           "title": "Mentés és visszaállítás",
           "description": "Torrentek és beállítások mentése fájlba, és visszatöltése ide vagy egy másik gépre.",

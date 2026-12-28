@@ -1,0 +1,20 @@
+@for (entry of shown(); track entry.id) {
+  <div
+    class="bb-log-card bb-log-card--{{ level(entry.type).id }}"
+    data-testid="log-card"
+    role="button"
+    tabindex="0"
+    (click)="onClick(entry)"
+    (keydown.enter)="copyMessage.emit(entry.message)"
+  >
+    <fa-icon class="bb-log-card__icon" [icon]="level(entry.type).icon" />
+    <div class="bb-log-card__body">
+      <div class="bb-log-card__times">
+        <span>{{ entry.timestamp | localTimestamp }}</span>
+        <span>{{ entry.timestamp * 1000 | timeago }}</span>
+      </div>
+      <div class="bb-log-card__message">{{ entry.message }}</div>
+      <div class="bb-log-card__level">{{ level(entry.type).labelKey | translate }}</div>
+    </div>
+  </div>
+}
