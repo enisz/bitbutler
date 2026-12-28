@@ -1,3 +1,4 @@
+import { planImport } from '@bitbutler/core/configuration.js';
 import { getCookieJar } from '@bitbutler/core/qb/session.js';
 import type { AppPlatform, BbcFile, BbcImportResult } from '@bitbutler/shared';
 import db from './db.js';
@@ -44,65 +45,31 @@ export function applyConfiguration(
   file: BbcFile,
   selection: { applySettings: boolean; serverIds: string[]; platform?: AppPlatform },
 ): BbcImportResult {
-  const desktop = (selection.platform ?? 'desktop') === 'desktop';
-  // Startup options and path mappings need the desktop; elsewhere they are left out.
-  const usable = (service: string, blob: unknown): unknown => {
-    if (desktop || typeof blob !== 'object' || blob === null) return blob;
-    const unsupported =
-      service === 'GeneralSettingsService'
-        ? 'startup'
-        : service === 'ServerSettingsService'
-          ? 'pathMappings'
-          : null;
-    return Object.fromEntries(Object.entries(blob).filter(([key]) => key !== unsupported));
-  };
-
+  const local = new Map<string, ExistingServer>();
   for (const id of selection.serverIds) {
-    if (!Object.hasOwn(file.servers, id)) throw new Error(`Server ${id} is not in the file.`);
+    const existing = stmtExisting.get(id);
+    if (existing) local.set(id, existing);
   }
-  const wanted = new Set(selection.serverIds);
-  const selected = Object.values(file.servers).filter((server) => wanted.has(server.id));
+  const plan = planImport(file, selection, local);
   const droppedCookies: string[] = [];
 
   const tx = db.transaction(() => {
-    // Only one server may auto-login: the first selected one in file order.
-    const autoLoginId = selected.find((server) => server.auto_login)?.id;
-    if (autoLoginId) stmtUnsetAutoLogin.run();
+    if (plan.clearAutoLogin) stmtUnsetAutoLogin.run();
 
-    if (selection.applySettings) {
-      for (const [id, blob] of Object.entries(file.settings)) {
-        stmtUpsertSetting.run(id, JSON.stringify(usable(id, blob)));
-      }
-    }
+    for (const { id, json } of plan.settings) stmtUpsertSetting.run(id, json);
 
-    for (const server of selected) {
-      const row = {
-        id: server.id,
-        name: server.name,
-        host: server.host,
-        protocol: server.protocol,
-        port: server.port,
-        auto_login: server.id === autoLoginId ? 1 : 0,
-        created_at: server.created_at,
-      };
+    for (const { server, exists, resetConnection } of plan.servers) {
+      const row = { ...server, auto_login: server.auto_login ? 1 : 0 };
 
-      const existing = stmtExisting.get(server.id);
-      if (existing) {
-        stmtUpdateServer.run(row);
-        if (
-          existing.host !== server.host ||
-          existing.port !== server.port ||
-          existing.protocol !== server.protocol
-        ) {
-          stmtResetConnection.run(server.id);
-          droppedCookies.push(server.id);
-        }
-      } else {
+      if (!exists) {
         stmtInsertServer.run(row);
+        continue;
       }
 
-      for (const [service, blob] of Object.entries(server.settings)) {
-        stmtUpsertSetting.run(`${service}.${server.id}`, JSON.stringify(usable(service, blob)));
+      stmtUpdateServer.run(row);
+      if (resetConnection) {
+        stmtResetConnection.run(server.id);
+        droppedCookies.push(server.id);
       }
     }
   });
@@ -113,5 +80,5 @@ export function applyConfiguration(
   for (const id of droppedCookies) cookieJar.delete(id);
   rebuildMenu();
 
-  return { settings: selection.applySettings, servers: selected.length };
+  return { settings: selection.applySettings, servers: plan.servers.length };
 }

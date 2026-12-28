@@ -23,10 +23,10 @@ vi.mock('electron', () => ({
 vi.mock('node:fs', () => ({
   default: { promises: { readFile: mockReadFile, writeFile: mockWriteFile } },
 }));
-vi.mock('../configuration.js', () => ({
-  buildConfiguration: mockBuild,
-  parseConfiguration: mockParse,
-  describeConfiguration: mockDescribe,
+vi.mock('@bitbutler/core/configuration.js', () => ({ parseConfiguration: mockParse }));
+vi.mock('../configuration-store.js', () => ({
+  readConfigurationFromDb: mockBuild,
+  describeForDb: mockDescribe,
 }));
 vi.mock('../configuration-apply.js', () => ({ applyConfiguration: mockApply }));
 

@@ -1,8 +1,9 @@
+import { parseConfiguration } from '@bitbutler/core/configuration.js';
 import type { BbcImportPayload, BbcImportResult, BbcMetadata } from '@bitbutler/shared';
 import { dialog, ipcMain } from 'electron';
 import fs from 'node:fs';
 import { applyConfiguration } from '../configuration-apply.js';
-import { buildConfiguration, describeConfiguration, parseConfiguration } from '../configuration.js';
+import { describeForDb, readConfigurationFromDb } from '../configuration-store.js';
 import { getWindowMode } from '../main-window.js';
 
 const BBC_FILTER = { name: 'BitButler Configuration', extensions: ['bbc'] };
@@ -27,7 +28,7 @@ async function exportToFile(): Promise<{ canceled: boolean; path?: string }> {
   });
   if (canceled || !filePath) return { canceled: true };
 
-  await fs.promises.writeFile(filePath, JSON.stringify(buildConfiguration(), null, 2));
+  await fs.promises.writeFile(filePath, JSON.stringify(readConfigurationFromDb(), null, 2));
   return { canceled: false, path: filePath };
 }
 
@@ -58,7 +59,7 @@ function requirePath(value: unknown): string {
 async function readConfiguration(payload: unknown): Promise<BbcMetadata> {
   const path = requirePath((payload as Record<string, unknown> | null)?.['path']);
   const raw = await fs.promises.readFile(path, 'utf8');
-  return describeConfiguration(parseConfiguration(raw));
+  return describeForDb(parseConfiguration(raw));
 }
 
 async function importConfiguration(payload: unknown): Promise<BbcImportResult> {
