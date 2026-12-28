@@ -16,6 +16,6 @@ declare module 'parse-torrent' {
     private?: boolean;
   }
 
-  function parseTorrent(buf: Buffer | Uint8Array): Promise<ParsedTorrent> | ParsedTorrent;
+  function parseTorrent(buf: Uint8Array): Promise<ParsedTorrent> | ParsedTorrent;
   export = parseTorrent;
 }

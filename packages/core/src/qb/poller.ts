@@ -1,8 +1,7 @@
-import { maindata, torrentPeers } from '@bitbutler/core/qb/app.js';
-import { QbBridgeError } from '@bitbutler/core/qb/errors.js';
 import type { QbPollConfig, QbPollEvent } from '@bitbutler/shared';
-import { getMainWindow } from '../main.js';
-import { observeServerState } from './global-limits.js';
+import { getCorePlatform } from '../platform.js';
+import { maindata, torrentPeers } from './app.js';
+import { QbBridgeError } from './errors.js';
 
 // Delay before the next attempt after the 1st, 2nd, 3rd... failed poll; the last value repeats.
 const RECONNECT_BACKOFF_MS = [2000, 5000, 10000, 15000];
@@ -38,8 +37,7 @@ const ridByServer = new Map<string, number>();
 const peersLoops = new Map<string, PeersLoop>();
 
 function emit(event: QbPollEvent): void {
-  const window = getMainWindow();
-  if (window && !window.isDestroyed()) window.webContents.send('qb:pollEvent', event);
+  getCorePlatform().events.poll(event);
 }
 
 const peersKey = (serverId: string, hash: string): string => `${serverId}:${hash}`;
@@ -125,7 +123,7 @@ async function poll(target: MaindataLoop): Promise<void> {
       ridByServer.set(target.serverId, data.rid);
     }
     markLoaded(target);
-    observeServerState(target.serverId, data?.server_state);
+    getCorePlatform().events.serverState(target.serverId, data?.server_state);
     emit({ type: 'maindata', serverId: target.serverId, data });
     if (target.failedPolls > 0) {
       target.failedPolls = 0;

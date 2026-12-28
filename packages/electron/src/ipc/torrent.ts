@@ -1,8 +1,8 @@
+import { parseTorrentBufferToDraft } from '@bitbutler/core/torrents/parse-torrent.js';
 import type { TorrentDraft } from '@bitbutler/shared';
 import { ipcMain } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
-import { parseTorrentBufferToDraft } from '../torrents/parse-torrent.js';
 
 export function registerTorrentIpcHandlers(): void {
   ipcMain.handle(
