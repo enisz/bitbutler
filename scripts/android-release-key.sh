@@ -7,6 +7,7 @@ export MSYS_NO_PATHCONV=1
 
 REPO=enisz/bitbutler
 FILE=bitbutler-release.p12
+SHOWN=$(cygpath -w "$HOME/$FILE" 2>/dev/null || echo "$HOME/$FILE")
 cd "$HOME"
 
 gh auth status >/dev/null || { echo "Sign in first: gh auth login"; exit 1; }
@@ -18,12 +19,12 @@ read_password() {
 }
 
 if [ -e "$FILE" ]; then
-  echo "Using the existing key: $HOME/$FILE"
+  echo "Using the existing key: $SHOWN"
   read_password "Password of the key"
   export KEY_PASSWORD=$REPLY
 else
   if grep -q ANDROID_KEYSTORE <<<"$SECRETS"; then
-    echo "The repository already has a key, but $HOME/$FILE is missing."
+    echo "The repository already has a key, but $SHOWN is missing."
     echo "Restore the file from your backup. With a new key nobody could update the installed app."
     exit 1
   fi
@@ -47,7 +48,7 @@ else
     -passin env:KEY_PASSWORD -passout env:KEY_PASSWORD
   cd "$HOME"
   mv "$TMP/key.p12" "$FILE"
-  echo "Created: $HOME/$FILE"
+  echo "Created: $SHOWN"
 fi
 
 CERT=$(openssl pkcs12 -in "$FILE" -nokeys -passin env:KEY_PASSWORD 2>/dev/null) ||
@@ -60,5 +61,5 @@ echo
 openssl x509 -noout -fingerprint -sha256 <<<"$CERT"
 echo
 echo "Done. Now back up both the file and the password, for example in a password manager:"
-echo "  $HOME/$FILE"
+echo "  $SHOWN"
 echo "GitHub never shows them again, and a lost key cannot be replaced."
