@@ -1,0 +1,27 @@
+{
+  "name": "@bitbutler/mobile",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@aparajita/capacitor-secure-storage": "^9.0.0",
+    "@bitbutler/core": "*",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/browser": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/preferences": "^9.0.3",
+    "@capacitor/share": "^9.0.3",
+    "path": "npm:path-browserify@^1.0.1"
+  },
+  "devDependencies": {
+    "@bitbutler/shared": "*"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

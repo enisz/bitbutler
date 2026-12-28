@@ -84,6 +84,7 @@ jobs:
             electron:
               - 'packages/electron/**'
               - 'packages/core/**'
+              - 'packages/mobile/**'
               - 'packages/shared/**'
               - 'packages/app/public/**'
               - 'package.json'
@@ -171,6 +172,14 @@ jobs:
         with:
           name: coverage-core
           path: packages/core/coverage
+          retention-days: 7
+      - run: npm run test:coverage:mobile
+      - name: Upload coverage report (Mobile)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-mobile
+          path: packages/mobile/coverage
           retention-days: 7
 
   compile-check:
