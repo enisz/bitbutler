@@ -237,15 +237,16 @@ export class ToastService {
 
   /**
    * The toast after a copy to the clipboard: the value itself, or, for a value of several lines,
-   * the name of what was copied.
+   * the name of what was copied. None where the system says it itself, over the same spot.
    */
-  copied(value: string, field: string): string {
+  copied(value: string, field: string): void {
+    if (window.bitbutler.systemConfirmsCopy) return;
     const message = value.includes('\n')
       ? field
       : value.length > COPIED_MAX_LENGTH
         ? value.slice(0, COPIED_MAX_LENGTH) + '…'
         : value;
-    return this.showText(message, {
+    this.showText(message, {
       title: this.translateService.instant('general.toast.copied-to-clipboard'),
       type: 'info',
     });

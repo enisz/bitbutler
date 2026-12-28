@@ -32,6 +32,7 @@ import {
   isMissingFile,
 } from './shared-files.js';
 import { MobileStore, type PreferencesStorage } from './store.js';
+import { type SystemInfoPlugin, confirmsCopy } from './system-info.js';
 import { UNAVAILABLE, createTorrentFiles } from './torrents.js';
 
 export interface MobilePlugins {
@@ -44,6 +45,7 @@ export interface MobilePlugins {
   app: Pick<AppPlugin, 'exitApp' | 'minimizeApp' | 'addListener'>;
   opened: OpenedItemsPlugin;
   localNetwork: LocalNetworkPlugin;
+  system: SystemInfoPlugin;
   pickFile(): Promise<PickedFile | undefined>;
 }
 
@@ -77,6 +79,7 @@ export async function buildBridge(plugins: MobilePlugins): Promise<BitButlerAPI>
 
   return {
     appPlatform: 'mobile',
+    systemConfirmsCopy: await confirmsCopy(plugins.system),
 
     electron: {
       isDev: async () => false,

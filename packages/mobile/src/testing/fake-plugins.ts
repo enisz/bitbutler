@@ -22,6 +22,7 @@ export function createFakePlugins(handler: Parameters<typeof createNativeHttp>[0
       request: vi.fn(async () => ({ state: 'granted' as const })),
       openSettings: vi.fn(async () => undefined),
     },
+    system: { getInfo: vi.fn(async () => ({ sdk: 37 })) },
     pickFile: vi.fn(async (): Promise<PickedFile | undefined> => undefined),
   } satisfies MobilePlugins;
 }

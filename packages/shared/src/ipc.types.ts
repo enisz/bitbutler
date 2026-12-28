@@ -187,6 +187,8 @@ export type LocalNetworkState = 'granted' | 'prompt' | 'denied';
 
 export interface BitButlerAPI {
   appPlatform: AppPlatform;
+  /** The system shows a message of its own after a copy to the clipboard, as Android 13 does. */
+  systemConfirmsCopy: boolean;
   electron: {
     isDev(): Promise<boolean>;
     openExternalUrl(url: string): Promise<void>;

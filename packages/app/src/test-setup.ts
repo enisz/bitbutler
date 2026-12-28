@@ -95,6 +95,7 @@ function buildQbBridgeStub(): BitButlerQbAPI {
 
 window.bitbutler = {
   appPlatform: 'desktop',
+  systemConfirmsCopy: false,
   electron: {
     isDev: () => Promise.resolve(false),
     openExternalUrl: noopVoidAsync,
