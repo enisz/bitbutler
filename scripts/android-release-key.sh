@@ -10,11 +10,33 @@ FILE=bitbutler-release.p12
 SHOWN=$(cygpath -w "$HOME/$FILE" 2>/dev/null || echo "$HOME/$FILE")
 cd "$HOME"
 
+echo "To paste a password in Git Bash, use the right mouse button or Shift+Insert, not Ctrl+V."
+
 gh auth status >/dev/null || { echo "Sign in first: gh auth login"; exit 1; }
 SECRETS=$(gh secret list --repo "$REPO")
 
+TMP=
+TERMINAL=$(stty -g 2>/dev/null || true)
+cleanup() {
+  [ -z "$TERMINAL" ] || stty "$TERMINAL"
+  [ -z "$TMP" ] || rm -rf "$TMP"
+}
+trap cleanup EXIT
+
+# Shows a star for every character, so that typing and pasting can be seen to work.
 read_password() {
-  read -rsp "$1: " REPLY
+  local char
+  REPLY=
+  printf '%s: ' "$1"
+  [ -z "$TERMINAL" ] || stty -echo -icanon -iexten min 1 time 0
+  while IFS= read -rsn1 char && [ -n "$char" ] && [ "$char" != $'\r' ]; do
+    case $char in
+      $'\177' | $'\b') [ -z "$REPLY" ] || { REPLY=${REPLY%?}; printf '\b \b'; } ;;
+      [[:cntrl:]]) ;;
+      *) REPLY+=$char; printf '*' ;;
+    esac
+  done
+  [ -z "$TERMINAL" ] || stty "$TERMINAL"
   echo
 }
 
@@ -38,7 +60,6 @@ else
   [ "$REPLY" = "$KEY_PASSWORD" ] || { echo "The two passwords differ."; exit 1; }
 
   TMP=$(mktemp -d "$HOME/.bitbutler-key.XXXXXX")
-  trap 'rm -rf "$TMP"' EXIT
   cd "$TMP"
   # The private key is encrypted with the password in every file it is written to.
   openssl req -x509 -newkey rsa:4096 -sha256 -days 36500 -subj "/CN=BitButler" \
