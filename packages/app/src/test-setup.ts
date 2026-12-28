@@ -147,6 +147,7 @@ window.bitbutler = {
     setOpenFilesEnabled: () => Promise.resolve({ enabled: false }),
     onOpenFiles: noopSubscription,
     onTorrentDrafts: noopSubscription,
+    onOpenLinks: noopSubscription,
     onStateChange: noopSubscription,
     drainOpenFiles: () => Promise.resolve([]),
     drainOpenTorrents: () => Promise.resolve([]),

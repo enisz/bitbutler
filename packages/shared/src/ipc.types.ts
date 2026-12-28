@@ -245,6 +245,8 @@ export interface BitButlerAPI {
     drainOpenFiles(): Promise<string[]>;
     onTorrentDrafts(callback: (drafts: TorrentDraft[]) => void): () => void;
     drainOpenTorrents(): Promise<TorrentDraft[]>;
+    /** Links that another app opened or shared. Only on Android. */
+    onOpenLinks(callback: (links: string[]) => void): () => void;
     onOpenBbe(callback: (path: string) => void): () => void;
     drainOpenBbe(): Promise<string[]>;
     simulateOpenFiles(path: string[]): Promise<TorrentDraft[]>;

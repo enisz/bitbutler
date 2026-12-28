@@ -2,6 +2,7 @@ import { vi } from 'vitest';
 import type { MobilePlugins } from '../bridge.js';
 import type { PickedFile } from '../file-picker.js';
 import { createFakeFiles, createFakeShareSheet } from './fake-files.js';
+import { createFakeOpenedItems } from './fake-opened-items.js';
 import { createFakePasswords, createFakePreferences } from './fake-storage.js';
 import { type ServerReply, createNativeHttp } from './native-http.js';
 
@@ -14,6 +15,7 @@ export function createFakePlugins(handler: Parameters<typeof createNativeHttp>[0
     share: createFakeShareSheet(),
     browser: { open: vi.fn(async () => undefined) },
     app: { exitApp: vi.fn(async () => undefined) },
+    opened: createFakeOpenedItems(),
     pickFile: vi.fn(async (): Promise<PickedFile | undefined> => undefined),
   } satisfies MobilePlugins;
 }

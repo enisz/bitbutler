@@ -1,5 +1,6 @@
 package com.enisz.bitbutler;
 
+import android.content.Intent;
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
 import com.getcapacitor.BridgeActivity;
@@ -9,6 +10,10 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Created again after Android closed it: what the old intent opened was handled back then.
+        if (savedInstanceState != null) setIntent(new Intent(Intent.ACTION_MAIN));
+
+        registerPlugin(OpenedItemsPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
 

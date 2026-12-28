@@ -7,11 +7,13 @@ import {
   type QbPollEvent,
   type TorrentAddJob,
   type TorrentAddJobPayload,
+  type TorrentDraft,
 } from '@bitbutler/shared';
 import type { HttpOptions } from '@capacitor/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { toBase64 } from './base64.js';
 import { buildBridge } from './bridge.js';
+import { TORRENT_BYTES } from './testing/fake-opened-items.js';
 import { createFakePlugins } from './testing/fake-plugins.js';
 import type { ServerReply } from './testing/native-http.js';
 
@@ -105,6 +107,29 @@ describe('buildBridge', () => {
     const info = await bridge.qb.torrents.info(id, 'abc');
     expect(info).toMatchObject({ ok: true });
     expect(JSON.stringify(info)).toContain('Linux ő');
+  });
+
+  it('adds a file that another app opened, and drops it when asked to', async () => {
+    const { bridge, id, plugins } = await setup();
+    await bridge.qb.auth.login(id);
+    const drafts: TorrentDraft[] = [];
+    bridge.window.onTorrentDrafts((received) => drafts.push(...received));
+    plugins.opened.open({ files: [{ name: 'a.torrent', data: toBase64(TORRENT_BYTES) }] });
+    await bridge.window.setOpenFilesEnabled(true);
+    await vi.waitFor(() => expect(drafts).toHaveLength(1));
+
+    const path = drafts[0].originalPath ?? '';
+    const jobs: TorrentAddJob[] = [];
+    bridge.torrentQueue.onUpdate((job) => jobs.push(job));
+    await bridge.torrentQueue.enqueue({
+      serverId: id,
+      add: { torrents: [{ name: 'a.torrent', path }], options: {} },
+      displayName: 'a',
+    } as unknown as TorrentAddJobPayload);
+    await vi.waitFor(() => expect(jobs.at(-1)?.status).toBe('done'));
+
+    expect(await bridge.torrent.deleteFile({ path })).toEqual({ ok: true });
+    expect(await bridge.torrent.deleteFile({ path })).toMatchObject({ ok: false });
   });
 
   it('maps failures', async () => {
