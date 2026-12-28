@@ -1,8 +1,11 @@
-import type { SystemBars, SystemBarsStyle } from '@capacitor/core';
+import type { SystemBarType, SystemBars, SystemBarsStyle } from '@capacitor/core';
 
 const THEME = 'data-bs-theme';
 
-/** Keeps the icons in the status and navigation bar readable on the background of the theme. */
+/**
+ * Keeps the icons in the status bar readable on the background of the theme. The navigation bar
+ * keeps the light ones of `capacitor.config.json`: its buttons are on black (`MainActivity.java`).
+ */
 export function followTheme(
   root: HTMLElement,
   bars: Pick<typeof SystemBars, 'setStyle'>,
@@ -10,12 +13,13 @@ export function followTheme(
   let current: string | undefined;
 
   function apply(): void {
-    // The value of the plugin's enum, which only exists where the plugin does.
+    // The values of the plugin's enums, which only exist where the plugin does.
     const style = root.getAttribute(THEME) === 'light' ? 'LIGHT' : 'DARK';
     if (style === current) return;
     current = style;
-    bars.setStyle({ style: style as SystemBarsStyle }).catch((error: unknown) => {
-      console.error('[BitButler][mobile] Could not set the style of the system bars.', error);
+    const options = { style: style as SystemBarsStyle, bar: 'StatusBar' as SystemBarType };
+    bars.setStyle(options).catch((error: unknown) => {
+      console.error('[BitButler][mobile] Could not set the style of the status bar.', error);
     });
   }
 

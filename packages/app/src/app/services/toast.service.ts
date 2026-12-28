@@ -29,8 +29,8 @@ export const TOAST_PLACEMENT: Record<FormFactor, { width: string; side: 'right' 
 /** A bar the toasts sit above, or a function that finds it when they are placed. */
 export type ToastAnchorTarget = Element | (() => Element | null);
 
-/** Above the bottom edge when no bar is there. */
-export const TOAST_EDGE_BOTTOM = '16px';
+/** Above the bottom edge, or the buttons of Android, when no bar is there. */
+export const TOAST_EDGE_BOTTOM = 'calc(16px + env(safe-area-inset-bottom, 0px))';
 /** The gap between the stack and the bar it sits on. */
 const ANCHOR_GAP_PX = 8;
 const DESKTOP_RIGHT_OFFSET = '16px';

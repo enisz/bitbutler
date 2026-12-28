@@ -5,7 +5,8 @@
   "loggingBehavior": "none",
   "plugins": {
     "SystemBars": {
-      "initialViewportFitValueHint": "cover"
+      "initialViewportFitValueHint": "cover",
+      "style": "DARK"
     }
   }
 }

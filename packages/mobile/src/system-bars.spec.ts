@@ -4,7 +4,7 @@ import { followTheme } from './system-bars.js';
 
 describe('followTheme', () => {
   const root = document.documentElement;
-  const setStyle = vi.fn(async (_options: { style: string }) => undefined);
+  const setStyle = vi.fn(async (_options: { style: string; bar?: string }) => undefined);
   const styles = () => setStyle.mock.calls.map(([options]) => options.style);
   const settle = () => new Promise((resolve) => setTimeout(resolve));
   let stop: () => void;
@@ -21,6 +21,10 @@ describe('followTheme', () => {
     root.setAttribute('data-bs-theme', 'light');
     await settle();
     expect(styles()).toEqual(['DARK', 'LIGHT']);
+  });
+
+  it('leaves the navigation bar alone', () => {
+    expect(setStyle.mock.calls.map(([options]) => options.bar)).toEqual(['StatusBar']);
   });
 
   it('does nothing when the mode stays the same', async () => {
