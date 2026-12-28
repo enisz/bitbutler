@@ -132,6 +132,18 @@ describe('buildBridge', () => {
     expect(await bridge.torrent.deleteFile({ path })).toMatchObject({ ok: false });
   });
 
+  it('rests while the app is in the background', async () => {
+    const { bridge, id, plugins, qb } = await setup();
+    await bridge.qb.auth.login(id);
+    plugins.app.fire('appStateChange', { isActive: false });
+    await bridge.qb.poll.start(id, true);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(qb.requests).not.toContain('sync/maindata');
+
+    plugins.app.fire('appStateChange', { isActive: true });
+    await vi.waitFor(() => expect(qb.requests).toContain('sync/maindata'));
+  });
+
   it('maps failures', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const { bridge, id, qb } = await setup('wrong');

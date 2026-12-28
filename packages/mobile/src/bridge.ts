@@ -15,7 +15,7 @@ import {
 } from '@bitbutler/shared';
 import type { AppPlugin } from '@capacitor/app';
 import type { BrowserPlugin } from '@capacitor/browser';
-import { createBackButton } from './app-events.js';
+import { createBackButton, restInBackground } from './app-events.js';
 import { fromBase64 } from './base64.js';
 import { createConfiguration } from './configuration.js';
 import { createEventHub } from './event-hub.js';
@@ -70,6 +70,8 @@ export async function buildBridge(plugins: MobilePlugins): Promise<BitButlerAPI>
     // The session and the server state are for the desktop's menu and tray.
     events: { poll: polls.emit, addJob: addJobs.emit, session: nothing, serverState: nothing },
   });
+
+  restInBackground(plugins.app);
 
   return {
     appPlatform: 'mobile',

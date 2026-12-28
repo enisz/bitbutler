@@ -1,3 +1,4 @@
+import { setSuspended } from '@bitbutler/core/qb/poller.js';
 import type { AppPlugin } from '@capacitor/app';
 
 export interface AppEvents {
@@ -33,4 +34,13 @@ export function createBackButton(app: Pick<AppPlugin, 'addListener' | 'minimizeA
       };
     },
   };
+}
+
+/** No polling while the app is not on the screen; it catches up when it is opened again. */
+export function restInBackground(app: Pick<AppPlugin, 'addListener'>): void {
+  app
+    .addListener('appStateChange', ({ isActive }) => setSuspended(!isActive))
+    .catch((error: unknown) => {
+      console.error('[BitButler][mobile] Could not follow the state of the app.', error);
+    });
 }
