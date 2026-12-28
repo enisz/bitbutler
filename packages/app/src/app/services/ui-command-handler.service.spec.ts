@@ -747,7 +747,7 @@ describe('UiCommandHandlerService', () => {
     let toastMock: { danger: ReturnType<typeof vi.fn>; info: ReturnType<typeof vi.fn> };
 
     function loaderRef() {
-      return { close: vi.fn() };
+      return { close: vi.fn(), result: new Promise(() => undefined) };
     }
 
     function credentialRef(result: Promise<unknown>) {

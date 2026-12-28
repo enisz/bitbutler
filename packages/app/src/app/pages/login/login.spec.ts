@@ -339,6 +339,7 @@ describe('Login', () => {
       const componentInstance: Record<string, unknown> = {};
       const mockRef = {
         componentInstance,
+        result: new Promise(() => undefined),
         _contentRef: {
           componentRef: {
             setInput: vi.fn((name: string, value: unknown) => {
