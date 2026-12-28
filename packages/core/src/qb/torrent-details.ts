@@ -5,8 +5,7 @@ import type {
   QbTorrentTracker,
   Torrent,
 } from '@bitbutler/shared';
-import FormData from 'form-data';
-import fs from 'node:fs';
+import { type MultipartPart, getCorePlatform } from '../platform.js';
 import { qbCall } from './client.js';
 import { QbBridgeError } from './errors.js';
 import { cleanHashes } from './hashes.js';
@@ -180,11 +179,11 @@ export async function setDownloadPath(
 export const infoByHashes = async (serverId: string, hashes: string[]): Promise<Torrent[]> =>
   get(serverId, 'info', { hashes: requireHashes(hashes) });
 
-export function exportTorrentFile(serverId: string, hash: string): Promise<Buffer> {
-  return qbCall<Buffer>(serverId, {
+export function exportTorrentFile(serverId: string, hash: string): Promise<Uint8Array> {
+  return qbCall<Uint8Array>(serverId, {
     path: '/api/v2/torrents/export',
     query: { hash },
-    responseType: 'buffer',
+    responseType: 'bytes',
   });
 }
 
@@ -197,24 +196,30 @@ export async function addTorrent(
 ): Promise<unknown> {
   const { torrents, urls, options } = payload;
 
-  const fd = new FormData();
+  const parts: MultipartPart[] = [];
+  const attach = (name: string, data: Uint8Array): void => {
+    parts.push({ name: 'torrents', filename: safeFilename(name), data });
+  };
+  const field = (name: string, value: string): void => {
+    parts.push({ name, value });
+  };
   let appended = 0;
 
   for (const t of torrents ?? []) {
     if (!t?.name) continue;
 
     if ('path' in t && t.path) {
-      const buf = await fs.promises.readFile(t.path);
-      fd.append('torrents', buf, { filename: safeFilename(t.name) });
+      const buf = await getCorePlatform().files.read(t.path);
+      attach(t.name, buf);
       appended++;
     } else if ('bytes' in t && Array.isArray(t.bytes)) {
-      fd.append('torrents', Buffer.from(t.bytes), { filename: safeFilename(t.name) });
+      attach(t.name, Uint8Array.from(t.bytes));
       appended++;
     }
   }
 
   if (Array.isArray(urls) && urls.length > 0) {
-    fd.append('urls', urls.join('\n'));
+    field('urls', urls.join('\n'));
     appended++;
   }
 
@@ -223,20 +228,13 @@ export async function addTorrent(
   for (const [k, v] of Object.entries(options ?? {})) {
     if (v === undefined || v === null) continue;
     if (typeof v === 'string' && v.trim() === '') continue;
-    if (k === 'paused') fd.append('stopped', String(v));
+    if (k === 'paused') field('stopped', String(v));
     // qBittorrent reads root_folder up to 4.3.1 and contentLayout from 4.3.2; each ignores the other.
     if (k === 'root_folder') {
-      fd.append('contentLayout', String(v) === 'true' ? 'Subfolder' : 'NoSubfolder');
+      field('contentLayout', String(v) === 'true' ? 'Subfolder' : 'NoSubfolder');
     }
-    fd.append(k, String(v));
+    field(k, String(v));
   }
 
-  const body = fd.getBuffer();
-
-  return qbCall(serverId, {
-    method: 'POST',
-    path: '/api/v2/torrents/add',
-    headers: { ...fd.getHeaders(), 'Content-Length': String(body.length) },
-    body,
-  });
+  return qbCall(serverId, { method: 'POST', path: '/api/v2/torrents/add', multipart: parts });
 }

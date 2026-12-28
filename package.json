@@ -21,8 +21,8 @@
     "ng": "ng",
     "serve": "npm run serve --workspace=packages/app",
     "electron-dev": "wait-on http://localhost:4200 && npm run build:electron && electron .",
-    "electron-ts:watch": "rimraf packages/electron/dist && wait-on http://localhost:4200 && npm run --silent watch --workspace=packages/electron",
-    "electron-hot": "wait-on http://localhost:4200 packages/electron/dist/index.js && nodemon --watch packages/electron/dist --ext js --delay 2 --exec \"electron .\"",
+    "electron-ts:watch": "rimraf packages/electron/dist packages/core/dist && wait-on http://localhost:4200 && concurrently -n \"core,electron\" \"npm run --silent watch --workspace=packages/core\" \"npm run --silent watch --workspace=packages/electron\"",
+    "electron-hot": "wait-on http://localhost:4200 packages/electron/dist/index.js packages/core/dist/qb/errors.js && nodemon --watch packages/electron/dist --watch packages/core/dist --ext js --delay 2 --exec \"electron .\"",
     "prestart": "electron-builder install-app-deps",
     "start": "concurrently -n \"angular,ts,electron\" -c \"red,blue,magenta\" \"npm:serve\" \"npm:electron-ts:watch\" \"npm:electron-hot\"",
     "prestart:once": "electron-builder install-app-deps",
@@ -32,21 +32,23 @@
     "start:desktop": "node scripts/start-mode.cjs desktop",
     "workspace:clean": "rimraf dist-electron dist",
     "build": "npm run build --workspace=packages/app",
-    "build:electron": "npm run build --workspace=packages/electron",
+    "build:core": "npm run build --workspace=packages/core",
+    "build:electron": "npm run build:core && npm run build --workspace=packages/electron",
     "build:ui": "npm run workspace:clean && npm run build:prod --workspace=packages/app && npm run build:electron",
     "pack": "npm run build:ui && electron-builder --dir",
     "dist": "npm run build:ui && electron-builder",
     "dist:win": "npm run build:ui && electron-builder --win",
     "dist:linux": "npm run build:ui && electron-builder --linux",
     "format": "prettier --write .",
-    "lint": "eslint \"packages/app/src/**/*.{ts,html}\" \"packages/electron/src/**/*.ts\" \"packages/shared/src/**/*.ts\"",
+    "lint": "eslint \"packages/app/src/**/*.{ts,html}\" \"packages/electron/src/**/*.ts\" \"packages/shared/src/**/*.ts\" \"packages/core/src/**/*.ts\"",
     "lint:fix": "npm run lint -- --fix",
     "prepare": "husky",
     "test": "npm run test --workspaces --if-present",
     "test:watch": "npm run test:watch --workspace=packages/app",
     "test:coverage:app": "npm run test --workspace=packages/app -- --coverage",
     "test:coverage:electron": "npm run test --workspace=packages/electron -- --coverage",
-    "test:coverage": "npm run test:coverage:app && npm run test:coverage:electron",
+    "test:coverage:core": "npm run test --workspace=packages/core -- --coverage",
+    "test:coverage": "npm run test:coverage:app && npm run test:coverage:electron && npm run test:coverage:core",
     "test:hooks": "node --test \".claude/hooks/**/*.test.mjs\""
   },
   "lint-staged": {
@@ -55,6 +57,10 @@
       "prettier --write"
     ],
     "packages/electron/src/**/*.ts": [
+      "eslint --max-warnings=0 --fix",
+      "prettier --write"
+    ],
+    "packages/core/src/**/*.ts": [
       "eslint --max-warnings=0 --fix",
       "prettier --write"
     ],
@@ -85,6 +91,7 @@
     "files": [
       "dist/bitbutler/**",
       "packages/electron/dist/**",
+      "!node_modules/@bitbutler/core/{src,coverage,tsconfig.json,vitest.config.ts}",
       "package.json"
     ],
     "extraResources": [
@@ -219,6 +226,7 @@
     "@angular/forms": "^22.1.3",
     "@angular/platform-browser": "^22.1.3",
     "@angular/router": "^22.1.3",
+    "@bitbutler/core": "*",
     "@formatjs/intl-durationformat": "^0.10.3",
     "@fortawesome/angular-fontawesome": "^3.0.0",
     "@fortawesome/free-brands-svg-icons": "^7.1.0",

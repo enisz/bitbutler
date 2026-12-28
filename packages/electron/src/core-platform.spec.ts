@@ -1,5 +1,5 @@
+import { toQbError } from '@bitbutler/core/qb/errors.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { toQbError } from '../qb/errors.js';
 
 const ipcHandlers = vi.hoisted(() => new Map<string, (...args: unknown[]) => unknown>());
 const ipcOnHandlers = vi.hoisted(() => new Map<string, (...args: unknown[]) => unknown>());
@@ -28,21 +28,29 @@ vi.mock('electron', () => ({
   },
 }));
 
-vi.mock('../db.js', () => ({
+vi.mock('./db.js', () => ({
   default: {
     prepare: () => ({ get: mockGet, all: vi.fn(() => []), run: mockRun }),
     transaction: vi.fn((fn: (arg: unknown) => unknown) => fn),
   },
 }));
 
-vi.mock('../qb/server-info.js', () => ({ refreshServerInfo: mockRefreshServerInfo }));
-vi.mock('../qb/torrents.js', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../qb/torrents.js')>()),
+vi.mock('@bitbutler/core/qb/server-info.js', () => ({ refreshServerInfo: mockRefreshServerInfo }));
+vi.mock('@bitbutler/core/qb/torrents.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@bitbutler/core/qb/torrents.js')>()),
   clearTorrentRunCache: mockClearTorrentRunCache,
 }));
-vi.mock('../main.js', () => ({ getMainWindow: () => null }));
-vi.mock('../menu.js', () => ({ rebuildMenu: mockRebuildMenu }));
-vi.mock('../tray.js', () => ({ rebuildTrayMenu: mockRebuildTrayMenu }));
+const mockGetMainWindow = vi.hoisted(() => vi.fn((): unknown => null));
+vi.mock('./main.js', () => ({ getMainWindow: mockGetMainWindow }));
+vi.mock('./menu.js', () => ({ rebuildMenu: mockRebuildMenu }));
+vi.mock('./tray.js', () => ({ rebuildTrayMenu: mockRebuildTrayMenu }));
+
+// A fresh core after vi.resetModules has no platform yet.
+async function session() {
+  const { installCorePlatform } = await import('./core-platform.js');
+  installCorePlatform();
+  return import('@bitbutler/core/qb/session.js');
+}
 
 describe('getCookieJar', () => {
   beforeEach(() => {
@@ -54,12 +62,12 @@ describe('getCookieJar', () => {
   });
 
   it('returns a Map instance', async () => {
-    const { getCookieJar } = await import('./qbittorrent.js');
+    const { getCookieJar } = await session();
     expect(getCookieJar()).toBeInstanceOf(Map);
   });
 
   it('starts empty on fresh module load', async () => {
-    const { getCookieJar } = await import('./qbittorrent.js');
+    const { getCookieJar } = await session();
     expect(getCookieJar().size).toBe(0);
   });
 });
@@ -74,18 +82,18 @@ describe('hasCookieFor', () => {
   });
 
   it('is false when no cookie is stored', async () => {
-    const { hasCookieFor } = await import('./qbittorrent.js');
+    const { hasCookieFor } = await session();
     expect(hasCookieFor('srv-1')).toBe(false);
   });
 
   it('is true when a cookie exists for that server', async () => {
-    const { hasCookieFor, getCookieJar } = await import('./qbittorrent.js');
+    const { hasCookieFor, getCookieJar } = await session();
     getCookieJar().set('srv-1', 'SID=abc123');
     expect(hasCookieFor('srv-1')).toBe(true);
   });
 
   it('is false for a different server id', async () => {
-    const { hasCookieFor, getCookieJar } = await import('./qbittorrent.js');
+    const { hasCookieFor, getCookieJar } = await session();
     getCookieJar().set('srv-1', 'SID=abc123');
     expect(hasCookieFor('srv-2')).toBe(false);
   });
@@ -101,8 +109,8 @@ describe('logoutServer', () => {
   });
 
   async function setup() {
-    const { logoutServer, getCookieJar } = await import('./qbittorrent.js');
-    const { setActiveServerId } = await import('./server.js');
+    const { logoutServer, getCookieJar } = await session();
+    const { setActiveServerId } = await import('./ipc/server.js');
     return { logoutServer, getCookieJar, setActiveServerId };
   }
 
@@ -172,7 +180,7 @@ describe('loginServer', () => {
   };
 
   async function setup() {
-    const { loginServer, getCookieJar } = await import('./qbittorrent.js');
+    const { loginServer, getCookieJar } = await session();
     return { handler: loginServer, getCookieJar };
   }
 
@@ -341,7 +349,8 @@ describe('loginServer', () => {
       headers: { getSetCookie: () => [], get: () => null },
     });
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const { registerQbBridgeHandlers } = await import('../qb/bridge.js');
+    await session();
+    const { registerQbBridgeHandlers } = await import('./qb/bridge.js');
     registerQbBridgeHandlers();
     const call = ipcHandlers.get('qb:call')!;
     expect(await call(null, 'auth.login', ['srv-1', 'u', 'p'])).toEqual({
@@ -477,20 +486,20 @@ describe('qbRequest', () => {
   }
 
   it('throws when id is empty', async () => {
-    const { qbRequest } = await import('./qbittorrent.js');
+    const { qbRequest } = await session();
     await expect(qbRequest({ id: '', path: '/api/v2/test' })).rejects.toThrow(
       "Field 'id' is required.",
     );
   });
 
   it('throws when path is empty', async () => {
-    const { qbRequest } = await import('./qbittorrent.js');
+    const { qbRequest } = await session();
     await expect(qbRequest({ id: 'srv-1', path: '' })).rejects.toThrow("Field 'path' is required.");
   });
 
   it('throws when the server is not found in db', async () => {
     mockGet.mockReturnValue(undefined);
-    const { qbRequest } = await import('./qbittorrent.js');
+    const { qbRequest } = await session();
     await expect(qbRequest({ id: 'missing', path: '/api/v2/test' })).rejects.toThrow(
       'Server not found.',
     );
@@ -498,14 +507,14 @@ describe('qbRequest', () => {
 
   it('throws when not logged in (no cookie)', async () => {
     mockGet.mockReturnValue(fakeServer);
-    const { qbRequest } = await import('./qbittorrent.js');
+    const { qbRequest } = await session();
     await expect(qbRequest({ id: 'srv-1', path: '/api/v2/test' })).rejects.toThrow('Not logged in');
   });
 
   it('makes a GET request to the correct URL', async () => {
     mockGet.mockReturnValue(fakeServer);
     mockOkResponse('ok');
-    const { qbRequest, getCookieJar } = await import('./qbittorrent.js');
+    const { qbRequest, getCookieJar } = await session();
     getCookieJar().set('srv-1', 'SID=mytoken');
     await qbRequest({ id: 'srv-1', path: '/api/v2/test' });
     expect(mockFetch).toHaveBeenCalledWith(
@@ -517,7 +526,7 @@ describe('qbRequest', () => {
   it('sends the SID cookie in the request headers', async () => {
     mockGet.mockReturnValue(fakeServer);
     mockOkResponse('ok');
-    const { qbRequest, getCookieJar } = await import('./qbittorrent.js');
+    const { qbRequest, getCookieJar } = await session();
     getCookieJar().set('srv-1', 'SID=mytoken');
     await qbRequest({ id: 'srv-1', path: '/api/v2/test' });
     const [, fetchInit] = mockFetch.mock.calls[0] as [string, RequestInit];
@@ -527,7 +536,7 @@ describe('qbRequest', () => {
   it('gives every request a timeout signal so an unreachable host cannot hang it', async () => {
     mockGet.mockReturnValue(fakeServer);
     mockOkResponse('ok');
-    const { qbRequest, getCookieJar } = await import('./qbittorrent.js');
+    const { qbRequest, getCookieJar } = await session();
     getCookieJar().set('srv-1', 'SID=mytoken');
     await qbRequest({ id: 'srv-1', path: '/api/v2/test' });
     const [, fetchInit] = mockFetch.mock.calls[0] as [string, RequestInit];
@@ -537,7 +546,7 @@ describe('qbRequest', () => {
   it('returns plain text when content-type is not JSON', async () => {
     mockGet.mockReturnValue(fakeServer);
     mockOkResponse('plain text response');
-    const { qbRequest, getCookieJar } = await import('./qbittorrent.js');
+    const { qbRequest, getCookieJar } = await session();
     getCookieJar().set('srv-1', 'SID=tok');
     const result = await qbRequest({ id: 'srv-1', path: '/api/v2/test' });
     expect(result).toBe('plain text response');
@@ -546,7 +555,7 @@ describe('qbRequest', () => {
   it('parses and returns JSON when content-type is application/json', async () => {
     mockGet.mockReturnValue(fakeServer);
     mockOkResponse(JSON.stringify({ data: 42 }), 'application/json');
-    const { qbRequest, getCookieJar } = await import('./qbittorrent.js');
+    const { qbRequest, getCookieJar } = await session();
     getCookieJar().set('srv-1', 'SID=tok');
     const result = await qbRequest({ id: 'srv-1', path: '/api/v2/test' });
     expect(result).toEqual({ data: 42 });
@@ -555,7 +564,7 @@ describe('qbRequest', () => {
   it('appends query parameters to the URL', async () => {
     mockGet.mockReturnValue(fakeServer);
     mockOkResponse('ok');
-    const { qbRequest, getCookieJar } = await import('./qbittorrent.js');
+    const { qbRequest, getCookieJar } = await session();
     getCookieJar().set('srv-1', 'SID=tok');
     await qbRequest({ id: 'srv-1', path: '/api/v2/test', query: { rid: 5 } });
     const [url] = mockFetch.mock.calls[0] as [string];
@@ -572,7 +581,7 @@ describe('qbRequest', () => {
       headers: { get: () => null },
     });
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const { qbRequest, getCookieJar } = await import('./qbittorrent.js');
+    const { qbRequest, getCookieJar } = await session();
     getCookieJar().set('srv-1', 'SID=tok');
     await expect(qbRequest({ id: 'srv-1', path: '/api/v2/test' })).rejects.toThrow();
     expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('GET /api/v2/test failed'));
@@ -581,7 +590,7 @@ describe('qbRequest', () => {
   it('builds a form-encoded body when form is provided', async () => {
     mockGet.mockReturnValue(fakeServer);
     mockOkResponse('ok');
-    const { qbRequest, getCookieJar } = await import('./qbittorrent.js');
+    const { qbRequest, getCookieJar } = await session();
     getCookieJar().set('srv-1', 'SID=tok');
     await qbRequest({
       id: 'srv-1',
@@ -626,7 +635,7 @@ describe('plain auth functions', () => {
       headers: { getSetCookie: () => ['SID=abc123; HttpOnly'], get: () => null },
     });
     vi.spyOn(console, 'info').mockImplementation(() => {});
-    const { loginServer, getCookieJar } = await import('./qbittorrent.js');
+    const { loginServer, getCookieJar } = await session();
     await expect(loginServer('srv-1')).resolves.toEqual({ loggedIn: true });
     expect(getCookieJar().get('srv-1')).toBe('SID=abc123');
     expect(mockIpcMainEmit).toHaveBeenCalledWith('server:set-active', null, 'srv-1');
@@ -635,17 +644,49 @@ describe('plain auth functions', () => {
   });
 
   it('logoutServer clears the cookie and returns { loggedOut: true }', async () => {
-    const { logoutServer, getCookieJar } = await import('./qbittorrent.js');
+    const { logoutServer, getCookieJar } = await session();
     getCookieJar().set('srv-1', 'SID=abc');
     expect(logoutServer('srv-1')).toEqual({ loggedOut: true });
     expect(getCookieJar().has('srv-1')).toBe(false);
   });
 
   it('hasCookieFor reflects the cookie jar', async () => {
-    const { hasCookieFor, getCookieJar } = await import('./qbittorrent.js');
+    const { hasCookieFor, getCookieJar } = await session();
     expect(hasCookieFor('srv-1')).toBe(false);
     getCookieJar().set('srv-1', 'SID=abc');
     expect(hasCookieFor('srv-1')).toBe(true);
     expect(hasCookieFor('srv-2')).toBe(false);
+  });
+});
+
+describe('events', () => {
+  async function events() {
+    const { electronPlatform } = await import('./core-platform.js');
+    return electronPlatform.events;
+  }
+
+  it('sends poll events and add jobs to the main window', async () => {
+    const send = vi.fn();
+    mockGetMainWindow.mockReturnValue({ isDestroyed: () => false, webContents: { send } });
+    const { poll, addJob } = await events();
+
+    poll({ type: 'tick' } as never);
+    addJob({ jobId: 'j1' } as never);
+
+    expect(send.mock.calls).toEqual([
+      ['qb:pollEvent', { type: 'tick' }],
+      ['qb:torrentAddJobUpdate', { jobId: 'j1' }],
+    ]);
+  });
+
+  it('sends nothing to a destroyed window', async () => {
+    const send = vi.fn();
+    mockGetMainWindow.mockReturnValue({ isDestroyed: () => true, webContents: { send } });
+    const { poll, addJob } = await events();
+
+    poll({ type: 'tick' } as never);
+    addJob({ jobId: 'j1' } as never);
+
+    expect(send).not.toHaveBeenCalled();
   });
 });

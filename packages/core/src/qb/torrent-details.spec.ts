@@ -1,15 +1,20 @@
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { type CorePlatform, setCorePlatform } from '../platform.js';
+import { createFakePlatform } from '../testing/fake-platform.js';
 import * as details from './torrent-details.js';
 
 const mockQbCall = vi.fn();
 
-vi.mock('./client.js', () => ({ qbCall: (...args: unknown[]) => mockQbCall(...args) }));
+vi.mock('./client.js', () => ({
+  qbCall: (...args: unknown[]) => mockQbCall(...args),
+}));
 
 describe('torrent details domain', () => {
+  let platform: CorePlatform;
+
   beforeEach(() => {
+    platform = createFakePlatform();
+    setCorePlatform(platform);
     mockQbCall.mockReset();
     mockQbCall.mockResolvedValue('');
   });
@@ -293,18 +298,16 @@ describe('torrent details domain', () => {
       expect(mockQbCall).toHaveBeenCalledWith('s', {
         path: '/api/v2/torrents/export',
         query: { hash: 'h' },
-        responseType: 'buffer',
+        responseType: 'bytes',
       });
     });
   });
 
   describe('addTorrent', () => {
-    const lastCall = (): {
-      path: string;
-      method: string;
-      headers: Record<string, string>;
-      body: Buffer;
-    } => mockQbCall.mock.calls[0][1];
+    type Part = { name: string; value?: string; filename?: string; data?: Uint8Array };
+    const lastCall = (): { path: string; method: string; multipart: Part[] } =>
+      mockQbCall.mock.calls[0][1];
+    const text = (part: Part): string => Buffer.from(part.data!).toString();
 
     it('posts multipart with urls joined by newline and paused as stopped and paused', async () => {
       await details.addTorrent('s', {
@@ -313,19 +316,16 @@ describe('torrent details domain', () => {
         options: { paused: true, category: 'tv', savepath: '  ', tags: null, skip: undefined },
       });
       expect(mockQbCall.mock.calls[0][0]).toBe('s');
-      const call = lastCall();
-      expect(call.method).toBe('POST');
-      expect(call.path).toBe('/api/v2/torrents/add');
-      expect(call.headers['content-type']).toMatch(/^multipart\/form-data; boundary=/);
-      expect(call.headers['Content-Length']).toBe(String(call.body.length));
-      const text = call.body.toString();
-      expect(text).toContain('name="urls"\r\n\r\nmagnet:a\nmagnet:b');
-      expect(text).toContain('name="stopped"\r\n\r\ntrue');
-      expect(text).toContain('name="paused"\r\n\r\ntrue');
-      expect(text).toContain('name="category"\r\n\r\ntv');
-      expect(text).not.toContain('name="savepath"');
-      expect(text).not.toContain('name="tags"');
-      expect(text).not.toContain('name="skip"');
+      expect(lastCall()).toEqual({
+        method: 'POST',
+        path: '/api/v2/torrents/add',
+        multipart: [
+          { name: 'urls', value: 'magnet:a\nmagnet:b' },
+          { name: 'stopped', value: 'true' },
+          { name: 'paused', value: 'true' },
+          { name: 'category', value: 'tv' },
+        ],
+      });
     });
 
     it.each([
@@ -333,46 +333,37 @@ describe('torrent details domain', () => {
       ['false', 'NoSubfolder'],
     ])('sends root_folder %s as contentLayout %s too', async (rootFolder, contentLayout) => {
       await details.addTorrent('s', { urls: ['magnet:a'], options: { root_folder: rootFolder } });
-      const text = lastCall().body.toString();
-      expect(text).toContain(`name="root_folder"\r\n\r\n${rootFolder}\r\n`);
-      expect(text).toContain(`name="contentLayout"\r\n\r\n${contentLayout}\r\n`);
+      expect(lastCall().multipart.slice(1)).toEqual([
+        { name: 'contentLayout', value: contentLayout },
+        { name: 'root_folder', value: rootFolder },
+      ]);
     });
 
     it('sends neither root_folder nor contentLayout when the option is unset', async () => {
       await details.addTorrent('s', { urls: ['magnet:a'], options: { root_folder: undefined } });
-      const text = lastCall().body.toString();
-      expect(text).not.toContain('root_folder');
-      expect(text).not.toContain('contentLayout');
+      expect(lastCall().multipart).toEqual([{ name: 'urls', value: 'magnet:a' }]);
     });
 
     it('strips CR, LF and double quotes from the multipart filename', async () => {
       await details.addTorrent('s', {
         torrents: [{ name: 'a"\r\nX-Evil: 1\r\n.torrent', bytes: [65] }],
       });
-      const text = lastCall().body.toString();
-      expect(text).toContain('filename="aX-Evil: 1.torrent"');
-      expect(text).not.toMatch(/filename="[^"]*[\r\n]/);
-      expect(text.match(/filename=/g)).toHaveLength(1);
+      expect(lastCall().multipart.map((p) => p.filename)).toEqual(['aX-Evil: 1.torrent']);
     });
 
     it('attaches files from bytes and from a path', async () => {
-      const file = path.join(os.tmpdir(), `bb-task5-${process.pid}.torrent`);
-      fs.writeFileSync(file, 'FROMDISK');
-      try {
-        await details.addTorrent('s', {
-          torrents: [
-            { name: 'a.torrent', bytes: [65, 66, 67] },
-            { name: 'b.torrent', path: file },
-          ] as never,
-        });
-      } finally {
-        fs.unlinkSync(file);
-      }
-      const text = lastCall().body.toString();
-      expect(text).toContain('filename="a.torrent"');
-      expect(text).toContain('ABC');
-      expect(text).toContain('filename="b.torrent"');
-      expect(text).toContain('FROMDISK');
+      vi.mocked(platform.files.read).mockResolvedValue(Buffer.from('FROMDISK'));
+      await details.addTorrent('s', {
+        torrents: [
+          { name: 'a.torrent', bytes: [65, 66, 67] },
+          { name: 'b.torrent', path: '/in/b.torrent' },
+        ] as never,
+      });
+      expect(platform.files.read).toHaveBeenCalledWith('/in/b.torrent');
+      expect(lastCall().multipart.map((p) => [p.name, p.filename, text(p)])).toEqual([
+        ['torrents', 'a.torrent', 'ABC'],
+        ['torrents', 'b.torrent', 'FROMDISK'],
+      ]);
     });
 
     it('rejects INVALID when neither a file nor a url is given', async () => {

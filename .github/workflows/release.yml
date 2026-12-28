@@ -51,6 +51,15 @@ jobs:
           name: coverage-electron
           path: packages/electron/coverage
           retention-days: 7
+      - name: Core unit tests
+        run: npm run test:coverage:core
+      - name: Upload coverage report (Core)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-core
+          path: packages/core/coverage
+          retention-days: 7
 
   bump-version:
     name: '[2/6] Bump Version'

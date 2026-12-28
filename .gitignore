@@ -10,6 +10,7 @@
 /dist-electron
 /packages/electron/dist
 /packages/electron/vitest.config.js
+/packages/core/dist
 /packages/app/dist
 
 # Node
@@ -43,6 +44,7 @@ yarn-error.log
 /coverage
 /packages/app/coverage
 /packages/electron/coverage
+/packages/core/coverage
 /libpeerconnection.log
 testem.log
 /typings

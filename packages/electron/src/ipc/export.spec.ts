@@ -56,7 +56,7 @@ beforeEach(() => {
   Object.values(qb).forEach((fn) => fn.mockReset().mockResolvedValue(undefined));
 });
 
-vi.mock('../qb/labels.js', () => ({
+vi.mock('@bitbutler/core/qb/labels.js', () => ({
   tags: qb.tags,
   createTags: qb.createTags,
   categories: qb.categories,
@@ -66,7 +66,7 @@ vi.mock('../qb/labels.js', () => ({
   addTags: qb.addTags,
   removeAllTags: qb.removeAllTags,
 }));
-vi.mock('../qb/torrent-details.js', () => ({
+vi.mock('@bitbutler/core/qb/torrent-details.js', () => ({
   info: qb.info,
   infoByHashes: qb.infoByHashes,
   files: qb.files,
@@ -79,8 +79,11 @@ vi.mock('../qb/torrent-details.js', () => ({
   exportTorrentFile: qb.exportTorrentFile,
   addTorrent: qb.addTorrent,
 }));
-vi.mock('../qb/torrents.js', () => ({ start: qb.start, setSuperSeeding: qb.setSuperSeeding }));
-vi.mock('../qb/server-info.js', () => ({
+vi.mock('@bitbutler/core/qb/torrents.js', () => ({
+  start: qb.start,
+  setSuperSeeding: qb.setSuperSeeding,
+}));
+vi.mock('@bitbutler/core/qb/server-info.js', () => ({
   resolveFullMode: qb.resolveFullMode,
   refreshServerInfo: qb.refreshServerInfo,
 }));
@@ -340,7 +343,7 @@ describe('export:save-torrent-files IPC handler', () => {
 
   it('produces a friendly error message for a qBittorrent HTTP failure', async () => {
     mockShowOpenDialog.mockResolvedValue({ canceled: false, filePaths: ['/tmp/out'] });
-    const { QbBridgeError } = await import('../qb/errors.js');
+    const { QbBridgeError } = await import('@bitbutler/core/qb/errors.js');
     qb.exportTorrentFile.mockRejectedValueOnce(new QbBridgeError('NOT_FOUND', 'Not Found', 404));
     const handler = await getHandler();
     const result = await handler(null, {

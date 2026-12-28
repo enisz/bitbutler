@@ -1,11 +1,16 @@
-import type { NewServer, ServerRecord } from '@bitbutler/shared';
+import { getCookieJar } from '@bitbutler/core/qb/session.js';
+import { requireNonEmptyHost, requireString } from '@bitbutler/core/server-validation.js';
+import {
+  changesConnection,
+  normalizeNewServer,
+  normalizeServerChanges,
+} from '@bitbutler/core/servers.js';
+import type { ServerRecord } from '@bitbutler/shared';
 import { ipcMain, safeStorage } from 'electron';
 import crypto from 'node:crypto';
 import db from '../db.js';
 import { rebuildMenu } from '../menu.js';
-import { requireNonEmptyHost, requirePort, requireString } from '../server-validation.js';
 import { rebuildTrayMenu } from '../tray.js';
-import { getCookieJar } from './qbittorrent.js';
 
 let activeServerId: string | null = null;
 
@@ -169,11 +174,6 @@ export function getServerName(id: string): string | null {
   return stmtGetById.get(id)?.name ?? null;
 }
 
-export function getExportAvailable(id: string): 0 | 1 | null {
-  const row = stmtGetById.get(id);
-  return row ? (row.export_available as 0 | 1 | null) : null;
-}
-
 export function getConnectionInfo(id: string): {
   exportAvailable: 0 | 1 | null;
   webapiVersion: string | null;
@@ -242,12 +242,10 @@ function serverUpdate(payload: unknown): { updated: boolean } {
 
   const changesObj = changes as Record<string, unknown>;
   const hasExplicitPassword = 'password' in changesObj;
-  const connectionChanged =
-    'host' in changesObj ||
-    'port' in changesObj ||
-    'protocol' in changesObj ||
-    'useHttps' in changesObj;
-  const normalized = normalizeUpdate(changesObj);
+  const connectionChanged = changesConnection(changesObj);
+  const normalized = normalizeServerChanges(changesObj);
+  const password =
+    normalized.password === undefined ? undefined : encryptPassword(normalized.password);
 
   const row = {
     id,
@@ -256,7 +254,7 @@ function serverUpdate(payload: unknown): { updated: boolean } {
     protocol: normalized.protocol,
     port: normalized.port,
     username: normalized.username,
-    password: normalized.password,
+    password,
     auto_login: normalized.auto_login === undefined ? undefined : normalized.auto_login ? 1 : 0,
   };
 
@@ -278,51 +276,6 @@ function serverUpdate(payload: unknown): { updated: boolean } {
   } catch (err) {
     throw new Error(toUserDbError(err), { cause: err });
   }
-}
-
-function normalizeNewServer(input: unknown): NewServer & { id?: string } {
-  if (!input || typeof input !== 'object') {
-    throw new Error('Invalid server payload.');
-  }
-
-  const i = input as Record<string, unknown>;
-
-  const name = requireString(i['name'], 'name');
-  const host = requireNonEmptyHost(i['host'], 'host');
-  const protocol =
-    i['protocol'] === 'https' || i['useHttps'] === true ? ('https' as const) : ('http' as const);
-  const port = requirePort(i['port'], 'port');
-  const username = typeof i['username'] === 'string' ? i['username'] : '';
-  const password = typeof i['password'] === 'string' ? i['password'] : '';
-  const auto_login = Boolean(i['auto_login'] ?? i['autoLogin'] ?? false);
-  const id = i['id'] ? requireString(i['id'], 'id') : undefined;
-
-  return { id, name, host, protocol, port, username, password, auto_login };
-}
-
-function normalizeUpdate(
-  input: Record<string, unknown>,
-): Partial<NewServer> & { password?: Buffer | null } {
-  const out: Record<string, unknown> = {};
-
-  if ('name' in input) out['name'] = requireString(input['name'], 'name');
-  if ('host' in input) out['host'] = requireNonEmptyHost(input['host'], 'host');
-
-  if ('protocol' in input || 'useHttps' in input) {
-    out['protocol'] =
-      input['protocol'] === 'https' || input['useHttps'] === true ? 'https' : 'http';
-  }
-
-  if ('port' in input) out['port'] = requirePort(input['port'], 'port');
-  if ('username' in input)
-    out['username'] = typeof input['username'] === 'string' ? input['username'] : '';
-  if ('password' in input) out['password'] = encryptPassword(input['password'] as string);
-
-  if ('auto_login' in input || 'autoLogin' in input) {
-    out['auto_login'] = Boolean(input['auto_login'] ?? input['autoLogin']);
-  }
-
-  return out as Partial<NewServer> & { password?: Buffer | null };
 }
 
 function toUserDbError(err: unknown): string {

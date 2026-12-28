@@ -2,12 +2,16 @@ import { TraceMap, originalPositionFor } from '@jridgewell/trace-mapping';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-export type PackageName = 'electron' | 'app';
+export type PackageName = 'electron' | 'app' | 'core';
 
 export interface ResolvedLocation {
   filename: string;
   line: number;
 }
+
+// The core is compiled into its own package: under packages/core in development, under
+// node_modules in the installed app. Its frames reach the logger as Electron frames.
+const CORE_DIST = /\/(?:packages|node_modules\/@bitbutler)\/core\/dist\//;
 
 const mapCache = new Map<string, TraceMap | null>();
 
@@ -64,7 +68,8 @@ export function resolveOriginalLocation(
   }
   if (position.source === null) return null;
 
-  const filename = toRepoRelative(position.source, packageName);
+  const isCore = CORE_DIST.test(compiledFilePath.replace(/\\/g, '/'));
+  const filename = toRepoRelative(position.source, isCore ? 'core' : packageName);
   if (!filename) return null;
 
   return { filename, line: position.line };

@@ -32,7 +32,7 @@ vi.mock('./db.js', async () => {
   return { default: memory };
 });
 vi.mock('./menu.js', () => ({ rebuildMenu: mockRebuildMenu }));
-vi.mock('./ipc/qbittorrent.js', () => ({ getCookieJar: () => cookieJar }));
+vi.mock('@bitbutler/core/qb/session.js', () => ({ getCookieJar: () => cookieJar }));
 
 const conn = db as unknown as Database.Database;
 

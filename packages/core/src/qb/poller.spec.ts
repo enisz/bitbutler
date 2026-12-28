@@ -1,22 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { setCorePlatform } from '../platform.js';
+import { createFakePlatform } from '../testing/fake-platform.js';
 import { QbBridgeError } from './errors.js';
 import * as poller from './poller.js';
 
-const mockSend = vi.fn();
-const mockDestroyed = vi.fn(() => false);
+const platform = createFakePlatform();
+setCorePlatform(platform);
+const mockPoll = vi.mocked(platform.events.poll);
+const mockObserve = vi.mocked(platform.events.serverState);
 const mockMaindata = vi.fn();
-const mockObserve = vi.fn();
 const mockTorrentPeers = vi.fn();
 
-vi.mock('../main.js', () => ({
-  getMainWindow: () => ({
-    isDestroyed: () => mockDestroyed(),
-    webContents: { send: (...args: unknown[]) => mockSend(...args) },
-  }),
-}));
-vi.mock('./global-limits.js', () => ({
-  observeServerState: (...args: unknown[]) => mockObserve(...args),
-}));
 vi.mock('./app.js', () => ({
   maindata: (...args: unknown[]) => mockMaindata(...args),
   torrentPeers: (...args: unknown[]) => mockTorrentPeers(...args),
@@ -25,8 +19,8 @@ vi.mock('./app.js', () => ({
 const unreachable = () => new QbBridgeError('UNREACHABLE', 'offline');
 
 const events = (type?: string): Record<string, unknown>[] =>
-  mockSend.mock.calls
-    .map(([, event]) => event as Record<string, unknown>)
+  mockPoll.mock.calls
+    .map(([event]) => event as unknown as Record<string, unknown>)
     .filter((event) => !type || event['type'] === type);
 
 const linkStates = (): unknown[] => events('link').map((event) => event['state']);
@@ -38,8 +32,8 @@ describe('poller', () => {
     vi.useFakeTimers();
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    mockSend.mockReset();
-    mockDestroyed.mockReturnValue(false);
+    mockPoll.mockReset();
+    mockObserve.mockReset();
     mockMaindata.mockReset();
     mockMaindata.mockResolvedValue({ rid: 1 });
     mockTorrentPeers.mockReset();
@@ -52,21 +46,13 @@ describe('poller', () => {
     vi.useRealTimers();
   });
 
-  it('does not send to a destroyed window', async () => {
-    mockDestroyed.mockReturnValue(true);
-    poller.start('srv-1', true);
-    await advance(2000);
-
-    expect(mockSend).not.toHaveBeenCalled();
-  });
-
   describe('maindata loop', () => {
-    it('polls at once from rid 0 and pushes the chunk on the qb:pollEvent channel', async () => {
+    it('polls at once from rid 0 and pushes the chunk as a poll event', async () => {
       poller.start('srv-1', true);
       await advance(0);
 
       expect(mockMaindata).toHaveBeenCalledWith('srv-1', 0);
-      expect(mockSend).toHaveBeenCalledWith('qb:pollEvent', {
+      expect(mockPoll).toHaveBeenCalledWith({
         type: 'maindata',
         serverId: 'srv-1',
         data: { rid: 1 },
@@ -79,6 +65,11 @@ describe('poller', () => {
       poller.start('srv-1', true);
       await advance(0);
       expect(mockObserve).toHaveBeenCalledWith('srv-1', server_state);
+      // Before the maindata event, so the menus are up to date when the renderer reacts.
+      const maindataCall = mockPoll.mock.calls.findIndex(([event]) => event.type === 'maindata');
+      expect(mockObserve.mock.invocationCallOrder[0]).toBeLessThan(
+        mockPoll.mock.invocationCallOrder[maindataCall],
+      );
     });
 
     it('polls again every interval with the rid of the last chunk, and ticks each time', async () => {

@@ -7,7 +7,7 @@ import { DuplicateTorrentNoticeService } from './duplicate-torrent-notice.servic
 import { ToastService } from './toast.service';
 
 /**
- * Mirrors the main process's torrent-add job queue (see packages/electron/src/ipc/torrent-add-queue.ts).
+ * Mirrors the main process's torrent-add job queue (see packages/core/src/qb/add-queue.ts).
  * Main owns the queue and does the actual work; this service just hydrates/subscribes so Angular
  * code never has to touch window.bitbutler.torrentQueue directly - same role TorrentStoreService
  * plays for maindata.

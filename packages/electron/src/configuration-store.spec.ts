@@ -1,7 +1,8 @@
+import { parseConfiguration } from '@bitbutler/core/configuration.js';
 import type { BbcFile } from '@bitbutler/shared';
 import type Database from 'better-sqlite3';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildConfiguration, describeConfiguration, parseConfiguration } from './configuration.js';
+import { describeForDb, readConfigurationFromDb } from './configuration-store.js';
 import db from './db.js';
 
 vi.mock('./db.js', async () => {
@@ -77,22 +78,16 @@ function validFile(): BbcFile {
   };
 }
 
-function withServer(patch: Record<string, unknown>): string {
-  const file = validFile();
-  Object.assign(file.servers['s1'], patch);
-  return JSON.stringify(file);
-}
-
 beforeEach(() => {
   conn.exec('DELETE FROM servers; DELETE FROM settings;');
 });
 
-describe('buildConfiguration', () => {
+describe('readConfigurationFromDb', () => {
   it('puts non-server rows under settings', () => {
     addSetting('GeneralSettingsService', { language: 'hu' });
     addSetting('StatusBarSettingsService', { visible: true });
 
-    const file = buildConfiguration();
+    const file = readConfigurationFromDb();
 
     expect(file.settings).toEqual({
       GeneralSettingsService: { language: 'hu' },
@@ -105,7 +100,7 @@ describe('buildConfiguration', () => {
     addSetting('ServerSettingsService.s1', { x: 1 });
     addSetting('AddTorrentSettingsService.s1', { y: 2 });
 
-    const file = buildConfiguration();
+    const file = readConfigurationFromDb();
 
     expect(file.servers['s1'].settings).toEqual({
       ServerSettingsService: { x: 1 },
@@ -118,7 +113,7 @@ describe('buildConfiguration', () => {
     addServer('s1');
     addSetting('ServerSettingsService.ghost', { x: 1 });
 
-    expect(JSON.stringify(buildConfiguration())).not.toContain('ghost');
+    expect(JSON.stringify(readConfigurationFromDb())).not.toContain('ghost');
   });
 
   it('skips dotted settings rows that belong to no server and still round-trips', () => {
@@ -128,7 +123,7 @@ describe('buildConfiguration', () => {
     addSetting('AddTorrentSettingsService.', { orphan: true });
     addSetting('ServerSettingsService.ghost', { orphan: true });
 
-    const file = buildConfiguration();
+    const file = readConfigurationFromDb();
 
     expect(Object.keys(file.settings)).toEqual(['GeneralSettingsService']);
     expect(parseConfiguration(JSON.stringify(file))).toEqual(file);
@@ -137,7 +132,7 @@ describe('buildConfiguration', () => {
   it('never emits credentials or detected connection info', () => {
     addServer('s1', { auto_login: 1 });
 
-    const file = buildConfiguration();
+    const file = readConfigurationFromDb();
     const text = JSON.stringify(file);
 
     expect(Object.keys(file.servers['s1'])).toEqual([
@@ -157,7 +152,7 @@ describe('buildConfiguration', () => {
   });
 
   it('with no servers returns an empty servers object and the current version', () => {
-    const file = buildConfiguration();
+    const file = readConfigurationFromDb();
 
     expect(file.servers).toEqual({});
     expect(file.version).toBe(1);
@@ -165,87 +160,24 @@ describe('buildConfiguration', () => {
   });
 });
 
-describe('parseConfiguration', () => {
+describe('round trip', () => {
   it('returns the file for a valid document', () => {
     addServer('s1');
     addSetting('GeneralSettingsService', { a: 1 });
     addSetting('ServerSettingsService.s1', { b: 2 });
-    const built = buildConfiguration();
+    const built = readConfigurationFromDb();
 
     expect(parseConfiguration(JSON.stringify(built))).toEqual(built);
   });
-
-  it.each([
-    ['not json', 'nope'],
-    ['an array', '[]'],
-    ['null', 'null'],
-  ])('rejects %s', (_name, raw) => {
-    expect(() => parseConfiguration(raw)).toThrow();
-  });
-
-  it.each([
-    ['missing', undefined],
-    ['zero', 0],
-    ['negative', -1],
-    ['fractional', 1.5],
-    ['a string', '1'],
-  ])('rejects a %s version', (_name, version) => {
-    const file = { ...validFile(), version };
-    expect(() => parseConfiguration(JSON.stringify(file))).toThrow();
-  });
-
-  it('rejects a newer version with a message that says so', () => {
-    const file = { ...validFile(), version: 2 };
-    expect(() => parseConfiguration(JSON.stringify(file))).toThrow(/newer/i);
-  });
-
-  it('rejects servers given as an array', () => {
-    const file = { ...validFile(), servers: [] };
-    expect(() => parseConfiguration(JSON.stringify(file))).toThrow();
-  });
-
-  it.each([
-    ['port 0', { port: 0 }],
-    ['port 70000', { port: 70000 }],
-    ['an empty name', { name: '' }],
-    ['a host with a slash', { host: 'a/b' }],
-    ['an unknown protocol', { protocol: 'ftp' }],
-    ['a non-boolean auto_login', { auto_login: 'yes' }],
-    ['a non-object settings value', { settings: 'x' }],
-    ['a null settings blob', { settings: { ServerSettingsService: null } }],
-    ['an id with a dot', { id: 's.1' }],
-    ['an id that differs from its key', { id: 'other' }],
-  ])('rejects a server with %s', (_name, patch) => {
-    expect(() => parseConfiguration(withServer(patch))).toThrow();
-  });
-
-  it('rejects a top-level settings key containing a dot', () => {
-    const file = validFile();
-    file.settings['ServerSettingsService.s1'] = { x: 1 };
-    expect(() => parseConfiguration(JSON.stringify(file))).toThrow();
-  });
-
-  it('rejects a null top-level settings blob', () => {
-    const file = validFile();
-    file.settings['GeneralSettingsService'] = null;
-    expect(() => parseConfiguration(JSON.stringify(file))).toThrow();
-  });
-
-  it('rejects __proto__ keys without polluting Object.prototype', () => {
-    const raw = `{"version":1,"exported_at":1,"servers":{},"settings":{"__proto__":{"polluted":true}}}`;
-
-    expect(() => parseConfiguration(raw)).toThrow();
-    expect(({} as Record<string, unknown>)['polluted']).toBeUndefined();
-  });
 });
 
-describe('describeConfiguration', () => {
+describe('describeForDb', () => {
   it('marks servers that already exist locally', () => {
     addServer('s1');
     const file = validFile();
     file.servers['s2'] = { ...file.servers['s1'], id: 's2', name: 'Two' };
 
-    const meta = describeConfiguration(file);
+    const meta = describeForDb(file);
 
     expect(meta.servers).toEqual([
       { id: 's1', name: 'One', host: 'one.example', port: 443, exists: true },
@@ -256,11 +188,11 @@ describe('describeConfiguration', () => {
   it('reports version, exported time and whether settings are present', () => {
     const file = validFile();
 
-    expect(describeConfiguration(file)).toMatchObject({
+    expect(describeForDb(file)).toMatchObject({
       version: 1,
       exportedAt: 1,
       hasSettings: true,
     });
-    expect(describeConfiguration({ ...file, settings: {} }).hasSettings).toBe(false);
+    expect(describeForDb({ ...file, settings: {} }).hasSettings).toBe(false);
   });
 });

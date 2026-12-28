@@ -1,51 +1,23 @@
-import type { BbcFile, BbcMetadata, BbcServer, ServerProtocol } from '@bitbutler/shared';
-import db from './db.js';
+import type { AppPlatform, BbcFile, BbcMetadata, BbcServer } from '@bitbutler/shared';
 import { requireNonEmptyHost, requirePort, requireString } from './server-validation.js';
 
 export const BBC_VERSION = 1;
 
-interface ServerExportRow {
-  id: string;
-  name: string;
-  host: string;
-  protocol: string;
-  port: number;
-  auto_login: number;
-  created_at: string;
-}
-
-const stmtServers = db.prepare<[], ServerExportRow>(`
-  SELECT id, name, host, protocol, port, auto_login, created_at
-  FROM servers
-  ORDER BY datetime(created_at) ASC, id ASC
-`);
-
-const stmtSettings = db.prepare<[], { id: string; json: string }>(`
-  SELECT id, json FROM settings ORDER BY id ASC
-`);
-
-const stmtServerIds = db.prepare<[], { id: string }>(`SELECT id FROM servers`);
+export type ConfigurationServer = Omit<BbcServer, 'settings'>;
 
 // Server-scoped settings rows are named <Service>.<serverId>.
 const SERVER_SCOPED_ID = /^(.+)\.([^.]+)$/;
 
-export function buildConfiguration(): BbcFile {
+/** The configuration file of the given servers and settings rows. */
+export function buildConfiguration(
+  rows: ConfigurationServer[],
+  settingsRows: { id: string; json: string }[],
+): BbcFile {
   const servers: Record<string, BbcServer> = {};
-  for (const row of stmtServers.all()) {
-    servers[row.id] = {
-      id: row.id,
-      name: row.name,
-      host: row.host,
-      protocol: row.protocol as ServerProtocol,
-      port: row.port,
-      auto_login: row.auto_login === 1,
-      created_at: row.created_at,
-      settings: {},
-    };
-  }
+  for (const row of rows) servers[row.id] = { ...row, settings: {} };
 
   const settings: Record<string, unknown> = {};
-  for (const row of stmtSettings.all()) {
+  for (const row of settingsRows) {
     let value: unknown;
     try {
       value = JSON.parse(row.json);
@@ -150,8 +122,8 @@ export function parseConfiguration(raw: string): BbcFile {
   };
 }
 
-export function describeConfiguration(file: BbcFile): BbcMetadata {
-  const local = new Set(stmtServerIds.all().map((row) => row.id));
+export function describeConfiguration(file: BbcFile, localServerIds: string[]): BbcMetadata {
+  const local = new Set(localServerIds);
   return {
     version: file.version,
     exportedAt: file.exported_at,
@@ -164,4 +136,73 @@ export function describeConfiguration(file: BbcFile): BbcMetadata {
       exists: local.has(server.id),
     })),
   };
+}
+
+export interface ImportPlan {
+  settings: { id: string; json: string }[];
+  /** Clear the flag of the local servers first: one of the imported ones logs in automatically. */
+  clearAutoLogin: boolean;
+  servers: {
+    server: ConfigurationServer;
+    exists: boolean;
+    /** Points somewhere else now: drop its credentials, connection info and session. */
+    resetConnection: boolean;
+  }[];
+}
+
+/** What importing the selected parts of a file changes, without touching the storage. */
+export function planImport(
+  file: BbcFile,
+  selection: { applySettings: boolean; serverIds: string[]; platform?: AppPlatform },
+  local: Map<string, { host: string; port: number; protocol: string }>,
+): ImportPlan {
+  const desktop = (selection.platform ?? 'desktop') === 'desktop';
+  // Startup options and path mappings need the desktop; elsewhere they are left out.
+  const usable = (service: string, blob: unknown): unknown => {
+    if (desktop || typeof blob !== 'object' || blob === null) return blob;
+    const unsupported =
+      service === 'GeneralSettingsService'
+        ? 'startup'
+        : service === 'ServerSettingsService'
+          ? 'pathMappings'
+          : null;
+    return Object.fromEntries(Object.entries(blob).filter(([key]) => key !== unsupported));
+  };
+
+  for (const id of selection.serverIds) {
+    if (!Object.hasOwn(file.servers, id)) throw new Error(`Server ${id} is not in the file.`);
+  }
+  const wanted = new Set(selection.serverIds);
+  const selected = Object.values(file.servers).filter((server) => wanted.has(server.id));
+  // Only one server may auto-login: the first selected one in file order.
+  const autoLoginId = selected.find((server) => server.auto_login)?.id;
+
+  const settings: ImportPlan['settings'] = [];
+  if (selection.applySettings) {
+    for (const [id, blob] of Object.entries(file.settings)) {
+      settings.push({ id, json: JSON.stringify(usable(id, blob)) });
+    }
+  }
+
+  const servers = selected.map(({ settings: serverSettings, ...server }) => {
+    for (const [service, blob] of Object.entries(serverSettings)) {
+      settings.push({
+        id: `${service}.${server.id}`,
+        json: JSON.stringify(usable(service, blob)),
+      });
+    }
+
+    const existing = local.get(server.id);
+    return {
+      server: { ...server, auto_login: server.id === autoLoginId },
+      exists: !!existing,
+      resetConnection:
+        !!existing &&
+        (existing.host !== server.host ||
+          existing.port !== server.port ||
+          existing.protocol !== server.protocol),
+    };
+  });
+
+  return { settings, clearAutoLogin: !!autoLoginId, servers };
 }

@@ -19,7 +19,7 @@ const server = vi.hoisted(() => ({
   alt: { upload: 0, download: 0 },
 }));
 const inUse = () => (server.alternative ? server.alt : server.normal);
-vi.mock('./transfer.js', () => ({
+vi.mock('@bitbutler/core/qb/transfer.js', () => ({
   speedLimitsMode: vi.fn(async () => server.alternative),
   uploadLimit: vi.fn(async () => inUse().upload),
   downloadLimit: vi.fn(async () => inUse().download),

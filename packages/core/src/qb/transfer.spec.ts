@@ -3,7 +3,9 @@ import * as transfer from './transfer.js';
 
 const mockQbCall = vi.fn();
 
-vi.mock('./client.js', () => ({ qbCall: (...args: unknown[]) => mockQbCall(...args) }));
+vi.mock('./client.js', () => ({
+  qbCall: (...args: unknown[]) => mockQbCall(...args),
+}));
 
 describe('transfer domain', () => {
   beforeEach(() => {

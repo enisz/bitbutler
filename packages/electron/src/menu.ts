@@ -1,6 +1,6 @@
+import { getCookieJar } from '@bitbutler/core/qb/session.js';
 import { Menu, app } from 'electron';
 import { t } from './i18n.js';
-import { getCookieJar } from './ipc/qbittorrent.js';
 import { getActiveViewId } from './ipc/view.js';
 import { openLogsFolder } from './logs-folder.js';
 import { getMainWindow } from './main.js';

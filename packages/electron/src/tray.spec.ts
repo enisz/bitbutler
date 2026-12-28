@@ -38,15 +38,17 @@ vi.mock('electron', () => ({
   app: { isPackaged: false, getAppPath: () => '/app', quit: vi.fn() },
 }));
 vi.mock('./i18n.js', () => ({ t: (key: string) => key }));
-vi.mock('./ipc/qbittorrent.js', () => ({ getCookieJar: () => new Map([['srv', 'cookie']]) }));
+vi.mock('@bitbutler/core/qb/session.js', () => ({
+  getCookieJar: () => new Map([['srv', 'cookie']]),
+}));
 vi.mock('./ipc/server.js', () => ({
   getActiveServerId: mockGetActiveServerId,
   getServerName: () => 'Home',
 }));
 vi.mock('./ipc/settings.js', () => ({ getOsNotificationSettings: () => osSettings }));
 vi.mock('./notification.js', () => ({ notify: mockNotify }));
-vi.mock('./qb/torrents.js', () => ({ start: qb.start, stop: qb.stop }));
-vi.mock('./qb/transfer.js', () => ({
+vi.mock('@bitbutler/core/qb/torrents.js', () => ({ start: qb.start, stop: qb.stop }));
+vi.mock('@bitbutler/core/qb/transfer.js', () => ({
   speedLimitsMode: qb.speedLimitsMode,
   toggleSpeedLimitsMode: qb.toggleSpeedLimitsMode,
 }));

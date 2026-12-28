@@ -1,0 +1,23 @@
+{
+  "name": "@bitbutler/core",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*.js": {
+      "types": "./src/*.ts",
+      "default": "./dist/*.js"
+    }
+  },
+  "dependencies": {
+    "parse-torrent": "^11.0.19"
+  },
+  "devDependencies": {
+    "@bitbutler/shared": "*"
+  },
+  "scripts": {
+    "build": "rimraf dist && tsc -p tsconfig.json",
+    "watch": "tsc -p tsconfig.json --watch --preserveWatchOutput",
+    "test": "vitest run"
+  }
+}

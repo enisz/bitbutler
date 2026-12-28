@@ -5,7 +5,7 @@ import { QbBridgeError } from './errors.js';
 const mockRequest = vi.hoisted(() => vi.fn());
 const mockRelogin = vi.hoisted(() => vi.fn());
 
-vi.mock('../ipc/qbittorrent.js', () => ({ qbRequest: mockRequest, qbRelogin: mockRelogin }));
+vi.mock('./session.js', () => ({ qbRequest: mockRequest, qbRelogin: mockRelogin }));
 
 const http = (status: number): string =>
   JSON.stringify({ name: 'QbHttpError', status, statusText: 'x', body: '', path: '/p' });

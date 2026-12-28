@@ -15,7 +15,7 @@ export type LinkState = 'connected' | 'reconnecting';
 
 /**
  * The renderer's side of polling. The loops themselves run in the main process (see
- * packages/electron/src/qb/poller.ts); this service starts and stops them, tells them how fast to
+ * packages/core/src/qb/poller.ts); this service starts and stops them, tells them how fast to
  * run, and turns what they push back into the observables and signals the app consumes - the same
  * way TorrentAddQueueService mirrors the torrent add queue.
  */

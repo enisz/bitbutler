@@ -10,11 +10,12 @@ BitButler is a cross-platform **Electron desktop app** for managing remote qBitt
 
 This is an **npm workspaces** monorepo. All packages live under `packages/`:
 
-| Package               | Path                 | Purpose                            |
-| --------------------- | -------------------- | ---------------------------------- |
-| `@bitbutler/app`      | `packages/app/`      | Angular renderer                   |
-| `@bitbutler/electron` | `packages/electron/` | Electron main process (TypeScript) |
-| `@bitbutler/shared`   | `packages/shared/`   | Shared IPC contract & models       |
+| Package               | Path                 | Purpose                                   |
+| --------------------- | -------------------- | ----------------------------------------- |
+| `@bitbutler/app`      | `packages/app/`      | Angular renderer                          |
+| `@bitbutler/electron` | `packages/electron/` | Electron main process (TypeScript)        |
+| `@bitbutler/core`     | `packages/core/`     | qBittorrent logic shared by the platforms |
+| `@bitbutler/shared`   | `packages/shared/`   | Shared IPC contract & models              |
 
 A single `npm ci` at the root installs all workspace dependencies. Workspace packages that depend on each other are symlinked automatically by npm.
 
@@ -42,16 +43,17 @@ Pre-commit hooks (Husky + lint-staged) enforce linting and formatting automatica
 ### Process separation
 
 ```
-Angular (renderer) ──→ window.bitbutler.* ──→ packages/electron/src/preload.ts ──→ ipcMain.handle() ──→ packages/electron/src/ipc/*.ts
-                                                                          └─ qb:call ──→ packages/electron/src/qb/
+Angular (renderer) ──→ window.bitbutler.* ──→ packages/electron/src/preload.ts ──→ ipcMain.handle() ──→ packages/electron/src/ipc/*.ts ──→ packages/core/src/
+                                                                          └─ qb:call ──→ packages/core/src/qb/dispatch.ts
 ```
 
 - `packages/electron/src/preload.ts` is the only bridge. It exposes `window.bitbutler` with namespaces: `electron`, `updater`, `server`, `view`, `qb`, `qbPoll`, `torrentQueue`, `window`, `torrent`, `menu`, `notification`, `log`, `settings`, `i18n`, `config` and `export`.
 - Angular services call `window.bitbutler.*` directly - never `fetch()` or Node APIs.
 - `window.bitbutler.qb` is not a generic proxy. The renderer calls typed, intent-level methods (`window.bitbutler.qb.torrents.stop(...)`) and every one returns `IpcResult<T>` (`{ ok: true, data } | { ok: false, code, message }`). The codes are `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `UNREACHABLE`, `UNSUPPORTED`, `INVALID` and `FAILED`.
 - The renderer never builds qBittorrent URLs or deals with API versions. `QbService` is a thin wrapper that unwraps the results and throws a `QbError` carrying the code on failure.
-- Polling runs in the main process (`packages/electron/src/qb/poller.ts`), not the renderer. `QbPollingService` starts and stops the loops (`qb.poll.*`), tells them the interval and pause state, and turns the pushed `QbPollEvent`s (maindata chunks, ticks, link changes) into observables and signals. The loop is driven by the torrent list page: it runs while that page is open and stops when you navigate away. The poller owns the sync cursor, the reconnect backoff and the 2 minute give-up.
-- The main process owns the endpoints, version handling, re-login and error mapping in `packages/electron/src/qb/`. A single `qb:call` IPC channel (`qb/bridge.ts`) dispatches to an allowlist of the bridge methods; `packages/electron/src/ipc/qbittorrent.ts` only holds the session (cookie jar, login/logout) and the low-level HTTP request.
+- Polling runs in the main process (`packages/core/src/qb/poller.ts`), not the renderer. `QbPollingService` starts and stops the loops (`qb.poll.*`), tells them the interval and pause state, and turns the pushed `QbPollEvent`s (maindata chunks, ticks, link changes) into observables and signals. The loop is driven by the torrent list page: it runs while that page is open and stops when you navigate away. The poller owns the sync cursor, the reconnect backoff and the 2 minute give-up.
+- The core owns the endpoints, version handling, re-login and error mapping in `packages/core/src/qb/`. A single `qb:call` IPC channel (registered in `packages/electron/src/qb/bridge.ts`) goes to `qb/dispatch.ts`, which dispatches to an allowlist of the bridge methods; `qb/session.ts` only holds the session (cookie jar, login/logout) and the request.
+- The core uses no Electron and no Node API (no `Buffer`, no `process`), enforced by the compiler settings and ESLint. What differs between platforms goes through one interface, `CorePlatform` (`packages/core/src/platform.ts`): HTTP, stored servers, files and events. Electron implements it in `packages/electron/src/core-platform.ts` and registers it at startup. Imports name the file (`@bitbutler/core/<path>.js`); there is no index file. `npm run build:core` compiles it, and `npm run build:electron` runs that first.
 - `packages/electron/src/db.ts` holds a **better-sqlite3** database: `servers` table (passwords encrypted with Electron `safeStorage`) and `settings` table (JSON blobs).
 
 ### Shared types (`@bitbutler/shared`)
@@ -63,7 +65,7 @@ The `packages/shared` package is the single source of truth for the IPC contract
 - `packages/shared/src/models/` - one `*.model.ts` file per domain (server, window, torrent draft and add job, configuration, updater, log, electron)
 - `packages/shared/src/models/qb.model.ts` - qBittorrent API models
 
-Both `packages/app` and `packages/electron` import from `@bitbutler/shared`. Angular model files re-export the shared types they need; there is no type duplication across the IPC boundary.
+`packages/app`, `packages/electron` and `packages/core` import from `@bitbutler/shared`. Angular model files re-export the shared types they need; there is no type duplication across the IPC boundary.
 
 ### Angular state & data flow
 

@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@bitbutler/core": "*",
     "@bitbutler/shared": "*",
     "@jridgewell/trace-mapping": "^0.3.31",
     "electron-log": "^5.4.4"
