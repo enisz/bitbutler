@@ -2245,7 +2245,20 @@
       "remove-upload-limit": "Globális feltöltési korlát eltávolítása",
       "remove-download-limit": "Globális letöltési korlát eltávolítása",
       "toggle-alt-speed": "Alternatív sebesség váltása",
-      "quit": "Kilépés"
+      "quit": "Kilépés",
+      "notification": {
+        "torrents-started": "Torrentek elindítva",
+        "torrents-stopped": "Torrentek leállítva",
+        "upload-limit-removed": "Globális feltöltési korlát eltávolítva",
+        "download-limit-removed": "Globális letöltési korlát eltávolítva",
+        "alt-speed-on": "Alternatív sebesség bekapcsolva",
+        "alt-speed-off": "Alternatív sebesség kikapcsolva",
+        "start-failed": "Nem sikerült elindítani a torrenteket",
+        "stop-failed": "Nem sikerült leállítani a torrenteket",
+        "upload-limit-failed": "Nem sikerült eltávolítani a feltöltési korlátot",
+        "download-limit-failed": "Nem sikerült eltávolítani a letöltési korlátot",
+        "alt-speed-failed": "Nem sikerült átváltani az alternatív sebességet"
+      }
     },
     "menu": {
       "file": "Fájl",

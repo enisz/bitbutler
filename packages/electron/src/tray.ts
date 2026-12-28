@@ -2,9 +2,17 @@ import { Menu, Tray, app } from 'electron';
 import path from 'node:path';
 import { t } from './i18n.js';
 import { getCookieJar } from './ipc/qbittorrent.js';
-import { getActiveServerId } from './ipc/server.js';
+import { getActiveServerId, getServerName } from './ipc/server.js';
+import { getOsNotificationSettings } from './ipc/settings.js';
+import { notify } from './notification.js';
+import { toQbError } from './qb/errors.js';
 import { start, stop } from './qb/torrents.js';
-import { setDownloadLimit, setUploadLimit, toggleSpeedLimitsMode } from './qb/transfer.js';
+import {
+  setDownloadLimit,
+  setUploadLimit,
+  speedLimitsMode,
+  toggleSpeedLimitsMode,
+} from './qb/transfer.js';
 
 let tray: Tray | null = null;
 let mainWindowRef: Electron.BrowserWindow | null = null;
@@ -39,16 +47,42 @@ function isConnected(): boolean {
   return id !== null && getCookieJar().has(id);
 }
 
-async function trayActive(run: (serverId: string) => Promise<void>): Promise<void> {
-  const id = getActiveServerId();
-  if (!id) return;
-  await run(id);
+function isWindowShown(): boolean {
+  const win = mainWindowRef;
+  return !!win && !win.isDestroyed() && win.isVisible() && !win.isMinimized();
 }
 
-async function trayRunTorrents(action: 'pause' | 'resume'): Promise<void> {
+function notifyOutcome(kind: 'success' | 'error', title: string, body: string): void {
+  const settings = getOsNotificationSettings();
+  if (!settings.enabled) return;
+  if (kind === 'error' && !settings.errors) return;
+  if (settings.onlyWhenMinimized && isWindowShown()) return;
+  notify(t(`electron.tray.notification.${title}`), body);
+}
+
+/**
+ * Runs a menu action on the active server and reports its outcome: the window is usually hidden
+ * when the tray menu is used. `run` resolves to the notification title of what happened.
+ */
+async function trayAction(
+  failedTitle: string,
+  run: (serverId: string) => Promise<string>,
+): Promise<void> {
   const id = getActiveServerId();
   if (!id) return;
-  await (action === 'pause' ? stop : start)(id, 'all');
+  const serverName = getServerName(id) ?? '';
+  try {
+    notifyOutcome('success', await run(id), serverName);
+  } catch (e) {
+    console.error('[tray]', failedTitle, e);
+    notifyOutcome('error', failedTitle, `${serverName}\n${toQbError(e).message}`.trim());
+  }
+}
+
+async function toggleAltSpeed(serverId: string): Promise<string> {
+  const wasOn = await speedLimitsMode(serverId);
+  await toggleSpeedLimitsMode(serverId);
+  return wasOn ? 'alt-speed-off' : 'alt-speed-on';
 }
 
 function buildContextMenu(): Electron.Menu {
@@ -61,28 +95,36 @@ function buildContextMenu(): Electron.Menu {
     {
       label: t('electron.tray.start-all-torrents'),
       enabled: connected,
-      click: () => trayRunTorrents('resume').catch(console.error),
+      click: () =>
+        trayAction('start-failed', (id) => start(id, 'all').then(() => 'torrents-started')),
     },
     {
       label: t('electron.tray.stop-all-torrents'),
       enabled: connected,
-      click: () => trayRunTorrents('pause').catch(console.error),
+      click: () =>
+        trayAction('stop-failed', (id) => stop(id, 'all').then(() => 'torrents-stopped')),
     },
     { type: 'separator' },
     {
       label: t('electron.tray.remove-upload-limit'),
       enabled: connected,
-      click: () => trayActive((id) => setUploadLimit(id, 0)).catch(console.error),
+      click: () =>
+        trayAction('upload-limit-failed', (id) =>
+          setUploadLimit(id, 0).then(() => 'upload-limit-removed'),
+        ),
     },
     {
       label: t('electron.tray.remove-download-limit'),
       enabled: connected,
-      click: () => trayActive((id) => setDownloadLimit(id, 0)).catch(console.error),
+      click: () =>
+        trayAction('download-limit-failed', (id) =>
+          setDownloadLimit(id, 0).then(() => 'download-limit-removed'),
+        ),
     },
     {
       label: t('electron.tray.toggle-alt-speed'),
       enabled: connected,
-      click: () => trayActive(toggleSpeedLimitsMode).catch(console.error),
+      click: () => trayAction('alt-speed-failed', toggleAltSpeed),
     },
     { type: 'separator' },
     {

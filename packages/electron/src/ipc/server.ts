@@ -163,6 +163,10 @@ function serverGetByHost(payload: unknown): ServerRecord | null {
   return row ? rowToRecord(row) : null;
 }
 
+export function getServerName(id: string): string | null {
+  return stmtGetById.get(id)?.name ?? null;
+}
+
 export function getExportAvailable(id: string): 0 | 1 | null {
   const row = stmtGetById.get(id);
   return row ? (row.export_available as 0 | 1 | null) : null;
