@@ -234,7 +234,6 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             labelKey: 'pages.settings.tab.updates.title',
             descriptionKey: 'pages.settings.tab.updates.description',
             icon: faArrowsRotate,
-            requires: 'autoUpdate',
             loadComponent: () => import('./updates/updates').then((m) => m.Updates),
           },
           {

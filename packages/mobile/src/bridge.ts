@@ -32,8 +32,9 @@ import {
   isMissingFile,
 } from './shared-files.js';
 import { MobileStore, type PreferencesStorage } from './store.js';
-import { type SystemInfoPlugin, confirmsCopy } from './system-info.js';
+import { type SystemInfoPlugin, confirmsCopy, readSystemInfo } from './system-info.js';
 import { UNAVAILABLE, createTorrentFiles } from './torrents.js';
+import { type AppUpdatePlugin, createUpdater } from './updater.js';
 
 export interface MobilePlugins {
   http: NativeHttp;
@@ -46,6 +47,7 @@ export interface MobilePlugins {
   opened: OpenedItemsPlugin;
   localNetwork: LocalNetworkPlugin;
   system: SystemInfoPlugin;
+  update: AppUpdatePlugin;
   pickFile(): Promise<PickedFile | undefined>;
 }
 
@@ -77,9 +79,12 @@ export async function buildBridge(plugins: MobilePlugins): Promise<BitButlerAPI>
 
   restInBackground(plugins.app);
 
+  const info = await readSystemInfo(plugins.system);
+  const updater = createUpdater(plugins.update, info);
+
   return {
     appPlatform: 'mobile',
-    systemConfirmsCopy: await confirmsCopy(plugins.system),
+    systemConfirmsCopy: confirmsCopy(info),
 
     electron: {
       isDev: async () => false,
@@ -88,19 +93,14 @@ export async function buildBridge(plugins: MobilePlugins): Promise<BitButlerAPI>
       openPath: unavailable,
       showItemInFolder: unavailable,
       getPlatform: async () => 'android',
-      checkForUpdate: async () => ({ updateAvailable: false }),
+      checkForUpdate: updater.checkForUpdate,
       setLoginItem: nothingAsync,
       getDownloadsPath: async () => '',
       quit: () => void plugins.app.exitApp(),
       openLogsFolder: nothing,
     },
 
-    updater: {
-      getCapability: async () => ({ mode: 'none', installKind: 'unknown' }),
-      updateNow: nothingAsync,
-      cancelDownload: nothingAsync,
-      onEvent: neverFires,
-    },
+    updater: updater.api,
 
     server: isolate(servers.api),
     view: { setActive: nothing },

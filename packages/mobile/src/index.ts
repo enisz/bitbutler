@@ -12,6 +12,7 @@ import type { LocalNetworkPlugin } from './local-network.js';
 import type { OpenedItemsPlugin } from './opened-items.js';
 import { followTheme } from './system-bars.js';
 import type { SystemInfoPlugin } from './system-info.js';
+import type { AppUpdatePlugin } from './updater.js';
 
 /** The `window.bitbutler` of the Android app. Has to be installed before the interface starts. */
 export function createMobileBridge(): Promise<BitButlerAPI> {
@@ -26,6 +27,7 @@ export function createMobileBridge(): Promise<BitButlerAPI> {
     app: App,
     opened: registerPlugin<OpenedItemsPlugin>('OpenedItems'),
     localNetwork: registerPlugin<LocalNetworkPlugin>('LocalNetwork'),
+    update: registerPlugin<AppUpdatePlugin>('AppUpdate'),
     system: registerPlugin<SystemInfoPlugin>('SystemInfo'),
     pickFile: () => pickFile(document),
   });

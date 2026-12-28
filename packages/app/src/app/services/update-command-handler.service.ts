@@ -4,14 +4,12 @@ import { TranslateService } from '@ngx-translate/core';
 import { EMPTY, catchError, filter, from, mergeMap } from 'rxjs';
 import { AppCommand, UpdateCommand } from '../models/command.model';
 import { CommandBusService } from './command-bus.service';
-import { PlatformService } from './platform.service';
 import { ToastService } from './toast.service';
 import { UpdateCheckService } from './update-check.service';
 
 @Injectable({ providedIn: 'root' })
 export class UpdateCommandHandlerService {
   private readonly commandBusService = inject(CommandBusService);
-  private readonly platformService = inject(PlatformService);
   private readonly toastService = inject(ToastService);
   private readonly translateService = inject(TranslateService);
   private readonly updateCheckService = inject(UpdateCheckService);
@@ -37,8 +35,6 @@ export class UpdateCommandHandlerService {
   }
 
   private async handleCheckForUpdate(trigger: 'automatic' | 'manual'): Promise<void> {
-    if (!this.platformService.can('autoUpdate')) return;
-
     // The pane shows the outcome of a search the user asked for.
     if (trigger === 'manual') {
       this.openUpdatesPane();

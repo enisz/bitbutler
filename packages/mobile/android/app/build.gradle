@@ -8,6 +8,8 @@ def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
 def appVersion = new groovy.json.JsonSlurper().parse(file('../../../../package.json')).version
 def (major, minor, patch) = appVersion.tokenize('.-').take(3)*.toInteger()
 
+def releaseKeystore = System.getenv('ANDROID_KEYSTORE_FILE')
+
 android {
     namespace = "com.enisz.bitbutler"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -22,6 +24,9 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    buildFeatures {
+        buildConfig = true
+    }
     signingConfigs {
         // In the repository on purpose, so that a new debug build installs over the previous one.
         // It protects nothing and must never sign a release.
@@ -31,6 +36,15 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        // Only the release workflow has the key. Without it the release build stays unsigned.
+        if (releaseKeystore) {
+            release {
+                storeFile file(releaseKeystore)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias 'bitbutler'
+                keyPassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+            }
+        }
     }
     buildTypes {
         debug {
@@ -38,6 +52,7 @@ android {
             signingConfig signingConfigs.debug
         }
         release {
+            if (releaseKeystore) signingConfig signingConfigs.release
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

@@ -13,6 +13,7 @@ import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import {
   faArrowUpRightFromSquare,
   faArrowsRotate,
+  faCircleInfo,
   faCloudArrowDown,
   faDownload,
   faForward,
@@ -75,6 +76,7 @@ export class Updates {
   protected readonly icons = {
     faArrowUpRightFromSquare,
     faArrowsRotate,
+    faCircleInfo,
     faCloudArrowDown,
     faDownload,
     faForward,
@@ -144,6 +146,11 @@ export class Updates {
     );
     return matched.length > 0 ? matched : assets;
   });
+
+  /** On a phone Android installs the update, not the app itself. */
+  protected readonly installedByAndroid = computed(
+    () => this.updater.capability()?.installKind === 'apk',
+  );
 
   protected readonly codeSigningNoticeKey = computed(() => {
     const platform = this.platform();

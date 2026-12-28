@@ -135,7 +135,12 @@
         ></app-bb-progress>
         <div class="bb-updates__bar">
           <p class="bb-updates__muted">
-            {{ 'pages.settings.tab.updates.result.restart-note' | translate }}
+            {{
+              (installedByAndroid()
+                ? 'pages.settings.tab.updates.result.confirm-note'
+                : 'pages.settings.tab.updates.result.restart-note'
+              ) | translate
+            }}
           </p>
           @if (updater.status() !== 'downloaded') {
             <button
@@ -232,16 +237,29 @@
       </div>
     } @else if (capability.mode === 'none') {
       <p class="bb-updates__muted">
-        {{ 'pages.settings.tab.updates.result.none-text' | translate }}
+        {{
+          (capability.installKind === 'development'
+            ? 'pages.settings.tab.updates.result.development-text'
+            : 'pages.settings.tab.updates.result.none-text'
+          ) | translate
+        }}
       </p>
     }
 
     @if (capability.mode === 'self') {
-      <bb-callout
-        variant="warning"
-        [icon]="icons.faTriangleExclamation"
-        [message]="codeSigningNoticeKey() | translate"
-      ></bb-callout>
+      @if (installedByAndroid()) {
+        <bb-callout
+          variant="info"
+          [icon]="icons.faCircleInfo"
+          [message]="'pages.settings.tab.updates.android-notice' | translate"
+        ></bb-callout>
+      } @else {
+        <bb-callout
+          variant="warning"
+          [icon]="icons.faTriangleExclamation"
+          [message]="codeSigningNoticeKey() | translate"
+        ></bb-callout>
+      }
       <button
         type="button"
         class="btn btn-sm btn-link bb-updates__release-page"

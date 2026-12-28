@@ -24,6 +24,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(OpenedItemsPlugin.class);
         registerPlugin(LocalNetworkPlugin.class);
         registerPlugin(SystemInfoPlugin.class);
+        registerPlugin(AppUpdatePlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         keepClearOfButtons();

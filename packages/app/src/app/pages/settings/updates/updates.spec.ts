@@ -366,6 +366,32 @@ describe('Updates', () => {
     expect(byId('updates-release-page')).toBeNull();
   });
 
+  it('says on a phone that Android installs the update', async () => {
+    platform = 'android';
+    capability.set({ mode: 'self', installKind: 'apk' });
+    result.set(found(many(1)));
+    await create();
+
+    expect(root().textContent).toContain('pages.settings.tab.updates.android-notice');
+    expect(root().textContent).not.toContain('code-signing-notice');
+    byId<HTMLButtonElement>('updates-update-now')!.click();
+    expect(updateNow).toHaveBeenCalledOnce();
+
+    status.set('downloading');
+    fixture.detectChanges();
+    expect(root().textContent).toContain('pages.settings.tab.updates.result.confirm-note');
+    expect(root().textContent).not.toContain('restart-note');
+  });
+
+  it('says that a development build does not update itself', async () => {
+    capability.set({ mode: 'none', installKind: 'development' });
+    result.set(found(many(1)));
+    await create();
+
+    expect(root().textContent).toContain('pages.settings.tab.updates.result.development-text');
+    expect(root().textContent).not.toContain('none-text');
+  });
+
   it('only offers to skip where the build is updated elsewhere', async () => {
     capability.set({ mode: 'none', installKind: 'snap' });
     result.set(found(many(1)));

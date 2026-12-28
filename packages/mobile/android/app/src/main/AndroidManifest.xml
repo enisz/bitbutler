@@ -82,4 +82,6 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Android 17 blocks the servers of the home network without this one; LocalNetworkPlugin asks for it. -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+    <!-- AppUpdatePlugin hands a downloaded update to Android, which asks the user. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 </manifest>
