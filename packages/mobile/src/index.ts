@@ -8,6 +8,7 @@ import { Preferences } from '@capacitor/preferences';
 import { Share } from '@capacitor/share';
 import { buildBridge } from './bridge.js';
 import { pickFile } from './file-picker.js';
+import type { LocalNetworkPlugin } from './local-network.js';
 import type { OpenedItemsPlugin } from './opened-items.js';
 import { followTheme } from './system-bars.js';
 
@@ -23,6 +24,7 @@ export function createMobileBridge(): Promise<BitButlerAPI> {
     browser: Browser,
     app: App,
     opened: registerPlugin<OpenedItemsPlugin>('OpenedItems'),
+    localNetwork: registerPlugin<LocalNetworkPlugin>('LocalNetwork'),
     pickFile: () => pickFile(document),
   });
 }
