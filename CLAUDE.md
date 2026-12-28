@@ -15,6 +15,7 @@ This is an **npm workspaces** monorepo. All packages live under `packages/`:
 | `@bitbutler/app`      | `packages/app/`      | Angular renderer                          |
 | `@bitbutler/electron` | `packages/electron/` | Electron main process (TypeScript)        |
 | `@bitbutler/core`     | `packages/core/`     | qBittorrent logic shared by the platforms |
+| `@bitbutler/mobile`   | `packages/mobile/`   | `window.bitbutler` for the Android app    |
 | `@bitbutler/shared`   | `packages/shared/`   | Shared IPC contract & models              |
 
 A single `npm ci` at the root installs all workspace dependencies. Workspace packages that depend on each other are symlinked automatically by npm.
@@ -31,6 +32,7 @@ npm test                # Run tests across all workspaces
 npm run test:hooks      # Test the Claude Code and commit-msg checks in .claude/hooks (not run by CI)
 npm run build           # Angular production build
 npm run build:electron  # Compile Electron TypeScript
+npm run build:mobile    # Angular build for the Android app (dist/mobile)
 npm run build:ui        # Full UI build (Angular + Electron, production)
 npm run dist:linux      # Build Linux distributions (AppImage, DEB, RPM, Snap, tar.gz)
 npm run dist:win        # Build Windows distributions (NSIS, portable, ZIP)
@@ -54,6 +56,7 @@ Angular (renderer) ──→ window.bitbutler.* ──→ packages/electron/src/
 - Polling runs in the main process (`packages/core/src/qb/poller.ts`), not the renderer. `QbPollingService` starts and stops the loops (`qb.poll.*`), tells them the interval and pause state, and turns the pushed `QbPollEvent`s (maindata chunks, ticks, link changes) into observables and signals. The loop is driven by the torrent list page: it runs while that page is open and stops when you navigate away. The poller owns the sync cursor, the reconnect backoff and the 2 minute give-up.
 - The core owns the endpoints, version handling, re-login and error mapping in `packages/core/src/qb/`. A single `qb:call` IPC channel (registered in `packages/electron/src/qb/bridge.ts`) goes to `qb/dispatch.ts`, which dispatches to an allowlist of the bridge methods; `qb/session.ts` only holds the session (cookie jar, login/logout) and the request.
 - The core uses no Electron and no Node API (no `Buffer`, no `process`), enforced by the compiler settings and ESLint. What differs between platforms goes through one interface, `CorePlatform` (`packages/core/src/platform.ts`): HTTP, stored servers, files and events. Electron implements it in `packages/electron/src/core-platform.ts` and registers it at startup. Imports name the file (`@bitbutler/core/<path>.js`); there is no index file. `npm run build:core` compiles it, and `npm run build:electron` runs that first.
+- `packages/mobile` implements the same `window.bitbutler` for the Android app with Capacitor plugins on top of the core (there is no Android project yet). `installBridge()` in `packages/app/src/main.ts` runs before the app starts: it does nothing on the desktop, and the `mobile` build configuration replaces it with one that installs `createMobileBridge()`. The core and the interface share one process there, so `bridge.ts` copies arguments, results and events, as IPC does. Servers and settings are one JSON document in Preferences (`store.ts`), passwords are in the Keystore-backed secure storage (`servers.ts`). Only `index.ts` imports the plugins; everything else takes them as parameters. What a phone does not have is hidden by the capabilities in `PlatformService`.
 - `packages/electron/src/db.ts` holds a **better-sqlite3** database: `servers` table (passwords encrypted with Electron `safeStorage`) and `settings` table (JSON blobs).
 
 ### Shared types (`@bitbutler/shared`)
@@ -65,7 +68,7 @@ The `packages/shared` package is the single source of truth for the IPC contract
 - `packages/shared/src/models/` - one `*.model.ts` file per domain (server, window, torrent draft and add job, configuration, updater, log, electron)
 - `packages/shared/src/models/qb.model.ts` - qBittorrent API models
 
-`packages/app`, `packages/electron` and `packages/core` import from `@bitbutler/shared`. Angular model files re-export the shared types they need; there is no type duplication across the IPC boundary.
+`packages/app`, `packages/electron`, `packages/core` and `packages/mobile` import from `@bitbutler/shared`. Angular model files re-export the shared types they need; there is no type duplication across the IPC boundary.
 
 ### Angular state & data flow
 
