@@ -183,8 +183,12 @@ export interface ImportStartPayload {
 
 export type AppPlatform = 'desktop' | 'mobile';
 
+export type LocalNetworkState = 'granted' | 'prompt' | 'denied';
+
 export interface BitButlerAPI {
   appPlatform: AppPlatform;
+  /** The system shows a message of its own after a copy to the clipboard, as Android 13 does. */
+  systemConfirmsCopy: boolean;
   electron: {
     isDev(): Promise<boolean>;
     openExternalUrl(url: string): Promise<void>;
@@ -245,6 +249,13 @@ export interface BitButlerAPI {
     drainOpenFiles(): Promise<string[]>;
     onTorrentDrafts(callback: (drafts: TorrentDraft[]) => void): () => void;
     drainOpenTorrents(): Promise<TorrentDraft[]>;
+    /**
+     * The back button of Android. The handler says whether it closed something; if not, the app goes
+     * to the background. Never called on the desktop.
+     */
+    onBack(handler: () => boolean): () => void;
+    /** Links that another app opened or shared. Only on Android. */
+    onOpenLinks(callback: (links: string[]) => void): () => void;
     onOpenBbe(callback: (path: string) => void): () => void;
     drainOpenBbe(): Promise<string[]>;
     simulateOpenFiles(path: string[]): Promise<TorrentDraft[]>;
@@ -283,6 +294,18 @@ export interface BitButlerAPI {
 
   i18n: {
     languageChanged(lang: string): void;
+  };
+
+  /**
+   * The permission of Android 17 to reach servers on the local network. Always granted elsewhere.
+   * `denied` means that Android does not ask again, and only its settings can change it.
+   */
+  localNetwork: {
+    getState(): Promise<LocalNetworkState>;
+    /** Asks the user, and resolves with the state after the answer. */
+    request(): Promise<LocalNetworkState>;
+    /** The page of the app in the settings of Android. */
+    openSettings(): Promise<void>;
   };
 
   config: {

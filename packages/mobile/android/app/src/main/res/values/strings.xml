@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">BitButler</string>
+    <string name="title_activity_main">BitButler</string>
+    <string name="package_name">com.enisz.bitbutler</string>
+    <string name="custom_url_scheme">com.enisz.bitbutler</string>
+</resources>

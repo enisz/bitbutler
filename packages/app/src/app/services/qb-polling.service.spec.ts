@@ -53,7 +53,7 @@ describe('QbPollingService', () => {
       asObservable: vi.fn().mockReturnValue(settings$),
     };
 
-    mockTorrentStore = { clear: vi.fn() };
+    mockTorrentStore = { clear: vi.fn(), isPrimed: vi.fn(() => true) };
     mockToast = { success: vi.fn(), warning: vi.fn(), danger: vi.fn() };
 
     unsubscribeEvents = vi.fn<() => void>();
@@ -146,6 +146,13 @@ describe('QbPollingService', () => {
 
       service.startMaindataPolling('server-2').subscribe().unsubscribe();
       expect(mockTorrentStore.clear).toHaveBeenCalledTimes(2);
+    });
+
+    it('asks for the full list again when the store was emptied meanwhile', async () => {
+      service.startMaindataPolling('server-1').subscribe().unsubscribe();
+      mockTorrentStore.isPrimed.mockReturnValue(false);
+      service.startMaindataPolling('server-1').subscribe().unsubscribe();
+      expect(mockQbService.poll.start).toHaveBeenLastCalledWith('server-1', true);
     });
 
     it('ends the stream and resets state on stopPolling()', async () => {

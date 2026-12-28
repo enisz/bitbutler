@@ -300,4 +300,80 @@ describe('poller', () => {
       expect(mockTorrentPeers).toHaveBeenCalledTimes(2);
     });
   });
+
+  describe('setSuspended', () => {
+    const HOUR = 60 * 60 * 1000;
+
+    it('stops every loop, and polls at once when it ends', async () => {
+      poller.start('srv-1', true);
+      poller.startPeers('srv-1', 'abc');
+      await advance(0);
+      poller.setSuspended(true);
+      mockPoll.mockClear();
+      await advance(HOUR);
+      expect(mockMaindata).toHaveBeenCalledTimes(1);
+      expect(mockTorrentPeers).toHaveBeenCalledTimes(1);
+      expect(mockPoll).not.toHaveBeenCalled();
+
+      poller.setSuspended(false);
+      await advance(0);
+      expect(mockMaindata).toHaveBeenCalledTimes(2);
+      expect(mockTorrentPeers).toHaveBeenCalledTimes(2);
+      await advance(2000);
+      expect(mockMaindata).toHaveBeenCalledTimes(3);
+      expect(mockTorrentPeers).toHaveBeenCalledTimes(3);
+    });
+
+    it('holds back a loop that starts meanwhile, whatever is configured', async () => {
+      poller.setSuspended(true);
+      poller.start('srv-1', true);
+      poller.startPeers('srv-1', 'abc');
+      poller.configure({ pollMs: 1000, paused: false });
+      await advance(HOUR);
+      expect(mockMaindata).not.toHaveBeenCalled();
+      expect(mockTorrentPeers).not.toHaveBeenCalled();
+
+      poller.setSuspended(false);
+      await advance(0);
+      expect(mockMaindata).toHaveBeenCalledTimes(1);
+      expect(mockTorrentPeers).toHaveBeenCalledTimes(1);
+    });
+
+    it('leaves a paused loop paused', async () => {
+      poller.start('srv-1', true);
+      await advance(0);
+      poller.configure({ pollMs: 2000, paused: true });
+      poller.setSuspended(true);
+      poller.setSuspended(false);
+      await advance(HOUR);
+      expect(mockMaindata).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not count the time away as time without a connection', async () => {
+      mockMaindata.mockRejectedValue(unreachable());
+      poller.start('srv-1', true);
+      await advance(0);
+      poller.setSuspended(true);
+      await advance(HOUR);
+      poller.setSuspended(false);
+      await advance(60 * 1000);
+      expect(linkStates()).toEqual(['reconnecting']);
+      await advance(2 * 60 * 1000);
+      expect(linkStates()).toEqual(['reconnecting', 'gave-up']);
+    });
+
+    it('says nothing about a request that was cut off by it', async () => {
+      let fail!: (error: Error) => void;
+      mockMaindata.mockReturnValueOnce(new Promise((_, reject) => (fail = reject)));
+      poller.start('srv-1', true);
+      poller.setSuspended(true);
+      fail(unreachable());
+      await advance(0);
+      expect(linkStates()).toEqual([]);
+
+      poller.setSuspended(false);
+      await advance(0);
+      expect(events('maindata')).toHaveLength(1);
+    });
+  });
 });

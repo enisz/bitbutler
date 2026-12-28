@@ -30,6 +30,8 @@ interface PeersLoop {
 let config: QbPollConfig = { pollMs: 2000, paused: false };
 // Peers keep polling while paused (only the maindata loop is throttled), at the last unpaused rate.
 let peersMs = config.pollMs;
+// A phone app in the background: nothing polls at all.
+let suspended = false;
 
 let loop: MaindataLoop | null = null;
 // The sync cursor survives a stop, so coming back to the same server asks only for what changed.
@@ -82,6 +84,25 @@ export function configure(next: QbPollConfig): void {
   if (peersChanged) for (const peers of peersLoops.values()) schedulePeers(peers);
 }
 
+/** Stops every loop, or starts them again with an immediate poll. */
+export function setSuspended(value: boolean): void {
+  if (value === suspended) return;
+  suspended = value;
+
+  if (suspended) {
+    if (loop) clearLoopTimer(loop);
+    for (const peers of peersLoops.values()) clearLoopTimer(peers);
+    return;
+  }
+  if (loop) {
+    // Nobody tried to reconnect meanwhile, so the grace period starts over.
+    loop.nextAttemptAt = 0;
+    if (loop.failedPolls > 0) loop.firstFailureAt = Date.now();
+    schedule(loop);
+  }
+  for (const peers of peersLoops.values()) schedulePeers(peers);
+}
+
 export function startPeers(serverId: string, hash: string): void {
   stopPeers(serverId, hash);
   const peers: PeersLoop = { serverId, hash, rid: 0, timer: null, inFlight: false };
@@ -100,7 +121,7 @@ export function stopPeers(serverId: string, hash: string): void {
 // the initial load, so a paused loop keeps going until its first poll has finished.
 function schedule(target: MaindataLoop): void {
   clearLoopTimer(target);
-  if (config.paused && target.loadedOnce) return;
+  if (suspended || (config.paused && target.loadedOnce)) return;
   tick(target);
   target.timer = setInterval(() => tick(target), config.pollMs);
 }
@@ -133,11 +154,17 @@ async function poll(target: MaindataLoop): Promise<void> {
     }
   } catch (error) {
     if (loop !== target) return;
+    // The phone cuts the connection of an app that leaves the screen.
+    if (suspended && isUnreachable(error)) return;
     markLoaded(target);
     handleFailure(target, error);
   } finally {
     target.inFlight = false;
   }
+}
+
+function isUnreachable(error: unknown): boolean {
+  return error instanceof QbBridgeError && error.code === 'UNREACHABLE';
 }
 
 // A paused loop only runs until its first poll has finished.
@@ -183,6 +210,7 @@ function handleFailure(target: MaindataLoop, error: unknown): void {
 
 function schedulePeers(target: PeersLoop): void {
   clearLoopTimer(target);
+  if (suspended) return;
   void pollPeers(target);
   target.timer = setInterval(() => void pollPeers(target), peersMs);
 }
@@ -211,4 +239,5 @@ export function resetPoller(): void {
   ridByServer.clear();
   config = { pollMs: 2000, paused: false };
   peersMs = config.pollMs;
+  suspended = false;
 }

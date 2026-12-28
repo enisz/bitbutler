@@ -15,11 +15,14 @@ import {
 } from '@bitbutler/shared';
 import type { AppPlugin } from '@capacitor/app';
 import type { BrowserPlugin } from '@capacitor/browser';
+import { createBackButton, restInBackground } from './app-events.js';
 import { fromBase64 } from './base64.js';
 import { createConfiguration } from './configuration.js';
 import { createEventHub } from './event-hub.js';
 import type { PickedFile } from './file-picker.js';
 import { type NativeHttp, createSendHttp } from './http-client.js';
+import { type LocalNetworkPlugin, createLocalNetwork } from './local-network.js';
+import { type OpenedItems, type OpenedItemsPlugin, createOpenedItems } from './opened-items.js';
 import { type PasswordStorage, createServers } from './servers.js';
 import { createSettings } from './settings.js';
 import {
@@ -29,6 +32,7 @@ import {
   isMissingFile,
 } from './shared-files.js';
 import { MobileStore, type PreferencesStorage } from './store.js';
+import { type SystemInfoPlugin, confirmsCopy } from './system-info.js';
 import { UNAVAILABLE, createTorrentFiles } from './torrents.js';
 
 export interface MobilePlugins {
@@ -38,7 +42,10 @@ export interface MobilePlugins {
   files: FileStorage;
   share: ShareSheet;
   browser: Pick<BrowserPlugin, 'open'>;
-  app: Pick<AppPlugin, 'exitApp'>;
+  app: Pick<AppPlugin, 'exitApp' | 'minimizeApp' | 'addListener'>;
+  opened: OpenedItemsPlugin;
+  localNetwork: LocalNetworkPlugin;
+  system: SystemInfoPlugin;
   pickFile(): Promise<PickedFile | undefined>;
 }
 
@@ -54,21 +61,25 @@ const unavailable = async (): Promise<never> => {
 export async function buildBridge(plugins: MobilePlugins): Promise<BitButlerAPI> {
   const store = await MobileStore.open(plugins.preferences);
   const servers = createServers(store, plugins.passwords);
+  const opened = createOpenedItems(plugins.opened);
   const shareFiles = createFileSharing(plugins.files, plugins.share);
-  const torrentFiles = createTorrentFiles(shareFiles);
+  const torrentFiles = createTorrentFiles(shareFiles, opened.forget);
   const polls = createEventHub<QbPollEvent>('qbPoll');
   const addJobs = createEventHub<TorrentAddJob>('torrentQueue');
 
   setCorePlatform({
     sendHttp: createSendHttp(plugins.http),
     servers: servers.core,
-    files: createCoreFiles(plugins.files),
+    files: createCoreFiles(plugins.files, opened),
     // The session and the server state are for the desktop's menu and tray.
     events: { poll: polls.emit, addJob: addJobs.emit, session: nothing, serverState: nothing },
   });
 
+  restInBackground(plugins.app);
+
   return {
     appPlatform: 'mobile',
+    systemConfirmsCopy: await confirmsCopy(plugins.system),
 
     electron: {
       isDev: async () => false,
@@ -112,10 +123,10 @@ export async function buildBridge(plugins: MobilePlugins): Promise<BitButlerAPI>
       toggleMaximize: nothingAsync,
       setSize: nothingAsync,
       onStateChange: neverFires,
-      setOpenFilesEnabled: async (enabled) => ({ enabled }),
       onOpenFiles: neverFires,
       drainOpenFiles: async () => [],
-      onTorrentDrafts: neverFires,
+      ...opened.window,
+      ...createBackButton(plugins.app),
       drainOpenTorrents: async () => [],
       onOpenBbe: neverFires,
       drainOpenBbe: async () => [],
@@ -133,6 +144,7 @@ export async function buildBridge(plugins: MobilePlugins): Promise<BitButlerAPI>
 
     settings: isolate(createSettings(store)),
     i18n: { languageChanged: nothing },
+    localNetwork: createLocalNetwork(plugins.localNetwork),
 
     config: isolate(
       createConfiguration({
@@ -200,17 +212,21 @@ async function openWebLink(browser: MobilePlugins['browser'], url: string): Prom
   await browser.open({ url });
 }
 
-function createCoreFiles(files: FileStorage): CorePlatform['files'] {
+function createCoreFiles(files: FileStorage, opened: OpenedItems): CorePlatform['files'] {
   const orMissing = (error: unknown): never => {
     if (!isMissingFile(error)) throw error;
     throw Object.assign(new Error((error as Error).message), { code: 'ENOENT' });
   };
   return {
     async read(path) {
+      const content = opened.read(path);
+      if (content) return content;
       const { data } = await files.readFile({ path }).catch(orMissing);
       // Text on Android; the web version of the plugin returns a Blob.
       return typeof data === 'string' ? fromBase64(data) : new Uint8Array(await data.arrayBuffer());
     },
-    delete: (path) => files.deleteFile({ path }).catch(orMissing),
+    async delete(path) {
+      if (!opened.forget(path)) await files.deleteFile({ path }).catch(orMissing);
+    },
   };
 }

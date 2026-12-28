@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   HostListener,
   OnInit,
   computed,
@@ -45,6 +46,7 @@ import { ServerStoreService } from '../../services/server-store.service';
 import { ToastService } from '../../services/toast.service';
 import { TorrentAddQueueService } from '../../services/torrent-add-queue.service';
 import { parseMagnet } from '../../utils/magnet';
+import { isBehindDialog } from '../../utils/top-dialog';
 import { AddTorrentFiles } from './files/files';
 import { AddTorrentGeneral } from './general/general';
 import { AddTorrentLimits } from './limits/limits';
@@ -81,9 +83,12 @@ export class AddTorrent implements OnInit {
     // since this listener only runs after the event has bubbled past the target, that flag is
     // already set by the time we see it - so a dropdown-close never also cancels the modal.
     if (event.defaultPrevented) return;
+    // Another dialog is open on top of this one: the key is for that.
+    if (isBehindDialog(this.element)) return;
     this.handleCancel();
   }
   public readonly activeModal = inject(NgbActiveModal);
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   private readonly serverStoreService = inject(ServerStoreService);
   private readonly addTorrentSettings = inject(AddTorrentSettingsService);
@@ -104,6 +109,8 @@ export class AddTorrent implements OnInit {
   public manualDraft = signal<TorrentDraft | null>(null);
   /** Set by the command that opens the dialog; it does not change while the dialog is open. */
   public readonly inputMode = input<AddTorrentMode>('file');
+  /** Links from another app to start with. */
+  public readonly links = input<string[]>([]);
   public showTree = signal(false);
   public fileStats = signal<FileTreeStats | null>(null);
   /** From the polling, which keeps it up to date; 0 (shown as '-') until the first poll. */
@@ -261,6 +268,10 @@ export class AddTorrent implements OnInit {
   }
 
   public async ngOnInit(): Promise<void> {
+    if (this.links().length > 0) {
+      this.addForm.controls.linkGroup.controls.magnetLinks.setValue(this.links().join('\n'));
+    }
+
     const settings = await this.addTorrentSettings.load();
 
     for (const k of Object.keys(settings) as (keyof AddTorrentSettings)[]) {

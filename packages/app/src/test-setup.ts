@@ -95,6 +95,7 @@ function buildQbBridgeStub(): BitButlerQbAPI {
 
 window.bitbutler = {
   appPlatform: 'desktop',
+  systemConfirmsCopy: false,
   electron: {
     isDev: () => Promise.resolve(false),
     openExternalUrl: noopVoidAsync,
@@ -147,6 +148,8 @@ window.bitbutler = {
     setOpenFilesEnabled: () => Promise.resolve({ enabled: false }),
     onOpenFiles: noopSubscription,
     onTorrentDrafts: noopSubscription,
+    onOpenLinks: noopSubscription,
+    onBack: noopSubscription,
     onStateChange: noopSubscription,
     drainOpenFiles: () => Promise.resolve([]),
     drainOpenTorrents: () => Promise.resolve([]),
@@ -175,6 +178,11 @@ window.bitbutler = {
   },
   i18n: {
     languageChanged: noop,
+  },
+  localNetwork: {
+    getState: () => Promise.resolve('granted'),
+    request: () => Promise.resolve('granted'),
+    openSettings: noopVoidAsync,
   },
   config: {
     exportToFile: () => Promise.resolve({ canceled: true }),

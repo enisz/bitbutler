@@ -28,6 +28,7 @@ import { ConfigurationService } from './configuration.service';
 import { ConfirmService } from './confirm.service';
 import { CredentialPromptService } from './credential-prompt.service';
 import { ElectronService } from './electron.service';
+import { LocalNetworkService } from './local-network.service';
 import { ModalLauncherService } from './modal-launcher.service';
 import { ModalLeaveService } from './modal-leave.service';
 import { OpenFilesService } from './open-files.service';
@@ -54,6 +55,7 @@ const VIEW_COMMANDS: ReadonlySet<UiCommand['type']> = new Set<UiCommand['type']>
 export class UiCommandHandlerService {
   private readonly modalService = inject(NgbModal);
   private readonly modalLauncher = inject(ModalLauncherService);
+  private readonly localNetwork = inject(LocalNetworkService);
   private readonly modalLeaveService = inject(ModalLeaveService);
   private readonly commandBusService = inject(CommandBusService);
   private readonly credentialPromptService = inject(CredentialPromptService);
@@ -216,13 +218,18 @@ export class UiCommandHandlerService {
 
           const mode = command.mode ?? 'file';
           setModalInput(addTorrentModalRef, 'inputMode', mode);
+          if (mode === 'link') {
+            setModalInput(addTorrentModalRef, 'links', this.openFilesService.takeLinks());
+          }
 
           addTorrentModalRef.result
             .catch(() => {})
             .then(() => {
-              // A .torrent opened from the system meanwhile was left waiting: its turn now.
+              // What the system opened meanwhile was left waiting: its turn now.
               if (mode !== 'file' && this.openFilesService.pendingDrafts().length > 0) {
                 this.commandBusService.emit({ type: 'UI_ADD_TORRENT', mode: 'file' });
+              } else if (this.openFilesService.pendingLinks().length > 0) {
+                this.commandBusService.emit({ type: 'UI_ADD_TORRENT', mode: 'link' });
               }
             });
           break;
@@ -581,6 +588,8 @@ export class UiCommandHandlerService {
     const server = this.serverStoreService.servers().find((s) => s.id === serverId);
     const name = server?.name || '';
 
+    if (server) await this.localNetwork.prepare(server.host);
+
     this.toastService.info(
       this.translateService.instant('services.menu-bar-command-handler.info.switching-server', {
         name,
@@ -649,12 +658,12 @@ export class UiCommandHandlerService {
         'Failed to switch servers',
         err,
       );
-      this.toastService.danger(
-        `"${name}"`,
-        this.translateService.instant(
-          'services.menu-bar-command-handler.error.failed-to-connect-title',
-        ),
+      const title = this.translateService.instant(
+        'services.menu-bar-command-handler.error.failed-to-connect-title',
       );
+      if (!(await this.localNetwork.reportBlocked(err, title))) {
+        this.toastService.danger(`"${name}"`, title);
+      }
       this.serverService.setActive(this.serverStoreService.currentServerId());
     } finally {
       appLoaderModal?.close();

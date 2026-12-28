@@ -123,6 +123,7 @@ function buildQbBridge(): BitButlerQbAPI {
 
 const api: BitButlerAPI = {
   appPlatform: ipcRenderer.sendSync('electron:get-app-platform'),
+  systemConfirmsCopy: false,
   electron: {
     isDev: () => ipcRenderer.invoke('electron:is-dev'),
     openExternalUrl: (url) => ipcRenderer.invoke('electron:open-external-url', url),
@@ -221,6 +222,8 @@ const api: BitButlerAPI = {
 
     drainOpenFiles: () => ipcRenderer.invoke('window:open-files:drain'),
     drainOpenTorrents: () => ipcRenderer.invoke('window:open-torrents:drain'),
+    onOpenLinks: () => () => undefined,
+    onBack: () => () => undefined,
     onOpenBbe: (callback) =>
       makeIpcSubscription('bb:open-bbe', (p) => (typeof p === 'string' ? p : ''), callback),
     drainOpenBbe: () => ipcRenderer.invoke('window:open-bbe:drain'),
@@ -258,6 +261,13 @@ const api: BitButlerAPI = {
 
   i18n: {
     languageChanged: (lang) => ipcRenderer.send('i18n:language-changed', { lang }),
+  },
+
+  // Only Android restricts it.
+  localNetwork: {
+    getState: async () => 'granted',
+    request: async () => 'granted',
+    openSettings: async () => undefined,
   },
 
   config: {

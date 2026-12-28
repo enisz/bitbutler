@@ -7,6 +7,7 @@ import { CommandBusService } from './command-bus.service';
 import { ConfigurationService } from './configuration.service';
 import { ConfirmService } from './confirm.service';
 import { ElectronService } from './electron.service';
+import { LocalNetworkService } from './local-network.service';
 import { ModalLauncherService } from './modal-launcher.service';
 import { ModalLeaveService } from './modal-leave.service';
 import { OpenFilesService, PendingAddTorrent } from './open-files.service';
@@ -504,6 +505,21 @@ describe('UiCommandHandlerService', () => {
       expect(commandBusEmit).toHaveBeenCalledWith({ type: 'UI_ADD_TORRENT', mode: 'file' });
     });
 
+    it('hands the waiting links to the link dialog', async () => {
+      TestBed.inject(OpenFilesService).pendingLinks.set(['magnet:?a']);
+      commands$.next({ type: 'UI_ADD_TORRENT', mode: 'link' });
+      await flushPromises();
+      expect(setInputSpy).toHaveBeenCalledWith('links', ['magnet:?a']);
+      expect(commandBusEmit).not.toHaveBeenCalled();
+    });
+
+    it('opens waiting links after the file dialog closes', async () => {
+      TestBed.inject(OpenFilesService).pendingLinks.set(['magnet:?a']);
+      commands$.next({ type: 'UI_ADD_TORRENT' });
+      await flushPromises();
+      expect(commandBusEmit).toHaveBeenCalledWith({ type: 'UI_ADD_TORRENT', mode: 'link' });
+    });
+
     it('opens nothing more when no file is waiting', async () => {
       commands$.next({ type: 'UI_ADD_TORRENT', mode: 'link' });
       await flushPromises();
@@ -732,7 +748,7 @@ describe('UiCommandHandlerService', () => {
     let toastMock: { danger: ReturnType<typeof vi.fn>; info: ReturnType<typeof vi.fn> };
 
     function loaderRef() {
-      return { close: vi.fn() };
+      return { close: vi.fn(), result: new Promise(() => undefined) };
     }
 
     function credentialRef(result: Promise<unknown>) {
@@ -782,6 +798,24 @@ describe('UiCommandHandlerService', () => {
 
       expect(routerNavigate).toHaveBeenCalledWith(['/pages', 'torrent-list']);
       expect(serverStoreMock.select).toHaveBeenCalledWith('server-1');
+    });
+
+    it('explains the local network permission first and lets it report the failure', async () => {
+      setServer({ username: 'admin', has_password: true });
+      qbAuthMock.hasCookie.mockResolvedValue(false);
+      qbAuthMock.login.mockRejectedValue(new Error('timeout'));
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      mockModalService.open.mockReturnValueOnce(loaderRef());
+      const network = TestBed.inject(LocalNetworkService);
+      const prepare = vi.spyOn(network, 'prepare').mockResolvedValue();
+      const report = vi.spyOn(network, 'reportBlocked').mockResolvedValue(true);
+
+      commands$.next({ type: 'UI_SERVER_SWITCH', id: 'server-1' });
+      await flushPromises();
+
+      expect(prepare).toHaveBeenCalledWith('localhost');
+      expect(report).toHaveBeenCalledOnce();
+      expect(toastMock.danger).not.toHaveBeenCalled();
     });
 
     it('marks the server signed in after switching through an existing session', async () => {

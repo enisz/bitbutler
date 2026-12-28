@@ -65,6 +65,16 @@ describe('Confirm', () => {
     expect(component.okIcon()).toBe(faTrashCan);
   });
 
+  it('has a red ok button unless told otherwise', () => {
+    const ok = () => fixture.nativeElement.querySelector('.modal-footer button:last-child');
+    expect(ok().classList).toContain('btn-danger');
+    fixture.componentRef.setInput('okVariant', 'primary');
+    fixture.detectChanges();
+    expect(ok().classList).toContain('btn-primary');
+    expect(ok().classList).not.toContain('btn-danger');
+    expect(ok().classList).toContain('btn-split');
+  });
+
   it('shows no callout by default', () => {
     expect(fixture.nativeElement.querySelector('bb-callout')).toBeNull();
   });

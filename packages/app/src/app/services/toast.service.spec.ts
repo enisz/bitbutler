@@ -459,6 +459,16 @@ describe('ToastService - showText()', () => {
   describe('copied()', () => {
     const lastToast = () => mockContainer.add.mock.calls.at(-1)[0];
 
+    it('leaves it to the system where that says so itself', () => {
+      window.bitbutler.systemConfirmsCopy = true;
+      try {
+        service.copied('ubuntu-26.04.iso', 'Name');
+        expect(mockContainer.add).not.toHaveBeenCalled();
+      } finally {
+        window.bitbutler.systemConfirmsCopy = false;
+      }
+    });
+
     it('titles the toast as copied and shows the value as the message', () => {
       service.copied('ubuntu-26.04.iso', 'Name');
       expect(lastToast().title).toBe('general.toast.copied-to-clipboard');

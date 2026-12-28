@@ -32,6 +32,7 @@ export class ConfirmService {
     dialogSize: 'sm' | 'md' | 'lg' | 'xl' = 'md',
     okIcon: IconDefinition = faCheck,
     callout?: ConfirmCallout,
+    okVariant: 'danger' | 'primary' = 'danger',
   ): Promise<boolean> {
     const { Confirm } = await import('../modals/confirm/confirm');
     const modalRef = this.modalLauncher.open(Confirm, { kind: 'confirm', size: dialogSize });
@@ -53,6 +54,7 @@ export class ConfirmService {
     setModalInput(modalRef, 'btnOkText', btnOkText);
     setModalInput(modalRef, 'btnCancelText', btnCancelText);
     setModalInput(modalRef, 'okIcon', okIcon);
+    setModalInput(modalRef, 'okVariant', okVariant);
     if (callout) setModalInput(modalRef, 'callout', callout);
 
     return modalRef.result.catch(() => false);

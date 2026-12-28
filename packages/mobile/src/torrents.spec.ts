@@ -10,7 +10,7 @@ const TORRENT = `d4:infod6:lengthi2e4:name${NAME.length}:${NAME}12:piece lengthi
 
 function setup() {
   const shareFiles = vi.fn(async (_: { name: string; data: Uint8Array }[]) => true);
-  return { shareFiles, ...createTorrentFiles(shareFiles) };
+  return { shareFiles, ...createTorrentFiles(shareFiles, () => false) };
 }
 
 describe('createTorrentFiles', () => {

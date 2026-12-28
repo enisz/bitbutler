@@ -72,6 +72,7 @@
             },
             "mobile": {
               "outputPath": "../../dist/mobile",
+              "sourceMap": false,
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",

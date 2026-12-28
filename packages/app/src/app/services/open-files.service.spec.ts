@@ -1,5 +1,9 @@
 import { TestBed } from '@angular/core/testing';
+import type { TorrentDraft } from '@bitbutler/shared';
+import { TranslateModule } from '@ngx-translate/core';
 import { OpenFilesService, PendingAddTorrent } from './open-files.service';
+import { PlatformService } from './platform.service';
+import { ToastService } from './toast.service';
 
 const makeDraft = (path: string, hash = ''): any => ({
   originalPath: path,
@@ -11,7 +15,10 @@ describe('OpenFilesService', () => {
   let service: OpenFilesService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [OpenFilesService] });
+    TestBed.configureTestingModule({
+      imports: [TranslateModule.forRoot()],
+      providers: [OpenFilesService],
+    });
     service = TestBed.inject(OpenFilesService);
   });
 
@@ -77,5 +84,69 @@ describe('OpenFilesService', () => {
     service.start();
     service.stop();
     expect(unsub).toHaveBeenCalled();
+  });
+
+  describe('what another app opened', () => {
+    let onDrafts!: (drafts: TorrentDraft[]) => void;
+    let onLinks!: (links: string[]) => void;
+    let toast: ReturnType<typeof vi.spyOn>;
+    let capable: boolean;
+
+    beforeEach(() => {
+      capable = false;
+      vi.spyOn(window.bitbutler.window, 'onTorrentDrafts').mockImplementation((callback) => {
+        onDrafts = callback;
+        return () => {};
+      });
+      vi.spyOn(window.bitbutler.window, 'onOpenLinks').mockImplementation((callback) => {
+        onLinks = callback;
+        return () => {};
+      });
+      vi.spyOn(TestBed.inject(PlatformService), 'can').mockImplementation(() => capable);
+      toast = vi
+        .spyOn(TestBed.inject(ToastService), 'showText')
+        .mockReturnValue(undefined as never);
+      service.start();
+    });
+
+    it('collects links until they are taken, each one once', () => {
+      onLinks(['magnet:?a']);
+      onLinks(['magnet:?a', 'magnet:?b']);
+      expect(service.pendingLinks()).toEqual(['magnet:?a', 'magnet:?b']);
+      expect(service.takeLinks()).toEqual(['magnet:?a', 'magnet:?b']);
+      expect(service.pendingLinks()).toEqual([]);
+    });
+
+    it('reports a file that cannot be added on a phone', () => {
+      onDrafts([
+        {
+          source: 'renderer',
+          receivedAt: 1,
+          originalPath: 'opened/1/a.torrent',
+          originalName: 'a.torrent',
+          error: { message: 'Broken.' },
+        },
+      ]);
+      expect(toast).toHaveBeenCalledWith('"a.torrent": Broken.', {
+        type: 'danger',
+        title: 'services.open-files.failed-title',
+      });
+      expect(service.pendingDrafts()).toEqual([]);
+    });
+
+    it('explains a shared text without a link', () => {
+      onDrafts([{ source: 'renderer', receivedAt: 1, error: { message: 'x', code: 'NO_LINK' } }]);
+      expect(toast).toHaveBeenCalledWith(
+        'services.open-files.no-link',
+        expect.objectContaining({ type: 'danger' }),
+      );
+    });
+
+    it('leaves a broken file to the dialog on the desktop', () => {
+      capable = true;
+      onDrafts([{ ...makeDraft('/a.torrent'), error: { message: 'Broken.' } }]);
+      expect(toast).not.toHaveBeenCalled();
+      expect(service.pendingDrafts()).toHaveLength(1);
+    });
   });
 });

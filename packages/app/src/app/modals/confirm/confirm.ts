@@ -25,6 +25,8 @@ export class Confirm {
   readonly btnOkText = input('general.button.ok');
   readonly btnCancelText = input('general.button.cancel');
   readonly okIcon = input<IconDefinition>(faCheck);
+  /** `primary` for a question that is not about losing something. */
+  public readonly okVariant = input<'danger' | 'primary'>('danger');
   readonly cancelIcon = input<IconDefinition>(faXmark);
   readonly callout = input<ConfirmCallout | null>(null);
 }

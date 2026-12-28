@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { faBell, faGear, faPowerOff } from '@fortawesome/free-solid-svg-icons';
+import { BackService } from '../../services/back.service';
 import { PlatformService } from '../../services/platform.service';
 import { FakeResizeObserver } from '../../test-utils/fake-resize-observer';
 import { SettingsShell } from './settings-shell';
@@ -200,6 +201,26 @@ describe('SettingsShell', () => {
     query<HTMLButtonElement>('.bb-settings__pane-back')!.click();
 
     expect(closed).toHaveBeenCalledOnce();
+  });
+
+  it('the back button goes to the menu first, then leaves the page', async () => {
+    await create();
+    await resize(400);
+    const [closePane, back] = [vi.fn(), vi.fn()];
+    fixture.componentInstance.closePane.subscribe(closePane);
+    fixture.componentInstance.back.subscribe(back);
+
+    TestBed.inject(BackService).back();
+    expect(closePane).toHaveBeenCalledOnce();
+    expect(back).not.toHaveBeenCalled();
+
+    fixture.componentRef.setInput('activePaneId', null);
+    await settle();
+    TestBed.inject(BackService).back();
+    expect(back).toHaveBeenCalledOnce();
+
+    fixture.destroy();
+    expect(TestBed.inject(BackService).back()).toBe(false);
   });
 
   it('keeps every pane mounted while switching', async () => {

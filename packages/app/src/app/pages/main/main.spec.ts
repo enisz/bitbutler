@@ -1,8 +1,10 @@
 import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslateModule, TranslatePipe } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { ToastAnchor } from '../../directives/toast-anchor';
+import { BackService } from '../../services/back.service';
 import { CommandBusService } from '../../services/command-bus.service';
 import { ModalLauncherService } from '../../services/modal-launcher.service';
 import { PlatformService } from '../../services/platform.service';
@@ -59,6 +61,7 @@ describe('Main', () => {
   let listState: {
     view: ReturnType<typeof signal<'grid' | 'cards'>>;
     selectionMode: ReturnType<typeof signal<boolean>>;
+    clearSelection: ReturnType<typeof vi.fn>;
   };
   let platform: { isPhone: ReturnType<typeof signal<boolean>>; can: () => boolean };
 
@@ -99,7 +102,11 @@ describe('Main', () => {
   beforeEach(() => {
     restoreResizeObserver = FakeResizeObserver.install();
     commandEmit.mockReset();
-    listState = { view: signal<'grid' | 'cards'>('grid'), selectionMode: signal(false) };
+    listState = {
+      view: signal<'grid' | 'cards'>('grid'),
+      selectionMode: signal(false),
+      clearSelection: vi.fn(),
+    };
     platform = { isPhone: signal(false), can: () => false };
     themeMock = {
       family: signal('bitbutler'),
@@ -352,6 +359,36 @@ describe('Main', () => {
       await createComponent();
       expect(q('app-phone-status-bar')).not.toBeNull();
       expect(q('app-server-state')).toBeNull();
+    });
+  });
+
+  describe('back button', () => {
+    const back = () => TestBed.inject(BackService).back();
+
+    it('closes the drawer', async () => {
+      platform.isPhone.set(true);
+      await createComponent();
+      expect(back()).toBe(false);
+      component.drawerOpen.set(true);
+      fixture.detectChanges();
+      expect(back()).toBe(true);
+      expect(component.drawerOpen()).toBe(false);
+    });
+
+    it('ends the selection', async () => {
+      listState.selectionMode.set(true);
+      await createComponent();
+      expect(back()).toBe(true);
+      expect(listState.clearSelection).toHaveBeenCalledOnce();
+    });
+
+    it('leaves the drawer open when Escape was for a dialog', async () => {
+      platform.isPhone.set(true);
+      await createComponent();
+      vi.spyOn(TestBed.inject(NgbModal), 'hasOpenModals').mockReturnValue(true);
+      component.drawerOpen.set(true);
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      expect(component.drawerOpen()).toBe(true);
     });
   });
 });

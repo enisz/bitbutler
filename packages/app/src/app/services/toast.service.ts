@@ -29,8 +29,8 @@ export const TOAST_PLACEMENT: Record<FormFactor, { width: string; side: 'right' 
 /** A bar the toasts sit above, or a function that finds it when they are placed. */
 export type ToastAnchorTarget = Element | (() => Element | null);
 
-/** Above the bottom edge when no bar is there. */
-export const TOAST_EDGE_BOTTOM = '16px';
+/** Above the bottom edge, or the buttons of Android, when no bar is there. */
+export const TOAST_EDGE_BOTTOM = 'calc(16px + env(safe-area-inset-bottom, 0px))';
 /** The gap between the stack and the bar it sits on. */
 const ANCHOR_GAP_PX = 8;
 const DESKTOP_RIGHT_OFFSET = '16px';
@@ -237,15 +237,16 @@ export class ToastService {
 
   /**
    * The toast after a copy to the clipboard: the value itself, or, for a value of several lines,
-   * the name of what was copied.
+   * the name of what was copied. None where the system says it itself, over the same spot.
    */
-  copied(value: string, field: string): string {
+  copied(value: string, field: string): void {
+    if (window.bitbutler.systemConfirmsCopy) return;
     const message = value.includes('\n')
       ? field
       : value.length > COPIED_MAX_LENGTH
         ? value.slice(0, COPIED_MAX_LENGTH) + '…'
         : value;
-    return this.showText(message, {
+    this.showText(message, {
       title: this.translateService.instant('general.toast.copied-to-clipboard'),
       type: 'info',
     });

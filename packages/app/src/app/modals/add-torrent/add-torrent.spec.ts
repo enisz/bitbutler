@@ -452,6 +452,27 @@ describe('AddTorrent', () => {
     });
   });
 
+  it('ignores Escape while another dialog is on top', () => {
+    const top = document.body.appendChild(document.createElement('ngb-modal-window'));
+    const escape = () =>
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+    escape();
+    expect(mockActiveModal.dismiss).not.toHaveBeenCalled();
+    top.remove();
+    escape();
+    expect(mockActiveModal.dismiss).toHaveBeenCalledOnce();
+  });
+
+  it('fills in the links it was opened with, one per line', async () => {
+    fixture.componentRef.setInput('inputMode', 'link');
+    fixture.componentRef.setInput('links', ['magnet:?a', 'magnet:?b']);
+    await component.ngOnInit();
+    expect(component.addForm.controls.linkGroup.controls.magnetLinks.value).toBe(
+      'magnet:?a\nmagnet:?b',
+    );
+    expect(component.canSubmit()).toBe(true);
+  });
+
   describe('handleSubmit category creation', () => {
     let mockQbService: any;
     let torrentsAddSpy: any;

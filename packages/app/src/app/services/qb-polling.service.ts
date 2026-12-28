@@ -83,7 +83,8 @@ export class QbPollingService {
   // The first poll after the loop starts IS the initial load - there is no separate
   // streaming/initial-load protocol.
   startMaindataPolling(serverId: string): Observable<Maindata> {
-    const isFreshStart = this.lastPolledServerId !== serverId;
+    // An emptied store needs the whole list, not only what changed since.
+    const isFreshStart = this.lastPolledServerId !== serverId || !this.torrentStore.isPrimed();
     this.lastPolledServerId = serverId;
 
     this.stopPolling$.next();

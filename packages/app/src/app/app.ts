@@ -9,6 +9,7 @@ import { strings as usStrings } from 'ngx-timeago/language-strings/en.js';
 import { strings as huStrings } from 'ngx-timeago/language-strings/hu.js';
 import { filter, from } from 'rxjs';
 import { GeneralSettings } from './models/general-settings.model';
+import { BackService } from './services/back.service';
 import { CategoryCommandHandlerService } from './services/category-command-handler.service';
 import { CommandBusService } from './services/command-bus.service';
 import { ConfigurationService } from './services/configuration.service';
@@ -105,6 +106,12 @@ export class App {
     this.commandBusService.emit({ type: 'UI_ADD_TORRENT' });
   });
 
+  private readonly _openLinksEffect = effect(() => {
+    if (this.openFilesService.pendingLinks().length === 0) return;
+    if (!this.torrentStoreService.isPrimed()) return;
+    this.commandBusService.emit({ type: 'UI_ADD_TORRENT', mode: 'link' });
+  });
+
   constructor() {
     this.modalConfigService.keyboard = true;
     // A click next to a dialog is easily a slip: only its buttons and Esc close it.
@@ -115,6 +122,7 @@ export class App {
     this.setNgSelectTranslations();
 
     this.openFilesService.start();
+    inject(BackService).start();
     this.uiCommandHandlerService.start();
     this.menuBarCommandHandlerService.start();
     this.torrentCommandHandlerService.start();

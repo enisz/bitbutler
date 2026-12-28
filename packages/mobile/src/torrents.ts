@@ -6,7 +6,10 @@ import type { ShareFiles } from './shared-files.js';
 
 export const UNAVAILABLE = 'Not available on this platform.';
 
-export function createTorrentFiles(shareFiles: ShareFiles): {
+export function createTorrentFiles(
+  shareFiles: ShareFiles,
+  forgetOpened: (path: string) => boolean,
+): {
   torrent: BitButlerAPI['torrent'];
   saveTorrentFiles: BitButlerAPI['export']['saveTorrentFiles'];
 } {
@@ -31,7 +34,9 @@ export function createTorrentFiles(shareFiles: ShareFiles): {
           originalName,
         });
       },
-      deleteFile: async () => ({ ok: false, error: UNAVAILABLE }),
+      // Only our copy of an opened file: the original belongs to the app it came from.
+      deleteFile: async ({ path }) =>
+        forgetOpened(path) ? { ok: true } : { ok: false, error: UNAVAILABLE },
       scanFolder: async () => [],
     },
 

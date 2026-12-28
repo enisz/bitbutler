@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#ECDEC6</color>
+    <!-- The page background of the BitButler theme; values-night has the dark one. -->
+    <color name="splash_background">#ECDEC6</color>
+</resources>
