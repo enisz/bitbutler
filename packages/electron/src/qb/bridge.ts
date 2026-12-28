@@ -1,8 +1,8 @@
+import { toQbError, toResult } from '@bitbutler/core/qb/errors.js';
 import type { BitButlerQbAPI, IpcResult, QbMethodName } from '@bitbutler/shared';
 import { ipcMain } from 'electron';
 import { hasCookieFor, loginServer, logoutServer } from '../ipc/qbittorrent.js';
 import * as app from './app.js';
-import { toQbError, toResult } from './errors.js';
 import * as labels from './labels.js';
 import * as poller from './poller.js';
 import * as details from './torrent-details.js';

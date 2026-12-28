@@ -1,5 +1,5 @@
+import { QbBridgeError } from '@bitbutler/core/qb/errors.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { QbBridgeError } from './errors.js';
 import * as poller from './poller.js';
 
 const mockSend = vi.fn();

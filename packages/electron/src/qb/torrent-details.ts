@@ -1,3 +1,5 @@
+import { QbBridgeError } from '@bitbutler/core/qb/errors.js';
+import { cleanHashes } from '@bitbutler/core/qb/hashes.js';
 import type {
   BitButlerQbTorrentsAddPayload,
   QbTorrentContent,
@@ -8,8 +10,6 @@ import type {
 import FormData from 'form-data';
 import fs from 'node:fs';
 import { qbCall } from './client.js';
-import { QbBridgeError } from './errors.js';
-import { cleanHashes } from './hashes.js';
 
 const invalid = (message: string): QbBridgeError => new QbBridgeError('INVALID', message);
 

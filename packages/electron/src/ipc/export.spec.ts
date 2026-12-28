@@ -340,7 +340,7 @@ describe('export:save-torrent-files IPC handler', () => {
 
   it('produces a friendly error message for a qBittorrent HTTP failure', async () => {
     mockShowOpenDialog.mockResolvedValue({ canceled: false, filePaths: ['/tmp/out'] });
-    const { QbBridgeError } = await import('../qb/errors.js');
+    const { QbBridgeError } = await import('@bitbutler/core/qb/errors.js');
     qb.exportTorrentFile.mockRejectedValueOnce(new QbBridgeError('NOT_FOUND', 'Not Found', 404));
     const handler = await getHandler();
     const result = await handler(null, {

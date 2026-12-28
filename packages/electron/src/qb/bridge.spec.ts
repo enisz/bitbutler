@@ -1,6 +1,6 @@
+import { QbBridgeError } from '@bitbutler/core/qb/errors.js';
 import { QB_METHODS } from '@bitbutler/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { QbBridgeError } from './errors.js';
 
 const ipcHandlers = vi.hoisted(() => new Map<string, (...args: unknown[]) => unknown>());
 

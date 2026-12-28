@@ -1,9 +1,9 @@
+import { QbBridgeError } from '@bitbutler/core/qb/errors.js';
 import type { QbErrorCode, TorrentAddJob, TorrentAddJobPayload } from '@bitbutler/shared';
 import { ipcMain } from 'electron';
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import { getMainWindow } from '../main.js';
-import { QbBridgeError } from '../qb/errors.js';
 import { addTorrent, filePrio, files, renameFile, setShareLimits } from '../qb/torrent-details.js';
 
 // withRetry's budget for an unreachable server: up to 3 retries, backing off 1s/2s/3s.

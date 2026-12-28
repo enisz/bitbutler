@@ -1,6 +1,6 @@
+import type { QbBridgeError as QbBridgeErrorType } from '@bitbutler/core/qb/errors.js';
 import type { TorrentAddJob, TorrentAddJobPayload } from '@bitbutler/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { QbBridgeError as QbBridgeErrorType } from '../qb/errors.js';
 
 const ipcHandlers = vi.hoisted(() => new Map<string, (...args: unknown[]) => unknown>());
 const mockSend = vi.hoisted(() => vi.fn());
@@ -45,7 +45,7 @@ describe('torrent-add-queue', () => {
   beforeEach(async () => {
     vi.useFakeTimers();
     vi.resetModules();
-    ({ QbBridgeError } = await import('../qb/errors.js'));
+    ({ QbBridgeError } = await import('@bitbutler/core/qb/errors.js'));
     ipcHandlers.clear();
     updates = [];
     mockSend.mockImplementation((channel: string, job: TorrentAddJob) => {

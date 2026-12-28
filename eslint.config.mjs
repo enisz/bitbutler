@@ -102,4 +102,36 @@ export default tseslint.config(
       '@typescript-eslint/no-explicit-any': 'off',
     },
   },
+  {
+    files: ['packages/core/src/**/*.ts'],
+    languageOptions: {
+      parser: tseslint.parser,
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+    },
+    extends: [
+      js.configs.recommended,
+      ...tseslint.configs.recommended,
+      eslintPluginPrettierRecommended,
+    ],
+    rules: {
+      ...noUnusedVarsRules,
+      ...noEmptyRules,
+    },
+  },
+  {
+    // The core runs on every platform, so it must not reach for Electron or Node.
+    files: ['packages/core/src/**/*.ts'],
+    ignores: ['packages/core/src/**/*.spec.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: ['electron', 'node:*'] }],
+      'no-restricted-globals': ['error', 'Buffer', 'process', '__dirname', 'require'],
+    },
+  },
+  {
+    files: ['packages/core/src/**/*.spec.ts'],
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'off',
+    },
+  },
 );

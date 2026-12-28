@@ -83,6 +83,7 @@ jobs:
               - 'package-lock.json'
             electron:
               - 'packages/electron/**'
+              - 'packages/core/**'
               - 'packages/shared/**'
               - 'packages/app/public/**'
               - 'package.json'
@@ -162,6 +163,14 @@ jobs:
         with:
           name: coverage-electron
           path: packages/electron/coverage
+          retention-days: 7
+      - run: npm run test:coverage:core
+      - name: Upload coverage report (Core)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-core
+          path: packages/core/coverage
           retention-days: 7
 
   compile-check:

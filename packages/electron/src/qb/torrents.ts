@@ -1,6 +1,6 @@
+import { QbBridgeError } from '@bitbutler/core/qb/errors.js';
+import { cleanHashes } from '@bitbutler/core/qb/hashes.js';
 import { qbCall } from './client.js';
-import { QbBridgeError } from './errors.js';
-import { cleanHashes } from './hashes.js';
 import { getWebapiVersion } from './server-info.js';
 
 // qBittorrent 5.0 (WebAPI 2.11) renamed torrents/pause|resume to torrents/stop|start and dropped the

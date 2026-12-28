@@ -71,6 +71,19 @@ describe('resolveOriginalLocation', () => {
     });
   });
 
+  it.each([
+    ['development', 'C:\\fake\\packages\\core\\dist\\qb\\sample.js'],
+    ['installed app', '/opt/app/resources/app.asar/node_modules/@bitbutler/core/dist/qb/sample.js'],
+  ])('resolves a core-package location to packages/core (%s)', async (_name, compiled) => {
+    const fs = await import('node:fs');
+    vi.mocked(fs.default.readFileSync).mockReturnValue(mapWithSource('../../src/qb/sample.ts'));
+    const { resolveOriginalLocation } = await import('./source-map-resolver.js');
+
+    const result = resolveOriginalLocation(compiled, 6, 12, 'electron');
+
+    expect(result).toEqual({ filename: 'packages/core/src/qb/sample.ts', line: 2 });
+  });
+
   it('reads the ".map" file sitting next to the compiled file', async () => {
     const fs = await import('node:fs');
     vi.mocked(fs.default.readFileSync).mockReturnValue(mapWithSource('../src/sample.ts'));

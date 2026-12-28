@@ -1,5 +1,5 @@
+import { toQbError } from '@bitbutler/core/qb/errors.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { toQbError } from '../qb/errors.js';
 
 const ipcHandlers = vi.hoisted(() => new Map<string, (...args: unknown[]) => unknown>());
 const ipcOnHandlers = vi.hoisted(() => new Map<string, (...args: unknown[]) => unknown>());

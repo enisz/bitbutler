@@ -1,6 +1,6 @@
+import { QbBridgeError } from '@bitbutler/core/qb/errors.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { qbCall } from './client.js';
-import { QbBridgeError } from './errors.js';
 
 const mockRequest = vi.hoisted(() => vi.fn());
 const mockRelogin = vi.hoisted(() => vi.fn());

@@ -1,3 +1,4 @@
+import { QbBridgeError } from '@bitbutler/core/qb/errors.js';
 import type {
   BbeMetadata,
   BbePathMapping,
@@ -22,7 +23,6 @@ import { app, dialog, ipcMain } from 'electron';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { QbBridgeError } from '../qb/errors.js';
 import * as labels from '../qb/labels.js';
 import { refreshServerInfo, resolveFullMode } from '../qb/server-info.js';
 import * as details from '../qb/torrent-details.js';
