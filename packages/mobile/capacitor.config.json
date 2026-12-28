@@ -1,0 +1,11 @@
+{
+  "appId": "com.enisz.bitbutler",
+  "appName": "BitButler",
+  "webDir": "../../dist/mobile/browser",
+  "loggingBehavior": "none",
+  "plugins": {
+    "SystemBars": {
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}

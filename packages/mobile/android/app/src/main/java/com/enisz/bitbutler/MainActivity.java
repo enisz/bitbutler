@@ -1,0 +1,19 @@
+package com.enisz.bitbutler;
+
+import android.os.Bundle;
+import androidx.activity.EdgeToEdge;
+import com.getcapacitor.BridgeActivity;
+import java.net.CookieHandler;
+
+public class MainActivity extends BridgeActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
+
+        // Capacitor stores every cookie by host and adds it to later requests. BitButler keeps the
+        // session of each server itself: this would send old ones, and mix up two servers on one host.
+        CookieHandler.setDefault(null);
+    }
+}
