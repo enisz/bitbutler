@@ -9,7 +9,9 @@ export function sanitizeFilename(name: string): string {
 export function torrentFileName(item: ExportTorrentFileItem, used: Set<string>): string {
   const base = sanitizeFilename(item.name);
   let filename = `${base}.torrent`;
-  if (used.has(filename)) filename = `${base}-${item.hash.slice(0, 8)}.torrent`;
+  if (used.has(filename)) {
+    filename = `${sanitizeFilename(`${base}-${item.hash.slice(0, 8)}`)}.torrent`;
+  }
   used.add(filename);
   return filename;
 }

@@ -20,6 +20,11 @@ describe('torrentFileName', () => {
     expect(torrentFileName({ hash: 'bbbbbbbb22', name: 'x' }, used)).toBe('x-bbbbbbbb.torrent');
     expect([...used]).toEqual(['x.torrent', 'x-bbbbbbbb.torrent']);
   });
+
+  it('cleans the hash too, since it comes from the server', () => {
+    const used = new Set(['x.torrent']);
+    expect(torrentFileName({ hash: '/../../a', name: 'x' }, used)).toBe('x-_.._.._a.torrent');
+  });
 });
 
 describe('describeExportError', () => {
