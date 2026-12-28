@@ -34,6 +34,7 @@
     "build": "npm run build --workspace=packages/app",
     "build:core": "npm run build --workspace=packages/core",
     "build:electron": "npm run build:core && npm run build --workspace=packages/electron",
+    "build:mobile": "npm run build:core && npm run build:mobile --workspace=packages/app",
     "build:ui": "npm run workspace:clean && npm run build:prod --workspace=packages/app && npm run build:electron",
     "pack": "npm run build:ui && electron-builder --dir",
     "dist": "npm run build:ui && electron-builder",

@@ -204,6 +204,8 @@ jobs:
       - run: npm run build:ui
       - name: Compile Electron TypeScript
         run: npm run build:electron
+      - name: Mobile build
+        run: npm run build:mobile
 
   package-linux:
     name: '[6a/6] Package & Distribute (Linux)'

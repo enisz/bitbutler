@@ -5,6 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { BbSectionCard } from '../../../components/bb-section-card/bb-section-card';
 import { BbSpinner } from '../../../components/bb-spinner/bb-spinner';
 import { BbSwitch } from '../../../components/form-controls/bb-switch/bb-switch';
+import { PlatformService } from '../../../services/platform.service';
 import { GeneralSettingsFormService } from '../general-settings-form.service';
 import { SettingsTabComponent } from '../settings.interface';
 
@@ -20,4 +21,5 @@ export class Notifications implements SettingsTabComponent {
 
   public readonly generalSettingsForm = this.formService.form;
   public readonly settingsLoaded = this.formService.loaded;
+  protected readonly osNotifications = inject(PlatformService).can('osNotifications');
 }

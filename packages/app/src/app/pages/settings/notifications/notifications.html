@@ -1,74 +1,76 @@
 @if (settingsLoaded()) {
   <form [formGroup]="generalSettingsForm" class="bb-cards">
     <div class="bb-cards__group" formGroupName="notifications">
-      <app-bb-section-card
-        [title]="'pages.settings.tab.general.label.notifications-os' | translate"
-      >
-        <div class="bb-options bb-options--grid bb-notification-section" formGroupName="os">
-          <app-bb-switch
-            class="bb-option--wide bb-option--master"
-            inputId="notifications-os-enabled"
-            formControlName="enabled"
-            [label]="
-              'pages.settings.tab.general.general-settings-form.notifications.os.enabled'
-                | translate
-            "
-            [sub]="'pages.settings.tab.general.popover.notifications.os.enabled.sub' | translate"
-          />
-          <app-bb-switch
-            class="bb-option--wide"
-            inputId="notifications-os-only-when-minimized"
-            formControlName="onlyWhenMinimized"
-            [label]="
-              'pages.settings.tab.general.general-settings-form.notifications.os.only-when-minimized'
-                | translate
-            "
-            [sub]="
-              'pages.settings.tab.general.popover.notifications.os.only-when-minimized.sub'
-                | translate
-            "
-          />
-          <div class="bb-notification-hint">
-            {{
-              'pages.settings.tab.general.general-settings-form.notifications.os.description'
-                | translate
-            }}
+      @if (osNotifications) {
+        <app-bb-section-card
+          [title]="'pages.settings.tab.general.label.notifications-os' | translate"
+        >
+          <div class="bb-options bb-options--grid bb-notification-section" formGroupName="os">
+            <app-bb-switch
+              class="bb-option--wide bb-option--master"
+              inputId="notifications-os-enabled"
+              formControlName="enabled"
+              [label]="
+                'pages.settings.tab.general.general-settings-form.notifications.os.enabled'
+                  | translate
+              "
+              [sub]="'pages.settings.tab.general.popover.notifications.os.enabled.sub' | translate"
+            />
+            <app-bb-switch
+              class="bb-option--wide"
+              inputId="notifications-os-only-when-minimized"
+              formControlName="onlyWhenMinimized"
+              [label]="
+                'pages.settings.tab.general.general-settings-form.notifications.os.only-when-minimized'
+                  | translate
+              "
+              [sub]="
+                'pages.settings.tab.general.popover.notifications.os.only-when-minimized.sub'
+                  | translate
+              "
+            />
+            <div class="bb-notification-hint">
+              {{
+                'pages.settings.tab.general.general-settings-form.notifications.os.description'
+                  | translate
+              }}
+            </div>
+            <app-bb-switch
+              inputId="notifications-os-finished"
+              formControlName="finished"
+              [label]="
+                'pages.settings.tab.general.general-settings-form.notifications.category.finished'
+                  | translate
+              "
+              [sub]="
+                'pages.settings.tab.general.popover.notifications.category.finished.sub' | translate
+              "
+            />
+            <app-bb-switch
+              inputId="notifications-os-errors"
+              formControlName="errors"
+              [label]="
+                'pages.settings.tab.general.general-settings-form.notifications.category.errors'
+                  | translate
+              "
+              [sub]="
+                'pages.settings.tab.general.popover.notifications.category.errors.sub' | translate
+              "
+            />
+            <app-bb-switch
+              inputId="notifications-os-updates"
+              formControlName="updates"
+              [label]="
+                'pages.settings.tab.general.general-settings-form.notifications.category.updates'
+                  | translate
+              "
+              [sub]="
+                'pages.settings.tab.general.popover.notifications.category.updates.sub' | translate
+              "
+            />
           </div>
-          <app-bb-switch
-            inputId="notifications-os-finished"
-            formControlName="finished"
-            [label]="
-              'pages.settings.tab.general.general-settings-form.notifications.category.finished'
-                | translate
-            "
-            [sub]="
-              'pages.settings.tab.general.popover.notifications.category.finished.sub' | translate
-            "
-          />
-          <app-bb-switch
-            inputId="notifications-os-errors"
-            formControlName="errors"
-            [label]="
-              'pages.settings.tab.general.general-settings-form.notifications.category.errors'
-                | translate
-            "
-            [sub]="
-              'pages.settings.tab.general.popover.notifications.category.errors.sub' | translate
-            "
-          />
-          <app-bb-switch
-            inputId="notifications-os-updates"
-            formControlName="updates"
-            [label]="
-              'pages.settings.tab.general.general-settings-form.notifications.category.updates'
-                | translate
-            "
-            [sub]="
-              'pages.settings.tab.general.popover.notifications.category.updates.sub' | translate
-            "
-          />
-        </div>
-      </app-bb-section-card>
+        </app-bb-section-card>
+      }
 
       <app-bb-section-card
         [title]="'pages.settings.tab.general.label.notifications-app' | translate"
