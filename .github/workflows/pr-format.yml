@@ -1,0 +1,66 @@
+name: PR Format
+
+# Apart from the other checks: editing the title or the description runs this again, and must neither
+# repeat nor cancel the tests and builds of the last push.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  enforce-rules:
+    name: PR Format & Issue Sync
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+      issues: read
+    steps:
+      - name: Sync Issue Details
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const body = pr.body || "";
+
+            const issueRegex = /(?:Fixes\s+)?#([0-9]+)/i;
+            const match = body.match(issueRegex);
+
+            if (!match) {
+              core.setFailed("ERROR: Every PR must link to an Issue (e.g., 'Fixes #123') in the description.");
+              return;
+            }
+
+            const issueNumber = parseInt(match[1]);
+            const { owner, repo } = context.repo;
+
+            try {
+              const { data: issue } = await github.rest.issues.get({
+                owner, repo, issue_number: issueNumber
+              });
+
+              const labels = issue.labels.map(l => l.name);
+              if (labels.length > 0) {
+                await github.rest.issues.addLabels({
+                  owner, repo,
+                  issue_number: pr.number,
+                  labels: labels
+                });
+                console.log(`Synced labels: ${labels.join(', ')}`);
+              }
+            } catch (error) {
+              core.setFailed(`Error processing Issue #${issueNumber}: ${error.message}`);
+              return;
+            }
+
+            // Release notes are grouped by PR label, so an unlabeled PR is misfiled.
+            const { data: prLabels } = await github.rest.issues.listLabelsOnIssue({
+              owner, repo, issue_number: pr.number
+            });
+
+            if (prLabels.length === 0) {
+              core.setFailed(`ERROR: PR #${pr.number} has no labels. Label Issue #${issueNumber} (labels are synced to the PR) or label the PR directly, then re-run this check.`);
+            }
