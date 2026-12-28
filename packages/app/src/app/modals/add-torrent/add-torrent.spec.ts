@@ -452,6 +452,16 @@ describe('AddTorrent', () => {
     });
   });
 
+  it('fills in the links it was opened with, one per line', async () => {
+    fixture.componentRef.setInput('inputMode', 'link');
+    fixture.componentRef.setInput('links', ['magnet:?a', 'magnet:?b']);
+    await component.ngOnInit();
+    expect(component.addForm.controls.linkGroup.controls.magnetLinks.value).toBe(
+      'magnet:?a\nmagnet:?b',
+    );
+    expect(component.canSubmit()).toBe(true);
+  });
+
   describe('handleSubmit category creation', () => {
     let mockQbService: any;
     let torrentsAddSpy: any;

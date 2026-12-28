@@ -104,6 +104,8 @@ export class AddTorrent implements OnInit {
   public manualDraft = signal<TorrentDraft | null>(null);
   /** Set by the command that opens the dialog; it does not change while the dialog is open. */
   public readonly inputMode = input<AddTorrentMode>('file');
+  /** Links from another app to start with. */
+  public readonly links = input<string[]>([]);
   public showTree = signal(false);
   public fileStats = signal<FileTreeStats | null>(null);
   /** From the polling, which keeps it up to date; 0 (shown as '-') until the first poll. */
@@ -261,6 +263,10 @@ export class AddTorrent implements OnInit {
   }
 
   public async ngOnInit(): Promise<void> {
+    if (this.links().length > 0) {
+      this.addForm.controls.linkGroup.controls.magnetLinks.setValue(this.links().join('\n'));
+    }
+
     const settings = await this.addTorrentSettings.load();
 
     for (const k of Object.keys(settings) as (keyof AddTorrentSettings)[]) {

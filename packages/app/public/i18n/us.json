@@ -2137,6 +2137,10 @@
         "gave-up-message": "The server has been unreachable for 2 minutes."
       }
     },
+    "open-files": {
+      "failed-title": "Failed to Open Torrent",
+      "no-link": "There is no link in the shared text."
+    },
     "duplicate-torrent": {
       "title": "Torrent Already Exists",
       "delete-failed-title": "Failed to Delete Torrent File",

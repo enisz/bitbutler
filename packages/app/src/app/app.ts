@@ -105,6 +105,12 @@ export class App {
     this.commandBusService.emit({ type: 'UI_ADD_TORRENT' });
   });
 
+  private readonly _openLinksEffect = effect(() => {
+    if (this.openFilesService.pendingLinks().length === 0) return;
+    if (!this.torrentStoreService.isPrimed()) return;
+    this.commandBusService.emit({ type: 'UI_ADD_TORRENT', mode: 'link' });
+  });
+
   constructor() {
     this.modalConfigService.keyboard = true;
     // A click next to a dialog is easily a slip: only its buttons and Esc close it.

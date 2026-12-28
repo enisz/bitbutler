@@ -138,6 +138,20 @@ describe('App', () => {
     expect(instantSpy).toHaveBeenCalledWith('general.form.ng-select.type-to-search');
   });
 
+  it('opens the link dialog for links from another app once the list is loaded', () => {
+    const fixture = TestBed.createComponent(App);
+    const emitSpy = vi.spyOn(TestBed.inject(CommandBusService), 'emit');
+    TestBed.inject(OpenFilesService).pendingLinks.set(['magnet:?a']);
+    fixture.detectChanges();
+    expect(emitSpy).not.toHaveBeenCalledWith({ type: 'UI_ADD_TORRENT', mode: 'link' });
+
+    TestBed.inject(TorrentStoreService).applyMaindata(
+      makeMaindata({ full_update: true, torrents: {} }),
+    );
+    fixture.detectChanges();
+    expect(emitSpy).toHaveBeenCalledWith({ type: 'UI_ADD_TORRENT', mode: 'link' });
+  });
+
   describe('open files queue duplicate handling', () => {
     let showNotice: ReturnType<typeof vi.fn<DuplicateTorrentNoticeService['show']>>;
     let cleanUp: ReturnType<typeof vi.fn<DuplicateTorrentNoticeService['deleteSourceIfEnabled']>>;

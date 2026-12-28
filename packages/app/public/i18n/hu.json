@@ -2137,6 +2137,10 @@
         "gave-up-message": "A szerver 2 percig nem volt elérhető."
       }
     },
+    "open-files": {
+      "failed-title": "Nem sikerült megnyitni a torrentet",
+      "no-link": "A megosztott szövegben nincs link."
+    },
     "duplicate-torrent": {
       "title": "A torrent már létezik",
       "delete-failed-title": "Nem sikerült törölni a torrent fájlt",

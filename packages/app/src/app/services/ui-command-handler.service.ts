@@ -216,13 +216,18 @@ export class UiCommandHandlerService {
 
           const mode = command.mode ?? 'file';
           setModalInput(addTorrentModalRef, 'inputMode', mode);
+          if (mode === 'link') {
+            setModalInput(addTorrentModalRef, 'links', this.openFilesService.takeLinks());
+          }
 
           addTorrentModalRef.result
             .catch(() => {})
             .then(() => {
-              // A .torrent opened from the system meanwhile was left waiting: its turn now.
+              // What the system opened meanwhile was left waiting: its turn now.
               if (mode !== 'file' && this.openFilesService.pendingDrafts().length > 0) {
                 this.commandBusService.emit({ type: 'UI_ADD_TORRENT', mode: 'file' });
+              } else if (this.openFilesService.pendingLinks().length > 0) {
+                this.commandBusService.emit({ type: 'UI_ADD_TORRENT', mode: 'link' });
               }
             });
           break;
