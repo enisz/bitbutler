@@ -45,6 +45,7 @@ yarn-error.log
 /packages/app/coverage
 /packages/electron/coverage
 /packages/core/coverage
+/packages/mobile/coverage
 /libpeerconnection.log
 testem.log
 /typings

@@ -34,13 +34,14 @@
     "build": "npm run build --workspace=packages/app",
     "build:core": "npm run build --workspace=packages/core",
     "build:electron": "npm run build:core && npm run build --workspace=packages/electron",
+    "build:mobile": "npm run build:core && npm run build:mobile --workspace=packages/app",
     "build:ui": "npm run workspace:clean && npm run build:prod --workspace=packages/app && npm run build:electron",
     "pack": "npm run build:ui && electron-builder --dir",
     "dist": "npm run build:ui && electron-builder",
     "dist:win": "npm run build:ui && electron-builder --win",
     "dist:linux": "npm run build:ui && electron-builder --linux",
     "format": "prettier --write .",
-    "lint": "eslint \"packages/app/src/**/*.{ts,html}\" \"packages/electron/src/**/*.ts\" \"packages/shared/src/**/*.ts\" \"packages/core/src/**/*.ts\"",
+    "lint": "eslint \"packages/app/src/**/*.{ts,html}\" \"packages/electron/src/**/*.ts\" \"packages/shared/src/**/*.ts\" \"packages/core/src/**/*.ts\" \"packages/mobile/src/**/*.ts\"",
     "lint:fix": "npm run lint -- --fix",
     "prepare": "husky",
     "test": "npm run test --workspaces --if-present",
@@ -48,7 +49,8 @@
     "test:coverage:app": "npm run test --workspace=packages/app -- --coverage",
     "test:coverage:electron": "npm run test --workspace=packages/electron -- --coverage",
     "test:coverage:core": "npm run test --workspace=packages/core -- --coverage",
-    "test:coverage": "npm run test:coverage:app && npm run test:coverage:electron && npm run test:coverage:core",
+    "test:coverage:mobile": "npm run test --workspace=packages/mobile -- --coverage",
+    "test:coverage": "npm run test:coverage:app && npm run test:coverage:electron && npm run test:coverage:core && npm run test:coverage:mobile",
     "test:hooks": "node --test \".claude/hooks/**/*.test.mjs\""
   },
   "lint-staged": {
@@ -60,7 +62,7 @@
       "eslint --max-warnings=0 --fix",
       "prettier --write"
     ],
-    "packages/core/src/**/*.ts": [
+    "packages/{core,mobile}/src/**/*.ts": [
       "eslint --max-warnings=0 --fix",
       "prettier --write"
     ],

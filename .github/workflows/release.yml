@@ -60,6 +60,15 @@ jobs:
           name: coverage-core
           path: packages/core/coverage
           retention-days: 7
+      - name: Mobile unit tests
+        run: npm run test:coverage:mobile
+      - name: Upload coverage report (Mobile)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-mobile
+          path: packages/mobile/coverage
+          retention-days: 7
 
   bump-version:
     name: '[2/6] Bump Version'

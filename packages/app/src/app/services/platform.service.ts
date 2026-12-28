@@ -11,7 +11,8 @@ export type Capability =
   | 'autoUpdate'
   | 'torrentArchive'
   | 'quit'
-  | 'logsFolder';
+  | 'logsFolder'
+  | 'osNotifications';
 
 /** The shortest side decides (Android's `sw600dp`), so rotating a device never flips the layout. */
 const PHONE_QUERY = '(max-width: 599.98px), (max-height: 599.98px)';
@@ -29,9 +30,9 @@ function capabilitiesFor(platform: AppPlatform): Readonly<Record<Capability, boo
     localFileSystem: desktop,
     autoUpdate: desktop,
     torrentArchive: desktop,
-    // TODO(capacitor): quit is false on iOS
     quit: true,
     logsFolder: desktop,
+    osNotifications: desktop,
   };
 }
 

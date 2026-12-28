@@ -92,6 +92,7 @@ describe('PlatformService', () => {
     'torrentArchive',
     'quit',
     'logsFolder',
+    'osNotifications',
   ];
 
   it('desktop has every capability', () => {

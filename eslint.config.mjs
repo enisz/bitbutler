@@ -103,7 +103,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['packages/core/src/**/*.ts'],
+    files: ['packages/core/src/**/*.ts', 'packages/mobile/src/**/*.ts'],
     languageOptions: {
       parser: tseslint.parser,
       ecmaVersion: 'latest',
@@ -120,16 +120,16 @@ export default tseslint.config(
     },
   },
   {
-    // The core runs on every platform, so it must not reach for Electron or Node.
-    files: ['packages/core/src/**/*.ts'],
-    ignores: ['packages/core/src/**/*.spec.ts'],
+    // The core and the mobile layer run without Electron and Node.
+    files: ['packages/core/src/**/*.ts', 'packages/mobile/src/**/*.ts'],
+    ignores: ['packages/core/src/**/*.spec.ts', 'packages/mobile/src/**/*.spec.ts'],
     rules: {
       'no-restricted-imports': ['error', { patterns: ['electron', 'node:*'] }],
       'no-restricted-globals': ['error', 'Buffer', 'process', '__dirname', 'require'],
     },
   },
   {
-    files: ['packages/core/src/**/*.spec.ts'],
+    files: ['packages/core/src/**/*.spec.ts', 'packages/mobile/src/**/*.spec.ts'],
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
     },
