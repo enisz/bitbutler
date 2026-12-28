@@ -56,8 +56,9 @@ describe('MobileStore', () => {
         data.settings[key] = '1';
       });
     await expect(change('a')).rejects.toThrow('full');
+    expect(store.data).toEqual(EMPTY);
     await change('b');
-    expect((await MobileStore.open(preferences)).data.settings).toHaveProperty('b');
+    expect((await MobileStore.open(preferences)).data.settings).toEqual({ b: '1' });
   });
 
   it('a change that throws leaves the data as it was', async () => {

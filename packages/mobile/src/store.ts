@@ -46,9 +46,13 @@ export class MobileStore {
     return this.current;
   }
 
-  /** Changes the data in memory at once and resolves when it is written. */
+  /**
+   * Changes the data in memory at once and resolves when it is written. If that fails, the change is
+   * taken back, unless another one was made on top of it.
+   */
   async update(change: (data: Database) => void): Promise<void> {
-    const next = structuredClone(this.current);
+    const previous = this.current;
+    const next = structuredClone(previous);
     change(next);
     this.current = next;
 
@@ -56,7 +60,12 @@ export class MobileStore {
     const write = this.lastWrite.then(() => this.preferences.set({ key: KEY, value }));
     // The next write waits for this one, whether it succeeds or not.
     this.lastWrite = write.catch(() => undefined);
-    await write;
+    try {
+      await write;
+    } catch (error) {
+      if (this.current === next) this.current = previous;
+      throw error;
+    }
   }
 }
 

@@ -78,12 +78,6 @@ export function createServers(store: MobileStore, passwords: PasswordStorage): M
           });
         } catch (error) {
           await forget(id);
-          // The write failed, but memory already has the server.
-          await store
-            .update((data) => {
-              data.servers = data.servers.filter((s) => s.id !== id);
-            })
-            .catch(() => undefined);
           throw error;
         }
         console.info(`[BitButler][server] Added server ${id}.`);
