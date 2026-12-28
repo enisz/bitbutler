@@ -7,6 +7,8 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageInstaller;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.IntentCompat;
 import androidx.lifecycle.Lifecycle;
@@ -36,11 +38,18 @@ public class AppUpdatePlugin extends Plugin {
     private static final String CANCELLED = "CANCELLED";
     private static final int TIMEOUT_MS = 20_000;
     private static final int PROGRESS_INTERVAL_MS = 200;
+    private static final int ANSWER_DELAY_MS = 2000;
+    private static final int NO_SESSION = -1;
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private final Object foreground = new Object();
+    private boolean inForeground = true;
+    private volatile boolean interrupted;
     private AtomicBoolean cancelled = new AtomicBoolean();
-    private PluginCall running;
+    private volatile PluginCall running;
     private Intent confirmation;
+    private int pendingSession = NO_SESSION;
+    private int askedSession = NO_SESSION;
     private BroadcastReceiver receiver;
 
     @Override
@@ -58,7 +67,7 @@ public class AppUpdatePlugin extends Plugin {
     @Override
     protected void handleOnDestroy() {
         getContext().unregisterReceiver(receiver);
-        cancelled.set(true);
+        stop();
         executor.shutdown();
     }
 
@@ -81,7 +90,7 @@ public class AppUpdatePlugin extends Plugin {
         cancelled = stop;
         executor.execute(() -> {
             try {
-                download(new URL(url), size, sha256, stop);
+                downloadInForeground(new URL(url), size, sha256, stop);
             } catch (Exception e) {
                 if (stop.get()) finish("Cancelled.", CANCELLED);
                 else finish(e.getMessage() == null ? e.toString() : e.getMessage(), null);
@@ -91,8 +100,32 @@ public class AppUpdatePlugin extends Plugin {
 
     @PluginMethod
     public void cancel(PluginCall call) {
-        cancelled.set(true);
+        stop();
         call.resolve();
+    }
+
+    private void stop() {
+        synchronized (foreground) {
+            cancelled.set(true);
+            foreground.notifyAll();
+        }
+    }
+
+    // In the background Android soon takes the network away, so the download starts again after that.
+    private void downloadInForeground(URL url, long size, String sha256, AtomicBoolean stop) throws Exception {
+        while (true) {
+            interrupted = false;
+            try {
+                download(url, size, sha256, stop);
+                return;
+            } catch (IOException e) {
+                if (stop.get() || !interrupted) throw e;
+                synchronized (foreground) {
+                    while (!inForeground && !stop.get()) foreground.wait();
+                }
+                if (stop.get()) throw e;
+            }
+        }
     }
 
     private void download(URL url, long size, String sha256, AtomicBoolean stop)
@@ -147,7 +180,7 @@ public class AppUpdatePlugin extends Plugin {
             out.write(buffer, 0, read);
             digest.update(buffer, 0, read);
             long now = System.currentTimeMillis();
-            if (now - reported >= PROGRESS_INTERVAL_MS) {
+            if (done == size || now - reported >= PROGRESS_INTERVAL_MS) {
                 reported = now;
                 notifyListeners("progress", new JSObject().put("transferred", done).put("total", size));
             }
@@ -168,9 +201,11 @@ public class AppUpdatePlugin extends Plugin {
     }
 
     private void onInstallStatus(Intent intent) {
+        askedSession = NO_SESSION;
         int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
         switch (status) {
             case PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+                pendingSession = intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, NO_SESSION);
                 confirmation = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_INTENT, Intent.class);
                 // Android lets no app open a window from the background.
                 if (getActivity().getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) confirm();
@@ -187,13 +222,43 @@ public class AppUpdatePlugin extends Plugin {
 
     @Override
     protected void handleOnResume() {
+        synchronized (foreground) {
+            inForeground = true;
+            foreground.notifyAll();
+        }
+        if (askedSession != NO_SESSION) {
+            int session = askedSession;
+            // The answer comes about when the question closes. Without one Android has dropped the
+            // question, as it does when the app is opened again from its icon.
+            new Handler(Looper.getMainLooper()).postDelayed(() -> forget(session), ANSWER_DELAY_MS);
+        }
         confirm();
+    }
+
+    private void forget(int session) {
+        if (askedSession != session || !inForeground) return;
+        askedSession = NO_SESSION;
+        try {
+            getContext().getPackageManager().getPackageInstaller().abandonSession(session);
+        } catch (SecurityException e) {
+            // Already gone.
+        }
+        finish("Cancelled.", CANCELLED);
+    }
+
+    @Override
+    protected void handleOnPause() {
+        synchronized (foreground) {
+            inForeground = false;
+            interrupted = true;
+        }
     }
 
     private void confirm() {
         if (confirmation == null) return;
         Intent intent = confirmation;
         confirmation = null;
+        askedSession = pendingSession;
         getActivity().startActivity(intent);
     }
 
