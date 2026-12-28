@@ -77,6 +77,21 @@ describe('createTorrentFiles', () => {
       ]);
     });
 
+    it('shortens a name that is too long for the file system', async () => {
+      vi.mocked(exportTorrentFile).mockResolvedValue(Uint8Array.of(1));
+      const name = '😀ж'.repeat(100);
+      const { saveTorrentFiles } = setup();
+      const { savedPaths } = await saveTorrentFiles({
+        serverId: 's',
+        items: items.map((item) => ({ ...item, name })),
+      });
+      expect(new Set(savedPaths).size).toBe(2);
+      for (const path of savedPaths) {
+        expect(new TextEncoder().encode(path).length).toBeLessThanOrEqual(255);
+        expect(path).toMatch(/^(😀ж)+😀?(-bbbbbbbb)?\.torrent$/u);
+      }
+    });
+
     it('shares the rest when one fails', async () => {
       vi.mocked(exportTorrentFile)
         .mockRejectedValueOnce(new QbBridgeError('NOT_FOUND', 'Not Found', 404))

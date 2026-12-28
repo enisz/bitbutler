@@ -1,4 +1,5 @@
 import { parseConfiguration } from '@bitbutler/core/configuration.js';
+import { getCookieJar } from '@bitbutler/core/qb/session.js';
 import type { BbcFile } from '@bitbutler/shared';
 import { describe, expect, it, vi } from 'vitest';
 import { createConfiguration } from './configuration.js';
@@ -178,12 +179,15 @@ describe('createConfiguration', () => {
     const { config, pick, preferences, forget } = await setup([server('a')]);
     const path = await pick(fileOf([{ id: 'a', host: 'x' }, { id: 'n' }], { A: {} }));
     const payload = { path, applySettings: true, serverIds: ['a', 'n'] };
+    getCookieJar().set('a', 'SID=a');
     preferences.set.mockRejectedValueOnce(new Error('full'));
     await expect(config.importFile(payload)).rejects.toThrow('full');
     expect(preferences.set).toHaveBeenCalledTimes(1);
     expect(forget).not.toHaveBeenCalled();
+    expect(getCookieJar().get('a')).toBe('SID=a');
 
     await config.importFile(payload);
+    expect(getCookieJar().has('a')).toBe(false);
     expect(preferences.set).toHaveBeenCalledTimes(2);
     await expect(config.importFile(payload)).rejects.toThrow('Only a picked file can be read.');
   });

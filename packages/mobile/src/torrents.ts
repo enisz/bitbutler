@@ -41,7 +41,7 @@ export function createTorrentFiles(shareFiles: ShareFiles): {
       const failed: ExportTorrentFilesResult['failed'] = [];
 
       for (const { hash, name } of items) {
-        const filename = torrentFileName({ hash, name }, used);
+        const filename = torrentFileName({ hash, name: shorten(name) }, used);
         try {
           files.push({ name: filename, data: await exportTorrentFile(serverId, hash) });
         } catch (err) {
@@ -55,4 +55,19 @@ export function createTorrentFiles(shareFiles: ShareFiles): {
       return { cancelled: false, savedPaths: shared ? files.map((f) => f.name) : [], failed };
     },
   };
+}
+
+// Android allows 255 bytes for a file name; this leaves room for the hash and the extension.
+const MAX_NAME_BYTES = 200;
+
+function shorten(name: string): string {
+  const encoder = new TextEncoder();
+  let bytes = 0;
+  let short = '';
+  for (const char of name) {
+    bytes += encoder.encode(char).length;
+    if (bytes > MAX_NAME_BYTES) break;
+    short += char;
+  }
+  return short;
 }

@@ -73,24 +73,30 @@ export function createConfiguration(deps: ConfigurationDeps): BitButlerAPI['conf
       );
       const moved = plan.servers.filter((s) => s.resetConnection).map((s) => s.server.id);
       // The old session must not be sent to the new address, not even while the change is written.
+      const sessions = moved.map((id) => [id, getCookieJar().get(id)] as const);
       for (const id of moved) getCookieJar().delete(id);
 
-      await store.update((data) => {
-        if (plan.clearAutoLogin) clearAutoLogin(data.servers);
-        for (const { id, json } of plan.settings) data.settings[id] = json;
+      await store
+        .update((data) => {
+          if (plan.clearAutoLogin) clearAutoLogin(data.servers);
+          for (const { id, json } of plan.settings) data.settings[id] = json;
 
-        for (const { server, resetConnection } of plan.servers) {
-          const noCredentials = { username: '', has_password: false, ...NO_CONNECTION_INFO };
-          const existing = data.servers.find((s) => s.id === server.id);
-          if (!existing) {
-            data.servers.push({ ...server, ...noCredentials });
-            continue;
+          for (const { server, resetConnection } of plan.servers) {
+            const noCredentials = { username: '', has_password: false, ...NO_CONNECTION_INFO };
+            const existing = data.servers.find((s) => s.id === server.id);
+            if (!existing) {
+              data.servers.push({ ...server, ...noCredentials });
+              continue;
+            }
+            const { name, host, protocol, port, auto_login } = server;
+            Object.assign(existing, { name, host, protocol, port, auto_login });
+            if (resetConnection) Object.assign(existing, noCredentials);
           }
-          const { name, host, protocol, port, auto_login } = server;
-          Object.assign(existing, { name, host, protocol, port, auto_login });
-          if (resetConnection) Object.assign(existing, noCredentials);
-        }
-      });
+        })
+        .catch((error: unknown) => {
+          for (const [id, cookie] of sessions) if (cookie) getCookieJar().set(id, cookie);
+          throw error;
+        });
 
       for (const id of moved) await deps.forget(id);
       picked.delete(path);

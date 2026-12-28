@@ -130,6 +130,17 @@ describe('createServers', () => {
     expect(passwords.content.size).toBe(0);
   });
 
+  it.each(['secret', ''])('keeps the old password %j when an update fails', async (password) => {
+    const { api, core, preferences, passwords } = await setup();
+    const { id } = await api.add({ ...NAS, password });
+    preferences.set.mockRejectedValueOnce(new Error('full'));
+    await expect(api.update({ id, changes: { host: 'x', password: 'new' } })).rejects.toThrow(
+      'full',
+    );
+    expect(await core.getPassword(id)).toBe(password);
+    expect([...passwords.content.values()]).toEqual(password ? [password] : []);
+  });
+
   it.each([{ host: 'other' }, { port: 1 }, { protocol: 'https' as const }])(
     'forgets the connection info after %o',
     async (changes) => {
