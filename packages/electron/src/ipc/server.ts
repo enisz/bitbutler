@@ -122,7 +122,9 @@ const stmtSetConnectionInfo = db.prepare<[number, string, string, string]>(`
   UPDATE servers SET export_available = ?, webapi_version = ?, qb_version = ? WHERE id = ?
 `);
 const stmtResetConnectionInfo = db.prepare<[string]>(`
-  UPDATE servers SET export_available = NULL, webapi_version = NULL, qb_version = NULL WHERE id = ?
+  UPDATE servers SET
+    export_available = NULL, webapi_version = NULL, qb_version = NULL, removed_limits = NULL
+  WHERE id = ?
 `);
 
 const txInsertWithAutoLogin = db.transaction((row: Record<string, unknown>) => {

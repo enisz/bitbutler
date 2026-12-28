@@ -29,7 +29,7 @@ const stmtUpdateServer = db.prepare(`
 // A server that is pointed somewhere else must not carry its old credentials along.
 const stmtResetConnection = db.prepare<[string]>(`
   UPDATE servers SET
-    export_available = NULL, webapi_version = NULL, qb_version = NULL,
+    export_available = NULL, webapi_version = NULL, qb_version = NULL, removed_limits = NULL,
     username = '', password = NULL
   WHERE id = ?
 `);

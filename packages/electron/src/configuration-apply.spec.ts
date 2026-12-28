@@ -23,7 +23,8 @@ vi.mock('./db.js', async () => {
       created_at TEXT NOT NULL,
       export_available INTEGER,
       webapi_version TEXT,
-      qb_version TEXT
+      qb_version TEXT,
+      removed_limits TEXT
     );
     CREATE UNIQUE INDEX uq_servers_auto_login ON servers(auto_login) WHERE auto_login = 1;
     CREATE TABLE settings (id TEXT PRIMARY KEY, json TEXT NOT NULL);
@@ -39,7 +40,7 @@ function addServer(id: string, extra: Record<string, unknown> = {}): void {
   conn
     .prepare(
       `INSERT INTO servers VALUES (@id, @name, @host, @protocol, @port, @username, @password,
-        @auto_login, @created_at, @export_available, @webapi_version, @qb_version)`,
+        @auto_login, @created_at, @export_available, @webapi_version, @qb_version, @removed_limits)`,
     )
     .run({
       id,
@@ -53,6 +54,7 @@ function addServer(id: string, extra: Record<string, unknown> = {}): void {
       created_at: '2020-01-01T00:00:00.000Z',
       export_available: 1,
       webapi_version: '2.9.3',
+      removed_limits: '{"upload":1}',
       qb_version: 'v4.6.0',
       ...extra,
     });
@@ -244,6 +246,7 @@ describe('applyConfiguration servers', () => {
       export_available: null,
       webapi_version: null,
       qb_version: null,
+      removed_limits: null,
     });
     expect(cookieJar.has('e1')).toBe(false);
   });

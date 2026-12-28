@@ -2,6 +2,7 @@ import type { QbPollConfig, QbPollEvent } from '@bitbutler/shared';
 import { getMainWindow } from '../main.js';
 import { maindata, torrentPeers } from './app.js';
 import { QbBridgeError } from './errors.js';
+import { observeServerState } from './global-limits.js';
 
 // Delay before the next attempt after the 1st, 2nd, 3rd... failed poll; the last value repeats.
 const RECONNECT_BACKOFF_MS = [2000, 5000, 10000, 15000];
@@ -124,6 +125,7 @@ async function poll(target: MaindataLoop): Promise<void> {
       ridByServer.set(target.serverId, data.rid);
     }
     markLoaded(target);
+    observeServerState(target.serverId, data?.server_state);
     emit({ type: 'maindata', serverId: target.serverId, data });
     if (target.failedPolls > 0) {
       target.failedPolls = 0;
