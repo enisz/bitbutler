@@ -61,6 +61,35 @@ describe('MobileStore', () => {
     expect((await MobileStore.open(preferences)).data.settings).toEqual({ b: '1' });
   });
 
+  describe('a failed write with a newer change on top', () => {
+    async function twoChanges(failures: number) {
+      const preferences = createFakePreferences();
+      const store = await MobileStore.open(preferences);
+      for (let i = 0; i < failures; i++) preferences.set.mockRejectedValueOnce(new Error('full'));
+      const results = await Promise.allSettled(
+        ['a', 'b'].map((key) =>
+          store.update((data) => {
+            data.settings[key] = '1';
+          }),
+        ),
+      );
+      return { preferences, store, results: results.map((result) => result.status) };
+    }
+
+    it('succeeds when the newer write stores both', async () => {
+      const { preferences, store, results } = await twoChanges(1);
+      expect(results).toEqual(['fulfilled', 'fulfilled']);
+      expect(store.data.settings).toEqual({ a: '1', b: '1' });
+      expect((await MobileStore.open(preferences)).data).toEqual(store.data);
+    });
+
+    it('takes both back when the newer write fails too', async () => {
+      const { store, results } = await twoChanges(2);
+      expect(results).toEqual(['rejected', 'rejected']);
+      expect(store.data).toEqual(EMPTY);
+    });
+  });
+
   it('a change that throws leaves the data as it was', async () => {
     const preferences = createFakePreferences();
     const store = await MobileStore.open(preferences);

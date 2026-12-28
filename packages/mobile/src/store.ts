@@ -22,11 +22,15 @@ export interface Database {
  */
 export class MobileStore {
   private lastWrite: Promise<void> = Promise.resolve();
+  private lastResult: Promise<void> = Promise.resolve();
+  private stored: Database;
 
   private constructor(
     private readonly preferences: PreferencesStorage,
     private current: Database,
-  ) {}
+  ) {
+    this.stored = current;
+  }
 
   static async open(preferences: PreferencesStorage): Promise<MobileStore> {
     const { value } = await preferences.get({ key: KEY });
@@ -47,25 +51,30 @@ export class MobileStore {
   }
 
   /**
-   * Changes the data in memory at once and resolves when it is written. If that fails, the change is
-   * taken back, unless another one was made on top of it.
+   * Changes the data in memory at once and resolves when it is stored. Rejects when it could not be
+   * stored, and then the change is always taken back.
    */
   async update(change: (data: Database) => void): Promise<void> {
-    const previous = this.current;
-    const next = structuredClone(previous);
+    const next = structuredClone(this.current);
     change(next);
     this.current = next;
 
     const value = JSON.stringify(next);
-    const write = this.lastWrite.then(() => this.preferences.set({ key: KEY, value }));
+    const write = this.lastWrite.then(async () => {
+      await this.preferences.set({ key: KEY, value });
+      this.stored = next;
+    });
     // The next write waits for this one, whether it succeeds or not.
     this.lastWrite = write.catch(() => undefined);
-    try {
-      await write;
-    } catch (error) {
-      if (this.current === next) this.current = previous;
+
+    const result = write.catch((error: unknown) => {
+      // A newer change contains this one, so its write decides about both.
+      if (this.current !== next) return this.lastResult;
+      this.current = this.stored;
       throw error;
-    }
+    });
+    this.lastResult = result;
+    return result;
   }
 }
 
