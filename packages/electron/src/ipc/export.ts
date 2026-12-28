@@ -1,8 +1,8 @@
-import { QbBridgeError } from '@bitbutler/core/qb/errors.js';
 import * as labels from '@bitbutler/core/qb/labels.js';
 import { refreshServerInfo, resolveFullMode } from '@bitbutler/core/qb/server-info.js';
 import * as details from '@bitbutler/core/qb/torrent-details.js';
 import { setSuperSeeding, start } from '@bitbutler/core/qb/torrents.js';
+import { describeExportError, torrentFileName } from '@bitbutler/core/torrents/export-files.js';
 import type {
   BbeMetadata,
   BbePathMapping,
@@ -283,16 +283,6 @@ async function runExport(event: Electron.IpcMainEvent, payload: ExportStartPaylo
   }
 }
 
-function sanitizeFilename(name: string): string {
-  return (name || 'torrent').replace(/[\\/:*?"<>|]/g, '_').trim() || 'torrent';
-}
-
-function describeExportError(err: unknown): string {
-  if (err instanceof QbBridgeError && err.status) return `${err.status} ${err.message}`;
-  if (err instanceof Error) return err.message;
-  return String(err);
-}
-
 async function saveTorrentFiles(payload: {
   serverId: string;
   items: ExportTorrentFileItem[];
@@ -303,7 +293,7 @@ async function saveTorrentFiles(payload: {
   if (items.length === 1) {
     const { hash, name } = items[0];
     const { canceled, filePath } = await dialog.showSaveDialog({
-      defaultPath: `${sanitizeFilename(name)}.torrent`,
+      defaultPath: torrentFileName({ hash, name }, new Set()),
       filters: [{ name: 'Torrent files', extensions: ['torrent'] }],
     });
     if (canceled || !filePath) return { cancelled: true, savedPaths: [], failed: [] };
@@ -330,10 +320,7 @@ async function saveTorrentFiles(payload: {
   const failed: { hash: string; name: string; error: string }[] = [];
 
   for (const { hash, name } of items) {
-    const base = sanitizeFilename(name);
-    let filename = `${base}.torrent`;
-    if (usedNames.has(filename)) filename = `${base}-${hash.slice(0, 8)}.torrent`;
-    usedNames.add(filename);
+    const filename = torrentFileName({ hash, name }, usedNames);
 
     try {
       const buffer = await details.exportTorrentFile(serverId, hash);
