@@ -1,8 +1,9 @@
 import { toQbError } from '@bitbutler/core/qb/errors.js';
+import { getCookieJar } from '@bitbutler/core/qb/session.js';
+import { start, stop } from '@bitbutler/core/qb/torrents.js';
 import { Menu, Tray, app } from 'electron';
 import path from 'node:path';
 import { t } from './i18n.js';
-import { getCookieJar } from './ipc/qbittorrent.js';
 import { getActiveServerId, getServerName } from './ipc/server.js';
 import { getOsNotificationSettings } from './ipc/settings.js';
 import { notify } from './notification.js';
@@ -16,7 +17,6 @@ import {
   restoreGlobalLimit,
 } from './qb/global-limits.js';
 import type { LimitKind } from './qb/global-limits.js';
-import { start, stop } from './qb/torrents.js';
 import { speedLimitsMode, toggleSpeedLimitsMode } from './qb/transfer.js';
 
 let tray: Tray | null = null;

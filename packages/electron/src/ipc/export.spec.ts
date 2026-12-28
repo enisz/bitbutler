@@ -79,8 +79,11 @@ vi.mock('../qb/torrent-details.js', () => ({
   exportTorrentFile: qb.exportTorrentFile,
   addTorrent: qb.addTorrent,
 }));
-vi.mock('../qb/torrents.js', () => ({ start: qb.start, setSuperSeeding: qb.setSuperSeeding }));
-vi.mock('../qb/server-info.js', () => ({
+vi.mock('@bitbutler/core/qb/torrents.js', () => ({
+  start: qb.start,
+  setSuperSeeding: qb.setSuperSeeding,
+}));
+vi.mock('@bitbutler/core/qb/server-info.js', () => ({
   resolveFullMode: qb.resolveFullMode,
   refreshServerInfo: qb.refreshServerInfo,
 }));

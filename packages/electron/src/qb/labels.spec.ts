@@ -3,7 +3,9 @@ import * as labels from './labels.js';
 
 const mockQbCall = vi.fn();
 
-vi.mock('./client.js', () => ({ qbCall: (...args: unknown[]) => mockQbCall(...args) }));
+vi.mock('@bitbutler/core/qb/client.js', () => ({
+  qbCall: (...args: unknown[]) => mockQbCall(...args),
+}));
 
 describe('tags and categories domain', () => {
   beforeEach(() => {

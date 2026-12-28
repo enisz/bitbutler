@@ -1,5 +1,5 @@
-import { QbBridgeError } from '@bitbutler/core/qb/errors.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { QbBridgeError } from './errors.js';
 import * as torrents from './torrents.js';
 
 const mockQbCall = vi.fn();

@@ -31,7 +31,7 @@ vi.mock('./i18n.js', () => ({
   t: (key: string) => key,
 }));
 
-vi.mock('./ipc/qbittorrent.js', () => ({ getCookieJar: mockGetCookieJar }));
+vi.mock('@bitbutler/core/qb/session.js', () => ({ getCookieJar: mockGetCookieJar }));
 
 vi.mock('./ipc/view.js', () => ({ getActiveViewId: mockGetActiveViewId }));
 

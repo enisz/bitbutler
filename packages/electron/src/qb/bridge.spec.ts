@@ -77,9 +77,9 @@ vi.mock('electron', () => ({
   },
 }));
 
-vi.mock('../ipc/qbittorrent.js', () => mocks.auth);
+vi.mock('@bitbutler/core/qb/session.js', () => mocks.auth);
 vi.mock('./poller.js', () => mocks.poller);
-vi.mock('./torrents.js', () => mocks.torrents);
+vi.mock('@bitbutler/core/qb/torrents.js', () => mocks.torrents);
 vi.mock('./torrent-details.js', () => mocks.details);
 vi.mock('./labels.js', () => mocks.labels);
 vi.mock('./transfer.js', () => mocks.transfer);

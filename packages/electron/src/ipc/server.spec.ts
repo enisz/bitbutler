@@ -462,7 +462,7 @@ describe('server:delete IPC handler', () => {
 
   it('removes the cookie jar entry when a row was deleted', async () => {
     mockRun.mockReturnValue({ changes: 1 });
-    const { getCookieJar } = await import('./qbittorrent.js');
+    const { getCookieJar } = await import('@bitbutler/core/qb/session.js');
     getCookieJar().set('srv-1', 'some-sid');
     const handler = await getDeleteHandler();
     await handler(null, { id: 'srv-1' });
@@ -471,7 +471,7 @@ describe('server:delete IPC handler', () => {
 
   it('does not touch the cookie jar when nothing was deleted', async () => {
     mockRun.mockReturnValue({ changes: 0 });
-    const { getCookieJar } = await import('./qbittorrent.js');
+    const { getCookieJar } = await import('@bitbutler/core/qb/session.js');
     getCookieJar().set('srv-1', 'some-sid');
     const handler = await getDeleteHandler();
     await handler(null, { id: 'srv-1' });
@@ -777,39 +777,6 @@ describe('serverList webapi_version/qb_version mapping', () => {
     const { serverList } = await import('./server.js');
     expect(serverList()[0].webapi_version).toBeNull();
     expect(serverList()[0].qb_version).toBeNull();
-  });
-});
-
-describe('getExportAvailable', () => {
-  beforeEach(() => {
-    vi.resetModules();
-  });
-
-  afterEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it('returns the cached value for a known server', async () => {
-    mockGet.mockReturnValue({
-      id: 'srv-1',
-      name: 'Test',
-      host: 'localhost',
-      protocol: 'http',
-      port: 8080,
-      username: 'admin',
-      auto_login: 0,
-      created_at: '',
-      has_password: 1,
-      export_available: 1,
-    });
-    const { getExportAvailable } = await import('./server.js');
-    expect(getExportAvailable('srv-1')).toBe(1);
-  });
-
-  it('returns null when the server is not found', async () => {
-    mockGet.mockReturnValue(undefined);
-    const { getExportAvailable } = await import('./server.js');
-    expect(getExportAvailable('missing')).toBeNull();
   });
 });
 

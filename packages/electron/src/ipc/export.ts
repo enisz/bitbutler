@@ -1,4 +1,6 @@
 import { QbBridgeError } from '@bitbutler/core/qb/errors.js';
+import { refreshServerInfo, resolveFullMode } from '@bitbutler/core/qb/server-info.js';
+import { setSuperSeeding, start } from '@bitbutler/core/qb/torrents.js';
 import type {
   BbeMetadata,
   BbePathMapping,
@@ -24,9 +26,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import * as labels from '../qb/labels.js';
-import { refreshServerInfo, resolveFullMode } from '../qb/server-info.js';
 import * as details from '../qb/torrent-details.js';
-import { setSuperSeeding, start } from '../qb/torrents.js';
 
 // Info-hash v1 (40) or v2 (64) in hex; anything else from a .bbe file is not trusted.
 const INFO_HASH_RE = /^[0-9a-f]{40}([0-9a-f]{24})?$/i;
@@ -369,7 +369,7 @@ export async function buildExportEntry(
 
     if (isFullMode) {
       const torrentBuffer = await details.exportTorrentFile(serverId, hash);
-      archive.append(torrentBuffer, { name: `torrents/${hash}.torrent` });
+      archive.append(Buffer.from(torrentBuffer), { name: `torrents/${hash}.torrent` });
     }
 
     const entry: BbeTorrentEntry = {

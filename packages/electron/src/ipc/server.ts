@@ -1,3 +1,4 @@
+import { getCookieJar } from '@bitbutler/core/qb/session.js';
 import type { NewServer, ServerRecord } from '@bitbutler/shared';
 import { ipcMain, safeStorage } from 'electron';
 import crypto from 'node:crypto';
@@ -5,7 +6,6 @@ import db from '../db.js';
 import { rebuildMenu } from '../menu.js';
 import { requireNonEmptyHost, requirePort, requireString } from '../server-validation.js';
 import { rebuildTrayMenu } from '../tray.js';
-import { getCookieJar } from './qbittorrent.js';
 
 let activeServerId: string | null = null;
 
@@ -167,11 +167,6 @@ function serverGetByHost(payload: unknown): ServerRecord | null {
 
 export function getServerName(id: string): string | null {
   return stmtGetById.get(id)?.name ?? null;
-}
-
-export function getExportAvailable(id: string): 0 | 1 | null {
-  const row = stmtGetById.get(id);
-  return row ? (row.export_available as 0 | 1 | null) : null;
 }
 
 export function getConnectionInfo(id: string): {

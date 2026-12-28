@@ -1,15 +1,15 @@
 import type { BbeServerInfo } from '@bitbutler/shared';
-import { qbRequest } from '../ipc/qbittorrent.js';
-import { getConnectionInfo, getExportAvailable, setConnectionInfo } from '../ipc/server.js';
+import { getCorePlatform } from '../platform.js';
 import { qbCall } from './client.js';
+import { qbRequest } from './session.js';
 
 export function getWebapiVersion(serverId: string): string | null {
-  return getConnectionInfo(serverId).webapiVersion;
+  return getCorePlatform().servers.getConnectionInfo(serverId).webapiVersion;
 }
 
 async function probeFullMode(serverId: string): Promise<boolean> {
   try {
-    await qbRequest({ id: serverId, path: '/api/v2/torrents/export', responseType: 'buffer' });
+    await qbRequest({ id: serverId, path: '/api/v2/torrents/export', responseType: 'bytes' });
     return true;
   } catch (err) {
     try {
@@ -22,7 +22,7 @@ async function probeFullMode(serverId: string): Promise<boolean> {
 }
 
 export async function resolveFullMode(serverId: string): Promise<boolean> {
-  const cached = getExportAvailable(serverId);
+  const cached = getCorePlatform().servers.getConnectionInfo(serverId).exportAvailable;
   return cached === null ? probeFullMode(serverId) : cached === 1;
 }
 
@@ -37,7 +37,7 @@ export async function refreshServerInfo(serverId: string): Promise<BbeServerInfo
     qbVersion: qbVersion.trim(),
     isFullMode,
   };
-  setConnectionInfo(serverId, {
+  getCorePlatform().servers.setConnectionInfo(serverId, {
     exportAvailable: isFullMode ? 1 : 0,
     webapiVersion: info.webapiVersion,
     qbVersion: info.qbVersion,

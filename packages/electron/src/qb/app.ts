@@ -1,3 +1,4 @@
+import { qbCall } from '@bitbutler/core/qb/client.js';
 import type {
   Maindata,
   QbAppPreferences,
@@ -6,7 +7,6 @@ import type {
   QbSetAppPreferences,
   QbTorrentPeersResponse,
 } from '@bitbutler/shared';
-import { qbCall } from './client.js';
 
 export async function preferences(serverId: string): Promise<QbAppPreferences> {
   return qbCall<QbAppPreferences>(serverId, { method: 'GET', path: '/api/v2/app/preferences' });

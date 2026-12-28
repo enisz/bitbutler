@@ -1,6 +1,6 @@
+import { getCookieJar } from '@bitbutler/core/qb/session.js';
 import type { AppPlatform, BbcFile, BbcImportResult } from '@bitbutler/shared';
 import db from './db.js';
-import { getCookieJar } from './ipc/qbittorrent.js';
 import { rebuildMenu } from './menu.js';
 
 interface ExistingServer {

@@ -1,5 +1,5 @@
-import { toQbError } from '@bitbutler/core/qb/errors.js';
-import { qbRelogin, qbRequest } from '../ipc/qbittorrent.js';
+import { toQbError } from './errors.js';
+import { qbRelogin, qbRequest } from './session.js';
 
 export type QbCallInput = Omit<Parameters<typeof qbRequest>[0], 'id'>;
 

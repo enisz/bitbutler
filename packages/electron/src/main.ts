@@ -1,4 +1,5 @@
 import { app } from 'electron';
+import { installCorePlatform } from './core-platform.js';
 import { loadTranslations } from './i18n.js';
 import { registerConfigurationIpcHandlers } from './ipc/configuration.js';
 import { registerElectronIpcHandlers } from './ipc/electron.js';
@@ -100,6 +101,7 @@ if (!gotLock) {
   });
 
   app.whenReady().then(() => {
+    installCorePlatform();
     loadTranslations(getInitialLanguage());
     registerI18nIpcHandlers();
 

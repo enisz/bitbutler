@@ -1,12 +1,12 @@
 import { toQbError, toResult } from '@bitbutler/core/qb/errors.js';
+import { hasCookieFor, loginServer, logoutServer } from '@bitbutler/core/qb/session.js';
+import * as torrents from '@bitbutler/core/qb/torrents.js';
 import type { BitButlerQbAPI, IpcResult, QbMethodName } from '@bitbutler/shared';
 import { ipcMain } from 'electron';
-import { hasCookieFor, loginServer, logoutServer } from '../ipc/qbittorrent.js';
 import * as app from './app.js';
 import * as labels from './labels.js';
 import * as poller from './poller.js';
 import * as details from './torrent-details.js';
-import * as torrents from './torrents.js';
 import * as transfer from './transfer.js';
 
 /** A bridge method with `IpcResult` stripped: what its main-process handler resolves to. */

@@ -1,6 +1,6 @@
+import { qbCall } from '@bitbutler/core/qb/client.js';
 import { cleanHashes } from '@bitbutler/core/qb/hashes.js';
 import type { QbCategory } from '@bitbutler/shared';
-import { qbCall } from './client.js';
 
 async function post(
   serverId: string,
