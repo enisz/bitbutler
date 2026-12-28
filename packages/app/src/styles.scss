@@ -1002,7 +1002,13 @@ ngb-typeahead-window .dropdown-item:focus {
     display: flex;
     flex-direction: column;
     height: 100%;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
     border-radius: 0;
+
+    // A footer leaves this room itself.
+    &:not(:has(.modal-footer)) {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
 
     > *:not(.modal-header, .modal-body, .modal-footer) {
       display: flex;
