@@ -4,6 +4,8 @@
 # If the key file already exists, only the upload runs, which also restores lost secrets.
 set -euo pipefail
 export MSYS_NO_PATHCONV=1
+# In other locales the range of allowed characters below follows the alphabet and refuses letters.
+export LC_ALL=C.UTF-8
 
 REPO=enisz/bitbutler
 FILE=bitbutler-release.p12
