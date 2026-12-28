@@ -1,0 +1,24 @@
+import { SecureStorage } from '@aparajita/capacitor-secure-storage';
+import type { BitButlerAPI } from '@bitbutler/shared';
+import { App } from '@capacitor/app';
+import { Browser } from '@capacitor/browser';
+import { CapacitorHttp } from '@capacitor/core';
+import { Filesystem } from '@capacitor/filesystem';
+import { Preferences } from '@capacitor/preferences';
+import { Share } from '@capacitor/share';
+import { buildBridge } from './bridge.js';
+import { pickFile } from './file-picker.js';
+
+/** The `window.bitbutler` of the Android app. Has to be installed before the interface starts. */
+export function createMobileBridge(): Promise<BitButlerAPI> {
+  return buildBridge({
+    http: CapacitorHttp,
+    preferences: Preferences,
+    passwords: SecureStorage,
+    files: Filesystem,
+    share: Share,
+    browser: Browser,
+    app: App,
+    pickFile: () => pickFile(document),
+  });
+}
