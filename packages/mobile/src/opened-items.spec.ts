@@ -106,4 +106,10 @@ describe('createOpenedItems', () => {
     expect(error).toHaveBeenCalledOnce();
     expect(links).toEqual([MAGNET]);
   });
+
+  it('does not keep the sign-in waiting for a file that is slow to arrive', async () => {
+    const { plugin, items } = setup();
+    plugin.take.mockReturnValueOnce(new Promise(() => undefined));
+    expect(await items.window.setOpenFilesEnabled(true)).toEqual({ enabled: true });
+  });
 });

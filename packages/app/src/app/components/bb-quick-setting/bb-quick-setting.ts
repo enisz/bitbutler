@@ -5,6 +5,7 @@ import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BbTooltip } from '../../directives/bb-tooltip';
+import { DropdownBack } from '../../directives/dropdown-back';
 import { fitToViewport } from '../../utils/dropdown-popper';
 
 export interface BbQuickSettingOption {
@@ -15,7 +16,14 @@ export interface BbQuickSettingOption {
 /** An icon button opening a short list of choices, e.g. language or theme on the login page. */
 @Component({
   selector: 'app-bb-quick-setting',
-  imports: [NgTemplateOutlet, FontAwesomeModule, NgbDropdownModule, TranslatePipe, BbTooltip],
+  imports: [
+    NgTemplateOutlet,
+    FontAwesomeModule,
+    NgbDropdownModule,
+    DropdownBack,
+    TranslatePipe,
+    BbTooltip,
+  ],
   templateUrl: './bb-quick-setting.html',
   styleUrl: './bb-quick-setting.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

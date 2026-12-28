@@ -5,6 +5,7 @@ import { faEllipsis } from '@fortawesome/free-solid-svg-icons';
 import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BbTooltip } from '../../directives/bb-tooltip';
+import { DropdownBack } from '../../directives/dropdown-back';
 import { PlatformService } from '../../services/platform.service';
 import { fitToViewport } from '../../utils/dropdown-popper';
 import { BbBottomSheet } from '../bb-bottom-sheet/bb-bottom-sheet';
@@ -39,6 +40,7 @@ function moreAction(hidden: BbAction[]): BbAction {
     NgTemplateOutlet,
     FontAwesomeModule,
     NgbDropdownModule,
+    DropdownBack,
     TranslatePipe,
     BbBottomSheet,
     BbTooltip,

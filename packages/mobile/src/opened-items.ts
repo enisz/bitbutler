@@ -72,7 +72,8 @@ export function createOpenedItems(plugin: OpenedItemsPlugin): OpenedItems {
     window: {
       async setOpenFilesEnabled(value) {
         enabled = value;
-        if (enabled) await takeAll();
+        // Not awaited: a file from the cloud may take a while, and signing in waits for this call.
+        if (enabled) void takeAll();
         return { enabled };
       },
       onTorrentDrafts: drafts.subscribe,

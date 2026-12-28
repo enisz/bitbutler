@@ -14,6 +14,7 @@ import { ServerStoreService } from '../../services/server-store.service';
 import { ServerService } from '../../services/server.service';
 import { ThemeService } from '../../services/theme.service';
 import { ToastService } from '../../services/toast.service';
+import { TorrentStoreService } from '../../services/torrent-store.service';
 import { WindowService } from '../../services/window.service';
 import { mockTranslateService } from '../../test-utils/translate.mock';
 import { Login } from './login';
@@ -122,6 +123,15 @@ describe('Login', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  // Or a torrent opened now would be compared with the list of the previous server.
+  it('forgets the torrents of the server that was signed out', async () => {
+    const store = TestBed.inject(TorrentStoreService);
+    store.applyMaindata({ rid: 1, full_update: true, torrents: {} } as any);
+    expect(store.isPrimed()).toBe(true);
+    await component.ngOnInit();
+    expect(store.isPrimed()).toBe(false);
   });
 
   describe('trackByFn', () => {

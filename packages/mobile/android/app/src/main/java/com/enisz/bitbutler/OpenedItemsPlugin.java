@@ -4,9 +4,12 @@ import android.content.ContentResolver;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.Bundle;
+import android.os.SystemClock;
 import android.provider.OpenableColumns;
 import android.util.Base64;
 import androidx.core.content.IntentCompat;
+import androidx.core.os.BundleCompat;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -18,6 +21,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Files and texts that other apps open or share with BitButler. They wait here until the interface
@@ -28,13 +35,60 @@ public class OpenedItemsPlugin extends Plugin {
 
     // Another app decides how much it sends, so all of it together has to fit in the memory.
     private static final int MAX_ITEMS = 50;
-    private static final int MAX_TEXT_LENGTH = 100_000;
-    private static final int MAX_FILE_BYTES = 20 * 1024 * 1024;
-    private static final int MAX_TOTAL_BYTES = 40 * 1024 * 1024;
+    private static final int MAX_TEXT_LENGTH = 20_000;
+    private static final int MAX_FILE_BYTES = 10 * 1024 * 1024;
+    private static final int MAX_TOTAL_BYTES = 15 * 1024 * 1024;
+    // Android allows about 1 MB for the state of a whole app.
+    private static final int MAX_SAVED_LENGTH = 100_000;
+    private static final int READ_TIMEOUT_SECONDS = 30;
+    private static final String STATE_FILES = "openedFiles";
+    private static final String STATE_TEXTS = "openedTexts";
 
     // Static: the items outlive an activity that Android creates again.
     private static final List<Uri> files = new ArrayList<>();
     private static final List<String> texts = new ArrayList<>();
+
+    // The provider of a file can be slow or never answer, and Capacitor runs every plugin on one thread.
+    private static final ExecutorService executor = Executors.newCachedThreadPool();
+
+    /** Keeps what still waits, in case Android ends the app in the background. */
+    static void save(Bundle state) {
+        synchronized (files) {
+            int length = 0;
+            ArrayList<Uri> savedFiles = new ArrayList<>();
+            for (Uri uri : files) {
+                length += uri.toString().length();
+                if (length <= MAX_SAVED_LENGTH) savedFiles.add(uri);
+            }
+            ArrayList<String> savedTexts = new ArrayList<>();
+            for (String text : texts) {
+                length += text.length();
+                if (length <= MAX_SAVED_LENGTH) savedTexts.add(text);
+            }
+            state.putParcelableArrayList(STATE_FILES, savedFiles);
+            state.putStringArrayList(STATE_TEXTS, savedTexts);
+        }
+    }
+
+    static void restore(Bundle state) {
+        synchronized (files) {
+            // Not a new process: they are still here, or were taken since.
+            if (restorable) {
+                List<Uri> savedFiles = BundleCompat.getParcelableArrayList(state, STATE_FILES, Uri.class);
+                List<String> savedTexts = state.getStringArrayList(STATE_TEXTS);
+                if (savedFiles != null) files.addAll(savedFiles);
+                if (savedTexts != null) texts.addAll(savedTexts);
+            }
+        }
+    }
+
+    // Only until the first activity of this process exists.
+    private static boolean restorable = true;
+
+    @Override
+    public void load() {
+        restorable = false;
+    }
 
     /** Also called with the intent that started the app. */
     @Override
@@ -85,6 +139,10 @@ public class OpenedItemsPlugin extends Plugin {
 
     @PluginMethod
     public void take(PluginCall call) {
+        executor.execute(() -> takeAll(call));
+    }
+
+    private void takeAll(PluginCall call) {
         List<Uri> takenFiles;
         List<String> takenTexts;
         synchronized (files) {
@@ -96,10 +154,21 @@ public class OpenedItemsPlugin extends Plugin {
 
         JSArray fileResults = new JSArray();
         int bytesLeft = MAX_TOTAL_BYTES;
+        long deadline = SystemClock.elapsedRealtime() + TimeUnit.SECONDS.toMillis(READ_TIMEOUT_SECONDS);
         for (Uri uri : takenFiles) {
-            JSObject file = new JSObject();
+            int maxBytes = Math.min(bytesLeft, MAX_FILE_BYTES);
+            Future<JSObject> reading = executor.submit(() -> read(uri, maxBytes));
+            JSObject file;
+            try {
+                file = reading.get(Math.max(0, deadline - SystemClock.elapsedRealtime()), TimeUnit.MILLISECONDS);
+            } catch (Exception e) {
+                reading.cancel(true);
+                String name = uri.getLastPathSegment();
+                file = new JSObject().put("name", name != null ? name : "torrent").put("error", "The file did not arrive in time.");
+            }
             fileResults.put(file);
-            bytesLeft -= read(uri, file, Math.min(bytesLeft, MAX_FILE_BYTES));
+            // 4 characters of base64 for every 3 bytes.
+            bytesLeft -= file.getString("data", "").length() / 4 * 3;
         }
         JSObject result = new JSObject();
         result.put("files", fileResults);
@@ -107,21 +176,19 @@ public class OpenedItemsPlugin extends Plugin {
         call.resolve(result);
     }
 
-    /** Fills in the name and the content or the error, and returns the size. */
-    private int read(Uri uri, JSObject file, int maxBytes) {
-        file.put("name", "torrent");
+    /** The name with the content or the error. */
+    private JSObject read(Uri uri, int maxBytes) {
+        JSObject file = new JSObject().put("name", "torrent");
         try {
             requireForeignContent(uri);
             file.put("name", nameOf(uri));
-            byte[] data = readBytes(uri, maxBytes);
-            file.put("data", Base64.encodeToString(data, Base64.NO_WRAP));
-            return data.length;
-        } catch (Exception e) {
+            file.put("data", Base64.encodeToString(readBytes(uri, maxBytes), Base64.NO_WRAP));
+        } catch (Exception | OutOfMemoryError e) {
             // Whatever the other app's provider throws must not take BitButler down.
             String message = e.getMessage();
             file.put("error", message != null ? message : e.getClass().getSimpleName());
-            return 0;
         }
+        return file;
     }
 
     /** Another app must not be able to make BitButler open its own private files. */

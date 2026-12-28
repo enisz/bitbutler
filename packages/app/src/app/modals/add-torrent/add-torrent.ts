@@ -46,6 +46,7 @@ import { ServerStoreService } from '../../services/server-store.service';
 import { ToastService } from '../../services/toast.service';
 import { TorrentAddQueueService } from '../../services/torrent-add-queue.service';
 import { parseMagnet } from '../../utils/magnet';
+import { isBehindDialog } from '../../utils/top-dialog';
 import { AddTorrentFiles } from './files/files';
 import { AddTorrentGeneral } from './general/general';
 import { AddTorrentLimits } from './limits/limits';
@@ -83,8 +84,7 @@ export class AddTorrent implements OnInit {
     // already set by the time we see it - so a dropdown-close never also cancels the modal.
     if (event.defaultPrevented) return;
     // Another dialog is open on top of this one: the key is for that.
-    const top = [...document.querySelectorAll('ngb-modal-window')].at(-1);
-    if (top && !top.contains(this.element)) return;
+    if (isBehindDialog(this.element)) return;
     this.handleCancel();
   }
   public readonly activeModal = inject(NgbActiveModal);

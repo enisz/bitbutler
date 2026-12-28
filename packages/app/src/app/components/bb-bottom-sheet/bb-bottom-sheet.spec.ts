@@ -71,4 +71,14 @@ describe('BbBottomSheet', () => {
     expect(fixture.componentInstance.open()).toBe(false);
     expect(TestBed.inject(BackService).back()).toBe(false);
   });
+
+  it('leaves Escape to a dialog that is open on top of it', () => {
+    const fixture = setup();
+    fixture.componentInstance.open.set(true);
+    fixture.detectChanges();
+    const dialog = document.body.appendChild(document.createElement('ngb-modal-window'));
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    dialog.remove();
+    expect(fixture.componentInstance.open()).toBe(true);
+  });
 });

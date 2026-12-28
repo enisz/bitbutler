@@ -42,6 +42,7 @@ import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { THEME_FAMILIES, ThemeFamily, ThemeMode, ThemeService } from '../../services/theme.service';
 import { ToastService } from '../../services/toast.service';
+import { TorrentStoreService } from '../../services/torrent-store.service';
 import { WindowService } from '../../services/window.service';
 import { setModalInput } from '../../utils/modal-input';
 
@@ -70,6 +71,7 @@ export class Login implements OnInit {
   private readonly router = inject(Router);
   private readonly qbittorrentService = inject(QbService);
   private readonly serverStoreService = inject(ServerStoreService);
+  private readonly torrentStore = inject(TorrentStoreService);
   private readonly windowService = inject(WindowService);
   private readonly toastService = inject(ToastService);
   private readonly credentialPromptService = inject(CredentialPromptService);
@@ -152,6 +154,8 @@ export class Login implements OnInit {
   }
 
   public async ngOnInit(): Promise<void> {
+    // Nobody is signed in here: a torrent opened now waits for the list of the next server.
+    this.torrentStore.clear();
     try {
       this.loading.set(true);
       await this.serverStoreService.refresh();

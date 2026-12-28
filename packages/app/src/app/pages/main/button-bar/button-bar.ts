@@ -34,6 +34,7 @@ import { NgbDropdownModule, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 import { debounceTime, filter } from 'rxjs';
 import { BbTooltip } from '../../../directives/bb-tooltip';
+import { DropdownBack } from '../../../directives/dropdown-back';
 import { AddTorrentMode } from '../../../models/add-torrent.model';
 import { CommandBusService } from '../../../services/command-bus.service';
 import { FilterService } from '../../../services/filter.service';
@@ -49,6 +50,7 @@ import { ToolbarAction, ToolbarEntry } from './button-bar.menu';
   standalone: true,
   imports: [
     NgbDropdownModule,
+    DropdownBack,
     CommonModule,
     FontAwesomeModule,
     ReactiveFormsModule,
