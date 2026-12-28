@@ -12,7 +12,12 @@
       {{ connectionSubtitle() }}
     </div>
   </div>
-  <button type="button" class="btn-close" aria-label="Close" (click)="close()"></button>
+  <button
+    type="button"
+    class="btn-close"
+    [attr.aria-label]="'general.button.close' | translate"
+    (click)="close()"
+  ></button>
 </div>
 <div class="modal-body">
   <form [formGroup]="editorForm" (submit)="handleSave()">
@@ -130,36 +135,22 @@
   </form>
 </div>
 <div class="modal-footer">
-  @if (editMode()) {
-    <button
-      type="button"
-      class="btn btn-danger btn-sm btn-split"
-      (click)="handleDelete()"
-      [disabled]="processing()"
-    >
-      <bb-btn-content
-        [icon]="icons.faTrashCan"
-        [text]="'general.button.delete' | translate"
-        position="end"
-      ></bb-btn-content>
-    </button>
-  }
+  <button type="button" class="btn btn-sm btn-outline-secondary btn-split" (click)="close()">
+    <bb-btn-content
+      [icon]="icons.faXmark"
+      [text]="'general.button.cancel' | translate"
+      position="end"
+    ></bb-btn-content>
+  </button>
   <button
     type="button"
-    class="btn btn-primary btn-sm btn-split ms-auto"
+    class="btn btn-primary btn-sm btn-split"
     (click)="handleSave()"
     [disabled]="!canSave() || processing()"
   >
     <bb-btn-content
       [icon]="editMode() ? icons.faFloppyDisk : icons.faPlus"
-      [text]="(editMode() ? 'general.button.update' : 'general.button.add') | translate"
-      position="end"
-    ></bb-btn-content>
-  </button>
-  <button type="button" class="btn btn-sm btn-split" (click)="close()">
-    <bb-btn-content
-      [icon]="icons.faXmark"
-      [text]="'general.button.cancel' | translate"
+      [text]="(editMode() ? 'general.button.save' : 'general.button.add') | translate"
       position="end"
     ></bb-btn-content>
   </button>

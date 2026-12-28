@@ -19,11 +19,13 @@ import {
   type FilterModel,
   type GridApi,
   type GridOptions,
+  type RowClickedEvent,
   type RowDoubleClickedEvent,
 } from 'ag-grid-community';
 import { Subject, filter, firstValueFrom, skip, throttleTime } from 'rxjs';
 import { GRID_DARK_THEME, GRID_LIGHT_THEME } from '../../../app.const';
 import { GridRowNavigationDirective } from '../../../directives/grid-row-navigation';
+import { LongPressDirective } from '../../../directives/long-press';
 import { TorrentListGridSettings } from '../../../models/torrent-list-grid.model';
 import { Torrent } from '../../../models/torrent.model';
 import { CommandBusService } from '../../../services/command-bus.service';
@@ -32,13 +34,14 @@ import { DateFormatService } from '../../../services/date-format.service';
 import { FilterService } from '../../../services/filter.service';
 import { GridStateService } from '../../../services/grid-state.service';
 import { GridViewStoreService } from '../../../services/grid-view-store.service';
+import { PlatformService } from '../../../services/platform.service';
 import { QbPollingService } from '../../../services/qb-polling.service';
 import { SelectionStoreService } from '../../../services/selection-store.service';
 import { ThemeService } from '../../../services/theme.service';
 import { TorrentListGridSettingsService } from '../../../services/torrent-list-grid.settings.service';
+import { TorrentListStateService } from '../../../services/torrent-list-state.service';
 import { TorrentStoreService } from '../../../services/torrent-store.service';
 import { UiFormatService } from '../../../services/ui-format.service';
-import { getTrackers, normalizeTracker } from '../tracker.utils';
 import { getFormattedCellValue } from './context-menu/cell-value-formatter.util';
 import { GridContextMenuService } from './context-menu/grid-context-menu.service';
 import { GridInlineEditService } from './grid-inline-edit.service';
@@ -49,7 +52,7 @@ import { getGridColDefs, getGridOptions } from './grid.lib';
 @Component({
   selector: 'app-grid',
   standalone: true,
-  imports: [AgGridAngular, GridRowNavigationDirective],
+  imports: [LongPressDirective, AgGridAngular, GridRowNavigationDirective],
   providers: [
     GridStateService,
     GridContextMenuService,
@@ -64,6 +67,8 @@ import { getGridColDefs, getGridOptions } from './grid.lib';
 export class Grid implements AfterViewInit {
   @ViewChild(AgGridAngular) agGrid!: AgGridAngular;
 
+  public readonly isTouch = inject(PlatformService).isTouch;
+
   private readonly selectionStore = inject(SelectionStoreService);
   private readonly filterService = inject(FilterService);
   private readonly contextMenuService = inject(ContextMenuService);
@@ -75,6 +80,7 @@ export class Grid implements AfterViewInit {
   private readonly gridViewStoreService = inject(GridViewStoreService);
   private readonly commandBusService = inject(CommandBusService);
   private readonly torrentListGridSettingsService = inject(TorrentListGridSettingsService);
+  private readonly torrentListStateService = inject(TorrentListStateService);
   private readonly translateService = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly keyboardNavService = inject(GridKeyboardNavService);
@@ -112,6 +118,10 @@ export class Grid implements AfterViewInit {
   }
 
   constructor() {
+    // Like the cards: a selection left behind would be exported or acted on from places where
+    // nobody can see it (settings, for one).
+    this.destroyRef.onDestroy(() => this.selectionStore.clear());
+
     this.gridOptions = getGridOptions(
       this.contextMenuService,
       this.selectionStore,
@@ -127,14 +137,17 @@ export class Grid implements AfterViewInit {
         setIsRestoringGridState: (v) => (this.isRestoringGridState = v),
         setHasLoadedInitialState: (v) => (this.hasLoadedInitialState = v),
         queueSave: this.queueSave,
+        onSorted: (colId, sort, columnState) =>
+          this.torrentListStateService.syncFromGrid(colId, sort, columnState),
         updateInViewCount: this.updateInViewCount,
+        deselectHiddenRows: this.deselectHiddenRows,
         getLatestFilters: () => this.filterService.external(),
         getIsApplyingFilterFromService: () => this.isApplyingFilterFromService,
         setIsApplyingFilterFromService: (v) => (this.isApplyingFilterFromService = v),
-        normalizeTracker: (raw) => normalizeTracker(raw),
-        getTrackers: (t) => getTrackers(t),
         handleCellRightClick: this.handleCellRightClick,
         handleRowDoubleClick: this.handleRowDoubleClick,
+        handleRowClick: this.handleRowClick,
+        isTouch: this.isTouch(),
         onApiReady: (api) => {
           this.keyboardNavService.init(api);
           this.gridPinService.init(api);
@@ -209,8 +222,10 @@ export class Grid implements AfterViewInit {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(({ hash }) => {
+        // A torrent a filter hides stays hidden: the filters are the user's, not ours to clear.
         const rowNode = this.api?.getRowNode(hash);
         if (rowNode?.rowIndex != null) {
+          this.selectionStore.setByHashes([hash]);
           this.api!.ensureIndexVisible(rowNode.rowIndex, 'middle');
         }
       });
@@ -272,6 +287,16 @@ export class Grid implements AfterViewInit {
   }
 
   private queueSave = () => this.saveGridState$.next();
+  /**
+   * AG Grid keeps a row selected after a filter hides it; a bulk action must only touch rows
+   * the user can see. Pinned rows are never filtered.
+   */
+  private deselectHiddenRows = () => {
+    if (!this.api) return;
+    const hidden = this.api.getSelectedNodes().filter((n) => !n.rowPinned && n.rowIndex == null);
+    if (hidden.length > 0) this.api.setNodesSelected({ nodes: hidden, newValue: false });
+  };
+
   private updateInViewCount = () =>
     this.gridViewStoreService.filteredCount.set(this.api?.getDisplayedRowCount() ?? 0);
 
@@ -291,8 +316,31 @@ export class Grid implements AfterViewInit {
     this.isApplyingFilterFromService = false;
   };
 
+  /**
+   * Touch, as the phone cards: a tap opens the details, or in selection mode toggles the row. A
+   * mouse click is the grid's own (select, Ctrl and Shift).
+   */
+  private handleRowClick = (event: RowClickedEvent<Torrent>) => {
+    if (!this.isTouch() || !event.data) return;
+    if (this.torrentListStateService.selectionMode()) {
+      this.selectionStore.toggleByHash(event.data.hash);
+    } else {
+      this.commandBusService.emit({ type: 'UI_OPEN_TORRENT_DETAILS', hash: event.data.hash });
+    }
+  };
+
+  /** Touch: a long press selects the row and starts selection mode, or toggles the row in it. */
+  public onLongPress(press: MouseEvent): void {
+    const row = press.target instanceof Element ? press.target.closest('.ag-row') : null;
+    const hash = row?.getAttribute('row-id');
+    if (!hash) return;
+    if (this.torrentListStateService.selectionMode()) this.selectionStore.toggleByHash(hash);
+    else this.selectionStore.setByHashes([hash]);
+  }
+
   private handleCellRightClick = async (event: CellContextMenuEvent<Torrent>) => {
-    if (!event.data) return;
+    // A touch browser raises this on a long press, which already starts selection mode.
+    if (!event.data || this.isTouch()) return;
 
     const currentSelection = this.selectionStore.selected();
 
@@ -314,7 +362,8 @@ export class Grid implements AfterViewInit {
   };
 
   private handleRowDoubleClick = async (event: RowDoubleClickedEvent<Torrent>) => {
-    if (!event.data) return;
+    // Touch has no double tap: a tap opens the details.
+    if (!event.data || this.isTouch()) return;
     const settings = await firstValueFrom(this.torrentListGridSettingsService.asObservable());
     const action = settings?.rowDoubleClickAction ?? 'DETAILS';
     if (action === 'INLINE_EDIT') return;

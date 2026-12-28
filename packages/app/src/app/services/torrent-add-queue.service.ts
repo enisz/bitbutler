@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import type { TorrentAddJob, TorrentAddJobPayload } from '@bitbutler/shared';
 import { TranslateService } from '@ngx-translate/core';
 import { ToastAction } from '../models/toast.model';
-import { CommandBusService } from './command-bus.service';
+import { DuplicateTorrentNoticeService } from './duplicate-torrent-notice.service';
 import { ToastService } from './toast.service';
 
 /**
@@ -14,7 +14,7 @@ import { ToastService } from './toast.service';
  */
 @Injectable({ providedIn: 'root' })
 export class TorrentAddQueueService {
-  private readonly commandBusService = inject(CommandBusService);
+  private readonly duplicateNotice = inject(DuplicateTorrentNoticeService);
   private readonly toastService = inject(ToastService);
   private readonly translateService = inject(TranslateService);
   private readonly router = inject(Router);
@@ -67,21 +67,10 @@ export class TorrentAddQueueService {
 
   private notifyDuplicate(job: TorrentAddJob): void {
     this.remove(job.id);
-    const { displayName, duplicateAs, infoHash, originalPath } = job.payload;
+    const { displayName, infoHash, originalPath, deleteOriginalOnDuplicate } = job.payload;
 
-    if (duplicateAs === 'toast') {
-      this.toastService.danger(
-        displayName ?? '',
-        this.translateService.instant('services.torrent-add-queue.toast.duplicate.title'),
-      );
-      return;
-    }
-
-    this.commandBusService.emit({
-      type: 'UI_TORRENT_EXISTS',
-      hash: infoHash?.toLowerCase() ?? null,
-      originalPath: originalPath ?? null,
-    });
+    this.duplicateNotice.show(infoHash?.toLowerCase() ?? null, displayName ?? '');
+    if (deleteOriginalOnDuplicate) void this.duplicateNotice.deleteSourceIfEnabled(originalPath);
   }
 
   private notifyFailure(job: TorrentAddJob): void {

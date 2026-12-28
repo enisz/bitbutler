@@ -24,9 +24,12 @@ import { DropdownPosition, NgSelectComponent } from '@ng-select/ng-select';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DEFAULT_GENERAL_SETTINGS, SavePathInputType } from '../../models/general-settings.model';
 import { GeneralSettingsService } from '../../services/general-settings.service';
+import { PlatformService } from '../../services/platform.service';
 import { SavePathTypeaheadService } from './save-path-typeahead.service';
 
 export type SavePathSelectPosition = 'top' | 'bottom';
+
+let nextId = 0;
 
 @Component({
   selector: 'app-save-path-select',
@@ -56,6 +59,8 @@ export class SavePathSelect implements ControlValueAccessor {
   readonly clearable = input(false);
   readonly label = input<string | null>(null);
   readonly placeholder = input<string | null>(null);
+  /** One short line shown under the field. */
+  readonly help = input<string | null>(null);
   readonly inputType = input<SavePathInputType | null>(null);
   readonly position = input<SavePathSelectPosition | null>(null);
 
@@ -63,9 +68,15 @@ export class SavePathSelect implements ControlValueAccessor {
   private readonly typeaheadInput = viewChild<ElementRef<HTMLInputElement>>('typeaheadInput');
 
   private readonly generalSettingsService = inject(GeneralSettingsService);
+  private readonly platform = inject(PlatformService);
   public readonly typeaheadService = inject(SavePathTypeaheadService);
 
   public readonly icons = { faXmark };
+
+  protected readonly helpId = `save-path-select-help-${nextId++}`;
+  protected readonly inputAttrs = computed(
+    (): Record<string, string> => (this.help() ? { 'aria-describedby': this.helpId } : {}),
+  );
 
   private readonly generalSettings = toSignal(this.generalSettingsService.asObservable(), {
     initialValue: DEFAULT_GENERAL_SETTINGS,
@@ -118,19 +129,33 @@ export class SavePathSelect implements ControlValueAccessor {
   constructor() {
     this.selectControl.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
       this.onChange(value);
-      this.onTouched();
+      // While the path is being typed, "touched" waits for the blur: that is what commits it
+      // for a control with updateOn: 'blur'.
+      if (!this.isTyping()) this.onTouched();
     });
 
     afterNextRender(() => {
-      if (this.autofocus()) {
+      // On touch a focused field opens the keyboard over half the screen.
+      if (this.autofocus() && !this.platform.isTouch()) {
         this.ngselect()?.focus();
         this.typeaheadInput()?.nativeElement.focus();
       }
     });
   }
 
+  /** Commits the typed path: on blur, and on Enter before the form it sits in submits. */
+  public onTypeaheadBlur(): void {
+    this.onTouched();
+  }
+
+  private isTyping(): boolean {
+    const input = this.typeaheadInput()?.nativeElement;
+    return !!input && input === document.activeElement;
+  }
+
   writeValue(value: string | null): void {
-    this.selectControl.setValue(value, { emitEvent: false });
+    // ng-select takes '' as a chosen value and would show its clear button over an empty field.
+    this.selectControl.setValue(value || null, { emitEvent: false });
   }
 
   registerOnChange(fn: (value: string | null) => void): void {

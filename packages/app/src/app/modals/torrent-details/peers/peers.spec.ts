@@ -10,6 +10,7 @@ import { GridContextMenuService } from '../../../pages/main/grid/context-menu/gr
 import { ContextMenuService } from '../../../services/context-menu.service';
 import { PeersGridSettingsService } from '../../../services/peers-grid.settings.service';
 import { ThemeService } from '../../../services/theme.service';
+import { TorrentListStateService } from '../../../services/torrent-list-state.service';
 import { TorrentDetailsDataService } from '../torrent-details-data.service';
 import { Peers } from './peers';
 
@@ -28,6 +29,7 @@ function findItem(
 }
 
 describe('Peers', () => {
+  const view = signal<'grid' | 'cards'>('grid');
   let component: Peers;
   let fixture: ComponentFixture<Peers>;
   let mockSettingsService: { load: ReturnType<typeof vi.fn>; save: ReturnType<typeof vi.fn> };
@@ -54,6 +56,7 @@ describe('Peers', () => {
   });
 
   beforeEach(async () => {
+    view.set('grid');
     mockSettingsService = {
       load: vi.fn().mockResolvedValue({ columnState: [] }),
       save: vi.fn().mockResolvedValue(undefined),
@@ -71,6 +74,7 @@ describe('Peers', () => {
           provide: TorrentDetailsDataService,
           useValue: { peers: signal<QbTorrentPeer[]>([]), peersLoading: signal(true) },
         },
+        { provide: TorrentListStateService, useValue: { view } },
         { provide: ThemeService, useValue: { effectiveMode: signal('light') } },
         { provide: PeersGridSettingsService, useValue: mockSettingsService },
         { provide: ContextMenuService, useValue: mockContextMenuService },
@@ -359,6 +363,23 @@ describe('Peers', () => {
     it('does not open context menu when the event has no column', () => {
       component.gridOptions.onColumnHeaderContextMenu?.({ column: null, api: {} } as any);
       expect(mockContextMenuService.open).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('list view setting', () => {
+    const q = (selector: string) => fixture.nativeElement.querySelector(selector);
+
+    it('grid view renders the AG Grid', () => {
+      fixture.detectChanges();
+      expect(q('ag-grid-angular')).not.toBeNull();
+      expect(q('app-peers-list')).toBeNull();
+    });
+
+    it('cards view renders the list', () => {
+      view.set('cards');
+      fixture.detectChanges();
+      expect(q('app-peers-list')).not.toBeNull();
+      expect(q('ag-grid-angular')).toBeNull();
     });
   });
 });

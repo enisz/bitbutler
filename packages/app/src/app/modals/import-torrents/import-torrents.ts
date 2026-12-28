@@ -53,7 +53,6 @@ import {
 } from '../../app.const';
 import { BbBtnContent } from '../../components/bb-btn-content/bb-btn-content';
 import { BbCallout } from '../../components/bb-callout/bb-callout';
-import { BbPopover } from '../../components/bb-popover/bb-popover';
 import { BbProgress } from '../../components/bb-progress/bb-progress';
 import { BbSectionCard } from '../../components/bb-section-card/bb-section-card';
 import { BooleanColumnFilter } from '../../components/column-filters/boolean-column-filter/boolean-column-filter';
@@ -80,7 +79,23 @@ import { ThemeService } from '../../services/theme.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
 import { UiFormatService } from '../../services/ui-format.service';
 
-export type ImportRowStatus = 'pending' | 'duplicate' | 'imported' | 'failed' | 'skipped';
+/** The share limit actions qBittorrent knows (5.1+). */
+const SHARE_LIMIT_ACTIONS: readonly string[] = [
+  'Default',
+  'Stop',
+  'Remove',
+  'RemoveWithContent',
+  'EnableSuperSeeding',
+];
+
+/** `partial`: added, but some of its settings did not come back. */
+export type ImportRowStatus =
+  | 'pending'
+  | 'duplicate'
+  | 'imported'
+  | 'partial'
+  | 'failed'
+  | 'skipped';
 type ImportGridRow = BbeTorrentEntry & { importState: ImportRowStatus };
 
 @Component({
@@ -97,7 +112,6 @@ type ImportGridRow = BbeTorrentEntry & { importState: ImportRowStatus };
     DecimalPipe,
     FaIconComponent,
     BbProgress,
-    BbPopover,
     BbCallout,
     LocalTimestampPipe,
     TimeagoPipe,
@@ -127,6 +141,7 @@ export class ImportTorrents implements OnInit {
   importForm!: FormGroup;
   private savePathEnabled!: ReturnType<typeof toSignal<boolean>>;
   private categoriesEnabled!: ReturnType<typeof toSignal<boolean>>;
+  private shareLimitsEnabled!: ReturnType<typeof toSignal<boolean>>;
 
   readonly restoreFieldKeys: ImportRestoreField[] = [
     'save_path',
@@ -176,14 +191,6 @@ export class ImportTorrents implements OnInit {
 
   readonly metadata = computed(() => this.state().metadata);
 
-  readonly exportTypePopoverDescription = computed(() =>
-    this.translateService.instant(
-      this.metadata()?.export_mode === 'full'
-        ? 'components.modals.import-torrents.archive.popover.export-type.full-description'
-        : 'components.modals.import-torrents.archive.popover.export-type.legacy-description',
-    ),
-  );
-
   readonly tagsCount = computed(() => this.metadata()?.tags?.length ?? 0);
   readonly categoriesCount = computed(() => Object.keys(this.metadata()?.categories ?? {}).length);
 
@@ -209,9 +216,13 @@ export class ImportTorrents implements OnInit {
 
   private readonly skippedAtStart = signal<Set<string>>(new Set());
 
+  /** Up to this many rows the table grows with them; past it, it scrolls inside a fixed height. */
+  private static readonly GRID_FIT_ROWS = 10;
+  readonly gridFitsRows = computed(() => this.importRows().length <= ImportTorrents.GRID_FIT_ROWS);
+
   readonly importRows = computed<ImportGridRow[]>(() => {
     const dupes = this.duplicateHashes();
-    const results = this.exportService.importState().results;
+    const { results, partial } = this.exportService.importState();
     const skipped = this.skippedAtStart();
     const importStarted = this.phase() === 'running' || this.phase() === 'done';
     return (this.metadata()?.torrents ?? []).map((entry) => {
@@ -220,7 +231,8 @@ export class ImportTorrents implements OnInit {
       if (entry.failed) {
         importState = 'failed';
       } else if (results.has(hashLower)) {
-        importState = results.get(hashLower)!;
+        const result = results.get(hashLower)!;
+        importState = result === 'imported' && partial.has(hashLower) ? 'partial' : result;
       } else if (dupes.has(hashLower)) {
         importState = 'duplicate';
       } else if (importStarted && skipped.has(hashLower)) {
@@ -242,7 +254,54 @@ export class ImportTorrents implements OnInit {
   );
 
   readonly doneImported = computed(
-    () => this.importRows().filter((r) => r.importState === 'imported').length,
+    () =>
+      this.importRows().filter((r) => r.importState === 'imported' || r.importState === 'partial')
+        .length,
+  );
+
+  /** The settings that did not come back, one line per setting and error, with how many torrents. */
+  readonly importProblems = computed(() => {
+    const groups = new Map<string, { label: string; message: string; count: number }>();
+    for (const problems of this.exportService.importState().partial.values()) {
+      for (const { setting, message } of problems) {
+        const key = `${setting}\u0000${message}`;
+        const group = groups.get(key) ?? {
+          label: this.translateService.instant(
+            setting === 'start'
+              ? 'components.modals.import-torrents.restore-failure.start'
+              : 'components.modals.import-torrents.restore.' + setting,
+          ),
+          message,
+          count: 0,
+        };
+        group.count++;
+        groups.set(key, group);
+      }
+    }
+    return [...groups.values()];
+  });
+
+  openLogsFolder(): void {
+    window.bitbutler.electron.openLogsFolder();
+  }
+
+  /**
+   * Archive torrents that remove themselves once they reach their share limit, and how many of
+   * them take their files along: restoring share limits brings that back.
+   */
+  readonly removingShareActions = computed(() => {
+    const torrents = (this.metadata()?.torrents ?? []).filter((t) => !t.failed);
+    const withContent = torrents.filter((t) => t.share_limit_action === 'RemoveWithContent').length;
+    const count = withContent + torrents.filter((t) => t.share_limit_action === 'Remove').length;
+    return { count, withContent };
+  });
+
+  readonly showShareActionNote = computed(
+    () => this.shareLimitsEnabled?.() === true && this.removingShareActions().count > 0,
+  );
+
+  readonly donePartial = computed(
+    () => this.importRows().filter((r) => r.importState === 'partial').length,
   );
 
   readonly doneSkipped = computed(
@@ -318,6 +377,15 @@ export class ImportTorrents implements OnInit {
     e.api.autoSizeAllColumns();
   }
 
+  /** The archive's share limit action in words; nothing for a value qBittorrent does not know. */
+  private shareLimitActionLabel(action: string | null | undefined): string {
+    return action && SHARE_LIMIT_ACTIONS.includes(action)
+      ? this.translateService.instant(
+          'components.modals.import-torrents.grid.share-limit-action.' + action,
+        )
+      : '';
+  }
+
   private importStateLabel(state: ImportRowStatus | null | undefined): string {
     return state
       ? this.translateService.instant(
@@ -328,6 +396,9 @@ export class ImportTorrents implements OnInit {
 
   private getImportColDefs(): ColDef<ImportGridRow>[] {
     const stateItems = computed(() => buildValueCounts(this.importRows(), (t) => t.state));
+    const shareActionItems = computed(() =>
+      buildValueCounts(this.importRows(), (t) => this.shareLimitActionLabel(t.share_limit_action)),
+    );
     const importStateItems = computed(() =>
       buildValueCounts(this.importRows(), (t) => this.importStateLabel(t.importState)),
     );
@@ -500,6 +571,27 @@ export class ImportTorrents implements OnInit {
         filter: TimeLimitColumnFilter,
       },
       {
+        colId: 'share_limit_action',
+        field: 'share_limit_action',
+        width: 170,
+        headerName: this.translateService.instant(
+          'components.modals.import-torrents.grid.col-def.share_limit_action',
+        ),
+        headerTooltip: this.translateService.instant(
+          'components.modals.import-torrents.grid.col-def.share_limit_action',
+        ),
+        valueFormatter: (params: ValueFormatterParams<ImportGridRow, string>) =>
+          this.shareLimitActionLabel(params.value),
+        filterValueGetter: (params: ValueGetterParams<ImportGridRow>) =>
+          this.shareLimitActionLabel(params.data?.share_limit_action),
+        sortable: true,
+        resizable: true,
+        filter: SetColumnFilter,
+        filterParams: {
+          getItems: () => shareActionItems(),
+        } satisfies Partial<SetColumnFilterParams>,
+      },
+      {
         colId: 'auto_tmm',
         field: 'auto_tmm',
         width: 130,
@@ -622,6 +714,13 @@ export class ImportTorrents implements OnInit {
       }),
     );
 
+    const shareLimitsControl = this.importForm.get('restoreFields.share_limits')!;
+    this.shareLimitsEnabled = runInInjectionContext(this.injector, () =>
+      toSignal(shareLimitsControl.valueChanges, {
+        initialValue: shareLimitsControl.value as boolean,
+      }),
+    );
+
     const bbePath = this.initialBbePath();
     if (bbePath) void this.loadBbe(bbePath);
   }
@@ -712,8 +811,17 @@ export class ImportTorrents implements OnInit {
     this.exportService.cancelImport();
   }
 
+  isBusy(): boolean {
+    return this.isRunning();
+  }
+
   close(): void {
+    if (this.isRunning()) return;
     this.exportService.resetImport();
     this.activeModal.dismiss();
+  }
+
+  onLeave(): void {
+    this.exportService.resetImport();
   }
 }

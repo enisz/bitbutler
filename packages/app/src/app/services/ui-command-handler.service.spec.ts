@@ -4,9 +4,14 @@ import { Router } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { CommandBusService } from './command-bus.service';
+import { ConfigurationService } from './configuration.service';
 import { ConfirmService } from './confirm.service';
 import { ElectronService } from './electron.service';
+import { ModalLauncherService } from './modal-launcher.service';
+import { ModalLeaveService } from './modal-leave.service';
+import { OpenFilesService, PendingAddTorrent } from './open-files.service';
 import { PathService } from './path.service';
+import { PlatformService } from './platform.service';
 import { QbPollingService } from './qb-polling.service';
 import { QbService } from './qb.service';
 import { SelectionStoreService } from './selection-store.service';
@@ -26,6 +31,7 @@ const flushPromises = async () => {
 };
 
 describe('UiCommandHandlerService', () => {
+  let missingCapabilities: Set<string>;
   let service: UiCommandHandlerService;
   let commands$: Subject<any>;
   let mockModalService: any;
@@ -42,6 +48,7 @@ describe('UiCommandHandlerService', () => {
   let routerNavigate: ReturnType<typeof vi.fn>;
   let qbAuthLogout: ReturnType<typeof vi.fn>;
   let serverStoreService: any;
+  let closeAllModals: ReturnType<typeof vi.fn>;
 
   beforeAll(async () => {
     // Load all modal chunks into the Node.js ESM cache once before any test runs.
@@ -59,20 +66,16 @@ describe('UiCommandHandlerService', () => {
       import('../modals/set-torrent-tags/set-torrent-tags'),
       import('../modals/set-torrent-category/set-torrent-category'),
       import('../modals/server-editor/server-editor'),
-      import('../modals/update-available/update-available'),
-      import('../modals/manage-tags/manage-tags'),
-      import('../modals/manage-categories/manage-categories'),
       import('../modals/manage-servers/manage-servers'),
       import('../modals/export-torrents/export-torrents'),
       import('../modals/import-torrents/import-torrents'),
-      import('../modals/export-configuration/export-configuration'),
       import('../modals/import-configuration/import-configuration'),
-      import('../modals/torrent-exists/torrent-exists'),
       import('../modals/credential-prompt/credential-prompt'),
     ]);
   });
 
   beforeEach(() => {
+    missingCapabilities = new Set();
     commands$ = new Subject();
     commandBusEmit = vi.fn();
     setInputSpy = vi.fn();
@@ -101,6 +104,7 @@ describe('UiCommandHandlerService', () => {
       selectedHashes: signal(['abc']),
     };
 
+    closeAllModals = vi.fn().mockResolvedValue(true);
     confirmServiceConfirm = vi.fn().mockResolvedValue(true);
     routerNavigate = vi.fn().mockResolvedValue(true);
     qbAuthLogout = vi.fn().mockResolvedValue(undefined);
@@ -109,6 +113,8 @@ describe('UiCommandHandlerService', () => {
       currentServer: signal({ id: 'server-1', name: 'Test Server' }),
       servers: signal([]),
       select: vi.fn(),
+      markSignedIn: vi.fn(),
+      markSignedOut: vi.fn(),
       suppressAutoLoginUntilManualConnect: vi.fn(),
       clearSelection: vi.fn(),
     };
@@ -116,6 +122,13 @@ describe('UiCommandHandlerService', () => {
     TestBed.configureTestingModule({
       providers: [
         UiCommandHandlerService,
+        {
+          provide: PlatformService,
+          useValue: {
+            can: (capability: string) => !missingCapabilities.has(capability),
+            isPhone: () => false,
+          },
+        },
         { provide: NgbModal, useValue: mockModalService },
         {
           provide: CommandBusService,
@@ -141,7 +154,8 @@ describe('UiCommandHandlerService', () => {
           useValue: { asObservable: vi.fn().mockReturnValue(gridSettings$.asObservable()) },
         },
         { provide: ConfirmService, useValue: { confirm: confirmServiceConfirm } },
-        { provide: Router, useValue: { navigate: routerNavigate } },
+        { provide: ModalLeaveService, useValue: { closeAll: closeAllModals } },
+        { provide: Router, useValue: { navigate: routerNavigate, url: '/pages/torrent-list' } },
         {
           provide: QbPollingService,
           useValue: mockPollingService,
@@ -194,20 +208,27 @@ describe('UiCommandHandlerService', () => {
     });
   });
 
-  it('should forward undefined hashes into TORRENT_DELETE_CONFIRM when no override is given', async () => {
+  it('pins the selection at request time, so a later selection change cannot retarget the delete', async () => {
+    let confirm!: (value: { removeFiles: boolean }) => void;
     mockModalService.open.mockReturnValueOnce({
       componentInstance: {},
       _contentRef: { componentRef: { setInput: setInputSpy } },
-      result: Promise.resolve({ removeFiles: false }),
+      result: new Promise((resolve) => (confirm = resolve)),
     });
 
     commands$.next({ type: 'UI_TORRENT_DELETE_REQUEST' });
+    await flushPromises();
+    expect(setInputSpy).toHaveBeenCalledWith('hashes', ['abc']);
+
+    // e.g. a duplicate add selects another torrent while the dialog is open
+    selectionStore.selectedHashes.set(['other']);
+    confirm({ removeFiles: false });
     await flushPromises();
 
     expect(commandBusEmit).toHaveBeenCalledWith({
       type: 'TORRENT_DELETE_CONFIRM',
       removeFiles: false,
-      hashes: undefined,
+      hashes: ['abc'],
     });
   });
 
@@ -217,18 +238,11 @@ describe('UiCommandHandlerService', () => {
     expect(setInputSpy).toHaveBeenCalledWith('hashes', ['xyz']);
   });
 
-  it('should not set the hashes input on the DeleteTorrent modal when no override is given', async () => {
-    commands$.next({ type: 'UI_TORRENT_DELETE_REQUEST', defaultRemoveFiles: false });
-    await flushPromises();
-    const hashesCalls = setInputSpy.mock.calls.filter(([inputName]) => inputName === 'hashes');
-    expect(hashesCalls).toHaveLength(0);
-  });
-
   it('navigates to the default settings pane for UI_OPEN_SETTINGS', async () => {
     commands$.next({ type: 'UI_OPEN_SETTINGS' });
     await flushPromises();
 
-    expect(routerNavigate).toHaveBeenCalledWith(['/pages', 'settings', 'general']);
+    expect(routerNavigate).toHaveBeenCalledWith(['/pages', 'settings']);
     expect(mockModalService.open).not.toHaveBeenCalled();
   });
 
@@ -239,42 +253,97 @@ describe('UiCommandHandlerService', () => {
     expect(routerNavigate).toHaveBeenCalledWith(['/pages', 'settings', 'notifications']);
   });
 
-  it('ignores UI_OPEN_SETTINGS while a modal is open', async () => {
-    mockModalService.hasOpenModals.mockReturnValue(true);
-
-    commands$.next({ type: 'UI_OPEN_SETTINGS' });
-    await flushPromises();
-
-    expect(routerNavigate).not.toHaveBeenCalled();
-  });
-
   it('should navigate to the selected view for UI_VIEW_SELECT', async () => {
+    (TestBed.inject(Router) as any).url = '/pages/settings/general';
     commands$.next({ type: 'UI_VIEW_SELECT', viewId: 'torrent-list' });
     await flushPromises();
     expect(routerNavigate).toHaveBeenCalledWith(['/pages', 'torrent-list']);
   });
 
-  it('navigates to the default qBittorrent settings pane for UI_OPEN_QB_SETTINGS', async () => {
-    commands$.next({ type: 'UI_OPEN_QB_SETTINGS' });
+  it('does nothing for UI_VIEW_SELECT when that view is already open', async () => {
+    commands$.next({ type: 'UI_VIEW_SELECT', viewId: 'torrent-list' });
+    await flushPromises();
+    expect(closeAllModals).not.toHaveBeenCalled();
+    expect(routerNavigate).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { type: 'UI_VIEW_SELECT', viewId: 'settings' },
+    { type: 'UI_OPEN_SETTINGS' },
+    { type: 'UI_MANAGE_TAGS' },
+    { type: 'UI_MANAGE_CATEGORIES' },
+    { type: 'UI_MANAGE_SERVERS' },
+  ])('closes the open dialogs before $type changes the view', async (command) => {
+    commands$.next(command);
     await flushPromises();
 
-    expect(routerNavigate).toHaveBeenCalledWith(['/pages', 'qb-settings', 'bandwidth']);
+    expect(closeAllModals).toHaveBeenCalledTimes(1);
+    expect(closeAllModals.mock.invocationCallOrder[0]).toBeLessThan(
+      routerNavigate.mock.invocationCallOrder[0],
+    );
+  });
+
+  it('stays, and puts the menu mark back, when a dialog has to stay open', async () => {
+    closeAllModals.mockResolvedValue(false);
+    const setActive = vi.spyOn(window.bitbutler.view, 'setActive');
+
+    commands$.next({ type: 'UI_VIEW_SELECT', viewId: 'settings' });
+    await flushPromises();
+
+    expect(routerNavigate).not.toHaveBeenCalled();
+    expect(setActive).toHaveBeenCalledWith('torrent-list');
+  });
+
+  it('drops a second view change while the first one still asks', async () => {
+    let answer!: (leave: boolean) => void;
+    closeAllModals.mockReturnValue(new Promise<boolean>((resolve) => (answer = resolve)));
+
+    commands$.next({ type: 'UI_OPEN_SETTINGS' });
+    commands$.next({ type: 'UI_MANAGE_TAGS' });
+    answer(true);
+    await flushPromises();
+
+    expect(routerNavigate).toHaveBeenCalledTimes(1);
+    expect(routerNavigate).toHaveBeenCalledWith(['/pages', 'settings']);
+  });
+
+  it('changes the view even while a queued command waits for an answer', async () => {
+    confirmServiceConfirm.mockReturnValue(new Promise(() => undefined));
+    commands$.next({ type: 'UI_QUIT' });
+    await flushPromises();
+
+    commands$.next({ type: 'UI_OPEN_SETTINGS' });
+    await flushPromises();
+
+    expect(routerNavigate).toHaveBeenCalledWith(['/pages', 'settings']);
+  });
+
+  it.each([
+    ['UI_MANAGE_TAGS', 'tags'],
+    ['UI_MANAGE_CATEGORIES', 'categories'],
+  ] as const)('%s navigates to the %s pane', async (type, pane) => {
+    commands$.next({ type });
+    await flushPromises();
+
+    expect(routerNavigate).toHaveBeenCalledWith(['/pages', 'settings', pane]);
     expect(mockModalService.open).not.toHaveBeenCalled();
   });
 
-  it('navigates to the requested pane for UI_OPEN_QB_SETTINGS', async () => {
-    commands$.next({ type: 'UI_OPEN_QB_SETTINGS', pane: 'storage' });
+  it('navigates to the servers pane for UI_MANAGE_SERVERS', async () => {
+    commands$.next({ type: 'UI_MANAGE_SERVERS' });
     await flushPromises();
 
-    expect(routerNavigate).toHaveBeenCalledWith(['/pages', 'qb-settings', 'storage']);
+    expect(routerNavigate).toHaveBeenCalledWith(['/pages', 'settings', 'servers']);
+    expect(mockModalService.open).not.toHaveBeenCalled();
   });
 
-  it('ignores UI_OPEN_QB_SETTINGS while a modal is open', async () => {
-    mockModalService.hasOpenModals.mockReturnValue(true);
+  it('opens the servers dialog for UI_MANAGE_SERVERS on the login page', async () => {
+    (TestBed.inject(Router) as any).url = '/login';
 
-    commands$.next({ type: 'UI_OPEN_QB_SETTINGS' });
+    commands$.next({ type: 'UI_MANAGE_SERVERS' });
     await flushPromises();
 
+    expect(mockModalService.open).toHaveBeenCalled();
     expect(routerNavigate).not.toHaveBeenCalled();
   });
 
@@ -316,7 +385,7 @@ describe('UiCommandHandlerService', () => {
 
     it('leaves a settings page first and logs out only once leaving is allowed', async () => {
       confirmServiceConfirm.mockResolvedValue(true);
-      (TestBed.inject(Router) as any).url = '/pages/qb-settings/storage';
+      (TestBed.inject(Router) as any).url = '/pages/settings/storage';
 
       commands$.next({ type: 'UI_DISCONNECT' });
       await flushPromises();
@@ -394,6 +463,54 @@ describe('UiCommandHandlerService', () => {
     expect(mockModalService.open).toHaveBeenCalled();
   });
 
+  describe('add torrent input mode', () => {
+    const waitingFile = {
+      draft: { source: 'manual', receivedAt: 1, originalPath: '/tmp/a.torrent' },
+      selected: { name: 'a.torrent', path: '/tmp/a.torrent' },
+    } as PendingAddTorrent;
+
+    it('passes the mode to the dialog', async () => {
+      commands$.next({ type: 'UI_ADD_TORRENT', mode: 'link' });
+      await flushPromises();
+      expect(setInputSpy).toHaveBeenCalledWith('inputMode', 'link');
+    });
+
+    it('opens in file mode without one', async () => {
+      commands$.next({ type: 'UI_ADD_TORRENT' });
+      await flushPromises();
+      expect(setInputSpy).toHaveBeenCalledWith('inputMode', 'file');
+    });
+
+    // A .torrent opened from the system while links are being typed has to wait for its turn.
+    it.each(['link', 'folder'] as const)(
+      'opens a waiting file after the %s dialog closes',
+      async (mode) => {
+        TestBed.inject(OpenFilesService).pendingDrafts.set([waitingFile]);
+        commands$.next({ type: 'UI_ADD_TORRENT', mode });
+        await flushPromises();
+        expect(commandBusEmit).toHaveBeenCalledWith({ type: 'UI_ADD_TORRENT', mode: 'file' });
+      },
+    );
+
+    it('opens a waiting file after the link dialog is cancelled', async () => {
+      mockModalService.open.mockReturnValueOnce({
+        componentInstance: {},
+        _contentRef: { componentRef: { setInput: setInputSpy } },
+        result: Promise.reject(new Error('dismissed')),
+      });
+      TestBed.inject(OpenFilesService).pendingDrafts.set([waitingFile]);
+      commands$.next({ type: 'UI_ADD_TORRENT', mode: 'link' });
+      await flushPromises();
+      expect(commandBusEmit).toHaveBeenCalledWith({ type: 'UI_ADD_TORRENT', mode: 'file' });
+    });
+
+    it('opens nothing more when no file is waiting', async () => {
+      commands$.next({ type: 'UI_ADD_TORRENT', mode: 'link' });
+      await flushPromises();
+      expect(commandBusEmit).not.toHaveBeenCalled();
+    });
+  });
+
   describe('command serialization', () => {
     it('should not start handling a later command until an earlier command has fully settled', async () => {
       // Spies directly on the private per-command handler concatMap projects through, so this
@@ -444,26 +561,47 @@ describe('UiCommandHandlerService', () => {
     });
   });
 
-  it('should open ImportTorrents modal at xl size for UI_IMPORT_TORRENTS', async () => {
-    commands$.next({ type: 'UI_IMPORT_TORRENTS' });
+  it('should open ImportTorrents modal at xl size with the archive for UI_IMPORT_TORRENTS', async () => {
+    commands$.next({ type: 'UI_IMPORT_TORRENTS', bbePath: '/a.bbe' });
     await flushPromises();
     expect(mockModalService.open).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ size: 'xl', scrollable: true }),
     );
+    expect(setInputSpy).toHaveBeenCalledWith('initialBbePath', '/a.bbe');
   });
 
-  it('should open ExportConfiguration modal for UI_EXPORT_CONFIGURATION', async () => {
-    const { ExportConfiguration } =
-      await import('../modals/export-configuration/export-configuration');
+  it('asks for the archive first when UI_IMPORT_TORRENTS comes without one', async () => {
+    const picker = vi
+      .spyOn(window.bitbutler.export, 'openBbePicker')
+      .mockResolvedValue('/picked.bbe');
+
+    commands$.next({ type: 'UI_IMPORT_TORRENTS' });
+    await flushPromises();
+
+    expect(picker).toHaveBeenCalled();
+    expect(setInputSpy).toHaveBeenCalledWith('initialBbePath', '/picked.bbe');
+  });
+
+  it('opens nothing when the archive picker is cancelled', async () => {
+    vi.spyOn(window.bitbutler.export, 'openBbePicker').mockResolvedValue(undefined);
+
+    commands$.next({ type: 'UI_IMPORT_TORRENTS' });
+    await flushPromises();
+
+    expect(mockModalService.open).not.toHaveBeenCalled();
+  });
+
+  it('saves the configuration straight away for UI_EXPORT_CONFIGURATION, without a dialog', async () => {
+    const exportToFile = vi
+      .spyOn(TestBed.inject(ConfigurationService), 'exportToFile')
+      .mockResolvedValue(undefined);
 
     commands$.next({ type: 'UI_EXPORT_CONFIGURATION' });
     await flushPromises();
 
-    expect(mockModalService.open).toHaveBeenCalledWith(
-      ExportConfiguration,
-      expect.objectContaining({ size: 'md' }),
-    );
+    expect(exportToFile).toHaveBeenCalled();
+    expect(mockModalService.open).not.toHaveBeenCalled();
   });
 
   it('should open ImportConfiguration modal with the bbcPath input for UI_IMPORT_CONFIGURATION', async () => {
@@ -535,36 +673,12 @@ describe('UiCommandHandlerService', () => {
     expect(mockModalService.open).toHaveBeenCalled();
   });
 
-  it('should open TorrentExists modal for UI_TORRENT_EXISTS', async () => {
-    commands$.next({ type: 'UI_TORRENT_EXISTS', hash: 'abc123', originalPath: '/tmp/a.torrent' });
+  it('UI_IMPORT_TORRENTS and UI_EXPORT_TORRENTS do nothing without torrentArchive', async () => {
+    missingCapabilities.add('torrentArchive');
+    commands$.next({ type: 'UI_EXPORT_TORRENTS' });
+    commands$.next({ type: 'UI_IMPORT_TORRENTS' });
     await flushPromises();
-    expect(mockModalService.open).toHaveBeenCalled();
-    expect(setInputSpy).toHaveBeenCalledWith('hash', 'abc123');
-    expect(setInputSpy).toHaveBeenCalledWith('originalPath', '/tmp/a.torrent');
-  });
-
-  it('should not open a second TorrentExists modal while one is already open', async () => {
-    const { TorrentExists } = await import('../modals/torrent-exists/torrent-exists');
-
-    commands$.next({ type: 'UI_TORRENT_EXISTS', hash: 'abc123', originalPath: null });
-    await flushPromises();
-    mockModalService.open.mockClear();
-    mockModalService.activeInstances.next([
-      { componentInstance: Object.create(TorrentExists.prototype) },
-    ]);
-
-    commands$.next({ type: 'UI_TORRENT_EXISTS', hash: 'def456', originalPath: null });
-    await flushPromises();
-
     expect(mockModalService.open).not.toHaveBeenCalled();
-  });
-
-  it('should open UpdateAvailable modal with the update input for UI_UPDATE_AVAILABLE', async () => {
-    const update = { releases: [], updateAvailable: true } as any;
-    commands$.next({ type: 'UI_UPDATE_AVAILABLE', update });
-    await flushPromises();
-    expect(mockModalService.open).toHaveBeenCalled();
-    expect(setInputSpy).toHaveBeenCalledWith('update', update);
   });
 
   it('should open ServerEditor modal for UI_SERVER_EDITOR_OPEN', async () => {
@@ -587,11 +701,32 @@ describe('UiCommandHandlerService', () => {
     expect(setInputSpy).toHaveBeenCalledWith('pathType', 'download');
   });
 
+  // One or two fields: a small dialog, not a full screen page on a phone.
+  it.each([
+    [{ type: 'UI_RENAME_TORRENT', torrent: { hash: 'abc' } }, 'md'],
+    [{ type: 'UI_SET_SAVE_PATH', torrent: { hash: 'abc' } }, 'lg'],
+    [{ type: 'UI_SET_DOWNLOAD_PATH', torrent: { hash: 'abc' } }, 'lg'],
+    [{ type: 'UI_SET_TORRENT_TAGS', torrent: { hash: 'abc' } }, 'md'],
+    [{ type: 'UI_SET_TORRENT_CATEGORY', torrent: { hash: 'abc' } }, 'md'],
+    [{ type: 'UI_LIMIT_TRANSFER', target: 'torrent', hashes: ['abc'] }, 'md'],
+  ])('opens %o as a dialog', async (command, size) => {
+    const open = vi.spyOn(TestBed.inject(ModalLauncherService), 'optionsFor');
+    commands$.next(command as never);
+    await flushPromises();
+
+    expect(open).toHaveBeenCalledWith(expect.objectContaining({ kind: 'dialog' }));
+    expect(mockModalService.open).toHaveBeenCalledWith(
+      expect.any(Function),
+      expect.objectContaining({ size, fullscreen: false }),
+    );
+  });
+
   describe('UI_SERVER_SWITCH', () => {
     let qbAuthMock: { hasCookie: ReturnType<typeof vi.fn>; login: ReturnType<typeof vi.fn> };
     let serverStoreMock: {
       servers: ReturnType<typeof signal<any[]>>;
       select: ReturnType<typeof vi.fn>;
+      markSignedIn: ReturnType<typeof vi.fn>;
       currentServerId: ReturnType<typeof signal<string | null>>;
     };
     let toastMock: { danger: ReturnType<typeof vi.fn>; info: ReturnType<typeof vi.fn> };
@@ -640,13 +775,25 @@ describe('UiCommandHandlerService', () => {
       setServer();
       qbAuthMock.hasCookie.mockResolvedValue(true);
       mockModalService.open.mockReturnValueOnce(loaderRef());
-      (TestBed.inject(Router) as any).url = '/pages/qb-settings/bandwidth';
+      (TestBed.inject(Router) as any).url = '/pages/settings/bandwidth';
 
       commands$.next({ type: 'UI_SERVER_SWITCH', id: 'server-1' });
       await flushPromises();
 
       expect(routerNavigate).toHaveBeenCalledWith(['/pages', 'torrent-list']);
       expect(serverStoreMock.select).toHaveBeenCalledWith('server-1');
+    });
+
+    it('marks the server signed in after switching through an existing session', async () => {
+      setServer();
+      qbAuthMock.hasCookie.mockResolvedValue(true);
+      mockModalService.open.mockReturnValueOnce(loaderRef());
+
+      commands$.next({ type: 'UI_SERVER_SWITCH', id: 'server-1' });
+      await flushPromises();
+
+      expect(qbAuthMock.login).not.toHaveBeenCalled();
+      expect(serverStoreMock.markSignedIn).toHaveBeenCalledWith('server-1');
     });
 
     it('does not switch servers when the user stays on an unsaved settings page', async () => {

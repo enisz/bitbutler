@@ -9,30 +9,71 @@ describe('ConfigurationService', () => {
   let service: ConfigurationService;
   let commandBusEmit: ReturnType<typeof vi.fn>;
   let toastSuccess: ReturnType<typeof vi.fn>;
+  let toastDanger: ReturnType<typeof vi.fn>;
   let reloadSpy: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     sessionStorage.clear();
     commandBusEmit = vi.fn();
     toastSuccess = vi.fn();
+    toastDanger = vi.fn();
     reloadSpy = vi.fn();
 
     TestBed.configureTestingModule({
       providers: [
         { provide: CommandBusService, useValue: { emit: commandBusEmit } },
-        { provide: ToastService, useValue: { success: toastSuccess } },
+        { provide: ToastService, useValue: { success: toastSuccess, danger: toastDanger } },
         {
           provide: TranslateService,
           useValue: {
             // get() waits for the language to load, instant() would return the bare key after a reload
             get: (keys: string[], params?: object) =>
               of(Object.fromEntries(keys.map((key) => [key, key + JSON.stringify(params ?? {})]))),
+            instant: (key: string) => key,
           },
         },
       ],
     });
     service = TestBed.inject(ConfigurationService);
     vi.spyOn(service as any, 'reloadWindow').mockImplementation(reloadSpy);
+  });
+
+  it('exportToFile saves through the native dialog and confirms with the path', async () => {
+    vi.spyOn((window as any).bitbutler.config, 'exportToFile').mockResolvedValue({
+      canceled: false,
+      path: '/tmp/a.bbc',
+    });
+
+    await service.exportToFile();
+
+    expect(toastSuccess).toHaveBeenCalledWith(
+      '/tmp/a.bbc',
+      'services.configuration.export.exported-title',
+    );
+  });
+
+  it('exportToFile stays quiet when the dialog is cancelled', async () => {
+    vi.spyOn((window as any).bitbutler.config, 'exportToFile').mockResolvedValue({
+      canceled: true,
+    });
+
+    await service.exportToFile();
+
+    expect(toastSuccess).not.toHaveBeenCalled();
+    expect(toastDanger).not.toHaveBeenCalled();
+  });
+
+  it('exportToFile reports a failed export', async () => {
+    vi.spyOn((window as any).bitbutler.config, 'exportToFile').mockRejectedValue(
+      new Error('disk full'),
+    );
+
+    await service.exportToFile();
+
+    expect(toastDanger).toHaveBeenCalledWith(
+      'disk full',
+      'services.configuration.export.export-failed-title',
+    );
   });
 
   it('pickAndImport emits UI_IMPORT_CONFIGURATION with the picked path', async () => {

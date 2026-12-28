@@ -44,3 +44,14 @@
 .bb-section-card__body {
   padding: 1rem 1.5rem 0.75rem;
 }
+
+// Narrow (phone, or a narrow dialog): the frame stays, the inner padding is halved.
+:host(.bb-section-card--narrow) {
+  .bb-section-card__header {
+    padding: 0 0.75rem;
+  }
+
+  .bb-section-card__body {
+    padding: 0.75rem 0.75rem 0.5rem;
+  }
+}

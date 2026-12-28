@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { faEraser, faFloppyDisk, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { faFloppyDisk, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { BbBtnContent } from '../../components/bb-btn-content/bb-btn-content';
@@ -37,7 +37,7 @@ export class SetTorrentTags implements OnInit {
   private readonly translateService = inject(TranslateService);
   public readonly activeModal = inject(NgbActiveModal);
 
-  public icons = { faEraser, faFloppyDisk, faXmark };
+  public icons = { faFloppyDisk, faXmark };
 
   public readonly selected = computed(() => this.hashes().length);
   public saving = signal(false);
@@ -74,14 +74,8 @@ export class SetTorrentTags implements OnInit {
     }
   }
 
-  public hasClearableValue(): boolean {
-    return (this.setTorrentTagsForm.controls.tags.value ?? []).length > 0;
-  }
-
-  public clear(): void {
-    const control = this.setTorrentTagsForm.controls.tags;
-    control.markAsDirty();
-    control.setValue([]);
+  public hasUnsavedChanges(): boolean {
+    return this.setTorrentTagsForm.dirty;
   }
 
   public async handleSubmit(): Promise<void> {

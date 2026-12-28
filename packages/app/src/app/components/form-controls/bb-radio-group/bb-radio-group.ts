@@ -1,17 +1,25 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   computed,
   contentChildren,
   forwardRef,
+  inject,
   input,
   model,
   signal,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { isNarrow, observeWidth } from '../../../utils/observe-width';
 import { BbRadio } from './bb-radio';
 
 export type BbRadioGroupAppearance = 'list' | 'cards' | 'tiles';
+
+export type BbRadioGroupNarrow = 'auto' | 'segmented' | 'list';
+
+/** Below this width option cards give way to a segmented control or a compact list. */
+const NARROW_BELOW = 480;
 
 let nextId = 0;
 
@@ -25,6 +33,9 @@ let nextId = 0;
  *   to one per row
  * - `tiles`: fixed-size square tiles without a radio circle, an icon (`[bbRadioIcon]` content
  *   of each radio) above the label, wrapping as needed (language, theme family and mode)
+ *
+ * In a narrow container cards become a segmented control (3 options or fewer) or a compact list;
+ * `narrow` overrides which.
  *
  * The radios share a generated `name`, so arrow keys move the choice natively.
  * Label the group with `aria-label` or `aria-labelledby` on the host.
@@ -42,6 +53,8 @@ let nextId = 0;
     '[class.bb-radio-group--list]': "appearance() === 'list'",
     '[class.bb-radio-group--cards]': "appearance() === 'cards'",
     '[class.bb-radio-group--tiles]': "appearance() === 'tiles'",
+    '[class.bb-radio-group--segmented]': "narrowMode() === 'segmented'",
+    '[class.bb-radio-group--compact]': "narrowMode() === 'list'",
     '[style.--bb-radio-columns]': 'columnCount()',
   },
 })
@@ -50,6 +63,7 @@ export class BbRadioGroup<T = unknown> implements ControlValueAccessor {
   public readonly appearance = input<BbRadioGroupAppearance>('list');
   public readonly columns = input<number>();
   public readonly disabled = input(false);
+  public readonly narrow = input<BbRadioGroupNarrow>('auto');
 
   public readonly name = `bb-radio-group-${nextId++}`;
 
@@ -57,6 +71,21 @@ export class BbRadioGroup<T = unknown> implements ControlValueAccessor {
   private readonly disabledByForm = signal(false);
   private onChange: (value: T) => void = () => undefined;
   private onTouched: () => void = () => undefined;
+
+  private readonly isNarrow = isNarrow(observeWidth(inject(ElementRef)), NARROW_BELOW);
+
+  public readonly narrowMode = computed<'none' | 'segmented' | 'list'>(() => {
+    if (this.appearance() !== 'cards' || !this.isNarrow()) return 'none';
+    const narrow = this.narrow();
+    if (narrow !== 'auto') return narrow;
+    return this.radios().length <= 3 ? 'segmented' : 'list';
+  });
+
+  protected readonly selectedSub = computed(() =>
+    this.radios()
+      .find((radio) => radio.value() === this.value())
+      ?.sub(),
+  );
 
   protected readonly columnCount = computed(() => this.columns() ?? this.radios().length);
   public readonly isDisabled = computed(() => this.disabled() || this.disabledByForm());

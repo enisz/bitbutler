@@ -5,6 +5,7 @@ import { Torrent } from '../../models/torrent.model';
 import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { ToastService } from '../../services/toast.service';
+import { footerOrder } from '../../test-utils/footer-order';
 import { SetTorrentTags } from './set-torrent-tags';
 
 describe('SetTorrentTags', () => {
@@ -72,39 +73,10 @@ describe('SetTorrentTags', () => {
     });
   });
 
-  describe('hasClearableValue', () => {
-    it('returns false when no tags are selected', async () => {
-      await component.ngOnInit();
-      component.setTorrentTagsForm.controls.tags.setValue([]);
-      expect(component.hasClearableValue()).toBe(false);
-    });
-
-    it('returns true when tags are selected', async () => {
-      await component.ngOnInit();
-      // torrent was set up with 'action,comedy' so form has two tags after init
-      expect(component.hasClearableValue()).toBe(true);
-    });
-  });
-
-  describe('clear', () => {
-    it('sets tags to empty array', async () => {
-      await component.ngOnInit();
-      component.clear();
-      expect(component.setTorrentTagsForm.controls.tags.value).toEqual([]);
-    });
-
-    it('marks the form as dirty so Save becomes enabled', async () => {
-      await component.ngOnInit();
-      component.clear();
-      expect(component.setTorrentTagsForm.dirty).toBe(true);
-    });
-
-    it('does not close the modal', async () => {
-      await component.ngOnInit();
-      component.clear();
-      expect(mockActiveModal.close).not.toHaveBeenCalled();
-      expect(mockActiveModal.dismiss).not.toHaveBeenCalled();
-    });
+  it('has only Save and Cancel in the footer: the field clears itself', async () => {
+    await component.ngOnInit();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('.modal-footer button')).toHaveLength(2);
   });
 
   describe('handleSubmit', () => {
@@ -145,5 +117,12 @@ describe('SetTorrentTags', () => {
         'components.modals.set-torrent-tags.toast.set-failed-title',
       );
     });
+  });
+
+  it('puts Cancel first and the main action last in the footer', async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(footerOrder(fixture.nativeElement)).toEqual(['cancel', 'action']);
   });
 });

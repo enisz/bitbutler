@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslateModule } from '@ngx-translate/core';
+import { footerOrder } from '../../test-utils/footer-order';
 import { CredentialPrompt } from './credential-prompt';
 
 describe('CredentialPrompt', () => {
@@ -33,9 +34,9 @@ describe('CredentialPrompt', () => {
   it('shows the name and url in the subtitle when a url is given', () => {
     fixture.componentRef.setInput('serverUrl', 'http://my.host:8090');
     fixture.detectChanges();
-    expect(component.subtitle()).toBe('My Server <http://my.host:8090>');
+    expect(component.subtitle()).toBe('My Server · http://my.host:8090');
     expect(fixture.nativeElement.querySelector('.modal-header').textContent).toContain(
-      'My Server <http://my.host:8090>',
+      'My Server · http://my.host:8090',
     );
   });
 
@@ -82,5 +83,12 @@ describe('CredentialPrompt', () => {
   it('cancel() dismisses the modal', () => {
     component.cancel();
     expect(mockActiveModal.dismiss).toHaveBeenCalled();
+  });
+
+  it('puts Cancel first and the main action last in the footer', async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(footerOrder(fixture.nativeElement)).toEqual(['cancel', 'action']);
   });
 });

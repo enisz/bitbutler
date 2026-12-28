@@ -107,6 +107,16 @@ export class GridPinService {
 
   init(api: GridApi<Torrent>): void {
     this._api.set(api);
+    // The effect only runs at the next change detection, and a delta arriving before that must
+    // not be applied to an empty grid.
+    untracked(() =>
+      this.resyncFromFullList(
+        api,
+        this.torrentStore.torrentsArray(),
+        this.pinnedTopHashes(),
+        this.pinnedBottomHashes(),
+      ),
+    );
   }
 
   applyPinnedState(top: string[], bottom: string[]): void {
@@ -158,6 +168,8 @@ export class GridPinService {
       } else if (bottomHashes.has(t.hash)) {
         this.pinnedBottomMap.set(t.hash, t);
         pinnedBottomChanged = true;
+      } else if (api.getRowNode(t.hash)) {
+        mainUpdate.push(t);
       } else {
         mainAdd.push(t);
       }
@@ -170,8 +182,10 @@ export class GridPinService {
       } else if (bottomHashes.has(t.hash)) {
         this.pinnedBottomMap.set(t.hash, t);
         pinnedBottomChanged = true;
-      } else {
+      } else if (api.getRowNode(t.hash)) {
         mainUpdate.push(t);
+      } else {
+        mainAdd.push(t);
       }
     }
 
@@ -180,7 +194,7 @@ export class GridPinService {
         pinnedTopChanged = true;
       } else if (this.pinnedBottomMap.delete(t.hash)) {
         pinnedBottomChanged = true;
-      } else {
+      } else if (api.getRowNode(t.hash)) {
         mainRemove.push(t);
       }
     }

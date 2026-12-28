@@ -2,7 +2,6 @@ import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import type { IpcResult, QbPollConfig } from '@bitbutler/shared';
 import { TranslateService } from '@ngx-translate/core';
-import { FORCE_LEAVE_STATE_KEY } from '../guards/unsaved-changes.guard';
 import { QbError } from '../models/qb-error.model';
 import {
   QbAppPreferences,
@@ -46,19 +45,42 @@ export class QbService {
 
   // No toast, retry or logout here: the login page reports auth failures itself.
   readonly auth = {
-    login: (
+    login: async (
       serverId: string,
       username?: string,
       password?: string,
-    ): Promise<{ loggedIn: boolean }> =>
-      this.unwrap(() => this.qb.auth.login(serverId, username, password)),
+    ): Promise<{ loggedIn: boolean }> => {
+      const result = await this.unwrap(() => this.qb.auth.login(serverId, username, password));
+      if (result.loggedIn) this.serverStoreService.markSignedIn(serverId);
+      return result;
+    },
 
-    logout: (serverId: string): Promise<{ loggedOut: boolean }> =>
-      this.unwrap(() => this.qb.auth.logout(serverId)),
+    logout: async (serverId: string): Promise<{ loggedOut: boolean }> => {
+      try {
+        return await this.unwrap(() => this.qb.auth.logout(serverId));
+      } finally {
+        this.serverStoreService.markSignedOut();
+      }
+    },
 
     hasCookie: (serverId: string): Promise<boolean> =>
       this.unwrap(() => this.qb.auth.hasCookie(serverId)),
   };
+
+  /**
+   * Restores the signed-in state after a renderer reload (a config import, a dev reload): the
+   * session lives in the main process, so a selected server that still has one stays signed in.
+   * Never throws; any failure leaves the app signed out.
+   */
+  async restoreSession(): Promise<void> {
+    const serverId = this.serverStoreService.currentServerId();
+    if (!serverId) return;
+    try {
+      if (await this.auth.hasCookie(serverId)) this.serverStoreService.markSignedIn(serverId);
+    } catch {
+      // Signed out: the login page takes it from there.
+    }
+  }
 
   readonly app = {
     preferences: (serverId: string): Promise<QbAppPreferences> =>
@@ -290,7 +312,7 @@ export class QbService {
       this.serverStoreService.clearSelection();
     } catch {}
 
-    await this.router.navigate(['/login'], { state: { [FORCE_LEAVE_STATE_KEY]: true } });
+    await this.router.navigate(['/login']);
   }
 
   private async call<T>(

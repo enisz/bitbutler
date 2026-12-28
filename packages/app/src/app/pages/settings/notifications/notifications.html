@@ -87,27 +87,6 @@
             "
             [sub]="'pages.settings.tab.general.popover.notifications.app.enabled.sub' | translate"
           />
-          <div class="bb-option bb-option--wide bb-option--stacked">
-            <div class="bb-option__text" bbOptionText>
-              <span class="bb-option__label" id="notifications-app-position-label">
-                {{
-                  'pages.settings.tab.general.general-settings-form.notifications.app.position'
-                    | translate
-                }}
-              </span>
-            </div>
-            <app-bb-radio-group
-              class="bb-notification-positions"
-              appearance="cards"
-              [columns]="2"
-              formControlName="position"
-              aria-labelledby="notifications-app-position-label"
-            >
-              @for (position of toastPositions(); track position.value) {
-                <app-bb-radio [value]="position.value" [label]="position.label" />
-              }
-            </app-bb-radio-group>
-          </div>
           <div class="bb-notification-hint">
             {{
               'pages.settings.tab.general.general-settings-form.notifications.app.description'

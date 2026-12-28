@@ -8,6 +8,7 @@ import {
   catchError,
   combineLatest,
   concatMap,
+  exhaustMap,
   filter,
   firstValueFrom,
   map,
@@ -20,12 +21,18 @@ import { AppLoader } from '../components/app-loader/app-loader';
 import { AppCommand, UiCommand } from '../models/command.model';
 import { GuardableModal } from '../models/guardable-modal.interface';
 import { QbTorrentContent } from '../models/torrent.model';
+import { activeViewId } from '../utils/active-view-id';
 import { setModalInput } from '../utils/modal-input';
 import { CommandBusService } from './command-bus.service';
+import { ConfigurationService } from './configuration.service';
 import { ConfirmService } from './confirm.service';
 import { CredentialPromptService } from './credential-prompt.service';
 import { ElectronService } from './electron.service';
+import { ModalLauncherService } from './modal-launcher.service';
+import { ModalLeaveService } from './modal-leave.service';
+import { OpenFilesService } from './open-files.service';
 import { PathService } from './path.service';
+import { PlatformService } from './platform.service';
 import { QbPollingService } from './qb-polling.service';
 import { QbService } from './qb.service';
 import { SelectionStoreService } from './selection-store.service';
@@ -34,13 +41,26 @@ import { ServerService } from './server.service';
 import { ToastService } from './toast.service';
 import { TorrentListGridSettingsService } from './torrent-list-grid.settings.service';
 
+/** The commands that change the view. */
+const VIEW_COMMANDS: ReadonlySet<UiCommand['type']> = new Set<UiCommand['type']>([
+  'UI_OPEN_SETTINGS',
+  'UI_MANAGE_TAGS',
+  'UI_MANAGE_CATEGORIES',
+  'UI_MANAGE_SERVERS',
+  'UI_VIEW_SELECT',
+]);
+
 @Injectable({ providedIn: 'root' })
 export class UiCommandHandlerService {
   private readonly modalService = inject(NgbModal);
+  private readonly modalLauncher = inject(ModalLauncherService);
+  private readonly modalLeaveService = inject(ModalLeaveService);
   private readonly commandBusService = inject(CommandBusService);
   private readonly credentialPromptService = inject(CredentialPromptService);
   private readonly selectionStoreService = inject(SelectionStoreService);
+  private readonly openFilesService = inject(OpenFilesService);
   private readonly pathService = inject(PathService);
+  private readonly platformService = inject(PlatformService);
   private readonly toastService = inject(ToastService);
   private readonly translateService = inject(TranslateService);
   private readonly serverService = inject(ServerService);
@@ -51,6 +71,7 @@ export class UiCommandHandlerService {
   private readonly torrentListGridSettingsService = inject(TorrentListGridSettingsService);
   private readonly qbPollingService = inject(QbPollingService);
   private readonly confirmService = inject(ConfirmService);
+  private readonly configurationService = inject(ConfigurationService);
   private readonly router = inject(Router);
   private pauseToken: symbol | null = null;
 
@@ -95,6 +116,7 @@ export class UiCommandHandlerService {
     this.commandBusService.commands$
       .pipe(
         filter(this.uiCommandGuard),
+        filter((command) => !VIEW_COMMANDS.has(command.type)),
         // Processes one command fully - including its `await import(...)` and isModalOpen()
         // check - before starting the next. commands$ is a plain Subject, so without this a
         // burst of same-type commands (e.g. two UI_ADD_TORRENT in quick succession) could
@@ -105,6 +127,34 @@ export class UiCommandHandlerService {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
+
+    // Not in the queue above, where a question that is still open would hold them back. One at a
+    // time: while a view change asks about unsaved changes, another one is dropped.
+    this.commandBusService.commands$
+      .pipe(
+        filter(this.uiCommandGuard),
+        filter((command) => VIEW_COMMANDS.has(command.type)),
+        exhaustMap((command) => this.handleCommand(command)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
+  }
+
+  /** Closes the open dialogs, then navigates; stays if a dialog has to stay. */
+  private async openView(path: string[]): Promise<void> {
+    if (
+      (await this.modalLeaveService.closeAll()) &&
+      (await this.router.navigate(['/pages', ...path])) !== false
+    )
+      return;
+
+    // The clicked View menu item has already checked itself: put the mark back.
+    const viewId = this.activeViewId();
+    if (viewId) window.bitbutler.view.setActive(viewId);
+  }
+
+  private activeViewId(): string | null {
+    return activeViewId(this.router.url ?? '');
   }
 
   private async handleCommand(command: UiCommand): Promise<void> {
@@ -116,48 +166,38 @@ export class UiCommandHandlerService {
           const { DeleteTorrent } = await import('../modals/delete-torrent/delete-torrent');
           if (this.isModalOpen(DeleteTorrent)) break;
 
-          const deleteModalRef = this.modalService.open(DeleteTorrent);
+          const deleteModalRef = this.modalLauncher.open(DeleteTorrent, { kind: 'confirm' });
           setModalInput(deleteModalRef, 'defaultRemoveFiles', command.defaultRemoveFiles);
-          if (command.hashes) {
-            setModalInput(deleteModalRef, 'hashes', command.hashes);
-          }
+          // Pinned now: the selection can change while the dialog is open (a duplicate add
+          // selects the existing torrent, a filter drops hidden ones), and the delete must hit
+          // exactly the torrents the dialog shows.
+          setModalInput(deleteModalRef, 'hashes', deleteHashes);
 
           deleteModalRef.result
             .then(({ removeFiles }) =>
               this.commandBusService.emit({
                 type: 'TORRENT_DELETE_CONFIRM',
                 removeFiles,
-                hashes: command.hashes,
+                hashes: deleteHashes,
               }),
             )
             .catch(() => {});
           break;
         }
 
-        case 'UI_OPEN_SETTINGS': {
-          // Navigating would tear down an open dialog and whatever unsaved state it holds.
-          if (this.modalService.hasOpenModals()) break;
-          await this.router.navigate(['/pages', 'settings', command.pane ?? 'general']);
+        case 'UI_OPEN_SETTINGS':
+          await this.openView(command.pane ? ['settings', command.pane] : ['settings']);
           break;
-        }
-
-        case 'UI_OPEN_QB_SETTINGS': {
-          if (this.modalService.hasOpenModals()) break;
-          await this.router.navigate(['/pages', 'qb-settings', command.pane ?? 'bandwidth']);
-          break;
-        }
 
         case 'UI_OPEN_TORRENT_DETAILS': {
           if (!command.hash) return;
           const { TorrentDetails } = await import('../modals/torrent-details/torrent-details');
           if (this.isModalOpen(TorrentDetails)) break;
 
-          const torrentDetailsModalRef = this.modalService.open(TorrentDetails, {
-            size: 'xl',
+          const torrentDetailsModalRef: NgbModalRef = this.modalLauncher.open(TorrentDetails, {
+            kind: 'page',
             scrollable: true,
             centered: false,
-            beforeDismiss: () =>
-              (torrentDetailsModalRef.componentInstance as GuardableModal).canDeactivate(),
           });
           setModalInput(torrentDetailsModalRef, 'hash', command.hash);
           torrentDetailsModalRef.result.catch(() => {});
@@ -167,21 +207,31 @@ export class UiCommandHandlerService {
         case 'UI_ADD_TORRENT': {
           const { AddTorrent } = await import('../modals/add-torrent/add-torrent');
           if (this.isModalOpen(AddTorrent)) break;
-          const addTorrentModalRef = this.modalService.open(AddTorrent, {
-            size: 'lg',
+          const addTorrentModalRef = this.modalLauncher.open(AddTorrent, {
+            kind: 'page',
             scrollable: true,
             centered: false,
             keyboard: false,
           });
 
-          addTorrentModalRef.result.catch(() => {});
+          const mode = command.mode ?? 'file';
+          setModalInput(addTorrentModalRef, 'inputMode', mode);
+
+          addTorrentModalRef.result
+            .catch(() => {})
+            .then(() => {
+              // A .torrent opened from the system meanwhile was left waiting: its turn now.
+              if (mode !== 'file' && this.openFilesService.pendingDrafts().length > 0) {
+                this.commandBusService.emit({ type: 'UI_ADD_TORRENT', mode: 'file' });
+              }
+            });
           break;
         }
 
         case 'UI_OPEN_ABOUT': {
           const { About } = await import('../components/about/about');
           if (this.isModalOpen(About)) break;
-          const aboutModalRef = this.modalService.open(About);
+          const aboutModalRef = this.modalLauncher.open(About, { kind: 'form', size: 'md' });
           aboutModalRef.result.catch(() => {});
           break;
         }
@@ -191,8 +241,8 @@ export class UiCommandHandlerService {
           const { RenameTorrent } = await import('../modals/rename-torrent/rename-torrent');
           if (this.isModalOpen(RenameTorrent)) break;
 
-          const renameModalRef = this.modalService.open(RenameTorrent, {
-            size: 'lg',
+          const renameModalRef = this.modalLauncher.open(RenameTorrent, {
+            kind: 'dialog',
             centered: true,
           });
 
@@ -206,7 +256,8 @@ export class UiCommandHandlerService {
           const { SetPath } = await import('../modals/set-path/set-path');
           if (this.isModalOpen(SetPath)) break;
 
-          const setPathModalRef = this.modalService.open(SetPath, {
+          const setPathModalRef = this.modalLauncher.open(SetPath, {
+            kind: 'dialog',
             size: 'lg',
             centered: true,
           });
@@ -226,7 +277,8 @@ export class UiCommandHandlerService {
           const { SetPath } = await import('../modals/set-path/set-path');
           if (this.isModalOpen(SetPath)) break;
 
-          const setPathModalRef = this.modalService.open(SetPath, {
+          const setPathModalRef = this.modalLauncher.open(SetPath, {
+            kind: 'dialog',
             size: 'lg',
             centered: true,
           });
@@ -244,9 +296,9 @@ export class UiCommandHandlerService {
           const transferHashes =
             command.hashes ??
             (command.target === 'torrent' ? this.selectionStoreService.selectedHashes() : []);
-          const limitTransferModalRef = this.modalService.open(TransferLimit, {
+          const limitTransferModalRef: NgbModalRef = this.modalLauncher.open(TransferLimit, {
+            kind: 'dialog',
             centered: true,
-            size: 'lg',
             beforeDismiss: () =>
               (limitTransferModalRef.componentInstance as GuardableModal).canDeactivate(),
           });
@@ -263,8 +315,8 @@ export class UiCommandHandlerService {
           const shareLimitHashes =
             command.hashes ??
             (shareLimitTarget === 'torrent' ? this.selectionStoreService.selectedHashes() : []);
-          const limitTorrentShare = this.modalService.open(ShareLimit, {
-            size: 'lg',
+          const limitTorrentShare: NgbModalRef = this.modalLauncher.open(ShareLimit, {
+            kind: 'form',
             beforeDismiss: () =>
               (limitTorrentShare.componentInstance as GuardableModal).canDeactivate(),
           });
@@ -277,7 +329,7 @@ export class UiCommandHandlerService {
         case 'UI_SET_TORRENT_TAGS': {
           const { SetTorrentTags } = await import('../modals/set-torrent-tags/set-torrent-tags');
           if (this.isModalOpen(SetTorrentTags)) break;
-          const setTagsModalRef = this.modalService.open(SetTorrentTags, { size: 'lg' });
+          const setTagsModalRef = this.modalLauncher.open(SetTorrentTags, { kind: 'dialog' });
           setModalInput(setTagsModalRef, 'torrent', command.torrent);
           setModalInput(
             setTagsModalRef,
@@ -292,7 +344,9 @@ export class UiCommandHandlerService {
           const { SetTorrentCategory } =
             await import('../modals/set-torrent-category/set-torrent-category');
           if (this.isModalOpen(SetTorrentCategory)) break;
-          const setCategoryModalRef = this.modalService.open(SetTorrentCategory, { size: 'lg' });
+          const setCategoryModalRef = this.modalLauncher.open(SetTorrentCategory, {
+            kind: 'dialog',
+          });
           setModalInput(setCategoryModalRef, 'torrent', command.torrent);
           setModalInput(
             setCategoryModalRef,
@@ -359,7 +413,7 @@ export class UiCommandHandlerService {
         case 'UI_SERVER_EDITOR_OPEN': {
           const { ServerEditor } = await import('../modals/server-editor/server-editor');
           if (this.isModalOpen(ServerEditor)) break;
-          const serverEditorModalRef = this.modalService.open(ServerEditor, { size: 'lg' });
+          const serverEditorModalRef = this.modalLauncher.open(ServerEditor, { kind: 'form' });
           setModalInput(serverEditorModalRef, 'id', command.id);
           serverEditorModalRef.result
             .then((newId: string) =>
@@ -369,68 +423,43 @@ export class UiCommandHandlerService {
           break;
         }
 
-        case 'UI_UPDATE_AVAILABLE': {
-          const { UpdateAvailable } = await import('../modals/update-available/update-available');
-          if (this.isModalOpen(UpdateAvailable)) break;
-          const updateAvailableModalRef = this.modalService.open(UpdateAvailable, {
-            size: 'lg',
-            centered: true,
-            scrollable: true,
-            beforeDismiss: () => !updateAvailableModalRef.componentInstance.footerLocked(),
-          });
-          setModalInput(updateAvailableModalRef, 'update', command.update);
-          updateAvailableModalRef.result.catch(() => {});
-          break;
-        }
-
         case 'UI_RENAME_FILES': {
           if (!command.hash) return;
           const { TorrentDetails } = await import('../modals/torrent-details/torrent-details');
           if (this.isModalOpen(TorrentDetails)) break;
 
-          const contentModalRef = this.modalService.open(TorrentDetails, {
-            size: 'xl',
+          const contentModalRef: NgbModalRef = this.modalLauncher.open(TorrentDetails, {
+            kind: 'page',
             scrollable: true,
             centered: false,
-            beforeDismiss: () =>
-              (contentModalRef.componentInstance as GuardableModal).canDeactivate(),
           });
           setModalInput(contentModalRef, 'hash', command.hash);
           setModalInput(contentModalRef, 'tabToOpen', 'content');
-          setModalInput(contentModalRef, 'context', { editMode: true });
           contentModalRef.result.catch(() => {});
           break;
         }
 
-        case 'UI_MANAGE_TAGS': {
-          const { ManageTags } = await import('../modals/manage-tags/manage-tags');
-          if (this.isModalOpen(ManageTags)) break;
-          const manageTagsModalRef = this.modalService.open(ManageTags, {
-            scrollable: true,
-            size: 'lg',
-          });
-          manageTagsModalRef.result.catch(() => {});
+        case 'UI_MANAGE_TAGS':
+          await this.openView(['settings', 'tags']);
           break;
-        }
 
-        case 'UI_MANAGE_CATEGORIES': {
-          const { ManageCategories } =
-            await import('../modals/manage-categories/manage-categories');
-          if (this.isModalOpen(ManageCategories)) break;
-          const manageCategoriesModalRef = this.modalService.open(ManageCategories, {
-            scrollable: true,
-            size: 'lg',
-          });
-          manageCategoriesModalRef.result.catch(() => {});
+        case 'UI_MANAGE_CATEGORIES':
+          await this.openView(['settings', 'categories']);
           break;
-        }
 
         case 'UI_MANAGE_SERVERS': {
+          // Settings need a session; the login page has the dialog instead.
+          if (!this.router.url.startsWith('/login')) {
+            await this.openView(['settings', 'servers']);
+            break;
+          }
+
           const { ManageServers } = await import('../modals/manage-servers/manage-servers');
           if (this.isModalOpen(ManageServers)) break;
-          const manageServersModalRef = this.modalService.open(ManageServers, {
-            scrollable: true,
+          const manageServersModalRef = this.modalLauncher.open(ManageServers, {
+            kind: 'form',
             size: 'xl',
+            scrollable: true,
           });
           manageServersModalRef.result.catch(() => {});
           break;
@@ -441,10 +470,11 @@ export class UiCommandHandlerService {
           break;
 
         case 'UI_EXPORT_TORRENTS': {
+          if (!this.platformService.can('torrentArchive')) break;
           const { ExportTorrents } = await import('../modals/export-torrents/export-torrents');
           if (this.isModalOpen(ExportTorrents)) break;
-          const exportRef = this.modalService.open(ExportTorrents, {
-            size: 'lg',
+          const exportRef = this.modalLauncher.open(ExportTorrents, {
+            kind: 'page',
             scrollable: true,
             centered: false,
           });
@@ -453,35 +483,32 @@ export class UiCommandHandlerService {
         }
 
         case 'UI_IMPORT_TORRENTS': {
+          if (!this.platformService.can('torrentArchive')) break;
           const { ImportTorrents } = await import('../modals/import-torrents/import-torrents');
           if (this.isModalOpen(ImportTorrents)) break;
-          const importRef = this.modalService.open(ImportTorrents, {
-            size: 'xl',
+          // The dialog shows an archive and has no picker of its own: without one, ask first.
+          const bbePath = command.bbePath ?? (await window.bitbutler.export.openBbePicker());
+          if (!bbePath) break;
+          const importRef = this.modalLauncher.open(ImportTorrents, {
+            kind: 'page',
             scrollable: true,
             centered: false,
           });
-          if (command.bbePath) {
-            setModalInput(importRef, 'initialBbePath', command.bbePath);
-          }
+          setModalInput(importRef, 'initialBbePath', bbePath);
           importRef.result.catch(() => {});
           break;
         }
 
-        case 'UI_EXPORT_CONFIGURATION': {
-          const { ExportConfiguration } =
-            await import('../modals/export-configuration/export-configuration');
-          if (this.isModalOpen(ExportConfiguration)) break;
-          const exportConfigRef = this.modalService.open(ExportConfiguration, { size: 'md' });
-          exportConfigRef.result.catch(() => {});
+        case 'UI_EXPORT_CONFIGURATION':
+          void this.configurationService.exportToFile();
           break;
-        }
 
         case 'UI_IMPORT_CONFIGURATION': {
           const { ImportConfiguration } =
             await import('../modals/import-configuration/import-configuration');
           if (this.isModalOpen(ImportConfiguration)) break;
-          const importConfigRef = this.modalService.open(ImportConfiguration, {
-            size: 'lg',
+          const importConfigRef = this.modalLauncher.open(ImportConfiguration, {
+            kind: 'form',
             scrollable: true,
           });
           setModalInput(importConfigRef, 'bbcPath', command.bbcPath);
@@ -513,20 +540,16 @@ export class UiCommandHandlerService {
           break;
         }
 
-        case 'UI_TORRENT_EXISTS': {
-          const { TorrentExists } = await import('../modals/torrent-exists/torrent-exists');
-          if (this.isModalOpen(TorrentExists)) break;
-          const torrentExistsModalRef = this.modalService.open(TorrentExists, {
-            centered: true,
-          });
-          setModalInput(torrentExistsModalRef, 'hash', command.hash);
-          setModalInput(torrentExistsModalRef, 'originalPath', command.originalPath);
-          torrentExistsModalRef.result.catch(() => {});
+        case 'UI_OPEN_LOGS_FOLDER':
+          window.bitbutler.electron.openLogsFolder();
           break;
-        }
+
+        case 'UI_PICK_CONFIGURATION_IMPORT':
+          void this.configurationService.pickAndImport();
+          break;
 
         case 'UI_VIEW_SELECT':
-          this.router.navigate(['/pages', command.viewId]);
+          if (command.viewId !== this.activeViewId()) await this.openView([command.viewId]);
           break;
 
         case 'UI_QUIT': {
@@ -565,7 +588,11 @@ export class UiCommandHandlerService {
     );
 
     const openLoader = (): NgbModalRef => {
-      const modal = this.modalService.open(AppLoader, { size: 'sm', centered: true });
+      const modal = this.modalLauncher.open(AppLoader, {
+        kind: 'confirm',
+        size: 'sm',
+        centered: true,
+      });
       setModalInput(
         modal,
         'title',
@@ -613,6 +640,7 @@ export class UiCommandHandlerService {
       }
 
       this.serverStoreService.select(serverId);
+      this.serverStoreService.markSignedIn(serverId);
       await this.waitForInitialLoad();
     } catch (err) {
       console.error(
@@ -633,13 +661,11 @@ export class UiCommandHandlerService {
     }
   }
 
-  // The settings pages hold unsaved state and per-server data. Anything that ends or replaces the
-  // session must leave them first: the unsaved-changes guard can veto that, and then nothing
-  // about the session may change.
+  // The settings page shows per-server data. Anything that ends or replaces the session leaves it
+  // first, for the torrent list; settings save as they are edited, so there is nothing to lose.
   private async leaveSettingsPage(): Promise<boolean> {
     const url = this.router.url ?? '';
-    const onSettingsPage =
-      url.startsWith('/pages/settings/') || url.startsWith('/pages/qb-settings/');
+    const onSettingsPage = url.startsWith('/pages/settings');
     if (!onSettingsPage) return true;
 
     return this.router.navigate(['/pages', 'torrent-list']);

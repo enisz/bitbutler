@@ -1,30 +1,53 @@
-.bb-pill-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
+// Source panel: the server, its version and what the archive will hold.
 
-  ::ng-deep {
-    .btn-icon,
-    .btn-text {
-      display: inline-flex;
-      align-items: center;
-      padding: 0 !important;
-      background: none !important;
-    }
+.bb-export-source {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bb-export-source__name {
+  font-weight: 600;
+}
+
+.bb-export-source__sub {
+  overflow: hidden;
+  font-size: 0.8rem;
+  color: var(--bb-control-placeholder);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bb-export-source__help {
+  margin-top: 8px;
+  font-size: 0.85rem;
+  color: var(--bb-control-placeholder);
+
+  &.text-warning {
+    color: var(--bs-warning) !important;
   }
 }
 
-.form-control {
-  background-color: var(--bb-control-bg);
-  border-color: var(--bb-control-border);
+.bb-export-mode {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--bs-success);
+  background: color-mix(in srgb, var(--bs-success) 14%, transparent);
+
+  &--legacy {
+    color: var(--bs-warning);
+    background: color-mix(in srgb, var(--bs-warning) 14%, transparent);
+  }
 }
 
-.form-control:focus {
-  background-color: var(--bb-control-bg);
+// Outside the torrent list the whole server is exported: one line says so.
+.bb-export-all {
+  font-weight: 600;
 }
 
-// Connection panel - label/value row list, mirrors torrent details > general tab > torrent section
+// Report panel - label/value row list, mirrors torrent details > general tab > torrent section
 
 .bb-rows {
   padding-bottom: 4px;

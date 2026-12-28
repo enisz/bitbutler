@@ -14,4 +14,9 @@ export class AppLoader {
 
   readonly title = input(this.translateService.instant('components.app-loader.default-title'));
   readonly message = input('');
+
+  /** Closed by the code that opened it. */
+  isBusy(): boolean {
+    return true;
+  }
 }

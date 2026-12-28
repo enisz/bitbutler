@@ -5,106 +5,131 @@
       formGroupName="polling"
     >
       <div class="bb-options">
-        <div class="bb-option__note">
-          {{ 'pages.settings.tab.server.server-settings-form.polling.title' | translate }}
-          <bb-popover
-            [subject]="'pages.settings.tab.server.popover.api-polling.title' | translate"
-            [description]="'pages.settings.tab.server.popover.api-polling.description' | translate"
-          ></bb-popover>
-        </div>
-        <div class="bb-option">
-          <div class="bb-option__text" bbOptionText>
+        <div class="bb-option bb-option--stack-narrow bb-polling" data-testid="polling-foreground">
+          <div class="bb-option__text">
             <span class="bb-option__label">
               <span class="bb-option__label-text">{{
-                'pages.settings.tab.server.server-settings-form.polling.foreground' | translate
+                (isPhone()
+                  ? 'pages.settings.tab.server.server-settings-form.polling.foreground-short'
+                  : 'pages.settings.tab.server.server-settings-form.polling.foreground'
+                ) | translate
               }}</span>
-              <bb-popover
-                [subject]="'pages.settings.tab.server.popover.foreground-polling.title' | translate"
-                [description]="
-                  'pages.settings.tab.server.popover.foreground-polling.description' | translate
-                "
-              ></bb-popover>
+              <span
+                class="bb-polling__value bb-polling__value--inline"
+                [class.text-warning]="low('foreground')"
+                >{{
+                  'pages.settings.tab.server.server-settings-form.polling.value'
+                    | translate: { value: seconds(value('foreground'), lang()) }
+                }}</span
+              >
             </span>
-            <small class="bb-option__sub text-warning">
-              @if (serverSettingsForm.controls.polling.controls.foreground.value < 2000) {
-                <fa-icon [icon]="icons['faTriangleExclamation']" class="me-1" />
+            <small class="bb-option__sub">{{
+              'pages.settings.tab.server.server-settings-form.polling.foreground-help' | translate
+            }}</small>
+            @if (low('foreground')) {
+              <small class="bb-option__sub text-warning bb-polling__warning">
+                <fa-icon [icon]="icons.faTriangleExclamation" class="me-1" />
                 {{ 'pages.settings.tab.server.warning.too-low-polling-frequency' | translate }}
-              }
-            </small>
+              </small>
+            }
           </div>
 
-          <div class="bb-option__control d-flex align-items-center gap-3">
+          <div class="bb-option__control">
+            <div class="bb-polling__head">
+              <span>{{
+                'pages.settings.tab.server.server-settings-form.polling.range'
+                  | translate: { min: seconds(min, lang()), max: seconds(max, lang()) }
+              }}</span>
+              <span class="bb-polling__value" [class.text-warning]="low('foreground')">{{
+                'pages.settings.tab.server.server-settings-form.polling.value'
+                  | translate: { value: seconds(value('foreground'), lang()) }
+              }}</span>
+            </div>
             <input
               type="range"
               class="form-range"
-              id="foreground-polling-range"
               formControlName="foreground"
-              min="1000"
-              max="10000"
-              step="500"
-              [class.form-range-warning]="
-                serverSettingsForm.controls.polling.controls.foreground.value < 2000
+              [attr.aria-label]="
+                'pages.settings.tab.server.server-settings-form.polling.foreground' | translate
               "
+              [min]="min"
+              [max]="max"
+              [step]="step"
+              [class.form-range-warning]="low('foreground')"
             />
-            <div class="form-floating flex-shrink-0" style="width: 5.5rem">
-              <input
-                type="number"
-                class="form-control"
-                id="foreground-polling-frequency"
-                placeholder="Seconds"
-                [value]="serverSettingsForm.controls.polling.controls.foreground.value / 1000"
-                disabled
-              />
-              <label for="foreground-polling-frequency">{{
-                'pages.settings.tab.server.server-settings-form.polling.unit' | translate
-              }}</label>
+            <div class="bb-polling__ticks">
+              <span>{{
+                'pages.settings.tab.server.server-settings-form.polling.value'
+                  | translate: { value: seconds(min, lang()) }
+              }}</span>
+              <span>{{
+                'pages.settings.tab.server.server-settings-form.polling.value'
+                  | translate: { value: seconds(max, lang()) }
+              }}</span>
             </div>
           </div>
         </div>
-        <div class="bb-option">
-          <div class="bb-option__text" bbOptionText>
+        <div class="bb-option bb-option--stack-narrow bb-polling" data-testid="polling-background">
+          <div class="bb-option__text">
             <span class="bb-option__label">
               <span class="bb-option__label-text">{{
-                'pages.settings.tab.server.server-settings-form.polling.background' | translate
+                (isPhone()
+                  ? 'pages.settings.tab.server.server-settings-form.polling.background-short'
+                  : 'pages.settings.tab.server.server-settings-form.polling.background'
+                ) | translate
               }}</span>
-              <bb-popover
-                [subject]="'pages.settings.tab.server.popover.background-polling.title' | translate"
-                [description]="backgroundPollingPopover"
-              ></bb-popover>
+              <span
+                class="bb-polling__value bb-polling__value--inline"
+                [class.text-warning]="low('background')"
+                >{{
+                  'pages.settings.tab.server.server-settings-form.polling.value'
+                    | translate: { value: seconds(value('background'), lang()) }
+                }}</span
+              >
             </span>
-            <small class="bb-option__sub text-warning">
-              @if (serverSettingsForm.controls.polling.controls.background.value < 2000) {
-                <fa-icon [icon]="icons['faTriangleExclamation']" class="me-1" />
+            <small class="bb-option__sub">{{
+              'pages.settings.tab.server.server-settings-form.polling.background-help' | translate
+            }}</small>
+            @if (low('background')) {
+              <small class="bb-option__sub text-warning bb-polling__warning">
+                <fa-icon [icon]="icons.faTriangleExclamation" class="me-1" />
                 {{ 'pages.settings.tab.server.warning.too-low-polling-frequency' | translate }}
-              }
-            </small>
+              </small>
+            }
           </div>
 
-          <div class="bb-option__control d-flex align-items-center gap-3">
+          <div class="bb-option__control">
+            <div class="bb-polling__head">
+              <span>{{
+                'pages.settings.tab.server.server-settings-form.polling.range'
+                  | translate: { min: seconds(min, lang()), max: seconds(max, lang()) }
+              }}</span>
+              <span class="bb-polling__value" [class.text-warning]="low('background')">{{
+                'pages.settings.tab.server.server-settings-form.polling.value'
+                  | translate: { value: seconds(value('background'), lang()) }
+              }}</span>
+            </div>
             <input
               type="range"
               class="form-range"
-              id="polling-frequencyc"
               formControlName="background"
-              min="1000"
-              max="10000"
-              step="500"
-              [class.form-range-warning]="
-                serverSettingsForm.controls.polling.controls.background.value < 2000
+              [attr.aria-label]="
+                'pages.settings.tab.server.server-settings-form.polling.background' | translate
               "
+              [min]="min"
+              [max]="max"
+              [step]="step"
+              [class.form-range-warning]="low('background')"
             />
-            <div class="form-floating flex-shrink-0" style="width: 5.5rem">
-              <input
-                type="number"
-                class="form-control"
-                id="background-polling-frequency"
-                placeholder="Seconds"
-                [value]="serverSettingsForm.controls.polling.controls.background.value / 1000"
-                disabled
-              />
-              <label for="background-polling-frequency">{{
-                'pages.settings.tab.server.server-settings-form.polling.unit' | translate
-              }}</label>
+            <div class="bb-polling__ticks">
+              <span>{{
+                'pages.settings.tab.server.server-settings-form.polling.value'
+                  | translate: { value: seconds(min, lang()) }
+              }}</span>
+              <span>{{
+                'pages.settings.tab.server.server-settings-form.polling.value'
+                  | translate: { value: seconds(max, lang()) }
+              }}</span>
             </div>
           </div>
         </div>
@@ -114,8 +139,3 @@
 } @else {
   <app-bb-spinner></app-bb-spinner>
 }
-
-<ng-template #backgroundPollingPopover>
-  <p>{{ 'pages.settings.tab.server.popover.background-polling.description.line1' | translate }}</p>
-  <p>{{ 'pages.settings.tab.server.popover.background-polling.description.line2' | translate }}</p>
-</ng-template>

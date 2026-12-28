@@ -1,10 +1,11 @@
-﻿import { signal } from '@angular/core';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { Torrent } from '../../models/torrent.model';
 import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { ToastService } from '../../services/toast.service';
+import { footerOrder } from '../../test-utils/footer-order';
 import { SetTorrentCategory } from './set-torrent-category';
 
 describe('SetTorrentCategory', () => {
@@ -130,5 +131,12 @@ describe('SetTorrentCategory', () => {
         'components.modals.set-torrent-category.toast.set-failed-title',
       );
     });
+  });
+
+  it('puts Cancel first and the main action last in the footer', async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(footerOrder(fixture.nativeElement)).toEqual(['cancel', 'action']);
   });
 });

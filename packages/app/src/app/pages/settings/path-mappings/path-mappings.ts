@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, NgZone, inject } from '@angular/core';
-import { FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormArray, ReactiveFormsModule } from '@angular/forms';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import {
   IconDefinition,
@@ -11,13 +11,12 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BbBtnContent } from '../../../components/bb-btn-content/bb-btn-content';
-import { BbPopover } from '../../../components/bb-popover/bb-popover';
 import { BbSectionCard } from '../../../components/bb-section-card/bb-section-card';
 import { BbSpinner } from '../../../components/bb-spinner/bb-spinner';
 import { SavePathSelect } from '../../../components/save-path-select/save-path-select';
 import { BbTooltip } from '../../../directives/bb-tooltip';
 import { ElectronService } from '../../../services/electron.service';
-import { ServerSettingsFormService } from '../server-settings-form.service';
+import { ServerSettingsFormService, createPathMapping } from '../server-settings-form.service';
 import { SettingsTabComponent } from '../settings.interface';
 
 @Component({
@@ -29,7 +28,6 @@ import { SettingsTabComponent } from '../settings.interface';
     FontAwesomeModule,
     BbTooltip,
     BbSpinner,
-    BbPopover,
     TranslatePipe,
     SavePathSelect,
     BbBtnContent,
@@ -58,13 +56,7 @@ export class PathMappings implements SettingsTabComponent {
   }
 
   public addPathMapping(): void {
-    this.pathMappings.push(
-      new FormGroup({
-        remote: new FormControl<string | null>(null),
-        local: new FormControl('', { nonNullable: true }),
-      }),
-      { emitEvent: false },
-    );
+    this.pathMappings.push(createPathMapping(), { emitEvent: false });
   }
 
   public testMapping(path: string): void {

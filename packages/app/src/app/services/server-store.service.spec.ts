@@ -104,4 +104,14 @@ describe('ServerStoreService', () => {
     service.select('abc');
     expect(localStorage.getItem('bb.currentServerId') ?? 'abc').toBe('abc');
   });
+
+  it('starts signed out and follows markSignedIn / markSignedOut', () => {
+    expect(service.signedInServerId()).toBeNull();
+    expect(service.signedIn()).toBe(false);
+    service.markSignedIn('srv-1');
+    expect(service.signedInServerId()).toBe('srv-1');
+    expect(service.signedIn()).toBe(true);
+    service.markSignedOut();
+    expect(service.signedIn()).toBe(false);
+  });
 });

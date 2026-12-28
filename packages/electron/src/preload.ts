@@ -8,6 +8,7 @@ import type {
   ExportStartPayload,
   ExportTorrentFileItem,
   ExportTorrentFilesResult,
+  ImportDoneEvent,
   ImportProgressEvent,
   ImportStartPayload,
   MenuClickPayload,
@@ -121,6 +122,7 @@ function buildQbBridge(): BitButlerQbAPI {
 }
 
 const api: BitButlerAPI = {
+  appPlatform: ipcRenderer.sendSync('electron:get-app-platform'),
   electron: {
     isDev: () => ipcRenderer.invoke('electron:is-dev'),
     openExternalUrl: (url) => ipcRenderer.invoke('electron:open-external-url', url),
@@ -132,6 +134,7 @@ const api: BitButlerAPI = {
     setLoginItem: (settings) => ipcRenderer.invoke('electron:set-login-item', settings),
     getDownloadsPath: () => ipcRenderer.invoke('electron:get-downloads-path'),
     quit: () => ipcRenderer.send('electron:quit'),
+    openLogsFolder: () => ipcRenderer.send('electron:open-logs-folder'),
   },
 
   updater: {
@@ -268,6 +271,7 @@ const api: BitButlerAPI = {
     start: (payload: ExportStartPayload) => ipcRenderer.send('export:start', payload),
     cancel: () => ipcRenderer.send('export:cancel'),
     openBbePicker: () => ipcRenderer.invoke('export:open-bbe-picker'),
+    pickSavePath: (suggestedName) => ipcRenderer.invoke('export:pick-save-path', suggestedName),
     readBbe: (payload: { path: string }) =>
       ipcRenderer.invoke('export:read-bbe', payload) as Promise<BbeMetadata>,
     getServerInfo: (serverId: string) =>
@@ -284,12 +288,8 @@ const api: BitButlerAPI = {
       makeIpcSubscription('export:error', (e) => e as { message: string }, cb),
     onImportProgress: (cb: (e: ImportProgressEvent) => void) =>
       makeIpcSubscription('import:progress', (e) => e as ImportProgressEvent, cb),
-    onImportDone: (cb: (e: { total: number; failed: number; alreadyExisted: number }) => void) =>
-      makeIpcSubscription(
-        'import:done',
-        (e) => e as { total: number; failed: number; alreadyExisted: number },
-        cb,
-      ),
+    onImportDone: (cb: (e: ImportDoneEvent) => void) =>
+      makeIpcSubscription('import:done', (e) => e as ImportDoneEvent, cb),
     onImportError: (cb: (e: { message: string }) => void) =>
       makeIpcSubscription('import:error', (e) => e as { message: string }, cb),
   },

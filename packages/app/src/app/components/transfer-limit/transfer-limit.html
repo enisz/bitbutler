@@ -34,11 +34,13 @@
             [id]="idPrefix + 'downloadLimit'"
             min="0"
             formControlName="downloadLimit"
+            (blur)="touch()"
+            (keydown.enter)="touch()"
             [attr.aria-labelledby]="idPrefix + 'downloadLimit-label'"
           />
           <span class="input-group-text">{{ 'components.transfer-limit.unit' | translate }}</span>
         </div>
-        @if (form.controls.downloadLimit.value) {
+        @if (form.controls.downloadLimit.value && form.controls.downloadLimit.value >= 1024) {
           <span class="form-text m-0 ms-auto">{{
             form.controls.downloadLimit.value * 1024 | speedLimit
           }}</span>
@@ -81,11 +83,13 @@
             [id]="idPrefix + 'uploadLimit'"
             min="0"
             formControlName="uploadLimit"
+            (blur)="touch()"
+            (keydown.enter)="touch()"
             [attr.aria-labelledby]="idPrefix + 'uploadLimit-label'"
           />
           <span class="input-group-text">{{ 'components.transfer-limit.unit' | translate }}</span>
         </div>
-        @if (form.controls.uploadLimit.value) {
+        @if (form.controls.uploadLimit.value && form.controls.uploadLimit.value >= 1024) {
           <span class="form-text m-0 ms-auto">{{
             form.controls.uploadLimit.value * 1024 | speedLimit
           }}</span>

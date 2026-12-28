@@ -43,15 +43,15 @@ export class MenuBarCommandHandlerService {
 
       switch (action) {
         case 'file.addTorrent':
-          this.commandBusService.emit({ type: 'UI_ADD_TORRENT' });
+          this.commandBusService.emit({ type: 'UI_ADD_TORRENT', mode: 'file' });
           break;
 
-        case 'settings.app':
-          this.commandBusService.emit({ type: 'UI_OPEN_SETTINGS' });
+        case 'file.addTorrentLink':
+          this.commandBusService.emit({ type: 'UI_ADD_TORRENT', mode: 'link' });
           break;
 
-        case 'settings.qb':
-          this.commandBusService.emit({ type: 'UI_OPEN_QB_SETTINGS' });
+        case 'file.addTorrentFolder':
+          this.commandBusService.emit({ type: 'UI_ADD_TORRENT', mode: 'folder' });
           break;
 
         case 'file.exportTorrents':
@@ -59,9 +59,8 @@ export class MenuBarCommandHandlerService {
           break;
 
         case 'file.importTorrents':
-          void window.bitbutler.export.openBbePicker().then((bbePath) => {
-            if (bbePath) this.commandBusService.emit({ type: 'UI_IMPORT_TORRENTS', bbePath });
-          });
+          // The command asks for the archive itself.
+          this.commandBusService.emit({ type: 'UI_IMPORT_TORRENTS' });
           break;
 
         case 'file.exportConfiguration':
@@ -84,16 +83,6 @@ export class MenuBarCommandHandlerService {
           this.commandBusService.emit({ type: 'UI_SERVER_EDITOR_OPEN' });
           break;
 
-        case 'server.manage':
-          this.commandBusService.emit({ type: 'UI_MANAGE_SERVERS' });
-          break;
-
-        case 'server.select': {
-          const { serverId } = payload;
-          if (serverId) this.handleServerSwitch(serverId);
-          break;
-        }
-
         case 'view.select': {
           const { viewId } = payload;
           if (viewId) this.commandBusService.emit({ type: 'UI_VIEW_SELECT', viewId });
@@ -106,14 +95,6 @@ export class MenuBarCommandHandlerService {
 
         case 'help.about':
           this.commandBusService.emit({ type: 'UI_OPEN_ABOUT' });
-          break;
-
-        case 'settings.manage-tags':
-          this.commandBusService.emit({ type: 'UI_MANAGE_TAGS' });
-          break;
-
-        case 'settings.manage-categories':
-          this.commandBusService.emit({ type: 'UI_MANAGE_CATEGORIES' });
           break;
 
         case 'debug.notification':
@@ -242,11 +223,5 @@ export class MenuBarCommandHandlerService {
       { label: 'Retry', kind: 'primary', onClick: clicked('Retry') },
       { label: 'Close', kind: 'text', onClick: clicked('Close') },
     ];
-  }
-
-  private handleServerSwitch(serverId: string): void {
-    if (!serverId) return;
-    if (this.serverStoreService.currentServerId() === serverId) return;
-    this.commandBusService.emit({ type: 'UI_SERVER_SWITCH', id: serverId });
   }
 }

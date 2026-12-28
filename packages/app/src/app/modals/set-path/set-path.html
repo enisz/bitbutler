@@ -28,7 +28,7 @@
   <button
     type="button"
     class="btn-close"
-    aria-label="Close"
+    [attr.aria-label]="'general.button.close' | translate"
     (click)="activeModal.dismiss()"
   ></button>
 </div>
@@ -36,29 +36,25 @@
   <form [formGroup]="form" (submit)="handleSubmit()">
     <div class="container-fluid">
       <div class="row">
-        <div class="col-11">
+        <div class="col-12">
           <app-save-path-select
             formControlName="path"
             [autofocus]="true"
             [clearable]="true"
             [placeholder]="pathType() === 'save' ? defaultSavePath() : ''"
-          ></app-save-path-select>
-        </div>
-
-        <div class="col-1 d-flex align-items-center">
-          @if (pathType() === 'save') {
-            <bb-popover
-              [subject]="'components.save-path-select.popover.title' | translate"
-              [description]="savePathPopover"
-              placement="left"
-            ></bb-popover>
-          } @else {
-            <bb-popover
-              [subject]="'components.modals.set-path.popover.download-path.title' | translate"
-              [description]="downloadPathPopover"
-              placement="left"
-            ></bb-popover>
-          }
+            [label]="
+              pathType() === 'save'
+                ? null
+                : ('components.modals.set-path.download-path.label' | translate)
+            "
+            [help]="
+              (pathType() === 'save'
+                ? 'components.save-path-select.help'
+                : 'components.modals.set-path.download-path.help'
+              ) | translate
+            "
+          >
+          </app-save-path-select>
         </div>
       </div>
     </div>
@@ -66,6 +62,17 @@
   </form>
 </div>
 <div class="modal-footer">
+  <button
+    type="button"
+    class="btn btn-sm btn-outline-secondary btn-split"
+    (click)="activeModal.close()"
+  >
+    <bb-btn-content
+      [icon]="icons.faXmark"
+      [text]="'general.button.cancel' | translate"
+      position="end"
+    ></bb-btn-content>
+  </button>
   <button
     type="button"
     class="btn btn-primary btn-sm btn-split"
@@ -78,21 +85,4 @@
       position="end"
     ></bb-btn-content>
   </button>
-  <button type="button" class="btn btn-sm btn-split" (click)="activeModal.close()">
-    <bb-btn-content
-      [icon]="icons.faXmark"
-      [text]="'general.button.cancel' | translate"
-      position="end"
-    ></bb-btn-content>
-  </button>
 </div>
-
-<ng-template #savePathPopover>
-  <p>{{ 'components.save-path-select.popover.description.line1' | translate }}</p>
-  <p>{{ 'components.save-path-select.popover.description.line2' | translate }}</p>
-</ng-template>
-
-<ng-template #downloadPathPopover>
-  <p>{{ 'components.modals.set-path.popover.download-path.description.line1' | translate }}</p>
-  <p>{{ 'components.modals.set-path.popover.download-path.description.line2' | translate }}</p>
-</ng-template>

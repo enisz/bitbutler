@@ -552,6 +552,7 @@ describe('runImport', () => {
       total: 0,
       failed: 0,
       alreadyExisted: 2,
+      partial: {},
     });
   });
 
@@ -582,6 +583,7 @@ describe('runImport', () => {
       total: 1,
       failed: 0,
       alreadyExisted: 1,
+      partial: {},
     });
   });
 
@@ -623,6 +625,7 @@ describe('runImport', () => {
       total: 1,
       failed: 1,
       alreadyExisted: 0,
+      partial: {},
     });
   });
 
@@ -643,6 +646,7 @@ describe('runImport', () => {
       total: 2,
       failed: 1,
       alreadyExisted: 0,
+      partial: {},
     });
     expect(event.sender.send).not.toHaveBeenCalledWith('import:error', expect.anything());
     expect(qb.addTorrent).toHaveBeenCalledTimes(1);
@@ -749,6 +753,7 @@ describe('runImport', () => {
       total: 2,
       failed: 1,
       alreadyExisted: 0,
+      partial: {},
     });
   });
 
@@ -787,6 +792,7 @@ describe('runImport', () => {
       total: 2,
       failed: 2,
       alreadyExisted: 0,
+      partial: {},
     });
     expect(event.sender.send).not.toHaveBeenCalledWith('import:error', expect.anything());
   });
@@ -802,6 +808,7 @@ describe('runImport', () => {
       total: 2,
       failed: 2,
       alreadyExisted: 0,
+      partial: {},
     });
     expect(event.sender.send).not.toHaveBeenCalledWith('import:error', expect.anything());
   });
@@ -839,9 +846,48 @@ describe('runImport', () => {
 
     expect(qb.setUploadLimit).toHaveBeenCalledWith('server-1', 100, [HA]);
     expect(qb.setDownloadLimit).toHaveBeenCalledWith('server-1', 200, [HA]);
-    expect(qb.setShareLimits).toHaveBeenCalledWith('server-1', [HA], 2, 30, 40);
+    expect(qb.setShareLimits).toHaveBeenCalledWith('server-1', [HA], 2, 30, 40, {
+      action: undefined,
+      mode: undefined,
+    });
     expect(qb.setSuperSeeding).toHaveBeenCalledWith('server-1', [HA], true);
   }, 10000);
+
+  it('restores the share limit action and mode the archive holds', async () => {
+    archive([
+      existing({ ratio_limit: 2, share_limit_action: 'Remove', share_limits_mode: 'MatchAny' }),
+    ]);
+
+    const { runImport } = await setup();
+    await runImport(fakeEvent() as any, basePayload({ restoreFields: ['share_limits'] }) as any);
+
+    expect(qb.setShareLimits).toHaveBeenCalledWith('server-1', [HA], 2, -1, -1, {
+      action: 'Remove',
+      mode: 'MatchAny',
+    });
+  }, 10000);
+
+  // An archive can come from anywhere: only the values qBittorrent knows are passed on, and the
+  // torrent keeps its own for anything else.
+  it.each([
+    ['an unknown action', 'DeleteEverything', 'MatchAll', undefined, 'MatchAll'],
+    ['a value that is not text', 7, { x: 1 }, undefined, undefined],
+    ['a differently cased one', 'stop', 'matchany', undefined, undefined],
+  ])(
+    'ignores %s from the archive',
+    async (_name, action, mode, expectedAction, expectedMode) => {
+      archive([existing({ ratio_limit: 2, share_limit_action: action, share_limits_mode: mode })]);
+
+      const { runImport } = await setup();
+      await runImport(fakeEvent() as any, basePayload({ restoreFields: ['share_limits'] }) as any);
+
+      expect(qb.setShareLimits).toHaveBeenCalledWith('server-1', [HA], 2, -1, -1, {
+        action: expectedAction,
+        mode: expectedMode,
+      });
+    },
+    10000,
+  );
 
   it('keeps going when a non-critical restore call fails', async () => {
     archive([existing({ up_limit: 100, category: 'Movies' })]);
@@ -859,6 +905,58 @@ describe('runImport', () => {
       expect.any(Error),
     );
     expect(qb.setUploadLimit).toHaveBeenCalledWith('server-1', 100, [HA]);
+  }, 10000);
+
+  // A torrent that was added but lost some of its settings must not pass for a full success: the
+  // window shows which settings did not come back.
+  it('reports the settings it could not put back on each torrent', async () => {
+    archive([existing({ category: 'Movies', ratio_limit: 2, up_limit: 100, state: 'stopped' })]);
+    qb.setCategory.mockRejectedValueOnce(new Error('boom'));
+    qb.setShareLimits.mockRejectedValueOnce(
+      new Error('Missing required parameters: shareLimitAction'),
+    );
+    qb.start.mockRejectedValueOnce(new Error('boom'));
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const { runImport } = await setup();
+    const event = fakeEvent();
+    await runImport(
+      event as any,
+      basePayload({
+        restoreFields: ['categories', 'speed_limits', 'share_limits'],
+        startMode: 'all',
+      }) as any,
+    );
+
+    expect(event.sender.send).toHaveBeenCalledWith('import:done', {
+      total: 1,
+      failed: 0,
+      alreadyExisted: 0,
+      partial: {
+        [HA.toLowerCase()]: [
+          { setting: 'categories', message: 'boom' },
+          { setting: 'share_limits', message: 'Missing required parameters: shareLimitAction' },
+          { setting: 'start', message: 'boom' },
+        ],
+      },
+    });
+  }, 10000);
+
+  it('reports a whole failure of the restore step as every setting asked for', async () => {
+    archive([existing({ files: [{ index: 0, name: 'a', priority: 1 }] })]);
+    qb.files.mockRejectedValue(new Error('gone'));
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const { runImport } = await setup();
+    const event = fakeEvent();
+    await runImport(event as any, basePayload({ restoreFields: ['priorities'] }) as any);
+
+    expect(event.sender.send).toHaveBeenCalledWith(
+      'import:done',
+      expect.objectContaining({
+        partial: { [HA.toLowerCase()]: [{ setting: 'priorities', message: 'gone' }] },
+      }),
+    );
   }, 10000);
 
   it.each([
@@ -1061,6 +1159,20 @@ describe('buildExportEntry', () => {
     expect(stub.append).not.toHaveBeenCalled();
   });
 
+  it("keeps the torrent's share limit action and mode", async () => {
+    qb.info.mockResolvedValue({
+      name: 'Film',
+      tags: '',
+      share_limit_action: 'Stop',
+      share_limits_mode: 'MatchAll',
+    });
+    qb.files.mockResolvedValue([]);
+    const { buildExportEntry } = await import('./export.js');
+    const entry = await buildExportEntry('server-1', HA, false, archiveStub() as any);
+
+    expect(entry).toMatchObject({ share_limit_action: 'Stop', share_limits_mode: 'MatchAll' });
+  });
+
   it('returns a failed entry when the torrent is not found', async () => {
     qb.info.mockResolvedValue(undefined);
     qb.files.mockResolvedValue([]);
@@ -1074,5 +1186,57 @@ describe('buildExportEntry', () => {
       failed: true,
       error: `Torrent ${HA} not found.`,
     });
+  });
+});
+
+describe('export:pick-save-path', () => {
+  const ipcHandlers = new Map<string, (...args: unknown[]) => unknown>();
+  const mockShowSaveDialog = vi.fn();
+
+  beforeEach(() => {
+    vi.resetModules();
+    ipcHandlers.clear();
+    vi.doMock('electron', () => ({
+      app: { getPath: vi.fn(() => '/home/me/Downloads') },
+      ipcMain: {
+        handle: vi.fn((channel: string, handler: (...args: unknown[]) => unknown) => {
+          ipcHandlers.set(channel, handler);
+        }),
+        on: vi.fn(),
+      },
+      dialog: { showSaveDialog: mockShowSaveDialog, showOpenDialog: vi.fn() },
+    }));
+  });
+
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
+  async function getHandler() {
+    const { registerExportIpcHandlers } = await import('./export.js');
+    registerExportIpcHandlers();
+    return ipcHandlers.get('export:pick-save-path')!;
+  }
+
+  it('offers the suggested name in the downloads folder and splits the chosen path', async () => {
+    const path = await import('node:path');
+    const chosen = path.join('/data', 'backups', 'mine.bbe');
+    mockShowSaveDialog.mockResolvedValue({ canceled: false, filePath: chosen });
+
+    const result = await (await getHandler())(null, 'localhost-20261226');
+
+    expect(mockShowSaveDialog).toHaveBeenCalledWith(
+      expect.objectContaining({
+        defaultPath: path.join('/home/me/Downloads', 'localhost-20261226.bbe'),
+        filters: [{ name: 'BitButler Export', extensions: ['bbe'] }],
+      }),
+    );
+    expect(result).toEqual({ destDir: path.join('/data', 'backups'), filename: 'mine' });
+  });
+
+  it('returns nothing when the dialog is cancelled', async () => {
+    mockShowSaveDialog.mockResolvedValue({ canceled: true, filePath: '' });
+
+    expect(await (await getHandler())(null, 'x')).toBeUndefined();
   });
 });

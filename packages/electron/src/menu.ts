@@ -1,9 +1,8 @@
-import { Menu, app, dialog, shell } from 'electron';
+import { Menu, app } from 'electron';
 import { t } from './i18n.js';
 import { getCookieJar } from './ipc/qbittorrent.js';
-import { getActiveServerId, serverList } from './ipc/server.js';
 import { getActiveViewId } from './ipc/view.js';
-import { getLogDirectory } from './logger.js';
+import { openLogsFolder } from './logs-folder.js';
 import { getMainWindow } from './main.js';
 import { notify } from './notification.js';
 
@@ -43,14 +42,6 @@ function debugToastItems(
   ];
 }
 
-function openLogsFolder(): void {
-  void shell.openPath(getLogDirectory()).then((error) => {
-    if (!error) return;
-    console.error(`[menu] failed to open the logs folder: ${error}`);
-    dialog.showErrorBox(t('electron.menu.open-logs-folder-failed'), error);
-  });
-}
-
 export function rebuildMenu(mainWindowArg?: Electron.BrowserWindow | null): void {
   const isDev = !app.isPackaged;
   const mainWindow = mainWindowArg ?? getMainWindow();
@@ -58,65 +49,26 @@ export function rebuildMenu(mainWindowArg?: Electron.BrowserWindow | null): void
   const cookieJar = getCookieJar();
   const loggedIn = !!cookieJar.size;
 
-  const servers = serverList();
-  const activeServerId = getActiveServerId();
-  const serverMenuItems = servers.map((server) => ({
-    label: server.name || server.host,
-    type: 'radio' as const,
-    checked: server.id === activeServerId,
-    click: () => sendMenuAction(mainWindow, 'server.select', { serverId: server.id }),
-  }));
+  const viewItem = (
+    viewId: string,
+    label: string,
+    accelerator?: string,
+  ): Electron.MenuItemConstructorOptions => ({
+    label: t(label),
+    type: 'radio',
+    checked: getActiveViewId() === viewId,
+    accelerator,
+    click: () => sendMenuAction(mainWindow, 'view.select', { viewId }),
+  });
 
-  const loggedInItems: Electron.MenuItemConstructorOptions[] = loggedIn
+  // Logged out there is nothing to switch between; the login page has its own Settings button.
+  const viewMenu: Electron.MenuItemConstructorOptions[] = loggedIn
     ? [
         {
           label: t('electron.menu.view-menu'),
           submenu: [
-            {
-              label: t('electron.menu.view-torrent-list'),
-              type: 'radio' as const,
-              checked: getActiveViewId() === 'torrent-list',
-              click: () => sendMenuAction(mainWindow, 'view.select', { viewId: 'torrent-list' }),
-            },
-          ],
-        },
-        ...(servers.length > 0
-          ? [
-              {
-                label: t('electron.menu.servers'),
-                submenu: serverMenuItems,
-              },
-            ]
-          : []),
-        {
-          label: t('electron.menu.settings-menu'),
-          submenu: [
-            {
-              label: t('electron.menu.app-settings'),
-              accelerator: 'CmdOrCtrl+.',
-              click: () => sendMenuAction(mainWindow, 'settings.app'),
-            },
-            {
-              label: t('electron.menu.qb-settings'),
-              accelerator: 'CmdOrCtrl+,',
-              click: () => sendMenuAction(mainWindow, 'settings.qb'),
-            },
-            { type: 'separator' },
-            {
-              label: t('electron.menu.manage-servers'),
-              accelerator: 'CmdOrCtrl+Shift+S',
-              click: () => sendMenuAction(mainWindow, 'server.manage'),
-            },
-            {
-              label: t('electron.menu.manage-tags'),
-              accelerator: 'CmdOrCtrl+Shift+T',
-              click: () => sendMenuAction(mainWindow, 'settings.manage-tags'),
-            },
-            {
-              label: t('electron.menu.manage-categories'),
-              accelerator: 'CmdOrCtrl+Shift+C',
-              click: () => sendMenuAction(mainWindow, 'settings.manage-categories'),
-            },
+            viewItem('torrent-list', 'electron.menu.view-torrent-list'),
+            viewItem('settings', 'electron.menu.view-settings', 'CmdOrCtrl+,'),
           ],
         },
       ]
@@ -173,9 +125,24 @@ export function rebuildMenu(mainWindowArg?: Electron.BrowserWindow | null): void
       submenu: [
         {
           label: t('electron.menu.add-torrent'),
-          enabled: loggedIn,
-          accelerator: 'CmdOrCtrl+N',
-          click: () => sendMenuAction(mainWindow, 'file.addTorrent'),
+          submenu: [
+            {
+              label: t('components.add-torrent.input-mode.file'),
+              enabled: loggedIn,
+              accelerator: 'CmdOrCtrl+N',
+              click: () => sendMenuAction(mainWindow, 'file.addTorrent'),
+            },
+            {
+              label: t('components.add-torrent.input-mode.link'),
+              enabled: loggedIn,
+              click: () => sendMenuAction(mainWindow, 'file.addTorrentLink'),
+            },
+            {
+              label: t('components.add-torrent.input-mode.folder'),
+              enabled: loggedIn,
+              click: () => sendMenuAction(mainWindow, 'file.addTorrentFolder'),
+            },
+          ],
         },
         { type: 'separator' },
         {
@@ -221,7 +188,7 @@ export function rebuildMenu(mainWindowArg?: Electron.BrowserWindow | null): void
         },
       ],
     },
-    ...loggedInItems,
+    ...viewMenu,
     {
       label: t('electron.menu.help'),
       submenu: [

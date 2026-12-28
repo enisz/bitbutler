@@ -6,6 +6,7 @@ import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { ToastService } from '../../services/toast.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
+import { footerOrder } from '../../test-utils/footer-order';
 import { SetPath } from './set-path';
 
 describe('SetPath', () => {
@@ -62,6 +63,11 @@ describe('SetPath', () => {
       setup('save', { save_path: '/downloads' });
     });
 
+    it('labels the field as the save path', () => {
+      const label = fixture.nativeElement.querySelector('app-save-path-select label');
+      expect(label.textContent).toContain('components.save-path-select.label');
+    });
+
     it('should pre-fill the path field with the torrent save path', () => {
       expect(component.form.get('path')?.value).toBe('/downloads');
     });
@@ -93,6 +99,12 @@ describe('SetPath', () => {
       setup('download', { download_path: '/tmp/downloads' });
     });
 
+    it('labels the field as the download path', () => {
+      const label = fixture.nativeElement.querySelector('app-save-path-select label');
+      expect(label.textContent).toContain('components.modals.set-path.download-path.label');
+      expect(label.textContent).not.toContain('components.save-path-select.label');
+    });
+
     it('should pre-fill the path field with the torrent download path', () => {
       expect(component.form.get('path')?.value).toBe('/tmp/downloads');
     });
@@ -112,8 +124,32 @@ describe('SetPath', () => {
       expect(mockActiveModal.close).toHaveBeenCalled();
     });
 
-    it('closes the modal without calling the API when the path is cleared', async () => {
+    it('clears the download path on the server when the field is emptied', async () => {
       component.form.get('path')?.setValue(null);
+      await component.handleSubmit();
+      expect(mockQbService.torrents.setDownloadPath).toHaveBeenCalledWith(
+        'server-1',
+        ['hash-1'],
+        '',
+      );
+      expect(mockActiveModal.close).toHaveBeenCalled();
+    });
+  });
+
+  it.each(['save', 'download'] as const)(
+    'puts Cancel first and the main action last in the footer (%s)',
+    (pathType) => {
+      setup(pathType, { save_path: '/downloads', download_path: '' });
+      expect(footerOrder(fixture.nativeElement)).toEqual(['cancel', 'action']);
+    },
+  );
+
+  describe('pathType: download, none set', () => {
+    beforeEach(() => {
+      setup('download', { download_path: '' });
+    });
+
+    it('closes without calling the API when the field stays empty', async () => {
       await component.handleSubmit();
       expect(mockQbService.torrents.setDownloadPath).not.toHaveBeenCalled();
       expect(mockActiveModal.close).toHaveBeenCalled();

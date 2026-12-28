@@ -30,7 +30,7 @@ export class CredentialPrompt {
   readonly serverName = input.required<string>();
   readonly serverUrl = input<string>('');
   readonly subtitle = computed(() =>
-    this.serverUrl() ? `${this.serverName()} <${this.serverUrl()}>` : this.serverName(),
+    this.serverUrl() ? `${this.serverName()} · ${this.serverUrl()}` : this.serverName(),
   );
   readonly prefillUsername = input<string>('');
 

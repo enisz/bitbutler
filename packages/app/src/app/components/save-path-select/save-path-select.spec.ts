@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NgbTypeahead } from '@ng-bootstrap/ng-bootstrap';
 import { NgSelectComponent } from '@ng-select/ng-select';
+import { PlatformService } from '../../services/platform.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
 import { SavePathSelect } from './save-path-select';
 
@@ -164,5 +165,65 @@ describe('SavePathSelect', () => {
         .injector.get(NgbTypeahead);
       expect(typeahead.placement).toEqual(['bottom-start', 'bottom-end', 'top-start', 'top-end']);
     });
+  });
+
+  it.each([
+    ['touch', true, 0],
+    ['mouse', false, 1],
+  ])('autofocus on %s', async (_label, touch, calls) => {
+    Object.defineProperty(TestBed.inject(PlatformService), 'isTouch', { value: () => touch });
+    const focus = vi.spyOn(NgSelectComponent.prototype, 'focus').mockImplementation(() => {});
+
+    const other = TestBed.createComponent(SavePathSelect);
+    other.componentRef.setInput('autofocus', true);
+    other.detectChanges();
+    await other.whenStable();
+
+    expect(focus).toHaveBeenCalledTimes(calls);
+    focus.mockRestore();
+  });
+
+  it('waits for the blur before marking a path being typed as touched', () => {
+    const touched = vi.fn();
+    component.registerOnTouched(touched);
+    const input = document.createElement('input');
+    document.body.appendChild(input);
+    input.focus();
+    Object.defineProperty(component, 'typeaheadInput', { value: () => ({ nativeElement: input }) });
+
+    component.selectControl.setValue('/down');
+    expect(touched).not.toHaveBeenCalled();
+
+    component.onTypeaheadBlur();
+    expect(touched).toHaveBeenCalledOnce();
+    input.remove();
+  });
+
+  it('commits on Enter in typeahead mode and keeps the focus, so the form can submit', () => {
+    fixture.componentRef.setInput('inputType', 'typeahead');
+    fixture.detectChanges();
+    const touched = vi.fn();
+    component.registerOnTouched(touched);
+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    document.body.appendChild(fixture.nativeElement);
+    input.focus();
+
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+
+    expect(touched).toHaveBeenCalled();
+    expect(document.activeElement).toBe(input);
+    fixture.nativeElement.remove();
+  });
+
+  // ng-select takes '' as a chosen value and shows its clear button over an empty field.
+  it.each([
+    ['empty', '', false],
+    ['no', null, false],
+    ['a', '/downloads', true],
+  ])('shows the clear button only with a value (%s path)', (_label, value, shown) => {
+    fixture.componentRef.setInput('clearable', true);
+    component.writeValue(value);
+    fixture.detectChanges();
+    expect(!!fixture.nativeElement.querySelector('.ng-clear-wrapper')).toBe(shown);
   });
 });

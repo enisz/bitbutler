@@ -12,13 +12,23 @@ const makeTorrent = (hash: string, overrides: Record<string, unknown> = {}) =>
 
 describe('GridPinService', () => {
   let service: GridPinService;
-  let api: { setGridOption: ReturnType<typeof vi.fn>; applyTransaction: ReturnType<typeof vi.fn> };
+  let api: {
+    setGridOption: ReturnType<typeof vi.fn>;
+    applyTransaction: ReturnType<typeof vi.fn>;
+    getRowNode: ReturnType<typeof vi.fn>;
+  };
+  let rows: Set<string>;
   const commands$ = new Subject<any>();
   const delta$ = new Subject<any>();
   const torrentsArray = signal<any[]>([]);
 
   beforeEach(() => {
-    api = { setGridOption: vi.fn(), applyTransaction: vi.fn() };
+    rows = new Set();
+    api = {
+      setGridOption: vi.fn(),
+      applyTransaction: vi.fn(),
+      getRowNode: vi.fn((id: string) => (rows.has(id) ? {} : undefined)),
+    };
     torrentsArray.set([]);
 
     TestBed.configureTestingModule({
@@ -97,6 +107,50 @@ describe('GridPinService', () => {
       ]);
       expect(api.setGridOption).toHaveBeenCalledWith('pinnedTopRowData', []);
       expect(api.setGridOption).toHaveBeenCalledWith('pinnedBottomRowData', []);
+    });
+
+    it('seeds the rows in init, before a delta can arrive', () => {
+      torrentsArray.set([makeTorrent('a'), makeTorrent('b')]);
+
+      service.init(api as any);
+
+      expect(api.setGridOption).toHaveBeenCalledWith('rowData', [
+        makeTorrent('a'),
+        makeTorrent('b'),
+      ]);
+    });
+
+    it('turns an update of a missing row into an add and drops a missing remove', () => {
+      service.init(api as any);
+      TestBed.tick();
+      rows.add('a');
+
+      delta$.next({
+        fullUpdate: false,
+        add: [],
+        update: [makeTorrent('a'), makeTorrent('c')],
+        remove: [makeTorrent('d')],
+      });
+
+      expect(api.applyTransaction).toHaveBeenCalledWith({
+        add: [makeTorrent('c')],
+        update: [makeTorrent('a')],
+        remove: [],
+      });
+    });
+
+    it('turns an add of an existing row into an update', () => {
+      service.init(api as any);
+      TestBed.tick();
+      rows.add('a');
+
+      delta$.next({ fullUpdate: false, add: [makeTorrent('a')], update: [], remove: [] });
+
+      expect(api.applyTransaction).toHaveBeenCalledWith({
+        add: [],
+        update: [makeTorrent('a')],
+        remove: [],
+      });
     });
 
     it('should not touch the grid when the torrent list changes without a delta', () => {

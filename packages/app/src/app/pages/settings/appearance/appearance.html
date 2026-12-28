@@ -1,53 +1,49 @@
 @if (settingsLoaded()) {
   <form [formGroup]="generalSettingsForm" class="bb-cards">
-    <app-bb-section-card [title]="'pages.settings.tab.general.label.appearance' | translate">
-      <div class="bb-options" formGroupName="appearance">
-        <div class="bb-option bb-option--stacked">
-          <div class="bb-option__text" bbOptionText>
-            <span class="bb-option__label" id="appearance-family-label">
-              {{ 'pages.settings.tab.general.general-settings-form.appearance.family' | translate }}
-            </span>
-          </div>
-          <app-bb-radio-group
-            appearance="tiles"
-            formControlName="family"
-            aria-labelledby="appearance-family-label"
-          >
-            @for (family of families; track family.value) {
-              <app-bb-radio [value]="family.value" [label]="family.label">
-                <app-bb-logo bbRadioIcon [family]="family.value" [size]="44" />
-              </app-bb-radio>
-            }
-          </app-bb-radio-group>
-        </div>
+    <app-bb-section-card
+      [title]="'pages.settings.tab.general.general-settings-form.appearance.family' | translate"
+    >
+      <div formGroupName="appearance">
+        <app-bb-radio-group
+          appearance="tiles"
+          formControlName="family"
+          [attr.aria-label]="
+            'pages.settings.tab.general.general-settings-form.appearance.family' | translate
+          "
+        >
+          @for (family of families; track family.value) {
+            <app-bb-radio [value]="family.value" [label]="family.label">
+              <app-bb-logo bbRadioIcon [family]="family.value" [size]="44" />
+            </app-bb-radio>
+          }
+        </app-bb-radio-group>
+      </div>
+    </app-bb-section-card>
 
-        <div class="bb-option bb-option--stacked">
-          <div class="bb-option__text" bbOptionText>
-            <span class="bb-option__label" id="appearance-mode-label">
-              {{ 'pages.settings.tab.general.general-settings-form.appearance.mode' | translate }}
-            </span>
-          </div>
-          <app-bb-radio-group
-            appearance="tiles"
-            formControlName="mode"
-            aria-labelledby="appearance-mode-label"
-          >
-            @for (mode of modes(); track mode.value) {
-              <app-bb-radio [value]="mode.value" [label]="mode.label">
-                <span
-                  bbRadioIcon
-                  class="mode-indicator"
-                  [class]="mode.value"
-                  [attr.data-bb-theme]="
-                    generalSettingsForm.controls.appearance.controls.family.value
-                  "
-                  [style.width.px]="44"
-                  [style.height.px]="44"
-                ></span>
-              </app-bb-radio>
-            }
-          </app-bb-radio-group>
-        </div>
+    <app-bb-section-card
+      [title]="'pages.settings.tab.general.general-settings-form.appearance.mode' | translate"
+    >
+      <div formGroupName="appearance">
+        <app-bb-radio-group
+          appearance="tiles"
+          formControlName="mode"
+          [attr.aria-label]="
+            'pages.settings.tab.general.general-settings-form.appearance.mode' | translate
+          "
+        >
+          @for (mode of modes(); track mode.value) {
+            <app-bb-radio [value]="mode.value" [label]="mode.label">
+              <span
+                bbRadioIcon
+                class="mode-indicator"
+                [class]="mode.value"
+                [attr.data-bb-theme]="generalSettingsForm.controls.appearance.controls.family.value"
+                [style.width.px]="44"
+                [style.height.px]="44"
+              ></span>
+            </app-bb-radio>
+          }
+        </app-bb-radio-group>
       </div>
     </app-bb-section-card>
 

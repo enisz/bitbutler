@@ -62,6 +62,10 @@ export class CategoryEditor implements OnInit {
     this.savePathControl.setValue(category.savePath);
   }
 
+  hasUnsavedChanges(): boolean {
+    return this.nameControl.dirty || this.savePathControl.dirty;
+  }
+
   async save(): Promise<void> {
     const name = this.nameControl.value.trim();
     // Finding 4: save path is optional - qBittorrent falls back to its default when blank.

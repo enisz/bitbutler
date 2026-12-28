@@ -13,6 +13,24 @@ export class ConfigurationService {
   private readonly toastService = inject(ToastService);
   private readonly translateService = inject(TranslateService);
 
+  /** Saves the configuration through the native dialog: the file holds no credentials. */
+  public async exportToFile(): Promise<void> {
+    const base = 'services.configuration.export';
+    try {
+      const result = await window.bitbutler.config.exportToFile();
+      if (result.canceled) return;
+      this.toastService.success(
+        result.path ?? '',
+        this.translateService.instant(`${base}.exported-title`),
+      );
+    } catch (error) {
+      this.toastService.danger(
+        (error as Error).message,
+        this.translateService.instant(`${base}.export-failed-title`),
+      );
+    }
+  }
+
   public async pickAndImport(serversOnly = false): Promise<void> {
     const bbcPath = await window.bitbutler.config.openPicker();
     if (!bbcPath) return;

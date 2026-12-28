@@ -105,6 +105,33 @@ beforeEach(() => {
 });
 
 describe('applyConfiguration settings', () => {
+  it('skips settings whose capability is missing', () => {
+    const general = { language: 'hu', startup: { openAtLogin: true } };
+    const serverSettings = { pollingInterval: 5, pathMappings: [{ remote: '/a', local: '/b' }] };
+
+    applyConfiguration(
+      file([fileServer('n1', { settings: { ServerSettingsService: serverSettings } })], {
+        GeneralSettingsService: general,
+      }),
+      { applySettings: true, serverIds: ['n1'], platform: 'mobile' },
+    );
+
+    expect(setting('GeneralSettingsService')).toEqual({ language: 'hu' });
+    expect(setting('ServerSettingsService.n1')).toEqual({ pollingInterval: 5 });
+  });
+
+  it('keeps them on desktop', () => {
+    const general = { language: 'hu', startup: { openAtLogin: true } };
+
+    applyConfiguration(file([], { GeneralSettingsService: general }), {
+      applySettings: true,
+      serverIds: [],
+      platform: 'desktop',
+    });
+
+    expect(setting('GeneralSettingsService')).toEqual(general);
+  });
+
   it('overwrites settings rows by id and leaves other rows', () => {
     addSetting('GeneralSettingsService', { language: 'us' });
     addSetting('StatusBarSettingsService', { visible: true });

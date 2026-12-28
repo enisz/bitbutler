@@ -1,33 +1,62 @@
 @if (loaded()) {
   <form [formGroup]="torrentListGridForm" class="bb-cards">
+    @if (!isPhone()) {
+      <app-bb-section-card
+        data-testid="view-choice"
+        [title]="'pages.settings.tab.torrent-list-grid.label.view' | translate"
+      >
+        <app-bb-radio-group
+          appearance="cards"
+          formControlName="view"
+          [attr.aria-label]="'pages.settings.tab.torrent-list-grid.label.view' | translate"
+        >
+          <app-bb-radio
+            value="grid"
+            [label]="'pages.settings.tab.torrent-list-grid.view.grid' | translate"
+            [sub]="'pages.settings.tab.torrent-list-grid.view.grid-sub' | translate"
+          />
+          <app-bb-radio
+            value="cards"
+            [label]="'pages.settings.tab.torrent-list-grid.view.cards' | translate"
+            [sub]="'pages.settings.tab.torrent-list-grid.view.cards-sub' | translate"
+          />
+        </app-bb-radio-group>
+      </app-bb-section-card>
+    }
     <app-bb-section-card
       [title]="'pages.settings.tab.torrent-list-grid.label.grid-options' | translate"
     >
       <div class="bb-options bb-options--grid">
-        <app-bb-switch
-          inputId="animateRows"
-          formControlName="animateRows"
-          [label]="
-            'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.animate-rows' | translate
-          "
-          [sub]="'pages.settings.tab.torrent-list-grid.popover.animate-rows.sub' | translate"
-        />
-        <app-bb-switch
-          inputId="pagination"
-          formControlName="pagination"
-          [label]="
-            'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.pagination' | translate
-          "
-          [sub]="'pages.settings.tab.torrent-list-grid.popover.pagination.sub' | translate"
-        />
-        <app-bb-switch
-          inputId="compactRows"
-          formControlName="compactRows"
-          [label]="
-            'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.compact-rows' | translate
-          "
-          [sub]="'pages.settings.tab.torrent-list-grid.popover.compact-rows.sub' | translate"
-        />
+        @if (gridShown()) {
+          <app-bb-switch
+            inputId="animateRows"
+            formControlName="animateRows"
+            [label]="
+              'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.animate-rows' | translate
+            "
+            [sub]="'pages.settings.tab.torrent-list-grid.popover.animate-rows.sub' | translate"
+          />
+        }
+        @if (gridShown()) {
+          <app-bb-switch
+            inputId="pagination"
+            formControlName="pagination"
+            [label]="
+              'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.pagination' | translate
+            "
+            [sub]="'pages.settings.tab.torrent-list-grid.popover.pagination.sub' | translate"
+          />
+        }
+        @if (gridShown()) {
+          <app-bb-switch
+            inputId="compactRows"
+            formControlName="compactRows"
+            [label]="
+              'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.compact-rows' | translate
+            "
+            [sub]="'pages.settings.tab.torrent-list-grid.popover.compact-rows.sub' | translate"
+          />
+        }
         <app-bb-switch
           inputId="pausePollingOnModal"
           formControlName="pausePollingOnModal"
@@ -37,280 +66,300 @@
           [sub]="'pages.settings.tab.torrent-list-grid.popover.pause-on-modal.sub' | translate"
         />
       </div>
-      <div class="bb-options mt-2">
-        <div class="bb-option bb-option--stacked">
-          <div class="bb-option__text" bbOptionText>
-            <span class="bb-option__label">
-              <span class="bb-option__label-text" id="row-double-click-label">{{
-                'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.row-double-click.title'
+      <!-- A touch device has no double click: a tap opens the details. -->
+      @if (!isTouch()) {
+        <div class="bb-options mt-2" data-testid="row-double-click">
+          <div class="bb-option bb-option--stacked">
+            <div class="bb-option__text" bbOptionText>
+              <span class="bb-option__label">
+                <span class="bb-option__label-text" id="row-double-click-label">{{
+                  'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.row-double-click.title'
+                    | translate
+                }}</span>
+              </span>
+              <span class="bb-option__sub">{{
+                'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.row-double-click.touch-note'
                   | translate
               }}</span>
-              <bb-popover
-                [subject]="
-                  'pages.settings.tab.torrent-list-grid.popover.double-click-behavior.title'
+            </div>
+            <app-bb-radio-group
+              appearance="cards"
+              [columns]="2"
+              formControlName="rowDoubleClickAction"
+              aria-labelledby="row-double-click-label"
+            >
+              <app-bb-radio
+                value="SAVE_PATH"
+                [label]="
+                  'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.row-double-click.value.show'
                     | translate
                 "
-                [description]="doubleClickBehavior"
-              ></bb-popover>
-            </span>
-          </div>
-          <app-bb-radio-group
-            appearance="cards"
-            [columns]="2"
-            formControlName="rowDoubleClickAction"
-            aria-labelledby="row-double-click-label"
-          >
-            <app-bb-radio
-              value="SAVE_PATH"
-              [label]="
-                'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.row-double-click.value.show'
-                  | translate
-              "
-              [sub]="
-                'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.row-double-click.sub.show'
-                  | translate
-              "
-            />
-            <app-bb-radio
-              value="DETAILS"
-              [label]="
-                'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.row-double-click.value.details'
-                  | translate
-              "
-              [sub]="
-                'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.row-double-click.sub.details'
-                  | translate
-              "
-            />
-            <app-bb-radio
-              value="INLINE_EDIT"
-              [label]="
-                'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.row-double-click.value.inline-edit'
-                  | translate
-              "
-              [sub]="
-                'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.row-double-click.sub.inline-edit'
-                  | translate
-              "
-            />
-            <app-bb-radio
-              value="NONE"
-              [label]="
-                'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.row-double-click.value.nothing'
-                  | translate
-              "
-              [sub]="
-                'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.row-double-click.sub.nothing'
-                  | translate
-              "
-            />
-          </app-bb-radio-group>
-        </div>
-      </div>
-    </app-bb-section-card>
-    <app-bb-section-card [title]="'pages.settings.tab.torrent-list-grid.label.columns' | translate">
-      <div class="row mt-3 mb-3">
-        <div class="col-6">
-          <p>
-            {{ 'pages.settings.tab.torrent-list-grid.label.order' | translate }}
-            <bb-popover
-              [subject]="
-                'pages.settings.tab.torrent-list-grid.popover.column-order.title' | translate
-              "
-              [description]="
-                'pages.settings.tab.torrent-list-grid.popover.column-order.description' | translate
-              "
-            ></bb-popover>
-          </p>
-          <div class="column-reorder-container">
-            <div cdkDropList class="column-drop-list" (cdkDropListDropped)="drop($event)">
-              @for (
-                column of orderedColumns();
-                track column.value;
-                let idx = $index;
-                let last = $last
-              ) {
-                <div class="column-drag-item" [attr.data-col-id]="column.value" cdkDrag>
-                  <div class="drag-handle" cdkDragHandle>
-                    <fa-icon [icon]="faGripVertical"></fa-icon>
-                  </div>
-                  <span class="column-label" [bbTooltip]="column.label" singleLine overflowOnly>{{
-                    column.label
-                  }}</span>
-                  <div class="column-actions ms-auto">
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-link"
-                      data-action="move-to-top"
-                      [disabled]="idx === 0"
-                      (click)="moveToTop(idx)"
-                      [attr.aria-label]="
-                        'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.column-actions.move-to-top'
-                          | translate
-                      "
-                      [bbTooltip]="
-                        'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.column-actions.move-to-top'
-                          | translate
-                      "
-                      singleLine
-                      triggers="mouseenter:mouseleave"
-                    >
-                      <fa-icon [icon]="faArrowsUpToLine"></fa-icon>
-                    </button>
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-link"
-                      data-action="move-up"
-                      [disabled]="idx === 0"
-                      (click)="moveUp(idx)"
-                      [attr.aria-label]="
-                        'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.column-actions.move-up'
-                          | translate
-                      "
-                      [bbTooltip]="
-                        'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.column-actions.move-up'
-                          | translate
-                      "
-                      singleLine
-                      triggers="mouseenter:mouseleave"
-                    >
-                      <fa-icon [icon]="faArrowUp"></fa-icon>
-                    </button>
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-link"
-                      data-action="move-down"
-                      [disabled]="last"
-                      (click)="moveDown(idx)"
-                      [attr.aria-label]="
-                        'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.column-actions.move-down'
-                          | translate
-                      "
-                      [bbTooltip]="
-                        'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.column-actions.move-down'
-                          | translate
-                      "
-                      singleLine
-                      triggers="mouseenter:mouseleave"
-                    >
-                      <fa-icon [icon]="faArrowDown"></fa-icon>
-                    </button>
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-link"
-                      data-action="move-to-bottom"
-                      [disabled]="last"
-                      (click)="moveToBottom(idx)"
-                      [attr.aria-label]="
-                        'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.column-actions.move-to-bottom'
-                          | translate
-                      "
-                      [bbTooltip]="
-                        'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.column-actions.move-to-bottom'
-                          | translate
-                      "
-                      singleLine
-                      triggers="mouseenter:mouseleave"
-                    >
-                      <fa-icon [icon]="faArrowsDownToLine"></fa-icon>
-                    </button>
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-link text-danger"
-                      data-action="remove"
-                      (click)="remove(column.value)"
-                      [attr.aria-label]="
-                        'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.column-actions.remove'
-                          | translate
-                      "
-                      [bbTooltip]="
-                        'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.column-actions.remove'
-                          | translate
-                      "
-                      singleLine
-                      triggers="mouseenter:mouseleave"
-                    >
-                      <fa-icon [icon]="faXmark"></fa-icon>
-                    </button>
-                  </div>
-                </div>
-              } @empty {
-                <div class="w-100 text-center py-4 opacity-50 small">
-                  {{ 'pages.settings.tab.torrent-list-grid.other.no-columns-selected' | translate }}
-                </div>
+                [sub]="
+                  'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.row-double-click.sub.show'
+                    | translate
+                "
+              />
+              <app-bb-radio
+                value="DETAILS"
+                [label]="
+                  'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.row-double-click.value.details'
+                    | translate
+                "
+                [sub]="
+                  'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.row-double-click.sub.details'
+                    | translate
+                "
+              />
+              @if (gridShown()) {
+                <app-bb-radio
+                  value="INLINE_EDIT"
+                  [label]="
+                    'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.row-double-click.value.inline-edit'
+                      | translate
+                  "
+                  [sub]="
+                    'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.row-double-click.sub.inline-edit'
+                      | translate
+                  "
+                />
               }
+              <app-bb-radio
+                value="NONE"
+                [label]="
+                  'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.row-double-click.value.nothing'
+                    | translate
+                "
+                [sub]="
+                  'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.row-double-click.sub.nothing'
+                    | translate
+                "
+              />
+            </app-bb-radio-group>
+          </div>
+        </div>
+      }
+      @if (!gridShown()) {
+        <div class="bb-options mt-2" data-testid="card-sort-default" [formGroup]="sortForm">
+          <div class="bb-option bb-option--stacked">
+            <div class="bb-option__text" bbOptionText>
+              <span class="bb-option__label">
+                <span class="bb-option__label-text" id="card-sort-label">{{
+                  'pages.settings.tab.torrent-list-grid.card-sort.title' | translate
+                }}</span>
+              </span>
+              <span class="bb-option__sub">{{
+                'pages.settings.tab.torrent-list-grid.card-sort.sub' | translate
+              }}</span>
+            </div>
+            <ng-select
+              [items]="sortKeys"
+              [clearable]="false"
+              [searchable]="false"
+              formControlName="key"
+              aria-labelledby="card-sort-label"
+            >
+              <ng-template ng-label-tmp let-item="item">
+                {{ 'pages.main.cards.sort.' + item | translate }}
+              </ng-template>
+              <ng-template ng-option-tmp let-item="item">
+                {{ 'pages.main.cards.sort.' + item | translate }}
+              </ng-template>
+            </ng-select>
+            <app-bb-radio-group
+              appearance="cards"
+              [columns]="2"
+              formControlName="desc"
+              aria-labelledby="card-sort-label"
+            >
+              <app-bb-radio
+                [value]="false"
+                [label]="'pages.settings.tab.torrent-list-grid.card-sort.ascending' | translate"
+              />
+              <app-bb-radio
+                [value]="true"
+                [label]="'pages.settings.tab.torrent-list-grid.card-sort.descending' | translate"
+              />
+            </app-bb-radio-group>
+          </div>
+        </div>
+      }
+    </app-bb-section-card>
+    @if (gridShown()) {
+      <app-bb-section-card
+        [title]="'pages.settings.tab.torrent-list-grid.label.columns' | translate"
+      >
+        <div class="row mt-3 mb-3">
+          <div class="col-6">
+            <p>
+              {{ 'pages.settings.tab.torrent-list-grid.label.order' | translate }}
+            </p>
+            <div class="column-reorder-container">
+              <div cdkDropList class="column-drop-list" (cdkDropListDropped)="drop($event)">
+                @for (
+                  column of orderedColumns();
+                  track column.value;
+                  let idx = $index;
+                  let last = $last
+                ) {
+                  <div class="column-drag-item" [attr.data-col-id]="column.value" cdkDrag>
+                    <div class="drag-handle" cdkDragHandle>
+                      <fa-icon [icon]="faGripVertical"></fa-icon>
+                    </div>
+                    <span class="column-label" [bbTooltip]="column.label" singleLine overflowOnly>{{
+                      column.label
+                    }}</span>
+                    <div class="column-actions ms-auto">
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-link"
+                        data-action="move-to-top"
+                        [disabled]="idx === 0"
+                        (click)="moveToTop(idx)"
+                        [attr.aria-label]="
+                          'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.column-actions.move-to-top'
+                            | translate
+                        "
+                        [bbTooltip]="
+                          'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.column-actions.move-to-top'
+                            | translate
+                        "
+                        singleLine
+                        triggers="mouseenter:mouseleave"
+                      >
+                        <fa-icon [icon]="faArrowsUpToLine"></fa-icon>
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-link"
+                        data-action="move-up"
+                        [disabled]="idx === 0"
+                        (click)="moveUp(idx)"
+                        [attr.aria-label]="
+                          'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.column-actions.move-up'
+                            | translate
+                        "
+                        [bbTooltip]="
+                          'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.column-actions.move-up'
+                            | translate
+                        "
+                        singleLine
+                        triggers="mouseenter:mouseleave"
+                      >
+                        <fa-icon [icon]="faArrowUp"></fa-icon>
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-link"
+                        data-action="move-down"
+                        [disabled]="last"
+                        (click)="moveDown(idx)"
+                        [attr.aria-label]="
+                          'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.column-actions.move-down'
+                            | translate
+                        "
+                        [bbTooltip]="
+                          'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.column-actions.move-down'
+                            | translate
+                        "
+                        singleLine
+                        triggers="mouseenter:mouseleave"
+                      >
+                        <fa-icon [icon]="faArrowDown"></fa-icon>
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-link"
+                        data-action="move-to-bottom"
+                        [disabled]="last"
+                        (click)="moveToBottom(idx)"
+                        [attr.aria-label]="
+                          'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.column-actions.move-to-bottom'
+                            | translate
+                        "
+                        [bbTooltip]="
+                          'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.column-actions.move-to-bottom'
+                            | translate
+                        "
+                        singleLine
+                        triggers="mouseenter:mouseleave"
+                      >
+                        <fa-icon [icon]="faArrowsDownToLine"></fa-icon>
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-link text-danger"
+                        data-action="remove"
+                        (click)="remove(column.value)"
+                        [attr.aria-label]="
+                          'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.column-actions.remove'
+                            | translate
+                        "
+                        [bbTooltip]="
+                          'pages.settings.tab.torrent-list-grid.torrent-list-grid-form.column-actions.remove'
+                            | translate
+                        "
+                        singleLine
+                        triggers="mouseenter:mouseleave"
+                      >
+                        <fa-icon [icon]="faXmark"></fa-icon>
+                      </button>
+                    </div>
+                  </div>
+                } @empty {
+                  <div class="w-100 text-center py-4 opacity-50 small">
+                    {{
+                      'pages.settings.tab.torrent-list-grid.other.no-columns-selected' | translate
+                    }}
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <p class="mb-0">
+                {{ 'pages.settings.tab.torrent-list-grid.label.column-pool' | translate }}
+              </p>
+            </div>
+            <div class="form-floating mb-3">
+              <ng-select
+                [items]="columns()"
+                [multiple]="true"
+                [closeOnSelect]="false"
+                [searchable]="true"
+                [hideSelected]="true"
+                bindLabel="label"
+                bindValue="value"
+                [placeholder]="
+                  'pages.settings.tab.torrent-list-grid.other.search-columns' | translate
+                "
+                formControlName="columns"
+                [clearSearchOnAdd]="true"
+              >
+              </ng-select>
+              <label>{{
+                'pages.settings.tab.torrent-list-grid.label.visible-columns' | translate
+              }}</label>
             </div>
           </div>
         </div>
-
-        <div class="col-6">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <p class="mb-0">
-              {{ 'pages.settings.tab.torrent-list-grid.label.column-pool' | translate }}
-              <bb-popover
-                [subject]="
-                  'pages.settings.tab.torrent-list-grid.popover.column-pool.title' | translate
-                "
-                [description]="
-                  'pages.settings.tab.torrent-list-grid.popover.column-pool.description' | translate
-                "
-              ></bb-popover>
-            </p>
-          </div>
-          <div class="form-floating mb-3">
-            <ng-select
-              [items]="columns()"
-              [multiple]="true"
-              [closeOnSelect]="false"
-              [searchable]="true"
-              [hideSelected]="true"
-              bindLabel="label"
-              bindValue="value"
-              [placeholder]="
-                'pages.settings.tab.torrent-list-grid.other.search-columns' | translate
-              "
-              formControlName="columns"
-              [clearSearchOnAdd]="true"
-            >
-            </ng-select>
-            <label>{{
-              'pages.settings.tab.torrent-list-grid.label.visible-columns' | translate
-            }}</label>
-          </div>
+        <div class="bb-restore">
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-secondary btn-split"
+            data-testid="restore-columns"
+            (click)="restoreColumns()"
+          >
+            <bb-btn-content
+              [icon]="icons.faArrowsRotate"
+              [text]="'pages.settings.tab.torrent-list-grid.restore-columns.label' | translate"
+            ></bb-btn-content>
+          </button>
         </div>
-      </div>
-    </app-bb-section-card>
+      </app-bb-section-card>
+    }
   </form>
 } @else {
   <app-bb-spinner></app-bb-spinner>
 }
-
-<ng-template #doubleClickBehavior>
-  <p>
-    {{
-      'pages.settings.tab.torrent-list-grid.popover.double-click-behavior.description' | translate
-    }}
-  </p>
-  <ul class="mb-0">
-    <li
-      [innerHTML]="
-        'pages.settings.tab.torrent-list-grid.popover.double-click-behavior.list-item-1' | translate
-      "
-    ></li>
-    <li
-      [innerHTML]="
-        'pages.settings.tab.torrent-list-grid.popover.double-click-behavior.list-item-2' | translate
-      "
-    ></li>
-    <li
-      [innerHTML]="
-        'pages.settings.tab.torrent-list-grid.popover.double-click-behavior.list-item-4' | translate
-      "
-    ></li>
-    <li
-      [innerHTML]="
-        'pages.settings.tab.torrent-list-grid.popover.double-click-behavior.list-item-3' | translate
-      "
-    ></li>
-  </ul>
-</ng-template>

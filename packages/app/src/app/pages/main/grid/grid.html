@@ -1,1 +1,8 @@
-<ag-grid-angular class="w-100 h-100" [gridOptions]="gridOptions" [theme]="currentTheme()" />
+<ag-grid-angular
+  class="w-100 h-100"
+  bbLongPress
+  [bbLongPressEnabled]="isTouch()"
+  (bbLongPress)="onLongPress($event)"
+  [gridOptions]="gridOptions"
+  [theme]="currentTheme()"
+/>

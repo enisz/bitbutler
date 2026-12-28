@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { TorrentDraft } from '@bitbutler/shared';
 import {
   BbFileTree,
-  FileTreeSaveEvent,
+  FileTreeChange,
   FileTreeStats,
 } from '../../../components/bb-file-tree/bb-file-tree';
 
@@ -15,7 +15,6 @@ import {
 })
 export class AddTorrentFiles {
   public draft = input<TorrentDraft | null>(null);
-  public saved = output<FileTreeSaveEvent>();
-  public editModeChange = output<boolean>();
+  public changed = output<FileTreeChange>();
   public statsChange = output<FileTreeStats>();
 }

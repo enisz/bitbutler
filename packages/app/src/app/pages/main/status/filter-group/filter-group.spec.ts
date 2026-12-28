@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslateModule } from '@ngx-translate/core';
 import { FilterGroupComponent, FilterItem } from './filter-group';
 
 const sampleItems: FilterItem[] = [
@@ -12,7 +13,7 @@ describe('FilterGroupComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FilterGroupComponent],
+      imports: [FilterGroupComponent, TranslateModule.forRoot()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FilterGroupComponent);
@@ -22,6 +23,13 @@ describe('FilterGroupComponent', () => {
     fixture.componentRef.setInput('showAllCount', 10);
     fixture.componentRef.setInput('items', sampleItems);
     fixture.detectChanges();
+  });
+
+  it('translates the filter placeholder', () => {
+    fixture.componentRef.setInput('showFilter', true);
+    fixture.detectChanges();
+    const input = fixture.nativeElement.querySelector('.bb-filter-input input') as HTMLInputElement;
+    expect(input.placeholder).toBe('components.column-filters.set.filter-placeholder');
   });
 
   it('should create', () => {

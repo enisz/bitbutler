@@ -1,0 +1,16 @@
+:host {
+  display: block;
+}
+
+// Full screen (phone): the tree fills the tab, see torrent-details.scss.
+:host-context(.modal-fullscreen) {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  app-bb-file-tree {
+    --bb-file-tree-height: auto;
+    flex: 1 1 0;
+    min-height: 240px;
+  }
+}

@@ -3,7 +3,9 @@ import type {
   BbeMetadata,
   ExportDoneEvent,
   ExportProgressEvent,
+  ImportDoneEvent,
   ImportProgressEvent,
+  ImportSettingProblem,
 } from '@bitbutler/shared';
 import { TranslateService } from '@ngx-translate/core';
 import { ToastService } from './toast.service';
@@ -31,6 +33,8 @@ export interface ImportState {
   alreadyExisted: number;
   error?: string;
   results: Map<string, 'imported' | 'failed'>;
+  /** Torrents that were added without every setting, by lower-case hash. */
+  partial: Map<string, ImportSettingProblem[]>;
 }
 
 const EXPORT_IDLE: ExportState = { phase: 'idle', current: 0, total: 0, name: '', skipped: 0 };
@@ -42,6 +46,7 @@ const IMPORT_IDLE: ImportState = {
   failed: 0,
   alreadyExisted: 0,
   results: new Map(),
+  partial: new Map(),
 };
 
 @Injectable({ providedIn: 'root' })
@@ -106,18 +111,47 @@ export class ExportService implements OnDestroy {
           };
         });
       }),
-      api.onImportDone((e: { total: number; failed: number; alreadyExisted: number }) => {
+      api.onImportDone((e: ImportDoneEvent) => {
         if (this._import().phase !== 'running') return;
+        const partial = new Map(Object.entries(e.partial ?? {}));
         this._import.update((s) => ({
           ...s,
           phase: 'done',
           current: e.total,
           failed: e.failed,
           alreadyExisted: e.alreadyExisted,
+          partial,
         }));
+        const count = e.total - e.failed;
+        if (partial.size) {
+          // Settings that did not come back are the outcome to see; the window lists them and the
+          // log has the details.
+          this.toastService.showHtml(
+            this.translateService.instant(
+              'components.modals.import-torrents.toast.partial-message',
+              { count, partial: partial.size },
+            ),
+            {
+              type: 'warning',
+              title: this.translateService.instant(
+                'components.modals.import-torrents.toast.partial-title',
+              ),
+              actions: [
+                {
+                  label: this.translateService.instant(
+                    'components.modals.import-torrents.report.open-log',
+                  ),
+                  kind: 'primary',
+                  onClick: () => window.bitbutler.electron.openLogsFolder(),
+                },
+              ],
+            },
+          );
+          return;
+        }
         this.toastService.success(
           this.translateService.instant('components.modals.import-torrents.toast.success-message', {
-            count: e.total - e.failed,
+            count,
           }),
           this.translateService.instant('components.modals.import-torrents.toast.success-title'),
         );
@@ -153,7 +187,7 @@ export class ExportService implements OnDestroy {
   }
 
   setImportLoading(): void {
-    this._import.set({ ...IMPORT_IDLE, phase: 'loading', results: new Map() });
+    this._import.set({ ...IMPORT_IDLE, phase: 'loading', results: new Map(), partial: new Map() });
   }
 
   setImportReady(metadata: BbeMetadata): void {
@@ -170,7 +204,7 @@ export class ExportService implements OnDestroy {
   }
 
   startImport(count: number): void {
-    this._import.update((s) => ({ ...s, phase: 'running' }));
+    this._import.update((s) => ({ ...s, phase: 'running', partial: new Map() }));
     this.toastService.info(
       this.translateService.instant('components.modals.import-torrents.toast.started', {
         count,
@@ -193,7 +227,7 @@ export class ExportService implements OnDestroy {
   }
 
   resetImport(): void {
-    this._import.set({ ...IMPORT_IDLE, results: new Map() });
+    this._import.set({ ...IMPORT_IDLE, results: new Map(), partial: new Map() });
   }
 
   ngOnDestroy(): void {

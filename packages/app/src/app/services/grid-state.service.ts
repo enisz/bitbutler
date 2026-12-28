@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import type { ColumnState, GridApi } from 'ag-grid-community';
-import { filter, firstValueFrom } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { TorrentListGridSettingsService } from './torrent-list-grid.settings.service';
 
 @Injectable({ providedIn: 'root' })
@@ -23,34 +23,24 @@ export class GridStateService {
     return hasColumnState || hasFilterModel;
   }
 
-  async save(api: GridApi, pinnedTopHashes: string[], pinnedBottomHashes: string[]): Promise<void> {
-    const settings = await firstValueFrom(
-      this.torrentListGridSettingsService
-        .asObservable()
-        .pipe(filter((s): s is NonNullable<typeof s> => s !== null)),
-    );
-    await this.torrentListGridSettingsService.save({
+  save(api: GridApi, pinnedTopHashes: string[], pinnedBottomHashes: string[]): Promise<void> {
+    return this.torrentListGridSettingsService.update((settings) => ({
       ...settings,
       columnState: api.getColumnState(),
       filterModel: api.getFilterModel(),
       pinnedTopHashes,
       pinnedBottomHashes,
-    });
+    }));
   }
 
   async resetToDefaults(api: GridApi): Promise<void> {
-    const settings = await firstValueFrom(
-      this.torrentListGridSettingsService
-        .asObservable()
-        .pipe(filter((s): s is NonNullable<typeof s> => s !== null)),
-    );
-    await this.torrentListGridSettingsService.save({
+    await this.torrentListGridSettingsService.update((settings) => ({
       ...settings,
       columnState: null,
       filterModel: null,
       pinnedTopHashes: [],
       pinnedBottomHashes: [],
-    });
+    }));
     api.setFilterModel(null);
     api.resetColumnState();
     api.setGridOption('pinnedTopRowData', []);

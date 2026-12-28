@@ -1,0 +1,293 @@
+<div class="bb-cards">
+  <app-bb-section-card [title]="'pages.settings.tab.updates.installed.title' | translate">
+    <div class="bb-rows">
+      <div class="bb-row">
+        <span class="bb-row__label">{{
+          'pages.settings.tab.updates.installed.version' | translate
+        }}</span>
+        <span class="bb-row__value">
+          v{{ version }}
+          @if (releaseDate) {
+            <span class="bb-row__value-sub">{{ releaseDate | localTimestamp }}</span>
+          }
+        </span>
+      </div>
+      @if (updater.capability(); as capability) {
+        <div class="bb-row">
+          <span class="bb-row__label">{{
+            'pages.settings.tab.updates.installed.install' | translate
+          }}</span>
+          <span class="bb-row__value">{{
+            'pages.settings.tab.updates.install-kind.' + capability.installKind | translate
+          }}</span>
+        </div>
+      }
+    </div>
+  </app-bb-section-card>
+
+  <app-bb-section-card [title]="'pages.settings.tab.updates.search.title' | translate">
+    @if (settingsLoaded()) {
+      <form [formGroup]="form" class="bb-options">
+        <app-bb-switch
+          inputId="automatic-update"
+          [formControl]="form.controls.behavior.controls.automaticUpdate"
+          [label]="
+            'pages.settings.tab.general.general-settings-form.behavior.automatic-update' | translate
+          "
+          [sub]="'pages.settings.tab.general.popover.automatic-update.sub' | translate"
+        />
+      </form>
+    }
+    <div class="bb-updates__bar">
+      <p class="bb-updates__muted bb-updates__last-checked">
+        @if (updateCheck.lastCheckedAt(); as checkedAt) {
+          {{
+            'pages.settings.tab.updates.search.last-checked'
+              | translate: { time: (checkedAt | localTimestamp) }
+          }}
+          ({{ checkedAt * 1000 | timeago }})
+        } @else {
+          {{ 'pages.settings.tab.updates.search.never' | translate }}
+        }
+      </p>
+      <button
+        type="button"
+        class="btn btn-sm btn-primary btn-split"
+        data-testid="updates-check"
+        [disabled]="checkDisabled()"
+        (click)="check()"
+      >
+        <bb-btn-content
+          [icon]="icons.faArrowsRotate"
+          [text]="
+            (updateCheck.checking()
+              ? 'pages.settings.tab.updates.button.checking'
+              : 'pages.settings.tab.updates.button.check'
+            ) | translate
+          "
+          [spin]="updateCheck.checking()"
+          position="end"
+        ></bb-btn-content>
+      </button>
+    </div>
+  </app-bb-section-card>
+
+  @switch (state()) {
+    @case ('error') {
+      <app-bb-section-card
+        data-testid="updates-error"
+        [title]="
+          (updater.status() === 'error'
+            ? 'pages.settings.tab.updates.result.update-failed-title'
+            : 'pages.settings.tab.updates.result.error-title'
+          ) | translate
+        "
+      >
+        <div class="bb-updates__bar">
+          <p class="bb-updates__muted text-danger">{{ errorText() }}</p>
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-primary btn-split"
+            data-testid="updates-retry"
+            [disabled]="updateCheck.checking()"
+            (click)="check()"
+          >
+            <bb-btn-content
+              [icon]="icons.faArrowsRotate"
+              [text]="'pages.settings.tab.updates.button.retry' | translate"
+              position="end"
+            ></bb-btn-content>
+          </button>
+        </div>
+      </app-bb-section-card>
+    }
+    @case ('up-to-date') {
+      <app-bb-section-card
+        data-testid="updates-up-to-date"
+        [title]="'pages.settings.tab.updates.result.up-to-date-title' | translate"
+      >
+        <p class="bb-updates__muted">
+          {{
+            'pages.settings.tab.updates.result.up-to-date-text'
+              | translate: { version: currentVersion() }
+          }}
+        </p>
+      </app-bb-section-card>
+    }
+    @case ('downloading') {
+      <app-bb-section-card
+        data-testid="updates-downloading"
+        [title]="
+          'pages.settings.tab.updates.result.downloading' | translate: { version: latestVersion() }
+        "
+      >
+        <p class="bb-updates__muted">
+          {{
+            'pages.settings.tab.updates.result.downloading-sub'
+              | translate: { percent: percent(), transferred: transferred(), total: total() }
+          }}
+        </p>
+        <app-bb-progress
+          mode="compact"
+          [progress]="updater.status() === 'downloaded' ? 100 : updater.progress()"
+          [rawPercent]="true"
+          variant="primary"
+        ></app-bb-progress>
+        <div class="bb-updates__bar">
+          <p class="bb-updates__muted">
+            {{ 'pages.settings.tab.updates.result.restart-note' | translate }}
+          </p>
+          @if (updater.status() !== 'downloaded') {
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-secondary btn-split"
+              data-testid="updates-cancel"
+              (click)="updater.cancelDownload()"
+            >
+              <bb-btn-content
+                [icon]="icons.faXmark"
+                [text]="'general.button.cancel' | translate"
+                position="end"
+              ></bb-btn-content>
+            </button>
+          }
+        </div>
+      </app-bb-section-card>
+    }
+    @case ('available') {
+      <app-bb-section-card
+        data-testid="updates-available"
+        [title]="'pages.settings.tab.updates.result.available-title' | translate"
+      >
+        <ng-container *ngTemplateOutlet="newVersion" />
+      </app-bb-section-card>
+    }
+    @case ('skipped') {
+      <app-bb-section-card
+        data-testid="updates-skipped"
+        [title]="'pages.settings.tab.updates.result.available-title' | translate"
+      >
+        <p class="bb-updates__muted">
+          {{
+            'pages.settings.tab.updates.result.skipped' | translate: { version: latestVersion() }
+          }}
+        </p>
+        <ng-container *ngTemplateOutlet="newVersion" />
+      </app-bb-section-card>
+    }
+  }
+</div>
+
+<ng-template #newVersion>
+  <div class="bb-updates__releases">
+    @for (release of shownReleases(); track release.id) {
+      <div class="bb-updates__release" data-testid="updates-release">
+        <div class="bb-updates__release-head">
+          <span class="bb-updates__release-version">v{{ versionOf(release) }}</span>
+          <span class="bb-updates__muted bb-updates__release-date">
+            {{ release.published_at | localTimestamp }} ({{ release.published_at | timeago }})
+          </span>
+        </div>
+        <markdown class="bb-updates__notes" [data]="cleanedBody(release)"></markdown>
+      </div>
+    }
+    @if (earlierCount() > 0) {
+      <button
+        type="button"
+        class="btn btn-sm btn-link bb-updates__earlier"
+        data-testid="updates-earlier"
+        (click)="showEarlier.set(true)"
+      >
+        {{ 'pages.settings.tab.updates.result.earlier' | translate: { count: earlierCount() } }}
+      </button>
+    }
+  </div>
+
+  @if (updater.capability(); as capability) {
+    @if (capability.mode === 'download') {
+      <p class="bb-updates__muted">
+        {{
+          'pages.settings.tab.updates.result.manual-text'
+            | translate
+              : {
+                  kind:
+                    ('pages.settings.tab.updates.install-kind.' + capability.installKind
+                    | translate),
+                }
+        }}
+      </p>
+      <div class="bb-updates__assets">
+        @for (asset of assets(); track asset.id) {
+          <button
+            type="button"
+            class="bb-updates__asset"
+            data-testid="updates-asset"
+            (click)="download(asset)"
+          >
+            <fa-icon [icon]="icons.faDownload" />
+            <span class="bb-updates__asset-name text-truncate">{{ asset.name }}</span>
+            <span class="bb-updates__muted">{{ size(asset) }}</span>
+          </button>
+        }
+      </div>
+    } @else if (capability.mode === 'none') {
+      <p class="bb-updates__muted">
+        {{ 'pages.settings.tab.updates.result.none-text' | translate }}
+      </p>
+    }
+
+    @if (capability.mode === 'self') {
+      <bb-callout
+        variant="warning"
+        [icon]="icons.faTriangleExclamation"
+        [message]="codeSigningNoticeKey() | translate"
+      ></bb-callout>
+      <button
+        type="button"
+        class="btn btn-sm btn-link bb-updates__release-page"
+        data-testid="updates-release-page"
+        (click)="openReleasePage()"
+      >
+        {{ 'pages.settings.tab.updates.button.release-page' | translate }}
+        <fa-icon [icon]="icons.faArrowUpRightFromSquare" />
+      </button>
+    } @else if (capability.mode === 'download') {
+      <bb-callout
+        variant="warning"
+        [icon]="icons.faTriangleExclamation"
+        [message]="'pages.settings.tab.updates.code-signing-notice.download' | translate"
+      ></bb-callout>
+    }
+
+    <div class="bb-updates__actions">
+      @if (state() !== 'skipped') {
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-secondary btn-split"
+          data-testid="updates-skip"
+          (click)="skip()"
+        >
+          <bb-btn-content
+            [icon]="icons.faForward"
+            [text]="'pages.settings.tab.updates.button.skip' | translate"
+            position="end"
+          ></bb-btn-content>
+        </button>
+      }
+      @if (capability.mode === 'self') {
+        <button
+          type="button"
+          class="btn btn-sm btn-primary btn-split"
+          data-testid="updates-update-now"
+          (click)="updater.updateNow()"
+        >
+          <bb-btn-content
+            [icon]="icons.faCloudArrowDown"
+            [text]="'pages.settings.tab.updates.button.update-now' | translate"
+            position="end"
+          ></bb-btn-content>
+        </button>
+      }
+    </div>
+  }
+</ng-template>

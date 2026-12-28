@@ -26,7 +26,30 @@
   }
 }
 
+:host(.bb-radio-group--compact) .bb-radio-group__items {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+// One row of equal segments inside a single frame. A segment is never narrower than its longest
+// word, so a label breaks between words ("Mappa / létrehozása"), not inside one.
+:host(.bb-radio-group--segmented) .bb-radio-group__items {
+  display: grid;
+  grid-auto-columns: minmax(min-content, 1fr);
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bb-control-radius);
+}
+
+.bb-radio-group__sub {
+  margin-top: 6px;
+}
+
+// Square tiles that fill the width: as many columns as fit, none left empty at the end of a row.
 :host(.bb-radio-group--tiles) .bb-radio-group__items {
-  flex-direction: row;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
 }

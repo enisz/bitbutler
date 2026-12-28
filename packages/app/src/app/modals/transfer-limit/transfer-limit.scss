@@ -1,0 +1,11 @@
+// Under the limits, so the footer keeps to Save and Cancel.
+.bb-clear-all {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+
+  .btn {
+    padding-inline: 0;
+    text-decoration: none;
+  }
+}

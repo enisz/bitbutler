@@ -1,0 +1,120 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bb-list-message {
+  padding: 24px 12px;
+  text-align: center;
+  color: var(--bb-control-placeholder);
+}
+
+.bb-peer-card {
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background-color: var(--bb-chrome);
+  border: 1px solid var(--bs-border-color);
+}
+
+.bb-peer-card__header {
+  display: flex;
+  align-items: center;
+  column-gap: 8px;
+}
+
+.bb-peer-card__flag {
+  flex: none;
+  // the box centres on the line, but digits sit above it: shrink a little and lift 1px
+  font-size: 0.9em;
+  transform: translateY(-1px);
+}
+
+.bb-peer-card__addr {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.bb-peer-card__info {
+  flex: none;
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: var(--bb-control-placeholder);
+  line-height: 1;
+}
+
+.bb-peer-card__meta {
+  margin-top: 2px;
+  font-size: 0.78rem;
+  color: var(--bb-control-placeholder);
+  overflow-wrap: anywhere;
+}
+
+.bb-peer-card__speeds {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 14px;
+  margin-top: 6px;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.bb-peer-card__speed--down {
+  color: var(--bs-success);
+}
+
+.bb-peer-card__speed--up {
+  color: var(--bs-info);
+}
+
+.bb-peer-card__speed--zero {
+  color: var(--bb-control-placeholder);
+}
+
+.bb-peer-card__bar {
+  height: 5px;
+  margin-top: 8px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--bs-body-color) 10%, transparent);
+
+  i {
+    display: block;
+    height: 100%;
+    background: var(--bb-accent);
+  }
+}
+
+.bb-peer-card__progress {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: var(--bb-control-placeholder);
+}
+
+.bb-flags-tip {
+  text-align: left;
+}
+
+.bb-flags-tip__entry + .bb-flags-tip__entry {
+  margin-top: 6px;
+}
+
+.bb-flags-tip__flag {
+  margin-right: 6px;
+  font-weight: 700;
+}
+
+.bb-flags-tip__name {
+  font-weight: 600;
+}
+
+.bb-flags-tip__desc {
+  font-size: 0.85em;
+  opacity: 0.85;
+}

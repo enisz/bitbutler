@@ -1,6 +1,12 @@
 <div class="modal-header">
   <h5 class="modal-title">{{ 'components.modals.import-configuration.title' | translate }}</h5>
-  <button type="button" class="btn-close" aria-label="Close" (click)="cancel()"></button>
+  <button
+    type="button"
+    class="btn-close"
+    [attr.aria-label]="'general.button.close' | translate"
+    [disabled]="importing()"
+    (click)="cancel()"
+  ></button>
 </div>
 <div class="modal-body">
   @if (loading()) {
@@ -38,6 +44,18 @@
 <div class="modal-footer">
   <button
     type="button"
+    class="btn btn-sm btn-outline-secondary btn-split"
+    [disabled]="importing()"
+    (click)="cancel()"
+  >
+    <bb-btn-content
+      [icon]="icons.faXmark"
+      [text]="'general.button.cancel' | translate"
+      position="end"
+    ></bb-btn-content>
+  </button>
+  <button
+    type="button"
     class="btn btn-primary btn-sm btn-split"
     (click)="import()"
     [disabled]="!canImport()"
@@ -45,13 +63,6 @@
     <bb-btn-content
       [icon]="icons.faFileImport"
       [text]="'components.modals.import-configuration.button.import' | translate"
-      position="end"
-    ></bb-btn-content>
-  </button>
-  <button type="button" class="btn btn-sm btn-split" (click)="cancel()">
-    <bb-btn-content
-      [icon]="icons.faXmark"
-      [text]="'general.button.cancel' | translate"
       position="end"
     ></bb-btn-content>
   </button>

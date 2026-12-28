@@ -1,12 +1,12 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
   HostListener,
   OnInit,
   computed,
   effect,
   inject,
+  input,
   signal,
   viewChild,
 } from '@angular/core';
@@ -26,13 +26,13 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { merge, scan } from 'rxjs';
 import { INVALID_FILENAME_CHARS } from '../../app.const';
 import { BbBtnContent } from '../../components/bb-btn-content/bb-btn-content';
-import { FileTreeSaveEvent, FileTreeStats } from '../../components/bb-file-tree/bb-file-tree';
+import { FileTreeChange, FileTreeStats } from '../../components/bb-file-tree/bb-file-tree';
 import { ShareLimitValue } from '../../components/share-limit/share-limit';
 import { TransferLimitValue } from '../../components/transfer-limit/transfer-limit';
-import { AutofocusDirective } from '../../directives/autofocus';
 import { BbTooltip } from '../../directives/bb-tooltip';
 import {
   AddTorrentFormGroup,
+  AddTorrentMode,
   AddTorrentSettings,
   RootFolderMode,
 } from '../../models/add-torrent.model';
@@ -40,10 +40,11 @@ import { AddTorrentSettingsService } from '../../services/add-torrent-settings.s
 import { CommandBusService } from '../../services/command-bus.service';
 import { GeneralSettingsService } from '../../services/general-settings.service';
 import { OpenFilesService, PendingAddTorrent } from '../../services/open-files.service';
-import { QbService } from '../../services/qb.service';
+import { ServerStateStoreService } from '../../services/server-state-store.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { ToastService } from '../../services/toast.service';
 import { TorrentAddQueueService } from '../../services/torrent-add-queue.service';
+import { parseMagnet } from '../../utils/magnet';
 import { AddTorrentFiles } from './files/files';
 import { AddTorrentGeneral } from './general/general';
 import { AddTorrentLimits } from './limits/limits';
@@ -60,7 +61,6 @@ interface AddTorrentTab {
   selector: 'app-add-torrent',
   imports: [
     ReactiveFormsModule,
-    AutofocusDirective,
     FontAwesomeModule,
     BbTooltip,
     TranslatePipe,
@@ -88,7 +88,7 @@ export class AddTorrent implements OnInit {
   private readonly serverStoreService = inject(ServerStoreService);
   private readonly addTorrentSettings = inject(AddTorrentSettingsService);
   private readonly generalSettingsService = inject(GeneralSettingsService);
-  private readonly qbService = inject(QbService);
+  private readonly serverStateStore = inject(ServerStateStoreService);
   private readonly openFilesService = inject(OpenFilesService);
   private readonly commandBusService = inject(CommandBusService);
   private readonly translateService = inject(TranslateService);
@@ -96,19 +96,21 @@ export class AddTorrent implements OnInit {
   private readonly torrentAddQueueService = inject(TorrentAddQueueService);
 
   private readonly generalTab = viewChild(AddTorrentGeneral);
-  private readonly addButton = viewChild<ElementRef<HTMLButtonElement>>('addButton');
 
   public pending = this.openFilesService.pendingDrafts;
   public queueCount = computed(() => this.pending().length);
   public currentDraftNumber = computed(() => this.initialQueueCount() - this.queueCount() + 1);
 
   public manualDraft = signal<TorrentDraft | null>(null);
-  public inputMode = signal<'file' | 'link' | 'folder'>('file');
+  /** Set by the command that opens the dialog; it does not change while the dialog is open. */
+  public readonly inputMode = input<AddTorrentMode>('file');
   public showTree = signal(false);
-  public treeInEditMode = signal(false);
   public fileStats = signal<FileTreeStats | null>(null);
-  public freeSpace = signal<number>(0);
-  private savedFileState: FileTreeSaveEvent | null = null;
+  /** From the polling, which keeps it up to date; 0 (shown as '-') until the first poll. */
+  public readonly freeSpace = computed(() =>
+    Number(this.serverStateStore.state()?.free_space_on_disk ?? 0),
+  );
+  private savedFileState: FileTreeChange | null = null;
 
   private selectedTorrentFile = signal<SelectedTorrentInput | null>(null);
   public initialQueueCount = signal(0);
@@ -193,12 +195,6 @@ export class AddTorrent implements OnInit {
       issues.general = this.translateService.instant('components.add-torrent.feedback.add-failed');
     }
 
-    if (this.treeInEditMode()) {
-      issues.files = this.translateService.instant(
-        'components.add-torrent.tab.files.issue.edit-in-progress',
-      );
-    }
-
     return issues;
   });
 
@@ -224,7 +220,8 @@ export class AddTorrent implements OnInit {
 
   constructor() {
     effect(() => {
-      if (this.inputMode() === 'link') return;
+      // A file opened from the system waits until the link or folder dialog closes.
+      if (this.inputMode() !== 'file') return;
 
       const pending = this.pending();
       if (pending.length > this.initialQueueCount()) {
@@ -291,39 +288,28 @@ export class AddTorrent implements OnInit {
         emitEvent: false,
       });
     }
-
-    // Fetch free space when modal opens - pre-emptive call to get server state faster
-    const serverId = this.serverStoreService.currentServerId();
-    if (serverId) {
-      // Try to get the current server data immediately, with fallback to default 0
-      const fetchFreeSpace = async () => {
-        try {
-          const data = await this.qbService.sync.maindata(serverId, 0);
-          if (data.server_state?.free_space_on_disk != null) {
-            this.freeSpace.set(data.server_state.free_space_on_disk);
-          }
-        } catch {
-          // If we fail to fetch, keep the default 0 value
-          // This ensures we don't have blank state on failure
-        }
-      };
-      fetchFreeSpace();
-    }
   }
 
   public handleCancel(): void {
-    if (this.queueCount() > 0) {
+    if (this.inputMode() === 'file' && this.queueCount() > 0) {
       this.openFilesService.consumeCurrentDraft();
     } else {
       this.activeModal.dismiss();
     }
   }
 
-  public onTreeSaved(event: FileTreeSaveEvent): void {
+  /** A loaded file counts too, even before anything about it was edited. */
+  public hasUnsavedChanges(): boolean {
+    return this.addForm.dirty || (this.inputMode() === 'file' && !!this.effectiveDraft());
+  }
+
+  public onLeave(): void {
+    // The files that were waiting in the dialog were given up with it.
+    if (this.inputMode() === 'file') this.openFilesService.pendingDrafts.set([]);
+  }
+
+  public onTreeChanged(event: FileTreeChange): void {
     this.savedFileState = event;
-    // Enter-to-save leaves focus on the now-read-only rename input; move it to the modal's
-    // primary action so the whole add-torrent flow stays keyboard-only.
-    this.addButton()?.nativeElement.focus();
   }
 
   public selectTab(tabId: AddTorrentTabId): void {
@@ -348,11 +334,8 @@ export class AddTorrent implements OnInit {
       return;
     }
 
-    if (!(await this.generalTab()?.ensureCategoryExists())) {
-      this.isSubmitting.set(false);
-      return;
-    }
-
+    // A new category is not created here: qBittorrent creates it when the torrent is added with
+    // it, so a cancelled or failed add leaves none behind. New tags work the same way.
     const raw = this.addForm.getRawValue();
     const rename =
       this.inputMode() === 'file'
@@ -390,10 +373,16 @@ export class AddTorrent implements OnInit {
 
     try {
       if (this.inputMode() === 'link') {
-        await this.torrentAddQueueService.enqueue({
-          serverId,
-          add: { urls: this.getMagnetLinks(), torrents: [], options: sharedOptions },
-        });
+        // One job per link, so a link already on the server is reported on its own.
+        for (const link of this.getMagnetLinks()) {
+          const { infoHash, name } = parseMagnet(link);
+          await this.torrentAddQueueService.enqueue({
+            serverId,
+            add: { urls: [link], torrents: [], options: sharedOptions },
+            ...(infoHash && { infoHash }),
+            ...(name && { displayName: name }),
+          });
+        }
       } else if (this.inputMode() === 'folder') {
         const entries = this.getSelectedFolderEntries();
         const generalSettings = await this.generalSettingsService.load();
@@ -406,7 +395,7 @@ export class AddTorrent implements OnInit {
               options: { ...sharedOptions, rename: entry.name },
             },
             displayName: entry.name,
-            duplicateAs: 'toast',
+            infoHash: entry.hash ?? undefined,
             originalPath: entry.path,
             deleteOriginalOnSuccess: generalSettings.behavior.deleteTorrentFile,
           });
@@ -441,6 +430,7 @@ export class AddTorrent implements OnInit {
           infoHash: this.effectiveDraft()?.torrent?.infoHashV1?.trim().toLowerCase(),
           originalPath: this.effectiveDraft()?.originalPath,
           deleteOriginalOnSuccess: generalSettings.behavior.deleteTorrentFile,
+          deleteOriginalOnDuplicate: true,
           ...this.buildPostAddFields(raw.shareLimits),
         });
       }
@@ -496,18 +486,6 @@ export class AddTorrent implements OnInit {
 
   private getSelectedFolderEntries() {
     return this.generalTab()?.getSelectedFolderEntries() ?? [];
-  }
-
-  public switchInputMode(mode: 'file' | 'link' | 'folder'): void {
-    this.inputMode.set(mode);
-    if (this.treeInEditMode()) {
-      this.treeInEditMode.set(false);
-    }
-  }
-
-  public handleInputModeChange(mode: 'file' | 'link' | 'folder'): void {
-    if (mode === this.inputMode()) return;
-    this.switchInputMode(mode);
   }
 
   private getMagnetLinks(): string[] {
@@ -597,18 +575,6 @@ export class AddTorrent implements OnInit {
     }
 
     this.showTree.set(!!draft.torrent?.files?.length);
-
-    const serverId = this.serverStoreService.currentServerId();
-    if (serverId) {
-      this.qbService.sync
-        .maindata(serverId, 0)
-        .then((data) => {
-          if (data.server_state?.free_space_on_disk != null) {
-            this.freeSpace.set(data.server_state.free_space_on_disk);
-          }
-        })
-        .catch(() => {});
-    }
   }
 
   // Renames/priorities/share-limits all need the torrent registered server-side first, which can

@@ -1,0 +1,13 @@
+.bb-size-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.4rem;
+  color: var(--bb-control-placeholder);
+  font-variant-numeric: tabular-nums;
+}
+
+.bb-size-value,
+.bb-free-value {
+  white-space: nowrap;
+}

@@ -3,17 +3,20 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import type { TorrentDraft } from '@bitbutler/shared';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { of } from 'rxjs';
-import { FileTreeSaveEvent } from '../../components/bb-file-tree/bb-file-tree';
+import { FileTreeChange } from '../../components/bb-file-tree/bb-file-tree';
 import { DEFAULT_GENERAL_SETTINGS } from '../../models/general-settings.model';
+import type { QbServerState } from '../../models/torrent.model';
 import { AddTorrentSettingsService } from '../../services/add-torrent-settings.service';
 import { CommandBusService } from '../../services/command-bus.service';
 import { ConfirmService } from '../../services/confirm.service';
 import { GeneralSettingsService } from '../../services/general-settings.service';
 import { OpenFilesService } from '../../services/open-files.service';
 import { QbService } from '../../services/qb.service';
+import { ServerStateStoreService } from '../../services/server-state-store.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { ToastService } from '../../services/toast.service';
 import { TorrentAddQueueService } from '../../services/torrent-add-queue.service';
+import { footerOrder } from '../../test-utils/footer-order';
 import { AddTorrent } from './add-torrent';
 
 const draftWithFiles: TorrentDraft = {
@@ -115,6 +118,62 @@ describe('AddTorrent', () => {
     expect(component.showTree()).toBe(false);
   });
 
+  // The polling keeps the free space up to date; the modal reads it instead of asking the server.
+  describe('freeSpace', () => {
+    const state = (fields: Record<string, unknown>) => fields as unknown as QbServerState;
+
+    it('shows the free space the polling already has, without a request', () => {
+      TestBed.inject(ServerStateStoreService).state.set(state({ free_space_on_disk: 4096 }));
+      expect(component.freeSpace()).toBe(4096);
+      expect(TestBed.inject(QbService).sync.maindata).not.toHaveBeenCalled();
+    });
+
+    it('follows the polling when the free space changes', () => {
+      const store = TestBed.inject(ServerStateStoreService);
+      store.state.set(state({ free_space_on_disk: 4096 }));
+      store.merge(state({ free_space_on_disk: 2048 }));
+      expect(component.freeSpace()).toBe(2048);
+    });
+
+    it('is 0 while no server state is known', () => {
+      TestBed.inject(ServerStateStoreService).state.set(null);
+      expect(component.freeSpace()).toBe(0);
+    });
+  });
+
+  describe('leaving for another view', () => {
+    it('has nothing unsaved when it was just opened', () => {
+      expect(component.hasUnsavedChanges()).toBe(false);
+    });
+
+    it('counts a loaded file as unsaved, and drops the waiting ones on leaving', () => {
+      mockOpenFilesService.pendingDrafts.set([
+        { draft: draftWithFiles, selected: { name: 'a.torrent', path: 'a.torrent' } },
+      ]);
+      expect(component.hasUnsavedChanges()).toBe(true);
+
+      component.onLeave();
+      expect(mockOpenFilesService.pendingDrafts()).toEqual([]);
+    });
+
+    it('keeps a file that waits for the link dialog to close', () => {
+      fixture.componentRef.setInput('inputMode', 'link');
+      const waiting = [
+        { draft: draftWithFiles, selected: { name: 'a.torrent', path: 'a.torrent' } },
+      ];
+      mockOpenFilesService.pendingDrafts.set(waiting);
+      expect(component.hasUnsavedChanges()).toBe(false);
+
+      component.onLeave();
+      expect(mockOpenFilesService.pendingDrafts()).toEqual(waiting);
+    });
+
+    it('counts an edited field as unsaved', () => {
+      component.addForm.controls.linkGroup.controls.magnetLinks.markAsDirty();
+      expect(component.hasUnsavedChanges()).toBe(true);
+    });
+  });
+
   describe('canSubmit', () => {
     it('should return false when no torrent file is selected', () => {
       expect(component.canSubmit()).toBe(false);
@@ -126,7 +185,7 @@ describe('AddTorrent', () => {
     });
 
     it('should return true in link mode with magnet links and an empty rename', () => {
-      component.switchInputMode('link');
+      fixture.componentRef.setInput('inputMode', 'link');
       component.addForm.controls.linkGroup.controls.magnetLinks.setValue(
         'magnet:?xt=urn:btih:abcdef',
       );
@@ -141,16 +200,6 @@ describe('AddTorrent', () => {
       });
 
       expect(component.canSubmit()).toBe(true);
-    });
-
-    it('should return false when the file tree is in edit mode even if the form is otherwise valid', () => {
-      component.switchInputMode('link');
-      component.addForm.controls.linkGroup.controls.magnetLinks.setValue(
-        'magnet:?xt=urn:btih:abcdef',
-      );
-      component.treeInEditMode.set(true);
-
-      expect(component.canSubmit()).toBe(false);
     });
   });
 
@@ -208,7 +257,7 @@ describe('AddTorrent', () => {
     });
 
     it('should report an invalid-fields issue on the general tab for invalid characters in link mode', () => {
-      component.switchInputMode('link');
+      fixture.componentRef.setInput('inputMode', 'link');
       component.addForm.controls.linkGroup.controls.rename.setValue('bad<name>');
 
       expect(component.tabIssues().general).toBe(
@@ -231,15 +280,6 @@ describe('AddTorrent', () => {
 
       expect(component.tabIssues().general).toBe('components.add-torrent.feedback.add-failed');
     });
-
-    it('should report a files tab issue while the file tree is in edit mode', () => {
-      component.treeInEditMode.set(true);
-
-      expect(component.tabIssues().files).toBe(
-        'components.add-torrent.tab.files.issue.edit-in-progress',
-      );
-      expect(component.hasActiveWarnings()).toBe(true);
-    });
   });
 
   describe('filesTabDisabled / filesTabDisabledReason', () => {
@@ -251,7 +291,7 @@ describe('AddTorrent', () => {
     });
 
     it('should be disabled with a link-mode reason when input mode is link', () => {
-      component.switchInputMode('link');
+      fixture.componentRef.setInput('inputMode', 'link');
 
       expect(component.filesTabDisabledReason()).toBe(
         'components.add-torrent.tab.files.disabled.link-mode',
@@ -287,7 +327,7 @@ describe('AddTorrent', () => {
       fixture.detectChanges();
       expect(component.activeTabId()).toBe('files');
 
-      component.switchInputMode('link');
+      fixture.componentRef.setInput('inputMode', 'link');
       fixture.detectChanges();
 
       expect(component.activeTabId()).toBe('general');
@@ -308,14 +348,14 @@ describe('AddTorrent', () => {
     });
   });
 
-  describe('onTreeSaved', () => {
-    it('should store the saved file tree state', () => {
-      const event: FileTreeSaveEvent = {
+  describe('onTreeChanged', () => {
+    it('should store the latest file tree state', () => {
+      const event: FileTreeChange = {
         files: [{ path: 'file1.txt', length: 100, priority: 0 }],
         renames: [{ oldPath: 'old.txt', newPath: 'new.txt' }],
       };
 
-      component.onTreeSaved(event);
+      component.onTreeChanged(event);
 
       expect((component as any).savedFileState).toEqual(event);
     });
@@ -387,7 +427,7 @@ describe('AddTorrent', () => {
           { path: 'subtitle.srt', length: 10, priority: 0 },
           { path: 'readme.txt', length: 5, priority: 1 },
         ],
-      } as FileTreeSaveEvent;
+      } as FileTreeChange;
 
       expect(build()).toEqual({
         renames: [{ oldPath: 'old.txt', newPath: 'new.txt' }],
@@ -426,32 +466,16 @@ describe('AddTorrent', () => {
       component.addForm.controls.fileGroup.controls.rename.setValue('test-torrent');
     });
 
-    it('should create a typed category before adding the torrent', async () => {
+    // qBittorrent creates a category it does not know when the torrent is added with it, so a
+    // cancelled or failed add never leaves an empty category behind.
+    it('sends a typed category with the torrent without creating it first', async () => {
       component.addForm.controls.category.setValue('new-category');
 
       await component.handleSubmit({ preventDefault: () => {} } as unknown as SubmitEvent);
 
-      expect(mockQbService.torrents.createCategory).toHaveBeenCalledWith(
-        'server-1',
-        'new-category',
-        '',
-      );
+      expect(mockQbService.torrents.createCategory).not.toHaveBeenCalled();
       expect(torrentsAddSpy).toHaveBeenCalled();
-    });
-
-    it('should abort without adding the torrent when category creation fails', async () => {
-      mockQbService.torrents.createCategory.mockRejectedValueOnce(new Error('failed'));
-      component.addForm.controls.category.setValue('bad-category');
-
-      await component.handleSubmit({ preventDefault: () => {} } as unknown as SubmitEvent);
-
-      expect(mockQbService.torrents.createCategory).toHaveBeenCalledWith(
-        'server-1',
-        'bad-category',
-        '',
-      );
-      expect(torrentsAddSpy).not.toHaveBeenCalled();
-      expect(component.isSubmitting()).toBe(false);
+      expect(JSON.stringify(torrentsAddSpy.mock.calls[0])).toContain('"category":"new-category"');
     });
   });
 
@@ -462,7 +486,7 @@ describe('AddTorrent', () => {
 
       const torrentsAddSpy = enqueueSpy().mockClear();
 
-      component.switchInputMode('link');
+      fixture.componentRef.setInput('inputMode', 'link');
       component.addForm.controls.linkGroup.controls.magnetLinks.setValue('magnet:?xt=urn:btih:abc');
       fixture.detectChanges();
 
@@ -493,7 +517,7 @@ describe('AddTorrent', () => {
       const torrentsAddSpy = enqueueSpy().mockClear();
       const addTorrentSettingsService = TestBed.inject(AddTorrentSettingsService) as any;
 
-      component.switchInputMode('link');
+      fixture.componentRef.setInput('inputMode', 'link');
       component.addForm.controls.linkGroup.controls.magnetLinks.setValue('magnet:?xt=urn:btih:abc');
       fixture.detectChanges();
 
@@ -507,6 +531,29 @@ describe('AddTorrent', () => {
       );
       expect(addTorrentSettingsService.save).toHaveBeenCalled();
       expect(mockActiveModal.close).toHaveBeenCalledWith(true);
+    });
+
+    it('link mode enqueues one job per link', async () => {
+      const torrentsAddSpy = enqueueSpy().mockClear();
+      const hash = 'ABCDEF0123456789ABCDEF0123456789ABCDEF01';
+      const magnet = `magnet:?xt=urn:btih:${hash}&dn=Alpha`;
+      const url = 'https://example.com/b.torrent';
+
+      fixture.componentRef.setInput('inputMode', 'link');
+      component.addForm.controls.linkGroup.controls.magnetLinks.setValue(`${magnet}\n${url}`);
+      fixture.detectChanges();
+
+      await component.handleSubmit({ preventDefault: () => {} } as unknown as SubmitEvent);
+
+      expect(torrentsAddSpy).toHaveBeenCalledTimes(2);
+      const [first, second] = torrentsAddSpy.mock.calls.map(([payload]) => payload);
+      expect(first.add.urls).toEqual([magnet]);
+      expect(first.infoHash).toBe(hash.toLowerCase());
+      expect(first.displayName).toBe('Alpha');
+      expect(second.add.urls).toEqual([url]);
+      expect(second.add.options).toEqual(first.add.options);
+      expect(second).not.toHaveProperty('infoHash');
+      expect(second).not.toHaveProperty('displayName');
     });
 
     it('should enqueue the file add with the draft hash and source path, and consume the draft', async () => {
@@ -538,6 +585,7 @@ describe('AddTorrent', () => {
           infoHash: 'abc123',
           originalPath: '/tmp/test.torrent',
           deleteOriginalOnSuccess: true,
+          deleteOriginalOnDuplicate: true,
         }),
       );
       expect(mockOpenFilesService.consumeCurrentDraft).toHaveBeenCalled();
@@ -618,7 +666,7 @@ describe('AddTorrent', () => {
     });
 
     it('should mark linkGroup rename as touched once it becomes pattern-invalid in link mode', () => {
-      component.switchInputMode('link');
+      fixture.componentRef.setInput('inputMode', 'link');
       component.addForm.controls.linkGroup.controls.rename.setValue('bad<name>');
       fixture.detectChanges();
 
@@ -626,64 +674,34 @@ describe('AddTorrent', () => {
     });
   });
 
-  describe('handleInputModeChange', () => {
-    it('should do nothing when the mode is unchanged', () => {
-      component.handleInputModeChange('file');
+  // A .torrent opened from the system while links or a folder are being added waits for its turn.
+  describe('a file waiting in link or folder mode', () => {
+    const waiting = {
+      draft: {
+        source: 'manual',
+        receivedAt: 1,
+        originalPath: '/tmp/movie.torrent',
+      } as TorrentDraft,
+      selected: { name: 'movie.torrent', path: '/tmp/movie.torrent' },
+    };
 
-      expect(component.inputMode()).toBe('file');
+    it.each(['link', 'folder'] as const)('is left alone in %s mode', (mode) => {
+      fixture.componentRef.setInput('inputMode', mode);
+      mockOpenFilesService.pendingDrafts.set([waiting]);
+      fixture.detectChanges();
+
+      expect(component.addForm.controls.fileGroup.controls.file.value).toBe('');
+      expect(component.initialQueueCount()).toBe(0);
     });
 
-    it('should preserve fileGroup state across a file -> link -> file round trip', () => {
-      component.addForm.controls.fileGroup.controls.file.setValue('movie.torrent', {
-        emitEvent: false,
-      });
-      component.addForm.controls.fileGroup.controls.rename.setValue('renamed-movie');
-      (component as any).selectedTorrentFile.set({
-        name: 'movie.torrent',
-        path: '/tmp/movie.torrent',
-      });
-      (component as any).savedFileState = { renames: [], files: [] };
-      component.showTree.set(true);
+    it.each(['link', 'folder'] as const)('is not consumed by Cancel in %s mode', (mode) => {
+      fixture.componentRef.setInput('inputMode', mode);
+      mockOpenFilesService.pendingDrafts.set([waiting]);
 
-      component.handleInputModeChange('link');
-      component.handleInputModeChange('file');
+      component.handleCancel();
 
-      expect(component.addForm.controls.fileGroup.controls.file.value).toBe('movie.torrent');
-      expect(component.addForm.controls.fileGroup.controls.rename.value).toBe('renamed-movie');
-      expect((component as any).selectedTorrentFile()).toEqual({
-        name: 'movie.torrent',
-        path: '/tmp/movie.torrent',
-      });
-      expect((component as any).savedFileState).toEqual({ renames: [], files: [] });
-      expect(component.showTree()).toBe(true);
-    });
-
-    it('should preserve linkGroup state across a link -> file -> link round trip', () => {
-      component.switchInputMode('link');
-      component.addForm.controls.linkGroup.controls.magnetLinks.setValue(
-        'magnet:?xt=urn:btih:abcdef',
-      );
-      component.addForm.controls.linkGroup.controls.rename.setValue('renamed-magnet');
-
-      component.handleInputModeChange('file');
-      component.handleInputModeChange('link');
-
-      expect(component.addForm.controls.linkGroup.controls.magnetLinks.value).toBe(
-        'magnet:?xt=urn:btih:abcdef',
-      );
-      expect(component.addForm.controls.linkGroup.controls.rename.value).toBe('renamed-magnet');
-    });
-
-    it('should reset treeInEditMode and clear the files tab issue when switching modes', () => {
-      component.treeInEditMode.set(true);
-      expect(component.tabIssues().files).toBe(
-        'components.add-torrent.tab.files.issue.edit-in-progress',
-      );
-
-      component.handleInputModeChange('link');
-
-      expect(component.treeInEditMode()).toBe(false);
-      expect(component.tabIssues().files).toBeUndefined();
+      expect(mockOpenFilesService.consumeCurrentDraft).not.toHaveBeenCalled();
+      expect(mockActiveModal.dismiss).toHaveBeenCalled();
     });
   });
 
@@ -862,18 +880,17 @@ describe('AddTorrent', () => {
   describe('folder mode', () => {
     function stubSelectedFolderEntries(entries: any[]) {
       (component as any).generalTab = () => ({
-        ensureCategoryExists: () => Promise.resolve(true),
         getSelectedFolderEntries: () => entries,
       });
     }
 
     it('canSubmit should be false in folder mode with no folder path and no selected rows', () => {
-      component.switchInputMode('folder' as any);
+      fixture.componentRef.setInput('inputMode', 'folder');
       expect(component.canSubmit()).toBe(false);
     });
 
     it('canSubmit should be true once the folder path is set and at least one row is selected', () => {
-      component.switchInputMode('folder' as any);
+      fixture.componentRef.setInput('inputMode', 'folder');
       (component.addForm as any).controls.folderGroup.controls.folder.setValue('/downloads');
       stubSelectedFolderEntries([{ path: '/downloads/a.torrent', name: 'a' }]);
 
@@ -881,7 +898,7 @@ describe('AddTorrent', () => {
     });
 
     it('filesTabDisabledReason should report the folder-mode reason', () => {
-      component.switchInputMode('folder' as any);
+      fixture.componentRef.setInput('inputMode', 'folder');
       expect(component.filesTabDisabledReason()).toBe(
         'components.add-torrent.tab.files.disabled.folder-mode',
       );
@@ -890,7 +907,7 @@ describe('AddTorrent', () => {
     it('handleSubmit should enqueue every selected row, save settings, and close the modal', async () => {
       const addTorrentSettingsService = TestBed.inject(AddTorrentSettingsService) as any;
 
-      component.switchInputMode('folder' as any);
+      fixture.componentRef.setInput('inputMode', 'folder');
       (component.addForm as any).controls.folderGroup.controls.folder.setValue('/downloads');
       stubSelectedFolderEntries([
         { path: '/downloads/a.torrent', name: 'A' },
@@ -909,7 +926,6 @@ describe('AddTorrent', () => {
             options: expect.objectContaining({ rename: 'A' }),
           }),
           displayName: 'A',
-          duplicateAs: 'toast',
           originalPath: '/downloads/a.torrent',
           deleteOriginalOnSuccess: false,
         }),
@@ -923,17 +939,32 @@ describe('AddTorrent', () => {
           displayName: 'B',
         }),
       );
+      expect(enqueueSpy().mock.calls[0][0].deleteOriginalOnDuplicate).toBeUndefined();
       expect(addTorrentSettingsService.save).toHaveBeenCalledWith(
         expect.objectContaining({ folder: '/downloads' }),
       );
       expect(mockActiveModal.close).toHaveBeenCalledWith(true);
     });
 
+    it('folder mode passes the hash of each entry', async () => {
+      fixture.componentRef.setInput('inputMode', 'folder');
+      (component.addForm as any).controls.folderGroup.controls.folder.setValue('/downloads');
+      stubSelectedFolderEntries([
+        { path: '/downloads/a.torrent', name: 'A', hash: 'abc' },
+        { path: '/downloads/b.torrent', name: 'B', hash: null },
+      ]);
+
+      await component.handleSubmit({ preventDefault: () => {} } as unknown as SubmitEvent);
+
+      expect(enqueueSpy().mock.calls[0][0].infoHash).toBe('abc');
+      expect(enqueueSpy().mock.calls[1][0].infoHash).toBeUndefined();
+    });
+
     it('handleSubmit should ask main to delete each added file when deleteTorrentFile is enabled', async () => {
       const generalSettingsService = TestBed.inject(GeneralSettingsService) as any;
       generalSettingsService.load.mockResolvedValue({ behavior: { deleteTorrentFile: true } });
 
-      component.switchInputMode('folder' as any);
+      fixture.componentRef.setInput('inputMode', 'folder');
       (component.addForm as any).controls.folderGroup.controls.folder.setValue('/downloads');
       stubSelectedFolderEntries([{ path: '/downloads/a.torrent', name: 'A' }]);
 
@@ -951,7 +982,7 @@ describe('AddTorrent', () => {
       enqueueSpy().mockClear().mockRejectedValueOnce(new Error('ipc down'));
       vi.spyOn(console, 'error').mockImplementation(() => {});
 
-      component.switchInputMode('folder' as any);
+      fixture.componentRef.setInput('inputMode', 'folder');
       (component.addForm as any).controls.folderGroup.controls.folder.setValue('/downloads');
       stubSelectedFolderEntries([{ path: '/downloads/a.torrent', name: 'A' }]);
 
@@ -960,5 +991,12 @@ describe('AddTorrent', () => {
       expect(component.addForm.errors).toEqual({ addFailed: true });
       expect(mockActiveModal.close).not.toHaveBeenCalled();
     });
+  });
+
+  it('puts Cancel first and the main action last in the footer', async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(footerOrder(fixture.nativeElement)).toEqual(['cancel', 'action']);
   });
 });

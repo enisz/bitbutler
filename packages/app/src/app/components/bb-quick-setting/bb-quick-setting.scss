@@ -1,0 +1,19 @@
+.bb-quick-setting {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 !important;
+  border-radius: 7px;
+  color: var(--bb-accent);
+
+  &.dropdown-toggle::after {
+    display: none;
+  }
+
+  &:hover {
+    color: var(--bs-primary);
+    background-color: var(--bb-control-hover-bg);
+  }
+}

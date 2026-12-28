@@ -1,10 +1,19 @@
 import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslateModule, TranslatePipe } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
+import { ToastAnchor } from '../../directives/toast-anchor';
+import { CommandBusService } from '../../services/command-bus.service';
+import { ModalLauncherService } from '../../services/modal-launcher.service';
+import { PlatformService } from '../../services/platform.service';
 import { QbPollingService } from '../../services/qb-polling.service';
+import { SelectionStoreService } from '../../services/selection-store.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { ThemeService } from '../../services/theme.service';
+import { ToastService } from '../../services/toast.service';
+import { TorrentListStateService } from '../../services/torrent-list-state.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
+import { FakeResizeObserver } from '../../test-utils/fake-resize-observer';
 import { Main } from './main';
 
 describe('Main', () => {
@@ -47,18 +56,32 @@ describe('Main', () => {
     linkState: ReturnType<typeof signal<'connected' | 'reconnecting'>>;
   };
 
+  let listState: {
+    view: ReturnType<typeof signal<'grid' | 'cards'>>;
+    selectionMode: ReturnType<typeof signal<boolean>>;
+  };
+  let platform: { isPhone: ReturnType<typeof signal<boolean>>; can: () => boolean };
+
   async function createComponent(): Promise<void> {
     await TestBed.configureTestingModule({
-      imports: [Main],
+      imports: [Main, TranslateModule.forRoot()],
       providers: [
         { provide: ThemeService, useValue: themeMock },
         { provide: ServerStoreService, useValue: serverStoreMock },
         { provide: QbPollingService, useValue: qbPollingMock },
         { provide: TorrentStoreService, useValue: torrentStoreMock },
+        { provide: TorrentListStateService, useValue: listState },
+        { provide: PlatformService, useValue: platform },
+        { provide: SelectionStoreService, useValue: { selected: signal([]) } },
+        { provide: CommandBusService, useValue: { emit: commandEmit } },
+        { provide: ModalLauncherService, useValue: { open: openModal } },
+        { provide: ToastService, useValue: toastMock },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     })
-      .overrideComponent(Main, { set: { imports: [], schemas: [NO_ERRORS_SCHEMA] } })
+      .overrideComponent(Main, {
+        set: { imports: [TranslatePipe, ToastAnchor], schemas: [NO_ERRORS_SCHEMA] },
+      })
       .compileComponents();
 
     fixture = TestBed.createComponent(Main);
@@ -66,7 +89,18 @@ describe('Main', () => {
     fixture.detectChanges();
   }
 
+  const toastMock = { registerAnchor: vi.fn(() => () => undefined), refreshPosition: vi.fn() };
+  const commandEmit = vi.fn();
+  const openModal = vi.fn().mockReturnValue({ result: Promise.resolve() });
+  let restoreResizeObserver: () => void;
+
+  afterEach(() => restoreResizeObserver());
+
   beforeEach(() => {
+    restoreResizeObserver = FakeResizeObserver.install();
+    commandEmit.mockReset();
+    listState = { view: signal<'grid' | 'cards'>('grid'), selectionMode: signal(false) };
+    platform = { isPhone: signal(false), can: () => false };
     themeMock = {
       family: signal('bitbutler'),
       effectiveMode: signal<'dark' | 'light'>('dark'),
@@ -84,6 +118,23 @@ describe('Main', () => {
       startMaindataPolling: vi.fn().mockReturnValue(new Subject()),
       linkState: signal<'connected' | 'reconnecting'>('connected'),
     };
+  });
+
+  it('lifts the toasts above its bottom bar', async () => {
+    toastMock.registerAnchor.mockClear();
+    await createComponent();
+    expect(toastMock.registerAnchor).toHaveBeenCalledWith(
+      fixture.nativeElement.querySelector('main > footer'),
+    );
+  });
+
+  it('on a phone lifts the toasts above the add button too', async () => {
+    platform.isPhone.set(true);
+    toastMock.registerAnchor.mockClear();
+    await createComponent();
+    expect(toastMock.registerAnchor).toHaveBeenCalledWith(
+      fixture.nativeElement.querySelector('.bb-fab'),
+    );
   });
 
   it('should create', async () => {
@@ -195,6 +246,112 @@ describe('Main', () => {
       fixture.detectChanges();
 
       expect(torrentStoreMock.clear).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('layout', () => {
+    const q = (selector: string) => fixture.nativeElement.querySelector(selector) as HTMLElement;
+    const resize = (width: number) => {
+      FakeResizeObserver.resizeAll(width);
+      fixture.detectChanges();
+    };
+
+    it('renders the grid for grid view', async () => {
+      await createComponent();
+      expect(q('app-grid')).not.toBeNull();
+      expect(q('app-torrent-card-list')).toBeNull();
+      expect(q('app-card-sort')).toBeNull();
+    });
+
+    it('renders cards with a sort control for cards view', async () => {
+      listState.view.set('cards');
+      await createComponent();
+      expect(q('app-torrent-card-list')).not.toBeNull();
+      expect(q('app-card-sort')).not.toBeNull();
+      expect(q('app-grid')).toBeNull();
+    });
+
+    it('phone renders the phone top bar instead of the button bar', async () => {
+      platform.isPhone.set(true);
+      listState.view.set('cards');
+      await createComponent();
+      expect(q('app-phone-top-bar')).not.toBeNull();
+      expect(q('app-button-bar')).toBeNull();
+      expect(q('app-card-sort')).toBeNull();
+    });
+
+    it('phone shows the add button, which opens a sheet with file and link', async () => {
+      platform.isPhone.set(true);
+      await createComponent();
+      expect(component.addSheetOpen()).toBe(false);
+
+      q('.bb-fab').click();
+
+      expect(component.addSheetOpen()).toBe(true);
+      expect(commandEmit).not.toHaveBeenCalled();
+      expect(component.addEntries.map((e) => e.kind === 'item' && e.action)).toEqual([
+        { type: 'UI_ADD_TORRENT', mode: 'file' },
+        { type: 'UI_ADD_TORRENT', mode: 'link' },
+      ]);
+    });
+
+    it('docks the sidebar on a wide page', async () => {
+      await createComponent();
+      resize(1400);
+      expect(q('aside').classList).not.toContain('bb-sidebar--drawer');
+      expect(q('.bb-hamburger')).toBeNull();
+    });
+
+    it('drawer opens from the hamburger and closes on backdrop', async () => {
+      await createComponent();
+      resize(900);
+      expect(q('aside').classList).toContain('bb-sidebar--drawer');
+
+      q('.bb-hamburger').click();
+      fixture.detectChanges();
+      expect(q('aside').classList).toContain('bb-sidebar--open');
+
+      q('.bb-drawer-backdrop').click();
+      fixture.detectChanges();
+      expect(q('aside').classList).not.toContain('bb-sidebar--open');
+    });
+
+    it('drawer closes on Escape and with its close button', async () => {
+      await createComponent();
+      resize(900);
+      component.drawerOpen.set(true);
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      expect(component.drawerOpen()).toBe(false);
+
+      component.drawerOpen.set(true);
+      fixture.detectChanges();
+      q('.bb-drawer-close').click();
+      expect(component.drawerOpen()).toBe(false);
+    });
+
+    it('selection mode swaps in the selection header and action bar', async () => {
+      listState.view.set('cards');
+      await createComponent();
+      listState.selectionMode.set(true);
+      fixture.detectChanges();
+      expect(q('app-selection-header')).not.toBeNull();
+      expect(q('app-selection-action-bar')).not.toBeNull();
+      expect(q('app-button-bar')).toBeNull();
+      expect(q('app-server-state')).toBeNull();
+    });
+
+    it('the server name in the sidebar opens the server picker', async () => {
+      await createComponent();
+      openModal.mockClear();
+      await component.openServerPicker();
+      expect(openModal).toHaveBeenCalledWith(expect.any(Function), { kind: 'form' });
+    });
+
+    it('phone shows the phone status bar in the footer', async () => {
+      platform.isPhone.set(true);
+      await createComponent();
+      expect(q('app-phone-status-bar')).not.toBeNull();
+      expect(q('app-server-state')).toBeNull();
     });
   });
 });

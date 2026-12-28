@@ -69,6 +69,10 @@ export class RenameTorrent implements OnInit {
     }
   }
 
+  public hasUnsavedChanges(): boolean {
+    return this.renameTorrentForm.dirty;
+  }
+
   public canSave(): boolean {
     const v = (this.renameTorrentForm.get('name')?.value ?? '').trim();
     return (

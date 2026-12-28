@@ -45,15 +45,15 @@ export interface TorrentAddJobPayload {
   infoHash?: string;
   /** Shown in failure/duplicate toasts so the user can tell which torrent a message is about. */
   displayName?: string;
-  /**
-   * How a duplicate (409) is reported: with the "torrent already exists" dialog (default), or
-   * with a toast - for batches, where one dialog per file would be too much.
-   */
-  duplicateAs?: 'dialog' | 'toast';
-  /** Source .torrent file on disk, passed on to the "torrent already exists" dialog. */
+  /** Source .torrent file on disk. */
   originalPath?: string;
   /** Delete `originalPath` once qBittorrent has accepted the torrent. */
   deleteOriginalOnSuccess?: boolean;
+  /**
+   * Delete `originalPath` when the torrent already exists, if the user's setting says so. Left
+   * unset for folder batches, which never remove source files.
+   */
+  deleteOriginalOnDuplicate?: boolean;
   renames?: TorrentAddJobRename[];
   priorities?: TorrentAddJobFilePriority[];
   shareLimits?: TorrentAddJobShareLimits;

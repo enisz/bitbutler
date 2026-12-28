@@ -1,6 +1,7 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { NgbModalConfig } from '@ng-bootstrap/ng-bootstrap';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TimeagoIntl, provideTimeago } from 'ngx-timeago';
@@ -9,6 +10,7 @@ import { App } from './app';
 import { Maindata } from './models/torrent.model';
 import { CommandBusService } from './services/command-bus.service';
 import { ConfigurationService } from './services/configuration.service';
+import { DuplicateTorrentNoticeService } from './services/duplicate-torrent-notice.service';
 import { OpenFilesService, PendingAddTorrent } from './services/open-files.service';
 import { ToastService } from './services/toast.service';
 import { TorrentFinishedEvent, TorrentStoreService } from './services/torrent-store.service';
@@ -52,7 +54,7 @@ describe('App', () => {
         // Real UiCommandHandlerService would act on the commands emitted below (e.g. actually
         // opening NgbModal), which doesn't work once the test environment tears down. App's own
         // command-emitting logic is what these tests cover; modal-opening behavior for
-        // UI_ADD_TORRENT/UI_TORRENT_EXISTS is covered in ui-command-handler.service.spec.ts.
+        // UI_ADD_TORRENT is covered in ui-command-handler.service.spec.ts.
         { provide: UiCommandHandlerService, useValue: { start: vi.fn() } },
       ],
     }).compileComponents();
@@ -106,6 +108,20 @@ describe('App', () => {
     expect(ngSelectConfig.typeToSearchText).toBe('general.form.ng-select.type-to-search');
   });
 
+  // Screen readers pick their voice from the page language, so it follows the UI language. The
+  // app calls US English 'us'; the page needs a real language tag.
+  it.each([
+    ['hu', 'hu'],
+    ['us', 'en'],
+  ])('sets the page language when the UI switches to %s', (lang, expected) => {
+    TestBed.createComponent(App);
+    document.documentElement.lang = 'xx';
+
+    TestBed.inject(TranslateService).use(lang);
+
+    expect(document.documentElement.lang).toBe(expected);
+  });
+
   it('should re-apply ng-select labels when the language changes', () => {
     TestBed.createComponent(App);
 
@@ -123,7 +139,20 @@ describe('App', () => {
   });
 
   describe('open files queue duplicate handling', () => {
-    it('should emit UI_TORRENT_EXISTS and consume the draft, without opening AddTorrent, when the front item is already in the list', () => {
+    let showNotice: ReturnType<typeof vi.fn<DuplicateTorrentNoticeService['show']>>;
+    let cleanUp: ReturnType<typeof vi.fn<DuplicateTorrentNoticeService['deleteSourceIfEnabled']>>;
+
+    beforeEach(() => {
+      const notice = TestBed.inject(DuplicateTorrentNoticeService);
+      showNotice = vi.fn<DuplicateTorrentNoticeService['show']>();
+      cleanUp = vi
+        .fn<DuplicateTorrentNoticeService['deleteSourceIfEnabled']>()
+        .mockResolvedValue(undefined);
+      notice.show = showNotice;
+      notice.deleteSourceIfEnabled = cleanUp;
+    });
+
+    it('should show the duplicate notice and consume the draft, without opening AddTorrent, when the front item is already in the list', () => {
       const fixture = TestBed.createComponent(App);
       const openFilesService = TestBed.inject(OpenFilesService);
       const torrentStoreService = TestBed.inject(TorrentStoreService);
@@ -140,11 +169,8 @@ describe('App', () => {
 
       fixture.detectChanges();
 
-      expect(emitSpy).toHaveBeenCalledWith({
-        type: 'UI_TORRENT_EXISTS',
-        hash: 'abc123',
-        originalPath: '/tmp/movie.torrent',
-      });
+      expect(showNotice).toHaveBeenCalledWith('abc123', 'Movie');
+      expect(cleanUp).toHaveBeenCalledWith('/tmp/movie.torrent');
       expect(emitSpy).not.toHaveBeenCalledWith({ type: 'UI_ADD_TORRENT' });
       expect(openFilesService.pendingDrafts()).toEqual([]);
     });
@@ -172,16 +198,10 @@ describe('App', () => {
 
       fixture.detectChanges();
 
-      expect(emitSpy).toHaveBeenCalledWith({
-        type: 'UI_TORRENT_EXISTS',
-        hash: 'abc123',
-        originalPath: '/tmp/a.torrent',
-      });
-      expect(emitSpy).toHaveBeenCalledWith({
-        type: 'UI_TORRENT_EXISTS',
-        hash: 'def456',
-        originalPath: '/tmp/b.torrent',
-      });
+      expect(showNotice).toHaveBeenCalledWith('abc123', 'Movie');
+      expect(cleanUp).toHaveBeenCalledWith('/tmp/a.torrent');
+      expect(showNotice).toHaveBeenCalledWith('def456', 'Movie');
+      expect(cleanUp).toHaveBeenCalledWith('/tmp/b.torrent');
       expect(emitSpy).toHaveBeenCalledWith({ type: 'UI_ADD_TORRENT' });
       expect(openFilesService.pendingDrafts()).toEqual([newDraft]);
     });
@@ -269,11 +289,8 @@ describe('App', () => {
       openFilesService.pendingDrafts.set([secondDraft]);
       fixture.detectChanges();
 
-      expect(emitSpy).toHaveBeenCalledWith({
-        type: 'UI_TORRENT_EXISTS',
-        hash: 'new789',
-        originalPath: '/tmp/new-again.torrent',
-      });
+      expect(showNotice).toHaveBeenCalledWith('new789', 'Movie');
+      expect(cleanUp).toHaveBeenCalledWith('/tmp/new-again.torrent');
       expect(openFilesService.pendingDrafts()).toEqual([]);
     });
 
@@ -291,6 +308,13 @@ describe('App', () => {
 
       expect(emitSpy).not.toHaveBeenCalled();
     });
+  });
+
+  it('does not let a click on the backdrop close a dialog', () => {
+    TestBed.createComponent(App);
+    const config = TestBed.inject(NgbModalConfig);
+    expect(config.backdrop).toBe('static');
+    expect(config.keyboard).toBe(true);
   });
 
   describe('active view reporting', () => {

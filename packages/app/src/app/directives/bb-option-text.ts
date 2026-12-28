@@ -8,8 +8,8 @@ const LINE_SELECTOR = '.bb-option__label-text, .bb-option__sub, .bb-option__labe
  * line, truncated with an ellipsis (styled by `.bb-option__text--truncate` in `styles.scss`).
  * Hovering a line that is cut off shows a tooltip with its full text; a line that fits shows none.
  *
- * A label that also holds a `bb-popover` wraps its text in `.bb-option__label-text`, which is then
- * the truncated and measured element, so the popover icon stays visible.
+ * A label that also holds an icon wraps its text in `.bb-option__label-text`, which is then
+ * the truncated and measured element, so the icon stays visible.
  */
 @Directive({
   selector: '[bbOptionText]',

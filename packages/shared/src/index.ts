@@ -14,7 +14,12 @@ export type {
   SimpleUser,
   UpdateCheckResponse,
 } from './models/electron.model.js';
-export type { UpdateCapability, UpdaterEvent } from './models/updater.model.js';
+export type {
+  InstallKind,
+  UpdateCapability,
+  UpdateMode,
+  UpdaterEvent,
+} from './models/updater.model.js';
 export type { LogLevel, RendererLogEntry } from './models/log.model.js';
 export type { NewServer, ServerProtocol, ServerRecord } from './models/server.model.js';
 export type {
@@ -77,7 +82,11 @@ export type {
   ExportTagScope,
   ExportTorrentFileItem,
   ExportTorrentFilesResult,
+  AppPlatform,
+  ImportDoneEvent,
   ImportProgressEvent,
+  ImportSettingFailure,
+  ImportSettingProblem,
   ImportRestoreField,
   ImportStartMode,
   ImportStartPayload,

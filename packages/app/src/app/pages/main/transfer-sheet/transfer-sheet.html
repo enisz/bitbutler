@@ -1,0 +1,91 @@
+<app-bb-bottom-sheet [(open)]="open" [title]="'pages.main.transfer.title' | translate">
+  <div class="bb-transfer__row" data-testid="transfer-connection">
+    <span>{{ 'pages.main.server-state.network-status' | translate }}</span>
+    <span class="bb-transfer__value">{{
+      'pages.main.server-state.status.' + connection() | translate
+    }}</span>
+  </div>
+  <div class="bb-transfer__row" data-testid="transfer-dht">
+    <span>{{ 'pages.main.server-state.dht-nodes' | translate }}</span>
+    <span class="bb-transfer__value">{{ dhtNodes() }}</span>
+  </div>
+  <button
+    type="button"
+    class="bb-transfer__row"
+    data-testid="transfer-dl-limit"
+    (click)="setLimits()"
+  >
+    <span>{{ 'pages.main.transfer.download' | translate }}</span>
+    <span class="bb-transfer__value bb-transfer__value--stacked">
+      <span class="bb-transfer__speed" data-testid="transfer-dl-speed">{{ downloadSpeed() }}</span>
+      <small>
+        {{
+          'pages.main.transfer.limit'
+            | translate: { value: downloadLimit() ?? ('pages.main.transfer.unlimited' | translate) }
+        }}
+      </small>
+    </span>
+  </button>
+  <button
+    type="button"
+    class="bb-transfer__row"
+    data-testid="transfer-up-limit"
+    (click)="setLimits()"
+  >
+    <span>{{ 'pages.main.transfer.upload' | translate }}</span>
+    <span class="bb-transfer__value bb-transfer__value--stacked">
+      <span class="bb-transfer__speed" data-testid="transfer-up-speed">{{ uploadSpeed() }}</span>
+      <small>
+        {{
+          'pages.main.transfer.limit'
+            | translate: { value: uploadLimit() ?? ('pages.main.transfer.unlimited' | translate) }
+        }}
+      </small>
+    </span>
+  </button>
+  <div class="bb-transfer__row" data-testid="transfer-free">
+    <span>{{ 'pages.main.server-state.free-space' | translate }}</span>
+    <span class="bb-transfer__value">{{ freeSpace() }}</span>
+  </div>
+  <label class="bb-transfer__row">
+    <span>{{ 'pages.main.transfer.alternative' | translate }}</span>
+    <span class="bb-ctl">
+      <input
+        type="checkbox"
+        role="switch"
+        class="bb-ctl-input"
+        #turtle
+        data-testid="transfer-turtle"
+        [checked]="alternative()"
+        (change)="toggleAlternative()"
+      />
+      <span class="bb-ctl-switch"></span>
+    </span>
+  </label>
+  <div class="bb-transfer__buttons">
+    <button
+      type="button"
+      class="btn btn-sm btn-outline-primary btn-split"
+      data-testid="transfer-start-all"
+      (click)="startAll()"
+    >
+      <bb-btn-content
+        [icon]="icons.faPlay"
+        [text]="'pages.main.transfer.start-all' | translate"
+        position="end"
+      ></bb-btn-content>
+    </button>
+    <button
+      type="button"
+      class="btn btn-sm btn-outline-primary btn-split"
+      data-testid="transfer-stop-all"
+      (click)="stopAll()"
+    >
+      <bb-btn-content
+        [icon]="icons.faPause"
+        [text]="'pages.main.transfer.stop-all' | translate"
+        position="end"
+      ></bb-btn-content>
+    </button>
+  </div>
+</app-bb-bottom-sheet>

@@ -1,0 +1,110 @@
+:host {
+  display: block;
+  height: 100%;
+  min-height: 0;
+}
+
+// The first card's top gap matches the gaps between cards and at the sides (8px): half of it comes
+// from the row, the other half from here. A padding would not move the virtual scroll's rows.
+.bb-card-viewport {
+  height: calc(100% - 4px);
+  width: 100%;
+  margin-top: 4px;
+}
+
+.bb-list-message {
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--bb-control-placeholder);
+}
+
+.bb-item {
+  box-sizing: border-box;
+  padding: 4px 8px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: pan-y;
+}
+
+.bb-card {
+  height: 100%;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background-color: var(--bb-chrome);
+  border: 1px solid var(--bs-border-color);
+  overflow: hidden;
+}
+
+.bb-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 7px 10px;
+}
+
+.bb-item--selected {
+  .bb-card {
+    border-color: var(--bb-accent);
+  }
+}
+
+.bb-card__top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bb-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.bb-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.72rem;
+  color: var(--bb-control-placeholder);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.bb-check {
+  flex: 0 0 auto;
+  color: var(--bb-accent);
+}
+
+// cdk sizes its content wrapper to the widest child; without this a long (nowrap) name pushes
+// every card wider than the viewport instead of being ellipsised.
+:host ::ng-deep .cdk-virtual-scroll-content-wrapper {
+  width: 100%;
+  max-width: 100%;
+}
+
+// Shown on hover or keyboard focus; its space is always reserved so names do not jump.
+.bb-menu-button {
+  flex: 0 0 auto;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--bb-control-placeholder);
+  line-height: 1.2;
+  opacity: 0;
+
+  &:hover {
+    color: var(--bs-body-color);
+    background-color: var(--bb-control-hover-bg);
+  }
+}
+
+.bb-item:hover .bb-menu-button,
+.bb-menu-button:focus-visible {
+  opacity: 1;
+}

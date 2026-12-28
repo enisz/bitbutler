@@ -13,11 +13,19 @@
       container="body"
       [popperOptions]="typeaheadPopperOptions"
       autocomplete="off"
+      [attr.aria-describedby]="help() ? helpId : null"
       #typeaheadInput
+      (blur)="onTypeaheadBlur()"
+      (keydown.enter)="onTypeaheadBlur()"
     />
     <label>{{ resolvedLabel }}</label>
     @if (controlValue()) {
-      <button type="button" class="bb-filter-clear" (click)="clearValue()" aria-label="Clear">
+      <button
+        type="button"
+        class="bb-filter-clear"
+        (click)="clearValue()"
+        [attr.aria-label]="'general.button.clear' | translate"
+      >
         <fa-icon [icon]="icons.faXmark"></fa-icon>
       </button>
     }
@@ -33,6 +41,7 @@
       [editableSearchTerm]="true"
       [formControl]="selectControl"
       [openOnEnter]="false"
+      [inputAttrs]="inputAttrs()"
       [placeholder]="placeholder() ?? ''"
       [fixedPlaceholder]="false"
       [dropdownPosition]="resolvedDropdownPosition()"
@@ -41,4 +50,8 @@
     </ng-select>
     <label>{{ resolvedLabel }}</label>
   </div>
+}
+
+@if (help(); as text) {
+  <div class="form-text" [id]="helpId">{{ text }}</div>
 }

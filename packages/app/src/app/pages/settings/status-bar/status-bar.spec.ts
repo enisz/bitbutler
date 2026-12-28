@@ -1,31 +1,34 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import {
   DEFAULT_STATUS_BAR_SETTINGS,
   StatusBarSettings,
 } from '../../../models/status-bar-settings.model';
+import { ConfirmService } from '../../../services/confirm.service';
+import { PlatformService } from '../../../services/platform.service';
 import { StatusBarSettingsService } from '../../../services/status-bar-settings.service';
-import { SettingsStateService } from '../settings-state.service';
+import { ToastService } from '../../../services/toast.service';
 import { StatusBar } from './status-bar';
 
 describe('StatusBar', () => {
   let component: StatusBar;
   let fixture: ComponentFixture<StatusBar>;
 
-  let stateServiceMock: {
-    registerSave: ReturnType<typeof vi.fn>;
-    registerPaneActions: ReturnType<typeof vi.fn>;
-    markDirty: ReturnType<typeof vi.fn>;
-  };
+  const confirm = vi.fn();
+  let toastMock: { danger: ReturnType<typeof vi.fn> };
+  const flush = () => new Promise<void>((resolve) => setTimeout(resolve));
   let statusBarServiceMock: {
     asObservable: ReturnType<typeof vi.fn>;
     save: ReturnType<typeof vi.fn>;
   };
   let statusBarSettings$: Subject<StatusBarSettings>;
+  const isTouch = signal(false);
 
   beforeEach(async () => {
-    stateServiceMock = { registerSave: vi.fn(), registerPaneActions: vi.fn(), markDirty: vi.fn() };
+    isTouch.set(false);
+    confirm.mockReset().mockResolvedValue(true);
+    toastMock = { danger: vi.fn() };
     statusBarSettings$ = new Subject<StatusBarSettings>();
     statusBarServiceMock = {
       asObservable: vi.fn(() => statusBarSettings$.asObservable()),
@@ -35,8 +38,10 @@ describe('StatusBar', () => {
     await TestBed.configureTestingModule({
       imports: [StatusBar],
       providers: [
-        { provide: SettingsStateService, useValue: stateServiceMock },
+        { provide: ConfirmService, useValue: { confirm } },
         { provide: StatusBarSettingsService, useValue: statusBarServiceMock },
+        { provide: ToastService, useValue: toastMock },
+        { provide: PlatformService, useValue: { isTouch, isPhone: signal(false) } },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -82,26 +87,82 @@ describe('StatusBar', () => {
       expect(component.left).toHaveLength(0);
     });
 
-    it('should mark status-bar as dirty after any drop', () => {
-      component.left = [{ id: 'a', label: 'A' }];
+    it('reordering saves on drop', async () => {
+      statusBarSettings$.next({ available: [], left: ['ratio', 'nodes'], right: [] });
       const container = { data: component.left } as any;
       component.drop({
         previousContainer: container,
         container,
         previousIndex: 0,
-        currentIndex: 0,
+        currentIndex: 1,
       } as any);
-      expect(stateServiceMock.markDirty).toHaveBeenCalledWith('status-bar', true);
+      await flush();
+
+      expect(statusBarServiceMock.save).toHaveBeenCalledWith(
+        expect.objectContaining({ left: ['nodes', 'ratio'] }),
+      );
+    });
+
+    it('a failed save puts the widgets back and shows the error toast', async () => {
+      statusBarSettings$.next({ available: [], left: ['ratio', 'nodes'], right: [] });
+      statusBarServiceMock.save.mockRejectedValueOnce(new Error('disk full'));
+
+      component.move(component.left, 1, -1);
+      await flush();
+
+      expect(component.left.map((w) => w.id)).toEqual(['ratio', 'nodes']);
+      expect(toastMock.danger).toHaveBeenCalledWith(
+        'disk full',
+        'general.toast.save-setting-failed-title',
+      );
     });
   });
 
-  it('registers restore defaults with the settings state', () => {
-    expect(stateServiceMock.registerPaneActions).toHaveBeenCalledWith('status-bar', {
-      restoreDefaults: expect.any(Function),
+  describe('touch ordering', () => {
+    const letters = () => [
+      { id: 'a', label: 'A' },
+      { id: 'b', label: 'B' },
+      { id: 'c', label: 'C' },
+    ];
+    const ids = () => component.left.map((w) => w.id);
+
+    it('moves an item up and saves', () => {
+      component.left = letters();
+      component.move(component.left, 1, -1);
+      expect(ids()).toEqual(['b', 'a', 'c']);
+    });
+
+    it('moves an item down', () => {
+      component.left = letters();
+      component.move(component.left, 1, 1);
+      expect(ids()).toEqual(['a', 'c', 'b']);
+    });
+
+    it('delays the drag start by 300 ms on touch only', () => {
+      expect(component.dragStartDelay()).toBe(0);
+      isTouch.set(true);
+      expect(component.dragStartDelay()).toBe(300);
+    });
+
+    it('shows the move buttons on touch only, disabled at the ends', () => {
+      statusBarSettings$.next({ available: [], left: ['ratio', 'nodes'], right: [] });
+      component.left = letters();
+      const buttons = (dir: string) =>
+        Array.from(
+          fixture.nativeElement.querySelectorAll(`[data-testid="move-${dir}"]`),
+        ) as HTMLButtonElement[];
+      fixture.detectChanges();
+      expect(buttons('up')).toHaveLength(0);
+
+      isTouch.set(true);
+      fixture.detectChanges();
+      expect(buttons('up')[0].disabled).toBe(true);
+      expect(buttons('up')[1].disabled).toBe(false);
+      expect(buttons('down').at(-1)!.disabled).toBe(true);
     });
   });
 
-  describe('restoreDefaults', () => {
+  describe('restore layout', () => {
     beforeEach(() => {
       statusBarSettings$.next({
         available: ['selection'],
@@ -111,24 +172,38 @@ describe('StatusBar', () => {
       fixture.detectChanges();
     });
 
-    it('should restore available, left, and right to the default widget layout', () => {
-      component.restoreDefaults();
+    const button = () =>
+      fixture.nativeElement.querySelector('[data-testid="restore-layout"]') as HTMLButtonElement;
 
+    it('sits in the widgets card and, once confirmed, restores the default layout', async () => {
+      button().click();
+      await flush();
+
+      expect(confirm).toHaveBeenCalledWith(
+        'pages.settings.tab.status-bar.restore-layout.confirm-title',
+        'pages.settings.tab.status-bar.restore-layout.confirm-message',
+        'pages.settings.tab.status-bar.restore-layout.label',
+      );
       expect(component.available.map((w) => w.id)).toEqual(DEFAULT_STATUS_BAR_SETTINGS.available);
       expect(component.left.map((w) => w.id)).toEqual(DEFAULT_STATUS_BAR_SETTINGS.left);
       expect(component.right.map((w) => w.id)).toEqual(DEFAULT_STATUS_BAR_SETTINGS.right);
     });
 
-    it('should mark status-bar as dirty', () => {
-      component.restoreDefaults();
+    it('changes nothing when not confirmed', async () => {
+      confirm.mockResolvedValue(false);
 
-      expect(stateServiceMock.markDirty).toHaveBeenCalledWith('status-bar', true);
+      button().click();
+      await flush();
+
+      expect(component.left.map((w) => w.id)).toEqual(['connection-status']);
+      expect(statusBarServiceMock.save).not.toHaveBeenCalled();
     });
 
-    it('should not persist the reset - save() is not called', () => {
-      component.restoreDefaults();
+    it('saves the restored layout', async () => {
+      button().click();
+      await flush();
 
-      expect(statusBarServiceMock.save).not.toHaveBeenCalled();
+      expect(statusBarServiceMock.save).toHaveBeenCalledOnce();
     });
   });
 

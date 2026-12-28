@@ -14,4 +14,6 @@ export class BbBtnContent {
   readonly icon = input.required<IconDefinition>();
   readonly text = input.required<string>();
   readonly position = input<'start' | 'end'>('start');
+  /** Turns the icon while the action of the button runs. */
+  readonly spin = input(false);
 }

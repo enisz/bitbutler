@@ -1,11 +1,9 @@
 @if (settingsLoaded()) {
   <div cdkDropListGroup class="bb-cards">
     <app-bb-section-card [title]="'pages.settings.tab.status-bar.label.widget-pool' | translate">
-      <bb-popover
-        bbCardTitleExtra
-        [subject]="'pages.settings.tab.status-bar.label.widget-pool' | translate"
-        [description]="'pages.settings.tab.status-bar.popover.widget-pool.description' | translate"
-      ></bb-popover>
+      <p class="form-text mt-0 mb-2">
+        {{ 'pages.settings.tab.status-bar.help.widget-pool' | translate }}
+      </p>
       <div
         cdkDropList
         #availableList="cdkDropList"
@@ -15,17 +13,17 @@
         (cdkDropListDropped)="drop($event)"
       >
         @for (widget of available; track widget.id) {
-          <span class="badge status-pill" cdkDrag>{{ widget.label }}</span>
+          <span class="badge status-pill" cdkDrag [cdkDragStartDelay]="dragStartDelay()">{{
+            widget.label
+          }}</span>
         }
       </div>
     </app-bb-section-card>
 
     <app-bb-section-card [title]="'pages.settings.tab.status-bar.label.widgets' | translate">
-      <bb-popover
-        bbCardTitleExtra
-        [subject]="'pages.settings.tab.status-bar.label.widgets' | translate"
-        [description]="'pages.settings.tab.status-bar.popover.widgets.description' | translate"
-      ></bb-popover>
+      <p class="form-text mt-0 mb-2">
+        {{ 'pages.settings.tab.status-bar.help.widgets' | translate }}
+      </p>
       <div class="mb-3">
         <p class="mb-1">{{ 'pages.settings.tab.status-bar.label.left' | translate }}</p>
         <div
@@ -37,7 +35,9 @@
           (cdkDropListDropped)="drop($event)"
         >
           @for (widget of left; track widget.id) {
-            <app-status-bar-widget-preview [id]="widget.id" cdkDrag></app-status-bar-widget-preview>
+            <ng-container
+              *ngTemplateOutlet="placed; context: { list: left, index: $index, widget: widget }"
+            ></ng-container>
           }
         </div>
       </div>
@@ -53,12 +53,58 @@
           (cdkDropListDropped)="drop($event)"
         >
           @for (widget of right; track widget.id) {
-            <app-status-bar-widget-preview [id]="widget.id" cdkDrag></app-status-bar-widget-preview>
+            <ng-container
+              *ngTemplateOutlet="placed; context: { list: right, index: $index, widget: widget }"
+            ></ng-container>
           }
         </div>
+      </div>
+      <div class="bb-restore">
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-secondary btn-split"
+          data-testid="restore-layout"
+          (click)="restoreLayout()"
+        >
+          <bb-btn-content
+            [icon]="icons.faArrowsRotate"
+            [text]="'pages.settings.tab.status-bar.restore-layout.label' | translate"
+          ></bb-btn-content>
+        </button>
       </div>
     </app-bb-section-card>
   </div>
 } @else {
   <app-bb-spinner></app-bb-spinner>
 }
+
+<!-- A widget placed on the bar. The outlet keeps the drag item a child of its drop list. -->
+<ng-template #placed let-list="list" let-index="index" let-widget="widget">
+  <div class="widget-item" cdkDrag [cdkDragStartDelay]="dragStartDelay()">
+    @if (isTouch()) {
+      <button
+        type="button"
+        class="widget-item__move"
+        data-testid="move-up"
+        [attr.aria-label]="'pages.settings.tab.status-bar.label.move-up' | translate"
+        [disabled]="index === 0"
+        (click)="move(list, index, -1)"
+      >
+        <fa-icon [icon]="icons.faChevronLeft"></fa-icon>
+      </button>
+    }
+    <app-status-bar-widget-preview [id]="widget.id"></app-status-bar-widget-preview>
+    @if (isTouch()) {
+      <button
+        type="button"
+        class="widget-item__move"
+        data-testid="move-down"
+        [attr.aria-label]="'pages.settings.tab.status-bar.label.move-down' | translate"
+        [disabled]="index === list.length - 1"
+        (click)="move(list, index, 1)"
+      >
+        <fa-icon [icon]="icons.faChevronRight"></fa-icon>
+      </button>
+    }
+  </div>
+</ng-template>

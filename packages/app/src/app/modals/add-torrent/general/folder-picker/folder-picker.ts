@@ -51,6 +51,7 @@ import {
 import { SizeColumnFilter } from '../../../../components/column-filters/size-column-filter/size-column-filter';
 import { TextColumnFilter } from '../../../../components/column-filters/text-column-filter/text-column-filter';
 import { BbSwitch } from '../../../../components/form-controls/bb-switch/bb-switch';
+import { AutofocusDirective } from '../../../../directives/autofocus';
 import { GridRowNavigationDirective } from '../../../../directives/grid-row-navigation';
 import {
   ScannedTorrentEntry,
@@ -79,6 +80,7 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 @Component({
   selector: 'app-add-torrent-folder-picker',
   imports: [
+    AutofocusDirective,
     BbSwitch,
     GridRowNavigationDirective,
     ReactiveFormsModule,
@@ -164,6 +166,7 @@ export class AddTorrentFolderPicker implements OnInit {
     if (!selected) return;
 
     this.folderControl.setValue(selected);
+    this.folderControl.markAsDirty();
     await this.scan();
   }
 

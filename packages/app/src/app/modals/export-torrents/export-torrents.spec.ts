@@ -1,5 +1,6 @@
-﻿import { signal } from '@angular/core';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslateModule } from '@ngx-translate/core';
 import { ExportService } from '../../services/export.service';
@@ -7,6 +8,7 @@ import { FilterService } from '../../services/filter.service';
 import { SelectionStoreService } from '../../services/selection-store.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
+import { footerOrder } from '../../test-utils/footer-order';
 import { ExportTorrents } from './export-torrents';
 
 describe('ExportTorrents', () => {
@@ -17,12 +19,15 @@ describe('ExportTorrents', () => {
     refresh: ReturnType<typeof vi.fn>;
   };
 
+  const router = { url: '/pages/torrent-list' };
+
   function createFixture(): void {
     fixture = TestBed.createComponent(ExportTorrents);
     component = fixture.componentInstance;
   }
 
   beforeEach(async () => {
+    router.url = '/pages/torrent-list';
     serverStoreMock = {
       currentServer: signal(null),
       refresh: vi.fn().mockResolvedValue(undefined),
@@ -52,6 +57,7 @@ describe('ExportTorrents', () => {
           },
         },
         { provide: ServerStoreService, useValue: serverStoreMock },
+        { provide: Router, useValue: router },
       ],
     }).compileComponents();
 
@@ -161,6 +167,159 @@ describe('ExportTorrents', () => {
       await vi.waitFor(() => expect(component.serverInfoLoading()).toBe(false));
 
       expect(component.serverInfoError()).toBe('connection refused');
+    });
+  });
+
+  describe('saving', () => {
+    const torrents = [
+      { hash: 'a', category: 'iso', tags: 'x' },
+      { hash: 'b', category: '', tags: '' },
+    ];
+    let pick: ReturnType<typeof vi.spyOn>;
+    let start: ReturnType<typeof vi.spyOn>;
+    const el = (): HTMLElement => fixture.nativeElement;
+
+    beforeEach(() => {
+      serverStoreMock.currentServer.set({
+        id: 's1',
+        name: 'My Box',
+        protocol: 'http',
+        host: 'h',
+        port: 1,
+      });
+      (TestBed.inject(TorrentStoreService).torrents as ReturnType<typeof signal<any>>).set(
+        torrents,
+      );
+      pick = vi
+        .spyOn(window.bitbutler.export, 'pickSavePath')
+        .mockResolvedValue({ destDir: '/backups', filename: 'mine' });
+      start = vi.spyOn(window.bitbutler.export, 'start').mockImplementation(() => undefined);
+      fixture.detectChanges();
+    });
+
+    it('has no save location fields and no popover in the form', () => {
+      expect(el().querySelector('#destDir')).toBeNull();
+      expect(el().querySelector('#filename')).toBeNull();
+      expect(el().querySelector('bb-popover')).toBeNull();
+    });
+
+    it('shows how many torrents the Export button exports', () => {
+      expect(el().querySelector('[data-testid="export-start"]')!.textContent).toContain('(2)');
+    });
+
+    it('asks where to save with the suggested name, then exports there', async () => {
+      await component.startExport();
+
+      expect(pick).toHaveBeenCalledWith(expect.stringMatching(/^my-box-\d{8}$/));
+      expect(start).toHaveBeenCalledWith(
+        expect.objectContaining({ destDir: '/backups', filename: 'mine', hashes: ['a', 'b'] }),
+      );
+      expect(TestBed.inject(ExportService).startExport).toHaveBeenCalledWith(2);
+    });
+
+    it('does not export when the save dialog is cancelled', async () => {
+      pick.mockResolvedValue(undefined);
+
+      await component.startExport();
+
+      expect(start).not.toHaveBeenCalled();
+    });
+
+    it('exports only the used categories or tags when their switch is on', async () => {
+      component.exportForm.patchValue({ onlyUsedCategories: true });
+
+      await component.startExport();
+
+      expect(start).toHaveBeenCalledWith(
+        expect.objectContaining({ categoryScope: 'assigned', tagScope: 'all' }),
+      );
+    });
+
+    it('retries to the place already chosen', async () => {
+      await component.startExport();
+      await component.retryExport();
+
+      expect(pick).toHaveBeenCalledTimes(1);
+      expect(start).toHaveBeenCalledTimes(2);
+      expect(start.mock.calls[1][0]).toEqual(expect.objectContaining({ destDir: '/backups' }));
+    });
+  });
+
+  describe('opened outside the torrent list', () => {
+    const torrents = [
+      { hash: 'a', category: '', tags: '' },
+      { hash: 'b', category: '', tags: '' },
+    ];
+
+    beforeEach(() => {
+      router.url = '/pages/settings/backup';
+      (TestBed.inject(TorrentStoreService).torrents as ReturnType<typeof signal<any>>).set(
+        torrents,
+      );
+      (TestBed.inject(SelectionStoreService).selected as ReturnType<typeof signal<any>>).set([
+        torrents[0],
+      ]);
+      createFixture();
+      fixture.detectChanges();
+    });
+
+    it('offers no filtered or selected scope, as neither can be seen from here', () => {
+      const el: HTMLElement = fixture.nativeElement;
+
+      expect(el.querySelector('app-bb-radio-group')).toBeNull();
+      expect(el.querySelector('[data-testid="export-all"]')).not.toBeNull();
+    });
+
+    it('exports every torrent even with a selection left in the list', async () => {
+      vi.spyOn(window.bitbutler.export, 'pickSavePath').mockResolvedValue({
+        destDir: '/d',
+        filename: 'f',
+      });
+      const start = vi.spyOn(window.bitbutler.export, 'start').mockImplementation(() => undefined);
+
+      await component.startExport();
+
+      expect(start).toHaveBeenCalledWith(
+        expect.objectContaining({ scope: 'all', hashes: ['a', 'b'] }),
+      );
+    });
+  });
+
+  it.each(['idle', 'error', 'done'])(
+    'puts Cancel first and the main action last in the footer (%s)',
+    async (phase) => {
+      (TestBed.inject(ExportService).exportPhase as ReturnType<typeof signal<string>>).set(phase);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(footerOrder(fixture.nativeElement)).toEqual(['cancel', 'action']);
+    },
+  );
+
+  describe('while the export runs', () => {
+    const phase = () =>
+      TestBed.inject(ExportService).exportPhase as ReturnType<typeof signal<string>>;
+    const closeButton = () =>
+      fixture.nativeElement.querySelector('.modal-header .btn-close') as HTMLButtonElement;
+
+    it('cannot be closed, only cancelled', () => {
+      phase().set('running');
+      fixture.detectChanges();
+
+      expect(component.isBusy()).toBe(true);
+      expect(closeButton().disabled).toBe(true);
+      component.close();
+      expect(TestBed.inject(NgbActiveModal).dismiss).not.toHaveBeenCalled();
+    });
+
+    it('can be closed again once it is done', () => {
+      phase().set('done');
+      fixture.detectChanges();
+
+      expect(component.isBusy()).toBe(false);
+      expect(closeButton().disabled).toBe(false);
+      component.close();
+      expect(TestBed.inject(NgbActiveModal).dismiss).toHaveBeenCalled();
     });
   });
 });

@@ -3,6 +3,7 @@ import { dialog, ipcMain } from 'electron';
 import fs from 'node:fs';
 import { applyConfiguration } from '../configuration-apply.js';
 import { buildConfiguration, describeConfiguration, parseConfiguration } from '../configuration.js';
+import { getWindowMode } from '../main-window.js';
 
 const BBC_FILTER = { name: 'BitButler Configuration', extensions: ['bbc'] };
 
@@ -75,6 +76,7 @@ async function importConfiguration(payload: unknown): Promise<BbcImportResult> {
   const result = applyConfiguration(parseConfiguration(raw), {
     applySettings: p.applySettings,
     serverIds: p.serverIds,
+    platform: getWindowMode() === 'desktop' ? 'desktop' : 'mobile',
   });
   pickedPaths.delete(path);
   return result;

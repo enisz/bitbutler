@@ -1,103 +1,72 @@
 <div class="modal-header">
   <h5 class="modal-title">{{ 'components.modals.export-torrents.title' | translate }}</h5>
-  <button type="button" class="btn-close" aria-label="Close" (click)="close()"></button>
+  <button
+    type="button"
+    class="btn-close"
+    [attr.aria-label]="'general.button.close' | translate"
+    [disabled]="isRunning()"
+    (click)="close()"
+  ></button>
 </div>
 
 <div class="modal-body">
   <form [formGroup]="exportForm" class="d-flex flex-column gap-3">
     @if (phase() === 'idle' || isRunning()) {
-      <app-bb-section-card
-        [title]="'components.modals.export-torrents.label.connection' | translate"
-      >
-        @if (serverInfoLoading()) {
-          <div
-            class="d-flex justify-content-center align-items-center gap-2 text-body-secondary small mb-3"
+      <app-bb-section-card [title]="'components.modals.export-torrents.label.source' | translate">
+        @if (serverInfo(); as info) {
+          <span
+            bbCardAction
+            class="bb-export-mode"
+            [class.bb-export-mode--legacy]="!info.isFullMode"
+            data-testid="export-mode"
           >
-            <app-bb-spinner></app-bb-spinner>
-            <span>{{ 'components.modals.export-torrents.info.loading' | translate }}</span>
-          </div>
-        } @else if (serverInfoError()) {
-          <div class="text-danger small">{{ serverInfoError() }}</div>
-        } @else {
-          <div class="bb-rows">
-            <div class="bb-row">
-              <span class="bb-row__label">{{
-                'components.modals.export-torrents.info.server' | translate
-              }}</span>
-              <span class="bb-row__value">{{ serverName() }}</span>
-            </div>
-            <div class="bb-row">
-              <span class="bb-row__label">{{
-                'components.modals.export-torrents.info.url' | translate
-              }}</span>
-              <span class="bb-row__value">{{ serverUrl() }}</span>
-            </div>
-            <div class="bb-row">
-              <span class="bb-row__label">{{
-                'components.modals.export-torrents.info.webui-version' | translate
-              }}</span>
-              <span class="bb-row__value">{{ serverInfo()?.webapiVersion }}</span>
-            </div>
-            <div class="bb-row">
-              <span class="bb-row__label">{{
-                'components.modals.export-torrents.info.qb-version' | translate
-              }}</span>
-              <span class="bb-row__value">{{ serverInfo()?.qbVersion }}</span>
-            </div>
-            <div class="bb-row">
-              <span class="bb-row__label">
-                {{ 'components.modals.export-torrents.info.export-type' | translate }}
-                <bb-popover
-                  [subject]="
-                    serverInfo()?.isFullMode
-                      ? ('components.modals.export-torrents.popover.full-title' | translate)
-                      : ('components.modals.export-torrents.popover.legacy-title' | translate)
-                  "
-                  [description]="serverInfo()?.isFullMode ? fullExportPopover : legacyExportPopover"
-                  placement="right"
-                ></bb-popover>
-              </span>
-              <span class="bb-row__value">
-                <span [class]="serverInfo()?.isFullMode ? 'text-success' : 'text-warning'">
-                  {{
-                    serverInfo()?.isFullMode
-                      ? ('components.modals.export-torrents.info.full-export' | translate)
-                      : ('components.modals.export-torrents.info.legacy-export' | translate)
-                  }}
-                </span>
-              </span>
-            </div>
-          </div>
-
-          <ng-template #fullExportPopover>
-            <p>{{ 'components.modals.export-torrents.popover.full-line1' | translate }}</p>
-            <p class="mb-0">
-              {{ 'components.modals.export-torrents.popover.full-line2' | translate }}
-            </p>
-          </ng-template>
-          <ng-template #legacyExportPopover>
-            <p>{{ 'components.modals.export-torrents.popover.legacy-line1' | translate }}</p>
-            <p class="mb-0">
-              {{ 'components.modals.export-torrents.popover.legacy-line2' | translate }}
-            </p>
-          </ng-template>
+            {{
+              (info.isFullMode
+                ? 'components.modals.export-torrents.info.full-export'
+                : 'components.modals.export-torrents.info.legacy-export'
+              ) | translate
+            }}
+          </span>
         }
+        <div class="bb-export-source">
+          <div class="bb-export-source__name">{{ serverName() }}</div>
+          <div class="bb-export-source__sub">
+            {{ serverUrl() }}
+            @if (serverInfo()?.qbVersion; as version) {
+              · qBittorrent {{ version }}
+            }
+          </div>
+          @if (serverInfoLoading()) {
+            <div class="d-flex align-items-center gap-2 text-body-secondary small">
+              <app-bb-spinner></app-bb-spinner>
+              <span>{{ 'components.modals.export-torrents.info.loading' | translate }}</span>
+            </div>
+          } @else if (serverInfoError()) {
+            <div class="text-danger small">{{ serverInfoError() }}</div>
+          } @else if (serverInfo(); as info) {
+            @if (info.isFullMode) {
+              <div class="bb-export-source__help">
+                {{ 'components.modals.export-torrents.info.full-help' | translate }}
+              </div>
+            } @else {
+              <div class="bb-export-source__help text-warning" data-testid="export-legacy-warning">
+                <fa-icon [icon]="icons.faTriangleExclamation"></fa-icon>
+                {{ 'components.modals.export-torrents.info.legacy-help' | translate }}
+              </div>
+            }
+          }
+        </div>
       </app-bb-section-card>
     }
 
     @if (phase() === 'idle') {
-      <app-bb-section-card [title]="'components.modals.export-torrents.label.scope' | translate">
+      <app-bb-section-card [title]="'components.modals.export-torrents.label.what' | translate">
         <div class="bb-options">
-          <div class="bb-option bb-option--stacked">
-            <div class="bb-option__text">
-              <span class="bb-option__label" id="export-scope-torrents">{{
-                'components.modals.export-torrents.scope.torrents' | translate
-              }}</span>
-            </div>
+          @if (onTorrentList) {
             <app-bb-radio-group
               appearance="cards"
               formControlName="scope"
-              aria-labelledby="export-scope-torrents"
+              [attr.aria-label]="'components.modals.export-torrents.label.what' | translate"
             >
               <app-bb-radio
                 value="all"
@@ -132,116 +101,34 @@
                 [disabled]="!hasSelection()"
               />
             </app-bb-radio-group>
-          </div>
-          <div class="bb-option bb-option--stacked">
-            <div class="bb-option__text">
-              <span class="bb-option__label" id="export-scope-categories">{{
-                'components.modals.export-torrents.scope.categories' | translate
-              }}</span>
+          } @else {
+            <div class="bb-export-all" data-testid="export-all">
+              {{
+                'components.modals.export-torrents.scope.whole-server'
+                  | translate: { count: allCount() }
+              }}
             </div>
-            <app-bb-radio-group
-              appearance="cards"
-              formControlName="categoryScope"
-              aria-labelledby="export-scope-categories"
-            >
-              <app-bb-radio
-                value="all"
-                [label]="
-                  ('components.modals.export-torrents.category-scope.all' | translate) +
-                  ' (' +
-                  allCategoriesCount() +
-                  ')'
-                "
-                [sub]="'components.modals.export-torrents.category-scope.sub.all' | translate"
-              />
-              <app-bb-radio
-                value="assigned"
-                [label]="
-                  ('components.modals.export-torrents.category-scope.assigned' | translate) +
-                  ' (' +
-                  assignedCategoriesCount() +
-                  ')'
-                "
-                [sub]="'components.modals.export-torrents.category-scope.sub.assigned' | translate"
-              />
-            </app-bb-radio-group>
-          </div>
-          <div class="bb-option bb-option--stacked">
-            <div class="bb-option__text">
-              <span class="bb-option__label" id="export-scope-tags">{{
-                'components.modals.export-torrents.scope.tags' | translate
-              }}</span>
-            </div>
-            <app-bb-radio-group
-              appearance="cards"
-              formControlName="tagScope"
-              aria-labelledby="export-scope-tags"
-            >
-              <app-bb-radio
-                value="all"
-                [label]="
-                  ('components.modals.export-torrents.tag-scope.all' | translate) +
-                  ' (' +
-                  allTagsCount() +
-                  ')'
-                "
-                [sub]="'components.modals.export-torrents.tag-scope.sub.all' | translate"
-              />
-              <app-bb-radio
-                value="assigned"
-                [label]="
-                  ('components.modals.export-torrents.tag-scope.assigned' | translate) +
-                  ' (' +
-                  assignedTagsCount() +
-                  ')'
-                "
-                [sub]="'components.modals.export-torrents.tag-scope.sub.assigned' | translate"
-              />
-            </app-bb-radio-group>
-          </div>
-        </div>
-      </app-bb-section-card>
-
-      <app-bb-section-card
-        [title]="'components.modals.export-torrents.label.save-location' | translate"
-      >
-        <div class="input-group mb-3 mt-3">
-          <div class="form-floating">
-            <input
-              type="text"
-              class="form-control"
-              id="destDir"
-              formControlName="destDir"
-              [placeholder]="'components.modals.export-torrents.placeholder.dest-dir' | translate"
-              readonly
-              (click)="browseDestDir()"
+          }
+          <div class="bb-options bb-options--grid">
+            <app-bb-switch
+              inputId="export-only-used-categories"
+              formControlName="onlyUsedCategories"
+              [label]="'components.modals.export-torrents.scope.only-used-categories' | translate"
+              [sub]="
+                'components.modals.export-torrents.scope.only-used-categories-sub'
+                  | translate: { count: allCategoriesCount() }
+              "
             />
-            <label for="destDir">{{
-              'components.modals.export-torrents.label.dest-dir' | translate
-            }}</label>
-          </div>
-          <button type="button" class="btn btn-outline-primary btn-split" (click)="browseDestDir()">
-            <bb-btn-content
-              [icon]="icons.faFolderOpen"
-              [text]="'general.button.browse' | translate"
-              position="end"
-            ></bb-btn-content>
-          </button>
-        </div>
-        <div class="input-group mb-3">
-          <div class="form-floating">
-            <input
-              type="text"
-              class="form-control"
-              id="filename"
-              formControlName="filename"
-              [placeholder]="'components.modals.export-torrents.placeholder.filename' | translate"
+            <app-bb-switch
+              inputId="export-only-used-tags"
+              formControlName="onlyUsedTags"
+              [label]="'components.modals.export-torrents.scope.only-used-tags' | translate"
+              [sub]="
+                'components.modals.export-torrents.scope.only-used-tags-sub'
+                  | translate: { count: allTagsCount() }
+              "
             />
-            <label for="filename">{{
-              'components.modals.export-torrents.label.filename' | translate
-            }}</label>
           </div>
-          <span class="input-group-text">.bbe</span>
         </div>
       </app-bb-section-card>
     }
@@ -339,7 +226,11 @@
 
 <div class="modal-footer">
   @if (isRunning()) {
-    <button type="button" class="btn btn-sm btn-split" (click)="cancelExport()">
+    <button
+      type="button"
+      class="btn btn-sm btn-outline-secondary btn-split"
+      (click)="cancelExport()"
+    >
       <bb-btn-content
         [icon]="icons.faXmark"
         [text]="'general.button.cancel' | translate"
@@ -347,27 +238,40 @@
       ></bb-btn-content>
     </button>
   } @else {
+    <button
+      type="button"
+      class="btn btn-sm btn-outline-secondary btn-split"
+      (click)="close()"
+      autofocus
+    >
+      <bb-btn-content
+        [icon]="icons.faXmark"
+        [text]="(phase() === 'idle' ? 'general.button.cancel' : 'general.button.close') | translate"
+        position="end"
+      ></bb-btn-content>
+    </button>
     @if (phase() === 'idle') {
       <button
         type="button"
-        class="btn btn-primary btn-sm bb-pill-btn"
+        class="btn btn-sm btn-primary btn-split"
+        data-testid="export-start"
+        [disabled]="exportedTorrents().length === 0"
         (click)="startExport()"
-        [disabled]="exportForm.invalid"
       >
         <bb-btn-content
           [icon]="icons.faFileExport"
-          [text]="'components.modals.export-torrents.button.export' | translate"
+          [text]="
+            ('components.modals.export-torrents.button.export' | translate) +
+            ' (' +
+            exportedTorrents().length +
+            ')'
+          "
           position="end"
         ></bb-btn-content>
       </button>
     }
     @if (isError()) {
-      <button
-        type="button"
-        class="btn btn-primary btn-sm bb-pill-btn"
-        (click)="startExport()"
-        [disabled]="exportForm.invalid"
-      >
+      <button type="button" class="btn btn-sm btn-primary btn-split" (click)="retryExport()">
         <bb-btn-content
           [icon]="icons.faRotate"
           [text]="'general.button.retry' | translate"
@@ -376,27 +280,10 @@
       </button>
     }
     @if (isDone()) {
-      <button type="button" class="btn btn-success btn-sm btn-split" (click)="showInFolder()">
+      <button type="button" class="btn btn-sm btn-success btn-split" (click)="showInFolder()">
         <bb-btn-content
           [icon]="icons.faFolderOpen"
           [text]="'components.modals.export-torrents.button.show-in-folder' | translate"
-          position="end"
-        ></bb-btn-content>
-      </button>
-    }
-    @if (phase() === 'idle') {
-      <button type="button" class="btn btn-sm btn-split" (click)="close()" autofocus>
-        <bb-btn-content
-          [icon]="icons.faXmark"
-          [text]="'general.button.cancel' | translate"
-          position="end"
-        ></bb-btn-content>
-      </button>
-    } @else {
-      <button type="button" class="btn btn-sm btn-split" (click)="close()" autofocus>
-        <bb-btn-content
-          [icon]="icons.faXmark"
-          [text]="'general.button.close' | translate"
           position="end"
         ></bb-btn-content>
       </button>

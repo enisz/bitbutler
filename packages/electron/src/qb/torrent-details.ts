@@ -100,19 +100,48 @@ export async function filePrio(
   await post(serverId, 'filePrio', { hash: h, id: clean.join('|'), priority: String(priority) });
 }
 
+/** A share limit action and mode to set; whatever is left out stays as the torrent has it. */
+export interface ShareLimitBehaviour {
+  action?: string;
+  mode?: string;
+}
+
 export async function setShareLimits(
   serverId: string,
   hashes: string[],
   ratioLimit: number,
   seedingTimeLimit: number,
   inactiveSeedingTimeLimit: number,
+  behaviour: ShareLimitBehaviour = {},
 ): Promise<void> {
-  await post(serverId, 'setShareLimits', {
-    hashes: requireHashes(hashes),
-    ratioLimit: String(ratioLimit),
-    seedingTimeLimit: String(seedingTimeLimit),
-    inactiveSeedingTimeLimit: String(inactiveSeedingTimeLimit),
-  });
+  // qBittorrent 5.1+ (WebAPI 2.12.0) requires shareLimitAction, and newer servers also
+  // shareLimitsMode; older ones ignore both. Sending Default would reset an action set in another
+  // client, so each torrent keeps the action and mode it has unless told otherwise: one request
+  // per combination.
+  const joined = requireHashes(hashes);
+  const given = behaviour.action !== undefined && behaviour.mode !== undefined;
+  const listed = given ? [] : await get<Torrent[]>(serverId, 'info', { hashes: joined });
+  const byHash = new Map(listed.map((t) => [String(t.hash ?? '').toLowerCase(), t]));
+  const groups = new Map<string, { action: string; mode: string; hashes: string[] }>();
+  for (const hash of joined.split('|')) {
+    const torrent = byHash.get(hash.toLowerCase());
+    const action = behaviour.action ?? torrent?.share_limit_action ?? 'Default';
+    const mode = behaviour.mode ?? torrent?.share_limits_mode ?? 'Default';
+    const key = `${action}|${mode}`;
+    const group = groups.get(key) ?? { action, mode, hashes: [] };
+    group.hashes.push(hash);
+    groups.set(key, group);
+  }
+  for (const { action, mode, hashes: groupHashes } of groups.values()) {
+    await post(serverId, 'setShareLimits', {
+      hashes: groupHashes.join('|'),
+      ratioLimit: String(ratioLimit),
+      seedingTimeLimit: String(seedingTimeLimit),
+      inactiveSeedingTimeLimit: String(inactiveSeedingTimeLimit),
+      shareLimitAction: action,
+      shareLimitsMode: mode,
+    });
+  }
 }
 
 export const downloadLimit = (
@@ -140,9 +169,9 @@ export async function setDownloadPath(
   path: string,
 ): Promise<void> {
   const joined = requireHashes(hashes);
-  const p = (path ?? '').trim();
-  if (!p) throw invalid('path is required');
-  await post(serverId, 'setDownloadPath', { hashes: joined, path: p });
+  // qBittorrent takes the hashes as `id` here. An empty path clears the torrent's own download
+  // path: it then downloads into its save path.
+  await post(serverId, 'setDownloadPath', { id: joined, path: (path ?? '').trim() });
 }
 
 // Main-process only helpers (not part of the renderer bridge).
@@ -195,6 +224,10 @@ export async function addTorrent(
     if (v === undefined || v === null) continue;
     if (typeof v === 'string' && v.trim() === '') continue;
     if (k === 'paused') fd.append('stopped', String(v));
+    // qBittorrent reads root_folder up to 4.3.1 and contentLayout from 4.3.2; each ignores the other.
+    if (k === 'root_folder') {
+      fd.append('contentLayout', String(v) === 'true' ? 'Subfolder' : 'NoSubfolder');
+    }
     fd.append(k, String(v));
   }
 

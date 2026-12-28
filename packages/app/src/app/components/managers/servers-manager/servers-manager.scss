@@ -1,0 +1,113 @@
+:host {
+  display: flex;
+  // In the settings pane, which fills the screen: as tall as the free height or the cards, so a
+  // touch selection's bar rests at the bottom. The list inside keeps its own height.
+  flex: 1 0 auto;
+  --bb-manager-flex: none;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.bb-server-tools {
+  display: flex;
+  flex: none;
+  gap: 8px;
+
+  .btn {
+    flex: none;
+  }
+
+  ::ng-deep .btn-text {
+    justify-content: center;
+    min-width: 0;
+    white-space: nowrap;
+  }
+}
+
+// A narrow toolbar (ManagerList's) stacks: the two buttons share the row, like the dialog buttons.
+:host ::ng-deep .bb-manager-toolbar--narrow .bb-server-tools .btn {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.bb-orb {
+  flex: 0 0 auto;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--bs-secondary);
+  border-radius: 50%;
+
+  &--active {
+    background: var(--bs-success);
+    border-color: var(--bs-success);
+  }
+}
+
+.bb-server-card__top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.bb-server-card__name {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bb-server-card__star {
+  flex: none;
+  font-size: 0.8rem;
+  color: var(--bs-secondary);
+}
+
+.bb-server-card__url {
+  margin-top: 4px;
+  padding-inline-start: 17px;
+  overflow: hidden;
+  font-size: 0.8rem;
+  color: var(--bb-control-placeholder);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bb-server-card__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 31px;
+  margin-top: 12px;
+  padding-inline-start: 17px;
+}
+
+.bb-server-card__connected {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--bs-success);
+}
+
+.bb-server-card__more {
+  margin-inline-start: auto;
+  color: var(--bb-control-placeholder);
+
+  &:hover {
+    color: var(--bs-body-color);
+  }
+}
+
+// A touch selection's actions float at the bottom of the pane, inside its margins.
+.bb-server-selection {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: auto;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 12px;
+  background: var(--bb-chrome);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}

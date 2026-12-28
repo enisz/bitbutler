@@ -73,20 +73,6 @@ describe('torrent details domain', () => {
         },
       ],
       [
-        'setShareLimits',
-        () => details.setShareLimits('s', ['a', 'b'], 1.5, 60, -2),
-        {
-          method: 'POST',
-          path: '/api/v2/torrents/setShareLimits',
-          form: {
-            hashes: 'a|b',
-            ratioLimit: '1.5',
-            seedingTimeLimit: '60',
-            inactiveSeedingTimeLimit: '-2',
-          },
-        },
-      ],
-      [
         'downloadLimit',
         () => details.downloadLimit('s', ['a', 'b']),
         { method: 'GET', path: '/api/v2/torrents/downloadLimit', query: { hashes: 'a|b' } },
@@ -120,7 +106,18 @@ describe('torrent details domain', () => {
         {
           method: 'POST',
           path: '/api/v2/torrents/setDownloadPath',
-          form: { hashes: 'a|b', path: '/p' },
+          // qBittorrent names the hashes `id` here, not `hashes`.
+          form: { id: 'a|b', path: '/p' },
+        },
+      ],
+      [
+        // An empty path clears the torrent's own download path: it downloads into its save path.
+        'setDownloadPath with an empty path',
+        () => details.setDownloadPath('s', ['a'], ' '),
+        {
+          method: 'POST',
+          path: '/api/v2/torrents/setDownloadPath',
+          form: { id: 'a', path: '' },
         },
       ],
     ] as const)('%s', async (_name, run, expected) => {
@@ -173,10 +170,98 @@ describe('torrent details domain', () => {
         () => details.setDownloadPath('s', [], '/p'),
         'No hashes provided',
       ],
-      ['setDownloadPath path', () => details.setDownloadPath('s', ['a'], ' '), 'path is required'],
     ] as const)('%s rejects INVALID', async (_name, run, message) => {
       await expect(run()).rejects.toMatchObject({ code: 'INVALID', message });
       expect(mockQbCall).not.toHaveBeenCalled();
+    });
+  });
+
+  // qBittorrent 5.1+ (WebAPI 2.12.0) requires shareLimitAction and newer servers also
+  // shareLimitsMode; older ones ignore both. Each torrent keeps the action and mode it has, so
+  // changing a limit here never resets one set in another client.
+  describe('setShareLimits', () => {
+    const limits = { ratioLimit: '1.5', seedingTimeLimit: '60', inactiveSeedingTimeLimit: '-2' };
+    const posts = () =>
+      mockQbCall.mock.calls.map(([, req]) => req).filter((req) => req.method === 'POST');
+
+    it("keeps each torrent's own action and mode, one request per kind", async () => {
+      mockQbCall.mockResolvedValueOnce([
+        { hash: 'a', share_limit_action: 'Stop', share_limits_mode: 'MatchAll' },
+        { hash: 'b', share_limit_action: 'Default', share_limits_mode: 'Default' },
+        { hash: 'c', share_limit_action: 'Stop', share_limits_mode: 'MatchAll' },
+      ]);
+
+      await details.setShareLimits('s', ['a', 'b', 'c'], 1.5, 60, -2);
+
+      expect(mockQbCall).toHaveBeenNthCalledWith(1, 's', {
+        method: 'GET',
+        path: '/api/v2/torrents/info',
+        query: { hashes: 'a|b|c' },
+      });
+      expect(posts()).toEqual([
+        {
+          method: 'POST',
+          path: '/api/v2/torrents/setShareLimits',
+          form: { hashes: 'a|c', ...limits, shareLimitAction: 'Stop', shareLimitsMode: 'MatchAll' },
+        },
+        {
+          method: 'POST',
+          path: '/api/v2/torrents/setShareLimits',
+          form: { hashes: 'b', ...limits, shareLimitAction: 'Default', shareLimitsMode: 'Default' },
+        },
+      ]);
+    });
+
+    it('sends Default for a server that does not report them, or a torrent it does not list yet', async () => {
+      mockQbCall.mockResolvedValueOnce([{ hash: 'a' }]);
+
+      await details.setShareLimits('s', ['a', 'b'], 1.5, 60, -2);
+
+      expect(posts()).toEqual([
+        {
+          method: 'POST',
+          path: '/api/v2/torrents/setShareLimits',
+          form: {
+            hashes: 'a|b',
+            ...limits,
+            shareLimitAction: 'Default',
+            shareLimitsMode: 'Default',
+          },
+        },
+      ]);
+    });
+
+    it('uses the action and mode it is given, without asking the server', async () => {
+      await details.setShareLimits('s', ['a'], 1.5, 60, -2, { action: 'Stop', mode: 'MatchAll' });
+
+      expect(mockQbCall).toHaveBeenCalledTimes(1);
+      expect(posts()[0].form).toEqual({
+        hashes: 'a',
+        ...limits,
+        shareLimitAction: 'Stop',
+        shareLimitsMode: 'MatchAll',
+      });
+    });
+
+    it('fills in from the torrent whatever it is not given', async () => {
+      mockQbCall.mockResolvedValueOnce([
+        { hash: 'a', share_limit_action: 'Stop', share_limits_mode: 'MatchAll' },
+      ]);
+
+      await details.setShareLimits('s', ['a'], 1.5, 60, -2, { action: 'Remove' });
+
+      expect(posts()[0].form).toMatchObject({
+        shareLimitAction: 'Remove',
+        shareLimitsMode: 'MatchAll',
+      });
+    });
+
+    it('matches hashes case-insensitively', async () => {
+      mockQbCall.mockResolvedValueOnce([{ hash: 'abc', share_limit_action: 'Remove' }]);
+
+      await details.setShareLimits('s', ['ABC'], 1.5, 60, -2);
+
+      expect(posts()[0].form).toMatchObject({ hashes: 'ABC', shareLimitAction: 'Remove' });
     });
   });
 
@@ -241,6 +326,23 @@ describe('torrent details domain', () => {
       expect(text).not.toContain('name="savepath"');
       expect(text).not.toContain('name="tags"');
       expect(text).not.toContain('name="skip"');
+    });
+
+    it.each([
+      ['true', 'Subfolder'],
+      ['false', 'NoSubfolder'],
+    ])('sends root_folder %s as contentLayout %s too', async (rootFolder, contentLayout) => {
+      await details.addTorrent('s', { urls: ['magnet:a'], options: { root_folder: rootFolder } });
+      const text = lastCall().body.toString();
+      expect(text).toContain(`name="root_folder"\r\n\r\n${rootFolder}\r\n`);
+      expect(text).toContain(`name="contentLayout"\r\n\r\n${contentLayout}\r\n`);
+    });
+
+    it('sends neither root_folder nor contentLayout when the option is unset', async () => {
+      await details.addTorrent('s', { urls: ['magnet:a'], options: { root_folder: undefined } });
+      const text = lastCall().body.toString();
+      expect(text).not.toContain('root_folder');
+      expect(text).not.toContain('contentLayout');
     });
 
     it('strips CR, LF and double quotes from the multipart filename', async () => {

@@ -19,6 +19,21 @@ export class TorrentListGridSettingsService extends BaseSettingsService<TorrentL
   private readonly translateService = inject(TranslateService);
   private readonly torrentStoreService = inject(TorrentStoreService);
 
+  private queue: Promise<unknown> = Promise.resolve();
+
+  /**
+   * Read-modify-write, one at a time, so two writers (grid state and list sort) cannot undo each
+   * other. Return null from `mutate` to leave the settings alone.
+   */
+  update(mutate: (current: TorrentListGridSettings) => TorrentListGridSettings | null) {
+    const run = this.queue.then(async () => {
+      const next = mutate(await this.load());
+      if (next) await this.save(next);
+    });
+    this.queue = run.catch(() => undefined);
+    return run;
+  }
+
   protected override normalize(settings: TorrentListGridSettings): TorrentListGridSettings {
     const normalized = { ...settings };
 

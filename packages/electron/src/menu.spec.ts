@@ -6,11 +6,7 @@ const mockBuildFromTemplate = vi.hoisted(() =>
 );
 const mockSetApplicationMenu = vi.hoisted(() => vi.fn());
 const mockGetCookieJar = vi.hoisted(() => vi.fn(() => new Map<string, string>()));
-const mockGetActiveServerId = vi.hoisted(() => vi.fn<() => string | null>(() => null));
 const mockGetActiveViewId = vi.hoisted(() => vi.fn<() => string | null>(() => null));
-const mockServerList = vi.hoisted(() =>
-  vi.fn(() => [] as { id: string; name: string; host: string }[]),
-);
 const mockGetMainWindow = vi.hoisted(() => vi.fn());
 const mockNotify = vi.hoisted(() => vi.fn());
 const mockShowErrorBox = vi.hoisted(() => vi.fn());
@@ -36,11 +32,6 @@ vi.mock('./i18n.js', () => ({
 }));
 
 vi.mock('./ipc/qbittorrent.js', () => ({ getCookieJar: mockGetCookieJar }));
-
-vi.mock('./ipc/server.js', () => ({
-  getActiveServerId: mockGetActiveServerId,
-  serverList: mockServerList,
-}));
 
 vi.mock('./ipc/view.js', () => ({ getActiveViewId: mockGetActiveViewId }));
 
@@ -92,6 +83,9 @@ const exportItem = (template: MenuItemConstructorOptions[], label: string) =>
 const importItem = (template: MenuItemConstructorOptions[], label: string) =>
   inSubmenu(template, 'electron.menu.import-menu', label);
 
+const addItem = (template: MenuItemConstructorOptions[], mode: string) =>
+  inSubmenu(template, 'electron.menu.add-torrent', `components.add-torrent.input-mode.${mode}`);
+
 function byLabel(label: string) {
   return (item: MenuItemConstructorOptions) => item.label === label;
 }
@@ -102,9 +96,7 @@ describe('rebuildMenu', () => {
     vi.clearAllMocks();
     appMock.isPackaged = false;
     mockGetCookieJar.mockReturnValue(new Map());
-    mockGetActiveServerId.mockReturnValue(null);
     mockGetActiveViewId.mockReturnValue(null);
-    mockServerList.mockReturnValue([]);
     mockGetMainWindow.mockReturnValue(null);
   });
 
@@ -127,9 +119,7 @@ describe('rebuildMenu', () => {
   describe('File menu', () => {
     it('assigns the expected accelerators', async () => {
       const template = await buildMenu();
-      expect(findItem(template, byLabel('electron.menu.add-torrent'))?.accelerator).toBe(
-        'CmdOrCtrl+N',
-      );
+      expect(addItem(template, 'file')?.accelerator).toBe('CmdOrCtrl+N');
       expect(exportItem(template, 'electron.menu.torrents')?.accelerator).toBeUndefined();
       expect(importItem(template, 'electron.menu.torrents')?.accelerator).toBeUndefined();
       expect(findItem(template, byLabel('electron.menu.disconnect'))?.accelerator).toBe(
@@ -152,7 +142,7 @@ describe('rebuildMenu', () => {
 
     it('disables actions requiring a connection when logged out', async () => {
       const template = await buildMenu();
-      expect(findItem(template, byLabel('electron.menu.add-torrent'))?.enabled).toBe(false);
+      expect(addItem(template, 'file')?.enabled).toBe(false);
       expect(exportItem(template, 'electron.menu.torrents')?.enabled).toBe(false);
       expect(importItem(template, 'electron.menu.torrents')?.enabled).toBe(false);
       expect(findItem(template, byLabel('electron.menu.disconnect'))?.enabled).toBe(false);
@@ -181,25 +171,16 @@ describe('rebuildMenu', () => {
       );
     });
 
-    it('no longer lists the configuration items in the Settings menu', async () => {
-      mockGetCookieJar.mockReturnValue(new Map([['srv-1', 'SID=abc']]));
-      const template = await buildMenu();
-      const settingsMenu = findItem(template, byLabel('electron.menu.settings-menu'))!;
-      const labels = (settingsMenu.submenu as MenuItemConstructorOptions[]).map((i) => i.label);
-
-      expect(labels).not.toContain('electron.menu.configuration');
-    });
-
     it('enables actions requiring a connection when logged in', async () => {
       mockGetCookieJar.mockReturnValue(new Map([['srv-1', 'SID=abc']]));
       const template = await buildMenu();
-      expect(findItem(template, byLabel('electron.menu.add-torrent'))?.enabled).toBe(true);
+      expect(addItem(template, 'file')?.enabled).toBe(true);
     });
 
     it('sends a menu:clicked action when clicked', async () => {
       const mainWindow = createFakeWindow();
       const template = await buildMenu(mainWindow);
-      const item = findItem(template, byLabel('electron.menu.add-torrent'))!;
+      const item = addItem(template, 'file')!;
       (item.click as () => void)();
       expect(mainWindow.webContents.send).toHaveBeenCalledWith(
         'menu:clicked',
@@ -207,9 +188,27 @@ describe('rebuildMenu', () => {
       );
     });
 
+    it.each([
+      ['file', 'file.addTorrent'],
+      ['link', 'file.addTorrentLink'],
+      ['folder', 'file.addTorrentFolder'],
+    ])('offers %s under Add Torrent, only when logged in', async (mode, action) => {
+      expect(addItem(await buildMenu(), mode)?.enabled).toBe(false);
+
+      mockGetCookieJar.mockReturnValue(new Map([['srv-1', 'SID=abc']]));
+      const mainWindow = createFakeWindow();
+      const item = addItem(await buildMenu(mainWindow), mode)!;
+      expect(item.enabled).toBe(true);
+      (item.click as () => void)();
+      expect(mainWindow.webContents.send).toHaveBeenCalledWith(
+        'menu:clicked',
+        expect.objectContaining({ action }),
+      );
+    });
+
     it('does not throw and does not send when the window is missing', async () => {
       const template = await buildMenu(null);
-      const item = findItem(template, byLabel('electron.menu.add-torrent'))!;
+      const item = addItem(template, 'file')!;
       expect(() => (item.click as () => void)()).not.toThrow();
     });
 
@@ -217,70 +216,9 @@ describe('rebuildMenu', () => {
       const mainWindow = createFakeWindow();
       mainWindow.isDestroyed.mockReturnValue(true);
       const template = await buildMenu(mainWindow);
-      const item = findItem(template, byLabel('electron.menu.add-torrent'))!;
+      const item = addItem(template, 'file')!;
       (item.click as () => void)();
       expect(mainWindow.webContents.send).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('Settings menu', () => {
-    it('is hidden when logged out', async () => {
-      const template = await buildMenu();
-      expect(findItem(template, byLabel('electron.menu.settings-menu'))).toBeUndefined();
-    });
-
-    it('is shown with the expected accelerators when logged in', async () => {
-      mockGetCookieJar.mockReturnValue(new Map([['srv-1', 'SID=abc']]));
-      const template = await buildMenu();
-      expect(findItem(template, byLabel('electron.menu.app-settings'))?.accelerator).toBe(
-        'CmdOrCtrl+.',
-      );
-      expect(findItem(template, byLabel('electron.menu.qb-settings'))?.accelerator).toBe(
-        'CmdOrCtrl+,',
-      );
-      expect(findItem(template, byLabel('electron.menu.manage-servers'))?.accelerator).toBe(
-        'CmdOrCtrl+Shift+S',
-      );
-      expect(findItem(template, byLabel('electron.menu.manage-tags'))?.accelerator).toBe(
-        'CmdOrCtrl+Shift+T',
-      );
-      expect(findItem(template, byLabel('electron.menu.manage-categories'))?.accelerator).toBe(
-        'CmdOrCtrl+Shift+C',
-      );
-    });
-
-    it('omits the servers submenu when there are no servers', async () => {
-      mockGetCookieJar.mockReturnValue(new Map([['srv-1', 'SID=abc']]));
-      const template = await buildMenu();
-      expect(findItem(template, byLabel('electron.menu.servers'))).toBeUndefined();
-    });
-
-    it('lists servers as radio items and marks the active one as checked', async () => {
-      mockGetCookieJar.mockReturnValue(new Map([['srv-1', 'SID=abc']]));
-      mockServerList.mockReturnValue([
-        { id: 'srv-1', name: 'Server One', host: 'host1' },
-        { id: 'srv-2', name: '', host: 'host2' },
-      ]);
-      mockGetActiveServerId.mockReturnValue('srv-2');
-      const template = await buildMenu();
-      const serversMenu = findItem(template, byLabel('electron.menu.servers'));
-      const items = serversMenu!.submenu as MenuItemConstructorOptions[];
-      expect(items[0]).toMatchObject({ label: 'Server One', type: 'radio', checked: false });
-      expect(items[1]).toMatchObject({ label: 'host2', type: 'radio', checked: true });
-    });
-
-    it('sends server.select with the server id when a server item is clicked', async () => {
-      mockGetCookieJar.mockReturnValue(new Map([['srv-1', 'SID=abc']]));
-      mockServerList.mockReturnValue([{ id: 'srv-1', name: 'Server One', host: 'host1' }]);
-      const mainWindow = createFakeWindow();
-      const template = await buildMenu(mainWindow);
-      const serversMenu = findItem(template, byLabel('electron.menu.servers'));
-      const items = serversMenu!.submenu as MenuItemConstructorOptions[];
-      (items[0].click as () => void)();
-      expect(mainWindow.webContents.send).toHaveBeenCalledWith(
-        'menu:clicked',
-        expect.objectContaining({ action: 'server.select', serverId: 'srv-1' }),
-      );
     });
   });
 
@@ -301,6 +239,37 @@ describe('rebuildMenu', () => {
         type: 'radio',
         checked: true,
       });
+    });
+
+    it('offers the settings view, checked while it is active', async () => {
+      mockGetCookieJar.mockReturnValue(new Map([['srv-1', 'SID=abc']]));
+      mockGetActiveViewId.mockReturnValue('settings');
+      const mainWindow = createFakeWindow();
+      const template = await buildMenu(mainWindow);
+      const items = findItem(template, byLabel('electron.menu.view-menu'))!
+        .submenu as MenuItemConstructorOptions[];
+
+      expect(items.map((i) => [i.label, i.checked])).toEqual([
+        ['electron.menu.view-torrent-list', false],
+        ['electron.menu.view-settings', true],
+      ]);
+      expect(items[1].accelerator).toBe('CmdOrCtrl+,');
+      (items[1].click as () => void)();
+      expect(mainWindow.webContents.send).toHaveBeenCalledWith(
+        'menu:clicked',
+        expect.objectContaining({ action: 'view.select', viewId: 'settings' }),
+      );
+    });
+
+    it('is the only way to the settings: there is no Settings menu', async () => {
+      mockGetCookieJar.mockReturnValue(new Map([['srv-1', 'SID=abc']]));
+      const template = await buildMenu();
+      expect(template.map((i) => i.label)).toEqual([
+        'electron.menu.file',
+        'electron.menu.view-menu',
+        'electron.menu.help',
+        'Debug',
+      ]);
     });
 
     it('is unchecked when no view has reported itself active yet', async () => {

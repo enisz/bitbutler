@@ -19,6 +19,11 @@ export class ServerStoreService {
     return this.servers().find((s) => s.id === id) ?? null;
   });
 
+  /** The server with a live session, `null` before signing in. Not persisted. */
+  private readonly _signedInServerId = signal<string | null>(null);
+  readonly signedInServerId = this._signedInServerId.asReadonly();
+  readonly signedIn = computed(() => this.signedInServerId() !== null);
+
   constructor() {
     effect(() => {
       const id = this.currentServerId();
@@ -61,6 +66,14 @@ export class ServerStoreService {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  markSignedIn(serverId: string): void {
+    this._signedInServerId.set(serverId);
+  }
+
+  markSignedOut(): void {
+    this._signedInServerId.set(null);
   }
 
   select(id: string | null): void {

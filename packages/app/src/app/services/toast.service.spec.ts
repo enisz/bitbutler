@@ -1,33 +1,34 @@
 import { Overlay } from '@angular/cdk/overlay';
+import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { DomSanitizer } from '@angular/platform-browser';
 import { TranslateService } from '@ngx-translate/core';
-import { Subject } from 'rxjs';
-import { GeneralSettingsService } from './general-settings.service';
+import { ToastOverlay } from '../components/toast-overlay/toast-overlay';
 import { NotificationPolicyService } from './notification-policy.service';
 import { NotificationService } from './notification.service';
+import { FormFactor, PlatformService } from './platform.service';
 import { ThemeService } from './theme.service';
-import { ToastService } from './toast.service';
+import { TOAST_EDGE_BOTTOM, ToastService } from './toast.service';
 
 describe('ToastService - showText()', () => {
   let service: ToastService;
   let mockOverlay: any;
   let mockContainer: any;
-  let settings$: Subject<any>;
-  let mockGeneralSettings: any;
   let mockThemeService: any;
   let mockSanitizer: any;
   let mockTranslate: { instant: ReturnType<typeof vi.fn> };
   let mockPolicy: { allowApp: ReturnType<typeof vi.fn>; allowOs: ReturnType<typeof vi.fn> };
   let mockNotificationService: { send: ReturnType<typeof vi.fn> };
+  let formFactor: ReturnType<typeof signal<FormFactor>>;
 
   beforeEach(() => {
+    formFactor = signal<FormFactor>('desktop');
     mockContainer = {
       add: vi.fn(),
       toasts: () => [],
+      visibleToasts: () => mockContainer.toasts(),
       beginDismiss: vi.fn(),
       remove: vi.fn(),
-      position: { set: vi.fn() },
     };
 
     mockOverlay = {
@@ -35,6 +36,7 @@ describe('ToastService - showText()', () => {
         attach: vi.fn().mockReturnValue({ instance: mockContainer }),
         dispose: vi.fn(),
         updatePositionStrategy: vi.fn(),
+        updateSize: vi.fn(),
       }),
       position: vi.fn().mockReturnValue({
         global: vi.fn().mockReturnValue({
@@ -42,14 +44,10 @@ describe('ToastService - showText()', () => {
           right: vi.fn().mockReturnThis(),
           top: vi.fn().mockReturnThis(),
           left: vi.fn().mockReturnThis(),
+          centerHorizontally: vi.fn().mockReturnThis(),
         }),
       }),
       scrollStrategies: { noop: vi.fn().mockReturnValue({}) },
-    };
-
-    settings$ = new Subject();
-    mockGeneralSettings = {
-      asObservable: vi.fn().mockReturnValue(settings$),
     };
 
     mockThemeService = {
@@ -75,15 +73,116 @@ describe('ToastService - showText()', () => {
         ToastService,
         { provide: Overlay, useValue: mockOverlay },
         { provide: DomSanitizer, useValue: mockSanitizer },
-        { provide: GeneralSettingsService, useValue: mockGeneralSettings },
         { provide: ThemeService, useValue: mockThemeService },
         { provide: TranslateService, useValue: mockTranslate },
         { provide: NotificationPolicyService, useValue: mockPolicy },
         { provide: NotificationService, useValue: mockNotificationService },
+        {
+          provide: PlatformService,
+          useValue: { formFactor, isPhone: computed(() => formFactor() === 'phone') },
+        },
       ],
     });
 
     service = TestBed.inject(ToastService);
+  });
+
+  describe('placement', () => {
+    /** A bar at the bottom of the window, `height` tall, that is on top unless `covered`. */
+    const bar = (height: number, covered = false) => {
+      const el = document.createElement('footer');
+      el.getBoundingClientRect = () =>
+        ({
+          top: window.innerHeight - height,
+          bottom: window.innerHeight,
+          left: 0,
+          right: 400,
+          width: 400,
+          height,
+        }) as DOMRect;
+      document.body.appendChild(el);
+      hits.set(el, covered ? document.body : el);
+      return el;
+    };
+    const hits = new Map<HTMLElement, Element>();
+    const bottom = () => mockOverlay.position().global().bottom;
+
+    beforeEach(() => {
+      hits.clear();
+      document.elementFromPoint = (x: number, y: number) => {
+        for (const [el, hit] of hits) {
+          const r = el.getBoundingClientRect();
+          if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return hit;
+        }
+        return document.body;
+      };
+    });
+
+    it.each([
+      ['desktop', '380px', 'right'],
+      ['tablet', 'min(640px, calc(100vw - 32px))', 'center'],
+      ['phone', 'calc(100vw - 16px)', 'center'],
+    ] as const)(
+      'on a %s places the toasts %s wide at the %s of the bottom',
+      (factor, width, side) => {
+        formFactor.set(factor);
+        service.showText('x');
+        const strategy = mockOverlay.position().global();
+        expect(strategy.bottom).toHaveBeenCalledWith(TOAST_EDGE_BOTTOM);
+        expect(side === 'right' ? strategy.right : strategy.centerHorizontally).toHaveBeenCalled();
+        expect(mockOverlay.create).toHaveBeenCalledWith(
+          expect.objectContaining({ width, panelClass: 'bb-toast-overlay-pane' }),
+        );
+      },
+    );
+
+    it('sits just above a bar at the bottom', () => {
+      service.registerAnchor(bar(100));
+      service.showText('x');
+      expect(bottom()).toHaveBeenLastCalledWith('108px');
+    });
+
+    it('sits above the highest of several bars', () => {
+      service.registerAnchor(bar(40));
+      service.registerAnchor(bar(120));
+      service.showText('x');
+      expect(bottom()).toHaveBeenLastCalledWith('128px');
+    });
+
+    it('looks up a bar given as a function each time it places the stack', () => {
+      let el: HTMLElement | null = null;
+      service.registerAnchor(() => el);
+      service.showText('x');
+      expect(bottom()).toHaveBeenLastCalledWith(TOAST_EDGE_BOTTOM);
+      el = bar(90);
+      service.showText('y');
+      expect(bottom()).toHaveBeenLastCalledWith('98px');
+    });
+
+    it('ignores a bar that something else covers, such as a dialog', () => {
+      service.registerAnchor(bar(120, true));
+      service.showText('x');
+      expect(bottom()).toHaveBeenLastCalledWith(TOAST_EDGE_BOTTOM);
+    });
+
+    it('moves the open overlay when a bar comes and goes', () => {
+      service.showText('x');
+      const ref = mockOverlay.create.mock.results[0].value;
+      const release = service.registerAnchor(bar(100));
+      expect(ref.updatePositionStrategy).toHaveBeenCalled();
+      expect(bottom()).toHaveBeenLastCalledWith('108px');
+      release();
+      expect(bottom()).toHaveBeenLastCalledWith(TOAST_EDGE_BOTTOM);
+    });
+
+    it('moves and resizes the open overlay when the form factor changes', () => {
+      service.showText('x');
+      formFactor.set('phone');
+      TestBed.tick();
+      const ref = mockOverlay.create.mock.results[0].value;
+      expect(ref.updatePositionStrategy).toHaveBeenCalled();
+      expect(ref.updateSize).toHaveBeenCalledWith({ width: 'calc(100vw - 16px)' });
+    });
   });
 
   it('should escape & in showText()', () => {
@@ -164,6 +263,125 @@ describe('ToastService - showText()', () => {
     );
   });
 
+  describe('phone queue', () => {
+    const action = { label: 'Retry', onClick: vi.fn() };
+    let overlay: ToastOverlay;
+    const toastIds = () => overlay.toasts().map((t) => t.id);
+    const visibleIds = () => overlay.visibleToasts().map((t) => t.id);
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      overlay = TestBed.runInInjectionContext(() => new ToastOverlay());
+      mockOverlay.create().attach.mockReturnValue({ instance: overlay });
+      formFactor.set('phone');
+    });
+
+    afterEach(() => vi.useRealTimers());
+
+    it('shows three toasts on a phone', () => {
+      ['a', 'b', 'c', 'd'].forEach((t) => service.showText(t, { duration: 0 }));
+      expect(visibleIds()).toHaveLength(3);
+    });
+
+    it('shows a repeated toast once and starts its countdown again', () => {
+      const first = service.showText('x', { duration: 1000 });
+      vi.advanceTimersByTime(800);
+      const second = service.showText('x', { duration: 1000 });
+      expect(second).toBe(first);
+      expect(toastIds()).toEqual([first]);
+      vi.advanceTimersByTime(800);
+      expect(toastIds()).toEqual([first]);
+      vi.advanceTimersByTime(200 + 400);
+      expect(toastIds()).toEqual([]);
+    });
+
+    it('counts the repeats of a toast, so it can pulse', () => {
+      service.showText('x');
+      service.showText('x');
+      expect(overlay.toasts()[0].repeats).toBe(1);
+    });
+
+    it('keeps toasts apart that differ in title or have actions', () => {
+      service.showText('x', { title: 'A' });
+      service.showText('x', { title: 'B' });
+      service.showText('y', { actions: [action] });
+      service.showText('y', { actions: [action] });
+      expect(toastIds()).toHaveLength(4);
+    });
+
+    it('holds the timer of a toast that waits on a phone and starts it when shown', () => {
+      const a = service.showText('a', { duration: 1000 });
+      service.showText('b', { duration: 0 });
+      service.showText('c', { duration: 0 });
+      service.showText('c2', { duration: 0 });
+      vi.advanceTimersByTime(5000);
+      expect(toastIds()).toContain(a);
+      service.dismiss(visibleIds().at(-1)!);
+      vi.advanceTimersByTime(400);
+      vi.advanceTimersByTime(999);
+      expect(toastIds()).toContain(a);
+      vi.advanceTimersByTime(2 + 400);
+      expect(toastIds()).not.toContain(a);
+    });
+
+    it('keeps a sticky danger toast that waits, and shows it again', () => {
+      const danger = service.showText('d', { type: 'danger', actions: [action] });
+      service.showText('b');
+      service.showText('c');
+      service.showText('c2');
+      expect(toastIds()).toContain(danger);
+      expect(visibleIds()).not.toContain(danger);
+      service.dismiss(visibleIds().at(-1)!);
+      vi.advanceTimersByTime(400);
+      expect(visibleIds()).toContain(danger);
+    });
+
+    it('a hovered toast that gets queued resumes by itself with the time it had left', () => {
+      const a = service.showText('a', { duration: 1000 });
+      vi.advanceTimersByTime(600);
+      service.pause(a);
+      service.showText('b', { duration: 0 });
+      service.showText('c', { duration: 0 });
+      service.showText('c2', { duration: 0 });
+      service.dismiss(visibleIds().at(-1)!);
+      vi.advanceTimersByTime(400);
+      expect(visibleIds()).toContain(a);
+      vi.advanceTimersByTime(399);
+      expect(toastIds()).toContain(a);
+      vi.advanceTimersByTime(2 + 400);
+      expect(toastIds()).not.toContain(a);
+    });
+  });
+
+  describe('form factor switch', () => {
+    let overlay: ToastOverlay;
+    const toastIds = () => overlay.toasts().map((t) => t.id);
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      overlay = TestBed.runInInjectionContext(() => new ToastOverlay());
+      mockOverlay.create().attach.mockReturnValue({ instance: overlay });
+      formFactor.set('tablet');
+    });
+
+    afterEach(() => vi.useRealTimers());
+
+    it('a toast that drops out of view on turning into a phone waits, and runs again on a tablet', () => {
+      const a = service.showText('a', { duration: 1000 });
+      service.showText('b', { duration: 0 });
+      service.showText('c', { duration: 0 });
+      service.showText('c2', { duration: 0 });
+      formFactor.set('phone');
+      TestBed.tick();
+      vi.advanceTimersByTime(5000);
+      expect(toastIds()).toContain(a);
+      formFactor.set('tablet');
+      TestBed.tick();
+      vi.advanceTimersByTime(1000 + 400);
+      expect(toastIds()).not.toContain(a);
+    });
+  });
+
   describe('notification routing', () => {
     it('derives the errors category for danger toasts', () => {
       service.danger('boom', 'Failed');
@@ -236,11 +454,30 @@ describe('ToastService - showText()', () => {
       const id = service.showText('hello');
       expect(() => service.dismiss(id)).not.toThrow();
     });
+  });
 
-    it('positions the toast container from notifications.app.position', () => {
-      settings$.next({ notifications: { app: { position: 'top-left' } } });
-      service.showText('hello');
-      expect(mockContainer.position.set).toHaveBeenCalledWith('top-left');
+  describe('copied()', () => {
+    const lastToast = () => mockContainer.add.mock.calls.at(-1)[0];
+
+    it('titles the toast as copied and shows the value as the message', () => {
+      service.copied('ubuntu-26.04.iso', 'Name');
+      expect(lastToast().title).toBe('general.toast.copied-to-clipboard');
+      expect(lastToast().html).toBe('ubuntu-26.04.iso');
+    });
+
+    it('escapes the value', () => {
+      service.copied('<b>x</b>', 'Name');
+      expect(lastToast().html).toBe('&lt;b&gt;x&lt;/b&gt;');
+    });
+
+    it('cuts a long value short', () => {
+      service.copied('a'.repeat(500), 'Path');
+      expect(lastToast().html).toBe('a'.repeat(200) + '…');
+    });
+
+    it('shows the field instead of a value of several lines', () => {
+      service.copied('hash1\nhash2', 'Info hashes');
+      expect(lastToast().html).toBe('Info hashes');
     });
   });
 

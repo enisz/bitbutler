@@ -31,6 +31,10 @@ export class TagEditor {
 
   readonly nameControl = new FormControl('', { nonNullable: true });
 
+  hasUnsavedChanges(): boolean {
+    return this.nameControl.dirty;
+  }
+
   async save(): Promise<void> {
     const raw = this.nameControl.value.trim();
     if (!raw) return;

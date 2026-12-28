@@ -7,6 +7,7 @@ import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { ToastService } from '../../services/toast.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
+import { footerOrder } from '../../test-utils/footer-order';
 import { ShareLimit } from './share-limit';
 
 const makeTorrent = (overrides: Partial<Torrent> = {}): Torrent =>
@@ -323,6 +324,33 @@ describe('ShareLimit', () => {
       component.clearAll();
       expect(component.form.controls.shareLimits.dirty).toBe(true);
     });
+
+    it('is a button under the limits, not a third one in the footer', async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      component.form.controls.shareLimits.setValue({
+        ratioLimit: 1.5,
+        seedingTimeLimit: null,
+        inactiveSeedingTimeLimit: null,
+      });
+      fixture.componentRef.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+      const root = fixture.nativeElement as HTMLElement;
+      const button = root.querySelector('.modal-body [data-testid="share-limit-clear"]');
+      expect(button).not.toBeNull();
+      expect(root.querySelectorAll('.modal-footer button')).toHaveLength(2);
+      (button as HTMLButtonElement).click();
+      expect(component.form.controls.shareLimits.value?.ratioLimit).toBeNull();
+    });
+
+    it('is not there when no limit is set', async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      component.clearAll();
+      fixture.componentRef.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('[data-testid="share-limit-clear"]')).toBeNull();
+    });
   });
 
   describe('canDeactivate', () => {
@@ -337,10 +365,25 @@ describe('ShareLimit', () => {
       expect(mockConfirmService.confirm).toHaveBeenCalled();
     });
 
+    it('asks only once: leaving runs the check again when the dialog closes', async () => {
+      mockConfirmService.confirm.mockResolvedValue(true);
+      component.form.controls.shareLimits.markAsDirty();
+      expect(await component.canDeactivate()).toBe(true);
+      expect(await component.canDeactivate()).toBe(true);
+      expect(mockConfirmService.confirm).toHaveBeenCalledTimes(1);
+    });
+
     it('returns the confirm result when prompted', async () => {
       mockConfirmService.confirm.mockResolvedValue(false);
       component.form.controls.shareLimits.markAsDirty();
       expect(await component.canDeactivate()).toBe(false);
     });
+  });
+
+  it('puts Cancel first and the main action last in the footer', async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(footerOrder(fixture.nativeElement)).toEqual(['cancel', 'action']);
   });
 });

@@ -35,7 +35,8 @@
       "released": "Released",
       "labels": {
         "release": "Release",
-        "stack": "Tech Stack"
+        "stack": "Tech Stack",
+        "links": "Links"
       },
       "stack": {
         "angular": "Frontend Framework",
@@ -43,6 +44,10 @@
         "sqlite": "Local Database",
         "ag-grid": "Data Management",
         "typescript": "Logic & Types"
+      },
+      "links": {
+        "source": "Source code",
+        "author": "Developer"
       }
     },
     "add-torrent": {
@@ -51,9 +56,8 @@
       "add-form": {
         "file-browser": "Torrent File",
         "folder-browser": "Folder",
-        "recursive": "Recursive",
+        "recursive": "Include subfolders",
         "magnet-links": "Links (one per line)",
-        "no-links": "No links",
         "link-count": "{{ count }} link(s)",
         "rename": "Name",
         "skip-hash-checking": "Skip hash checking",
@@ -74,8 +78,7 @@
         "auto-tmm": "Use Auto TMM",
         "sequential-download": "Enable sequential download",
         "first-last-piece-prio": "Prioritize download first last piece",
-        "size": "Size",
-        "free-space": "Free Space"
+        "free-space-value": "{{size}} free"
       },
       "label": {
         "transfer-rate-limits": "Transfer Rate Limits",
@@ -86,22 +89,8 @@
         "behaviour": "Behaviour"
       },
       "popover": {
-        "root-folder": {
-          "title": "Root Folder",
-          "description": {
-            "line1": "Controls whether the torrent's files are nested inside a main folder or placed directly in the download path.",
-            "line2": "<strong>Default:</strong> Uses the global setting defined in your qBittorrent options.",
-            "line3": "<strong>Create folder:</strong> Forces the creation of a containing folder (based on the torrent's name) inside your download directory.",
-            "line4": "<strong>No folder:</strong> Places the contents directly into the download directory. This is useful for single-file torrents to avoid unnecessary subfolders."
-          }
-        },
         "skip-hash-checking": {
-          "title": "Skip hash checking",
-          "sub": "Trust the data already on disk",
-          "description": {
-            "line1": "Normally, qBittorrent verifies existing data on your disk to ensure it matches the torrent perfectly. Enabling this skips that scan.",
-            "line2": "Use this only if you are 100% sure the files in your \"Save Path\" are already complete and uncorrupted; otherwise, you risk uploading \"garbage\" data to others."
-          }
+          "sub": "Only if the files on disk are complete and intact"
         },
         "paused-state": {
           "sub": "Queue it without starting"
@@ -113,56 +102,7 @@
           "sub": "Pieces downloaded in order"
         },
         "first-last-piece-prio": {
-          "title": "Prioritize first/last piece",
-          "sub": "Faster media file previews",
-          "description": {
-            "line1": "This tells the client to grab the very first and very last chunks of the file immediately.",
-            "line2": "This is helpful for verifying that a file is valid or for certain media players to read the file headers and metadata (like duration and resolution) before the rest of the file arrives."
-          }
-        },
-        "name": {
-          "title": "Name",
-          "description": {
-            "line1": "Sets the display name and the root folder name for this torrent.",
-            "line2": "This does not affect the filenames inside the torrent - only the display name and the root folder name (if a root folder is created)."
-          }
-        },
-        "file": {
-          "title": "Torrent File",
-          "description": {
-            "line1": "Select a .torrent file from your computer. The file will be parsed locally - no data is sent anywhere until you click Add.",
-            "line2": "Once a file is loaded, switch to the Files tab to review and toggle individual files before adding."
-          }
-        },
-        "links": {
-          "title": "Links",
-          "description": {
-            "line1": "Paste one or more magnet links or direct .torrent URLs here, one per line.",
-            "line2": "Magnet links start with magnet:?xt=urn:btih:… - direct .torrent URLs point to a remote file that qBittorrent will fetch automatically."
-          }
-        },
-        "size": {
-          "title": "Size",
-          "description": {
-            "line1": "The total size of the files selected for download.",
-            "line2": "For magnet links, the size isn't known until qBittorrent fetches the torrent's metadata after it's added, so this field shows a dash."
-          }
-        },
-        "free-space": {
-          "title": "Free Space",
-          "description": {
-            "line1": "The free disk space reported by qBittorrent at the time this torrent was loaded.",
-            "line2": "Compare this against the torrent size to make sure you have enough room before adding."
-          }
-        },
-        "recursive": {
-          "sub": "Also scan subfolders"
-        },
-        "input-mode": {
-          "title": "Input Mode",
-          "description": {
-            "line1": "Choose whether you're adding this torrent from a local .torrent file, a magnet link / URL, or by scanning a folder for .torrent files."
-          }
+          "sub": "Faster media file previews"
         }
       },
       "tab": {
@@ -184,9 +124,6 @@
             "link-mode": "Not available when adding by link.",
             "folder-mode": "Not available when adding multiple torrents from a folder.",
             "no-files": "No file list available yet."
-          },
-          "issue": {
-            "edit-in-progress": "Finish editing the file list before adding the torrent."
           }
         }
       },
@@ -206,7 +143,7 @@
         "note-title": "Good to know",
         "description": {
           "line1": "Files are parsed locally - nothing is sent anywhere until you click Add.",
-          "line2": "Toggle Recursive or use Refresh to re-scan after files change on disk.",
+          "line2": "Turn on \"Include subfolders\" or use Refresh to re-scan after files change on disk.",
           "line3": "Double-click a row's Name to rename it - press Enter to save, or Esc to cancel.",
           "line4": "Only new torrents can be selected."
         },
@@ -223,12 +160,7 @@
       "input-mode": {
         "file": "File",
         "link": "Link",
-        "folder": "Folder",
-        "sub": {
-          "file": "From this computer",
-          "link": "Magnet link or URL",
-          "folder": "Every file in a folder"
-        }
+        "folder": "Folder"
       },
       "feedback": {
         "no-server-selected": "No server is selected. Choose a server before adding this torrent.",
@@ -248,17 +180,13 @@
         "skipped": "Skipped",
         "normal": "Normal",
         "high": "High",
-        "max": "Max"
-      },
-      "confirm": {
-        "cancel": {
-          "title": "Discard changes",
-          "message": "You have unsaved changes. Are you sure you want to discard them?"
-        }
+        "max": "Max",
+        "do-not-download": "Do not download"
       },
       "validation": {
         "required": "Name cannot be empty",
-        "pattern": "Name contains invalid characters (< > : \" / \\ | ? *)"
+        "pattern": "Name contains invalid characters (< > : \" / \\ | ? *)",
+        "taken": "Another file or folder here already has this name"
       },
       "filter": {
         "placeholder": "Filter files and folders",
@@ -267,21 +195,26 @@
       "toolbar": {
         "expand-all": "Expand all",
         "collapse-all": "Collapse all"
+      },
+      "expand": "Expand",
+      "collapse": "Collapse",
+      "selection": {
+        "count": "{{count}} selected",
+        "clear": "Clear selection"
+      },
+      "action": {
+        "priority": "Priority",
+        "rename": "Rename",
+        "rename-one-only": "Select a single file or folder to rename it.",
+        "select-all": "Select all",
+        "invert": "Invert selection"
       }
     },
-    "bb-popover": {},
     "bb-progress": {},
     "bb-spinner": {},
     "category-select": {
       "label": "Category",
-      "popover": {
-        "title": "Category",
-        "description": {
-          "line1": "Assigns the torrent to a category. Categories are useful for organizing your downloads and can also define a default save path.",
-          "line2": "If Auto TMM is enabled, changing the category may automatically move the files.",
-          "line3": "Adding a new category here creates it with an empty save path. Whether this affects where your torrents are stored depends on the qBittorrent 'Default torrent management mode' and 'When category save path changes' settings."
-        }
-      }
+      "help": "With Auto TMM it also sets the save path"
     },
     "datepicker-filter": {},
     "datepicker-range-filter": {
@@ -298,7 +231,8 @@
       },
       "delete-torrent": {
         "title": "Delete Torrent",
-        "message": "Are you sure you want to remove {{count}} torrent(s) from the list?",
+        "message-one": "Are you sure you want to remove this torrent from the list?",
+        "message-many": "Are you sure you want to remove these torrents from the list?",
         "disk-space": "This will free up {{size}} of disk space.",
         "delete-form": {
           "confirmation": "Remove the files as well"
@@ -371,7 +305,7 @@
         }
       },
       "credential-prompt": {
-        "title": "Connect",
+        "title": "Sign In",
         "save-credentials": "Save credentials",
         "save-credentials-sub": "Stored securely on this device"
       },
@@ -390,14 +324,9 @@
           "save-failed": "Failed to Set Save Path",
           "download-failed": "Failed to Set Download Path"
         },
-        "popover": {
-          "download-path": {
-            "title": "Download Path",
-            "description": {
-              "line1": "A temporary location used only while the torrent is downloading.",
-              "line2": "Leave blank if you don't want to override the default download location for this torrent."
-            }
-          }
+        "download-path": {
+          "label": "Download Path",
+          "help": "Blank: downloads straight to the save path"
         }
       },
       "set-torrent-tags": {
@@ -416,7 +345,6 @@
         "general": {
           "loading": "Loading General Properties",
           "name": "Name",
-          "copy-to-clipboard": "Copy to clipboard",
           "rename": "Rename Torrent",
           "delete": "Delete Torrent",
           "save-path": "Save Path",
@@ -490,110 +418,6 @@
             "information": "Information"
           },
           "popover": {
-            "time-active": {
-              "title": "Time Active",
-              "description": "Total duration this torrent has been running in the client."
-            },
-            "eta": {
-              "title": "ETA",
-              "description": "Estimated time remaining until the download is complete based on current speed."
-            },
-            "connections": {
-              "title": "Connections",
-              "description": "Number of active connections to peers out of the total limit for this torrent."
-            },
-            "downloaded": {
-              "title": "Downloaded",
-              "description": "Total amount of data successfully downloaded for this torrent."
-            },
-            "uploaded": {
-              "title": "Uploaded",
-              "description": "Total amount of data you have shared with other peers."
-            },
-            "seeds": {
-              "title": "Seeds",
-              "description": "The number of users currently connected who have 100% of the file."
-            },
-            "download-speed": {
-              "title": "Download Speed",
-              "description": "The current rate at which you are receiving data."
-            },
-            "upload-speed": {
-              "title": "Upload Speed",
-              "description": "The current rate at which you are sending data to others."
-            },
-            "peers": {
-              "title": "Peers",
-              "description": "Users who are currently downloading the file (leechers) and have only parts of it."
-            },
-            "download-limit": {
-              "title": "Download Limit",
-              "description": "The maximum allowed speed for downloading this torrent."
-            },
-            "upload-limit": {
-              "title": "Upload Limit",
-              "description": "The maximum allowed speed for uploading this torrent."
-            },
-            "wasted": {
-              "title": "Wasted",
-              "description": "Data that was discarded due to corruption or hash failures."
-            },
-            "share-ratio": {
-              "title": "Share Ratio",
-              "description": "The ratio of uploaded data to downloaded data (Uploaded / Downloaded)."
-            },
-            "reannounce-in": {
-              "title": "Reannounce In",
-              "description": "Time remaining until the client requests an updated peer list from the tracker."
-            },
-            "last-seen-complete": {
-              "title": "Last Seen Complete",
-              "description": "The last time this client was connected to a peer with 100% of the file."
-            },
-            "ratio-limit": {
-              "title": "Ratio Limit",
-              "description": "The upload/download ratio at which this torrent will stop seeding."
-            },
-            "seeding-time-limit": {
-              "title": "Seeding Time Limit",
-              "description": "How long (in minutes) this torrent will keep seeding after it completes."
-            },
-            "inactive-seeding-time-limit": {
-              "title": "Inactive Seeding Time Limit",
-              "description": "How long (in minutes) this torrent may remain idle while seeding before it is stopped."
-            },
-            "total-size": {
-              "title": "Total Size",
-              "description": "The full size of all files included in this torrent."
-            },
-            "pieces": {
-              "title": "Pieces",
-              "description": "The total number of data chunks the file is divided into and how many you currently possess."
-            },
-            "created-by": {
-              "title": "Created By",
-              "description": "The application or user agent that originally created the .torrent file."
-            },
-            "added-on": {
-              "title": "Added On",
-              "description": "The date and time this torrent was added to your client."
-            },
-            "completed-on": {
-              "title": "Completed On",
-              "description": "The date and time when the download reached 100%."
-            },
-            "created-on": {
-              "title": "Created On",
-              "description": "The date and time the .torrent file was originally generated."
-            },
-            "info-hash-v1": {
-              "title": "Info Hash v1",
-              "description": "The unique SHA-1 identifier for this torrent."
-            },
-            "info-hash-v2": {
-              "title": "Info Hash v2",
-              "description": "The unique SHA-256 identifier for BitTorrent v2 compatible torrents."
-            },
             "auto-tmm": {
               "sub": "Save path managed by category"
             },
@@ -604,14 +428,10 @@
               "sub": "Pieces downloaded in order"
             },
             "first-last-piece-prio": {
-              "title": "First/Last Piece Priority",
-              "description": "Prioritises downloading the first and last pieces first, allowing media players to open and seek the file sooner.",
               "sub": "Faster media file previews"
             },
             "super-seeding": {
-              "title": "Super Seeding",
-              "description": "An advanced seeding mode that carefully controls which pieces are shared with peers, helping distribute the torrent efficiently when you're the only seeder with limited upload bandwidth.",
-              "sub": "Only useful while seeding"
+              "sub": "For when you're the only seeder"
             }
           },
           "toast": {
@@ -628,7 +448,6 @@
             "removing-all-tags": "Removing all tags…",
             "remove-all-tags-failed": "Failed to Remove All Tags",
             "local-path-failed": "Failed to Resolve Local Path",
-            "copied-to-clipboard": "Copied {{field}} to clipboard.",
             "rechecking": "Rechecking torrent…",
             "recheck-failed": "Failed to Recheck Torrent",
             "toggle-sequential-download-failed": "Failed to Toggle Sequential Download",
@@ -733,6 +552,9 @@
                 "description": "The connection is using the Micro Transport Protocol (UDP-based)."
               }
             }
+          },
+          "list": {
+            "progress": "The peer has"
           }
         },
         "trackers": {
@@ -764,45 +586,21 @@
             "working": "Working",
             "updating": "Updating",
             "not-working": "Not working"
+          },
+          "list": {
+            "trackers": "Trackers ({{ count }})",
+            "tier": "Tier {{ tier }}",
+            "sources": "Other sources",
+            "peers": "{{ count }} peers"
           }
         },
         "hash": "Hash",
-        "added": "Added"
-      },
-      "torrent-exists": {
-        "title": "Torrent Exists",
-        "labels": {
-          "details": "Details",
-          "seeders": "{{ count }} seeders",
-          "leechers": "{{ count }} leechers"
-        },
-        "toast": {
-          "delete-failed-title": "Failed to Delete Torrent File"
-        }
-      },
-      "update-available": {
-        "title": "Update Available",
-        "subtitle": "You're on v{{ current_version }}, {{ count }} versions behind the latest (v{{ latest_version }}).",
-        "download-for": "Download for {{ os_name }}",
-        "available-downloads": "Available Downloads",
-        "code-signing-notice": {
-          "win32": "BitButler isn't code-signed yet, which may trigger a Windows security warning or interrupt the automatic update. If that happens, install one of the files above manually.",
-          "linux": "BitButler isn't code-signed yet, so installing the update may prompt for your password or fail depending on your setup. If that happens, install one of the files above manually.",
-          "default": "BitButler isn't code-signed yet, which may interrupt the automatic update. If that happens, install one of the files above manually."
-        },
-        "button": {
-          "skip-versions": "Skip these versions",
-          "view-releases": "View Releases",
-          "update-now": "Update Now"
-        },
-        "status": {
-          "checking": "Preparing download...",
-          "downloading": "Downloading {{ asset_name }}",
-          "restarting": "Restarting to install...",
-          "no-update-available": "No update is currently available."
-        },
-        "toast": {
-          "update-failed-title": "Update Failed"
+        "added": "Added",
+        "tab": {
+          "general": "General",
+          "trackers": "Trackers",
+          "peers": "Peers",
+          "content": "Content"
         }
       },
       "share-limit": {
@@ -813,19 +611,7 @@
           "set-failed-title": "Failed to Set Share Limits"
         }
       },
-      "guard": {
-        "unsaved-title": "Unsaved changes",
-        "unsaved-message": "You have unsaved changes. Leave anyway?",
-        "btn-leave": "Leave",
-        "btn-stay": "Stay",
-        "unsaved-indicator": "Unsaved changes"
-      },
       "manage-tags": {
-        "title": "Manage Tags",
-        "column": {
-          "name": "Name",
-          "usage-count": "Usage Count"
-        },
         "delete-confirm": {
           "title": "Delete Tag",
           "message": "Are you sure you want to delete the selected tag(s)? They are used by {{ count }} torrent(s)."
@@ -845,6 +631,9 @@
           "delete-failed": "Could not delete the selected tag(s).",
           "clear-failed-title": "Failed to Remove Tag from Torrents",
           "clear-failed": "Could not remove the selected tag(s) from the torrents."
+        },
+        "button": {
+          "new": "New Tag"
         }
       },
       "manage-servers": {
@@ -861,68 +650,24 @@
           "title": "Delete Server",
           "message": "Are you sure you want to delete the server \"{{ name }}\"?",
           "message-plural": "Are you sure you want to delete {{ count }} servers?"
-        },
-        "column": {
-          "name": "Name",
-          "host": "Host",
-          "port": "Port",
-          "protocol": "Protocol",
-          "username": "Username",
-          "default": "Default",
-          "id": "ID"
-        }
-      },
-      "export-configuration": {
-        "title": "Export Configuration",
-        "contents": "The configuration file will contain:",
-        "app-settings": "Application settings",
-        "servers": "{{ count }} server(s) and their settings",
-        "credentials-note": "Usernames and passwords are not included. You will be asked for them the first time you connect to an imported server.",
-        "button": {
-          "export": "Export..."
-        },
-        "toast": {
-          "exported-title": "Configuration Exported",
-          "export-failed-title": "Failed to Export Configuration"
         }
       },
       "export-torrents": {
         "title": "Export Torrents",
         "label": {
-          "connection": "Connection",
-          "scope": "Export scope",
-          "save-location": "Save location",
-          "dest-dir": "Directory",
-          "filename": "Filename",
           "progress": "Progress",
-          "report": "Report"
-        },
-        "placeholder": {
-          "dest-dir": "Select export directory",
-          "filename": "Filename"
+          "report": "Report",
+          "source": "Source",
+          "what": "What to export"
         },
         "info": {
           "loading": "Loading connection details...",
-          "server": "Server",
-          "url": "URL",
-          "webui-version": "WebUI version",
-          "qb-version": "qBittorrent version",
-          "export-type": "Export type",
           "full-export": "Full export",
-          "legacy-export": "Legacy export"
-        },
-        "popover": {
-          "full-title": "Full export mode",
-          "full-line1": "The /api/v2/torrents/export endpoint was detected as available on this server.",
-          "full-line2": "The archive includes .torrent files. All metadata can be fully restored after import.",
-          "legacy-title": "Legacy export mode",
-          "legacy-line1": "The /api/v2/torrents/export endpoint was not detected on this server.",
-          "legacy-line2": "Only magnet links are saved. File renames and file priorities cannot be restored after import, as magnet links do not contain file structure information."
+          "legacy-export": "Legacy export",
+          "full-help": "The .torrent files are included, so everything can be restored after importing.",
+          "legacy-help": "This server cannot provide .torrent files, so only magnet links are saved. File renames and priorities cannot be restored."
         },
         "scope": {
-          "torrents": "Torrents",
-          "categories": "Categories",
-          "tags": "Tags",
           "all": "All",
           "filtered": "Filtered",
           "selected": "Selected",
@@ -930,23 +675,12 @@
             "all": "Every torrent on the server",
             "filtered": "Torrents matching the grid filters",
             "selected": "Torrents selected in the grid"
-          }
-        },
-        "category-scope": {
-          "all": "All",
-          "assigned": "Assigned",
-          "sub": {
-            "all": "Every category on the server",
-            "assigned": "Only those the exported torrents use"
-          }
-        },
-        "tag-scope": {
-          "all": "All",
-          "assigned": "Assigned",
-          "sub": {
-            "all": "Every tag on the server",
-            "assigned": "Only those the exported torrents use"
-          }
+          },
+          "only-used-categories": "Only the categories in use",
+          "only-used-categories-sub": "When off, all of the server's categories are included ({{ count }}).",
+          "only-used-tags": "Only the tags in use",
+          "only-used-tags-sub": "When off, all of the server's tags are included ({{ count }}).",
+          "whole-server": "All the server's torrents ({{ count }})"
         },
         "progress": {
           "fetching": "Fetching"
@@ -1019,12 +753,7 @@
           "export-type": "Export type",
           "full-mode": "Full export",
           "legacy-mode": "Legacy export",
-          "popover": {
-            "export-type": {
-              "full-description": "Full export captures complete torrent metadata, including file renames and file priorities, so every restore option can be applied on import.",
-              "legacy-description": "Legacy export is built from magnet links only and does not contain file structure information, so file renames and file priorities cannot be restored."
-            }
-          }
+          "legacy-help": "File renames and priorities can't be restored"
         },
         "grid": {
           "description": "This lists every torrent in the archive along with the metadata that will be restored. Uncheck a row to skip importing it - torrents that already exist on the target server are unchecked by default, but you can check them to import anyway and overwrite their settings.",
@@ -1041,6 +770,7 @@
             "ratio_limit": "Ratio Limit",
             "seeding_time_limit": "Seeding Time Limit",
             "inactive_seeding_time_limit": "Inactive Seeding Time Limit",
+            "share_limit_action": "Share limit action",
             "auto_tmm": "Auto TMM",
             "sequential_download": "Sequential Download",
             "super_seeding": "Super Seeding",
@@ -1052,8 +782,16 @@
             "pending": "Pending",
             "duplicate": "Duplicate",
             "imported": "Imported",
+            "partial": "Partly imported",
             "failed": "Failed",
             "skipped": "Skipped"
+          },
+          "share-limit-action": {
+            "Default": "Default",
+            "Stop": "Stop torrent",
+            "Remove": "Remove torrent",
+            "RemoveWithContent": "Remove torrent and files",
+            "EnableSuperSeeding": "Super seeding"
           }
         },
         "restore": {
@@ -1104,6 +842,9 @@
             }
           }
         },
+        "restore-failure": {
+          "start": "Start"
+        },
         "legacy-unsupported": "Not available in legacy export - magnet links do not contain file structure information.",
         "path-remap": {
           "description": "Rewrite save paths when the source and destination servers use different directory structures. Each rule replaces a matching path prefix - the first match wins.",
@@ -1115,7 +856,11 @@
           "note-title": "Keep in mind",
           "note-prefix": "If <strong>When category save path changes</strong> is set to <em>Switch to Manual mode</em>, changing a category's save path will disable Auto TMM on every torrent currently assigned to it - not just the ones being imported. You can review this setting in <strong>{{location}}</strong>.",
           "overwrite": "Overwrite existing categories",
-          "overwrite-description": "Updates the save path of existing categories using qBittorrent's edit endpoint. This preserves existing torrent assignments but may trigger Auto TMM behavior depending on your 'When category save path changes' setting. If disabled, existing categories are left untouched."
+          "overwrite-sub": "Updates existing categories' save paths. May move files, depending on your Auto TMM settings."
+        },
+        "share-action-note": {
+          "title": "Torrents That Remove Themselves",
+          "message": "In this archive {{count}} torrents are removed once they reach their share limit, {{withContent}} of them with their downloaded files. To keep them, turn off restoring Share limits."
         },
         "start-mode": {
           "paused": "Keep paused",
@@ -1130,11 +875,15 @@
         "report": {
           "status": "Status",
           "success": "Success",
+          "partial": "Partly successful",
           "failed": "Failed",
           "imported": "Imported",
+          "partial-count": "Missing settings",
           "already-existed": "Already existed",
           "skipped": "Skipped",
-          "failed-count": "Failed"
+          "failed-count": "Failed",
+          "log-hint": "The details are in the main.log file of the app log.",
+          "open-log": "Open Log Folder"
         },
         "button": {
           "import": "Import"
@@ -1145,16 +894,12 @@
           "cancelled-message": "The import was cancelled.",
           "success-title": "Import Complete",
           "success-message": "{{count}} torrent(s) imported.",
+          "partial-title": "Import Finished With Gaps",
+          "partial-message": "{{count}} torrents imported, {{partial}} of them without every setting.",
           "failed-title": "Import Failed"
         }
       },
       "manage-categories": {
-        "title": "Manage Categories",
-        "column": {
-          "name": "Name",
-          "save-path": "Save Path",
-          "usage-count": "Usage Count"
-        },
         "delete-confirm": {
           "title": "Delete Category",
           "message": "Are you sure you want to delete the selected categories? They are assigned to {{ count }} torrent(s)."
@@ -1178,7 +923,25 @@
           "delete-failed": "Could not delete the selected categories.",
           "clear-failed-title": "Failed to Remove Category from Torrents",
           "clear-failed": "Could not remove the selected categories from the torrents."
-        }
+        },
+        "button": {
+          "new": "New Category"
+        },
+        "default-path": "Default save path"
+      },
+      "server-picker": {
+        "title": "Servers"
+      },
+      "guard": {
+        "unsaved-title": "Unsaved changes",
+        "unsaved-message": "You have unsaved changes. Leave anyway?",
+        "btn-leave": "Leave",
+        "btn-stay": "Stay"
+      },
+      "rename-file": {
+        "title-file": "Rename File",
+        "title-folder": "Rename Folder",
+        "name": "Name"
       }
     },
     "transfer-limit": {
@@ -1190,41 +953,14 @@
       "ratio-limit": "Ratio Limit",
       "seeding-time-limit": "Seeding Time Limit",
       "inactive-seeding-time-limit": "Inactive Seeding Time Limit",
-      "popover": {
-        "ratio-limit": {
-          "title": "Ratio Limit",
-          "description": "Stop seeding when the upload/download ratio reaches this value."
-        },
-        "seeding-time-limit": {
-          "title": "Seeding Time Limit",
-          "description": "Stop seeding after the torrent has been seeding for this many minutes."
-        },
-        "inactive-seeding-time-limit": {
-          "title": "Inactive Seeding Time Limit",
-          "description": "Stop seeding after the torrent has been inactive for this many minutes."
-        }
-      },
       "unit-minutes": "min"
     },
     "tag-select": {
-      "label": "Tags",
-      "popover": {
-        "title": "Tags",
-        "description": {
-          "line1": "Adds one or more tags to this torrent for flexible filtering and grouping.",
-          "line2": "Unlike categories, a torrent can have multiple tags, and tags do not affect the save path."
-        }
-      }
+      "label": "Tags"
     },
     "save-path-select": {
       "label": "Save Path",
-      "popover": {
-        "title": "Save Path",
-        "description": {
-          "line1": "The folder on your disk where the downloaded files will be saved.",
-          "line2": "Leave blank to use the default download location set in your qBittorrent preferences."
-        }
-      }
+      "help": "Blank: the qBittorrent default"
     },
     "toast-overlay": {},
     "column-filters": {
@@ -1269,6 +1005,28 @@
         "months": "Months",
         "years": "Years"
       }
+    },
+    "manager-list": {
+      "search": "Search",
+      "empty": "Nothing to show.",
+      "usage": "{{ count }} torrents",
+      "usage-one": "1 torrent",
+      "usage-none": "No torrents",
+      "remove": "Remove"
+    },
+    "servers-manager": {
+      "default-badge": "Default",
+      "button": {
+        "set-default": "Set default",
+        "unset-default": "Unset default",
+        "new-server": "New Server",
+        "import": "Import"
+      },
+      "in-use": {
+        "title": "Server In Use",
+        "message": "Disconnect from it to edit or delete it."
+      },
+      "connected": "Connected"
     }
   },
   "pages": {
@@ -1281,11 +1039,13 @@
       "import-configuration-hint": "Or import a configuration.",
       "connecting": "Connecting...",
       "server-form": {
-        "host": "Host"
+        "host": "Host",
+        "no-servers": "No servers"
       },
       "error": {
         "connection-failed": "Connection Failed"
-      }
+      },
+      "open-settings": "Settings"
     },
     "main": {
       "button-bar": {
@@ -1299,16 +1059,13 @@
           "up": "Up",
           "down": "Down",
           "bottom": "Bottom",
-          "settings-group": "Settings",
-          "settings": "BitButler",
-          "qb-settings": "qBittorrent",
-          "manage-servers": "Servers",
-          "manage-tags": "Tags",
-          "manage-categories": "Categories"
+          "settings": "Settings"
         },
         "search-form": {
           "search": "Search..."
-        }
+        },
+        "toolbar-label": "Torrent actions",
+        "add-menu": "More ways to add"
       },
       "grid": {
         "context-menu": {
@@ -1398,8 +1155,7 @@
           },
           "toast": {
             "export-failed-title": "Export Failed",
-            "export-failed-count": "Failed to export {{failed}} of {{total}} torrent(s).",
-            "copied-to-clipboard": "Copied {{field}} to clipboard."
+            "export-failed-count": "Failed to export {{failed}} of {{total}} torrent(s)."
           },
           "field": {
             "name": "Name",
@@ -1531,6 +1287,13 @@
         "server-polling": "Server Polling ({{interval}}s) - Click to Pause",
         "polling-paused": "Polling Paused - Click to Resume",
         "network-status": "Network Status",
+        "status": {
+          "connected": "Connected",
+          "firewalled": "Firewalled",
+          "disconnected": "Disconnected",
+          "offline": "Offline",
+          "reconnecting": "Reconnecting"
+        },
         "global-session-ratio": "Global Session Ratio",
         "global-total-ratio": "Global Total Ratio",
         "global-session-downloaded": "Global Session Downloaded",
@@ -1561,19 +1324,64 @@
           "categories": "Categories",
           "tags": "Tags",
           "save-paths": "Save Paths"
+        },
+        "clear-filter": "Clear filter"
+      },
+      "cards": {
+        "loading": "Loading torrents…",
+        "empty": "No torrents yet.",
+        "no-matches": "No torrents match the current filters.",
+        "state": {
+          "downloading": "Downloading",
+          "seeding": "Seeding",
+          "stopped": "Stopped",
+          "stalled": "Stalled",
+          "queued": "Queued",
+          "checking": "Checking",
+          "error": "Error",
+          "other": "Unknown"
+        },
+        "sort": {
+          "label": "Sort by",
+          "added_on": "Added on",
+          "name": "Name",
+          "size": "Size",
+          "progress": "Progress",
+          "dlspeed": "Download speed",
+          "upspeed": "Upload speed",
+          "ratio": "Ratio",
+          "last_activity": "Last activity"
         }
+      },
+      "selection": {
+        "count": "{{count}} selected",
+        "select-all": "Select all",
+        "close": "Close selection",
+        "start": "Start",
+        "stop": "Stop"
+      },
+      "shell": {
+        "menu": "Menu",
+        "close": "Close",
+        "settings": "Settings",
+        "clear-search": "Clear search",
+        "search": "Search torrents",
+        "add": "Add torrent",
+        "collapse-sidebar": "Collapse sidebar"
+      },
+      "transfer": {
+        "title": "Transfer",
+        "download": "Download",
+        "upload": "Upload",
+        "limit": "Limit: {{value}}",
+        "unlimited": "Unlimited",
+        "alternative": "Alternative speed limits",
+        "start-all": "Start all",
+        "stop-all": "Stop all"
       }
     },
     "settings": {
       "title": "Settings",
-      "success": {
-        "saved-title": "Settings Saved",
-        "saved": "Your changes have been saved."
-      },
-      "error": {
-        "save-failed-title": "Failed to Save Settings",
-        "save-failed": "Your changes could not be saved."
-      },
       "tab": {
         "general": {
           "title": "General",
@@ -1592,8 +1400,7 @@
               },
               "app": {
                 "description": "Choose which events show a pop-up message in BitButler.",
-                "enabled": "Enable app level notifications",
-                "position": "In-application notification position"
+                "enabled": "Enable app level notifications"
               },
               "category": {
                 "finished": "Torrent finished",
@@ -1696,12 +1503,6 @@
             "notifications-os": "System Notifications",
             "notifications-app": "In-app Notifications"
           },
-          "position": {
-            "top-left": "Top Left",
-            "top-right": "Top Right",
-            "bottom-right": "Bottom Right",
-            "bottom-left": "Bottom Left"
-          },
           "mode": {
             "light": "Light",
             "dark": "Dark",
@@ -1757,10 +1558,14 @@
         "server": {
           "server-settings-form": {
             "polling": {
-              "title": "The frequency of polling data from the qBittorrent API",
               "foreground": "Foreground polling interval",
               "background": "Background polling interval",
-              "unit": "Seconds"
+              "foreground-short": "Foreground",
+              "background-short": "Background",
+              "foreground-help": "While the app is open.",
+              "background-help": "While the app is minimized to the tray. Polling less often here saves traffic.",
+              "value": "{{ value }} s",
+              "range": "{{ min }}-{{ max }} s"
             },
             "path-mapping": {
               "title": "Remote to local path mappings",
@@ -1771,31 +1576,8 @@
                 "clear-mapping": "Clear mapping",
                 "remove-mapping": "Remove mapping",
                 "add-mapping": "Add mapping"
-              }
-            }
-          },
-          "popover": {
-            "api-polling": {
-              "title": "API Polling",
-              "description": "BitButler is using API polling to get the current state of the torrents in your list. Here you can configure how frequent this polling should occur."
-            },
-            "foreground-polling": {
-              "title": "Foreground Polling",
-              "description": "The polling frequency when the application is open."
-            },
-            "background-polling": {
-              "title": "Background Polling",
-              "description": {
-                "line1": "The polling frequency when the application is minimized to the system tray.",
-                "line2": "When the application is in the background, you may want less network traffic."
-              }
-            },
-            "path-mapping": {
-              "title": "Path Mappings",
-              "description": {
-                "line1": "If you have your torrent folders mounted locally, you can map these folders to their remote counterpart",
-                "line2": "This way you can open local paths in the operating systems native file browser from the Torrent Details view, or if configured, from the torrent list view."
-              }
+              },
+              "help": "Lets you open torrent folders in your file browser."
             }
           },
           "label": {
@@ -1813,15 +1595,9 @@
             "widget-pool": "Widget Pool",
             "widgets": "Widgets",
             "left": "Left",
-            "right": "Right"
-          },
-          "popover": {
-            "widget-pool": {
-              "description": "Widgets you drag out of the status bar end up here. Drag any of them into the Left or Right column to show them again."
-            },
-            "widgets": {
-              "description": "Widgets that currently appear in the status bar, split into the left- and right-aligned groups shown at the bottom of the app."
-            }
+            "right": "Right",
+            "move-up": "Move earlier",
+            "move-down": "Move later"
           },
           "widget": {
             "connection-status": "Connection Status",
@@ -1838,10 +1614,19 @@
             "session-stats": "Session Stats",
             "selection": "Selection Info",
             "polling-indicator": "Polling Indicator"
+          },
+          "restore-layout": {
+            "label": "Restore Layout",
+            "confirm-title": "Restore Layout",
+            "confirm-message": "Restore the default status bar layout? The change is saved right away."
+          },
+          "help": {
+            "widget-pool": "Drag widgets here to hide them.",
+            "widgets": "Shown in the status bar."
           }
         },
         "torrent-list-grid": {
-          "title": "Torrent List Grid",
+          "title": "Torrent list",
           "description": "Application level torrent grid settings.",
           "torrent-list-grid-form": {
             "animate-rows": "Animate Rows",
@@ -1850,6 +1635,7 @@
             "pause-on-modal": "Pause on Modal",
             "row-double-click": {
               "title": "Row double click behavior",
+              "touch-note": "On a phone or tablet a tap always opens the torrent details.",
               "value": {
                 "show": "Show in Folder / Open Destination",
                 "details": "Open Torrent Details",
@@ -1857,7 +1643,7 @@
                 "inline-edit": "Inline Edit"
               },
               "sub": {
-                "show": "Reveal the torrent's files on this computer",
+                "show": "Shows the files on this computer. Needs path mappings.",
                 "details": "Open the details window of the torrent",
                 "inline-edit": "Edit the double-clicked cell in place",
                 "nothing": "Double-clicking a row has no effect"
@@ -1876,7 +1662,8 @@
             "columns": "Columns",
             "order": "Order",
             "column-pool": "Column Pool",
-            "visible-columns": "Visible Columns"
+            "visible-columns": "Visible Columns",
+            "view": "List view"
           },
           "popover": {
             "animate-rows": {
@@ -1890,41 +1677,131 @@
             },
             "pause-on-modal": {
               "sub": "Pauses background polling while a modal is open"
-            },
-            "double-click-behavior": {
-              "title": "Double Click Behavior",
-              "description": "The rows in the torrent list can be double clicked. The action taken by BitButler can be:",
-              "list-item-1": "<strong>Show in Folder / Open Destination</strong>: For single-file torrents: Opens the destination folder and selects the file. For multi-file torrents: Opens the destination folder. <div class=\"text-warning\"><fa-icon [icon]=\"faTriangleExclamation\" class=\"me-1\"></fa-icon>This feature requires Path Mappings to be configured in your server settings.</div>",
-              "list-item-2": "<strong>Open Torrent Details</strong>: opening the torrent details view",
-              "list-item-3": "<strong>Do nothing</strong>: well, do nothing",
-              "list-item-4": "<strong>Inline Edit</strong>: Makes eligible cells editable directly in the grid - double-click a cell to edit, Enter to confirm, Escape to cancel. Only columns with a direct qBittorrent API endpoint and no value formatter are editable."
-            },
-            "column-order": {
-              "title": "Ordering Columns",
-              "description": "Here you can configure the order of the enabled columns in the torrent list."
-            },
-            "column-pool": {
-              "title": "Column Pool",
-              "description": "Here you can enable / disable the columns visible in your torrent list."
             }
           },
           "other": {
             "no-columns-selected": "No columns selected.",
             "search-columns": "Search and select columns..."
+          },
+          "view": {
+            "grid": "Grid",
+            "grid-sub": "Columns, filters and sorting",
+            "cards": "Cards",
+            "cards-sub": "One card per torrent, also for touch"
+          },
+          "card-sort": {
+            "title": "Card sort",
+            "sub": "How the cards are sorted. Kept between sessions; the grid follows it too.",
+            "ascending": "Ascending",
+            "descending": "Descending"
+          },
+          "restore-columns": {
+            "label": "Restore Columns",
+            "confirm-title": "Restore Columns",
+            "confirm-message": "Restore the default columns and their order? The change is saved right away."
+          }
+        },
+        "about": {
+          "title": "About",
+          "description": "Version, release details and project links."
+        },
+        "servers": {
+          "title": "Servers",
+          "description": "The qBittorrent servers this device knows about."
+        },
+        "tags": {
+          "title": "Tags",
+          "description": "The tags of the connected server."
+        },
+        "categories": {
+          "title": "Categories",
+          "description": "The categories of the connected server."
+        },
+        "backup": {
+          "title": "Backup & Restore",
+          "description": "Save the torrents and the settings to a file, and load them back here or on another computer.",
+          "torrents": {
+            "title": "Torrents · {{ name }}",
+            "title-no-server": "Torrents",
+            "text": "The torrents go into a .bbe archive with their categories and tags. They can be loaded back here or onto another server.",
+            "no-server": "Connect to a server to save or load its torrents."
+          },
+          "configuration": {
+            "title": "Configuration",
+            "text": "The app settings and the {{ count }} server(s) go into a .bbc file. Usernames and passwords are left out."
+          },
+          "button": {
+            "import": "Import",
+            "export": "Export"
+          }
+        },
+        "updates": {
+          "title": "Updates",
+          "description": "The app's version, looking for new releases and installing them.",
+          "installed": {
+            "title": "Installed version",
+            "version": "Version",
+            "install": "Install"
+          },
+          "install-kind": {
+            "nsis": "Windows installer (NSIS)",
+            "portable": "Portable",
+            "zip": "ZIP archive",
+            "appimage": "AppImage",
+            "deb": "Debian package (deb)",
+            "rpm": "RPM package",
+            "snap": "Snap",
+            "archive": "Archive (tar.gz)",
+            "development": "Development build",
+            "unknown": "Unknown"
+          },
+          "search": {
+            "title": "Search",
+            "last-checked": "Last checked: {{ time }}",
+            "never": "Not checked yet"
+          },
+          "button": {
+            "check": "Check now",
+            "checking": "Checking…",
+            "update-now": "Update now",
+            "skip": "Skip",
+            "retry": "Try again",
+            "release-page": "Release page"
+          },
+          "result": {
+            "up-to-date-title": "Up to date",
+            "up-to-date-text": "v{{ version }} is the latest release.",
+            "available-title": "New version available",
+            "earlier": "Earlier versions ({{ count }})",
+            "manual-text": "This build ({{ kind }}) can't update itself. Download the new version and replace the current one with it.",
+            "none-text": "This build is updated elsewhere, for example by the package manager.",
+            "skipped": "v{{ version }} is skipped. The automatic check won't mention it again; Check now still shows it.",
+            "downloading": "Downloading v{{ version }}…",
+            "downloading-sub": "{{ percent }}% · {{ transferred }} / {{ total }}",
+            "restart-note": "After the download the app restarts and installs the update.",
+            "error-title": "Check failed",
+            "update-failed-title": "Update failed"
+          },
+          "status": {
+            "no-update-available": "No update is currently available."
+          },
+          "code-signing-notice": {
+            "win32": "BitButler isn't code-signed yet, which may trigger a Windows security warning or interrupt the automatic update. If that happens, download and install it manually from the release page.",
+            "linux": "BitButler isn't code-signed yet, so installing the update may prompt for your password or fail depending on your setup. If that happens, download and install it manually from the release page.",
+            "default": "BitButler isn't code-signed yet, which may interrupt the automatic update. If that happens, download and install it manually from the release page.",
+            "download": "BitButler isn't code-signed yet, so your system may show a security warning when you install it."
           }
         }
       },
       "nav": {
         "back": "Back",
-        "discard-changes": "Discard Changes",
-        "discard-changes-hint": "Reverts this pane to its last saved values.",
-        "restore-defaults": "Restore Defaults",
-        "restore-defaults-hint": "Fills this pane with its default values. Nothing is saved until you click Save.",
-        "footer-note": "Changes apply to this device only.",
         "group": {
           "application": "Application",
-          "server": "Server",
-          "interface": "Interface"
+          "current-server": "Current server: {{name}}",
+          "data": "Data",
+          "help": "Help",
+          "session": "Session",
+          "servers": "Servers"
         },
         "pane": {
           "appearance": {
@@ -1937,23 +1814,21 @@
             "description": "Which events notify you, and how."
           },
           "polling": {
-            "description": "Server level settings. These are handled separately for each added server."
+            "description": "How often BitButler asks this server for the state of its torrents."
           },
           "path-mappings": {
             "description": "Map remote server paths to local paths so files resolve on this device."
           }
+        },
+        "action": {
+          "open-logs-folder": "Open logs folder",
+          "disconnect": "Disconnect",
+          "quit": "Quit"
         }
       }
     },
     "qb-settings": {
-      "title": "qBittorrent Settings",
-      "success": {
-        "saved-title": "qBittorrent Settings Saved",
-        "saved": "Your changes have been saved."
-      },
       "error": {
-        "save-failed-title": "Failed to Save Settings",
-        "save-failed": "Your changes could not be saved.",
         "load-failed": "The qBittorrent preferences could not be loaded."
       },
       "tab": {
@@ -2075,12 +1950,7 @@
           }
         }
       },
-      "nav": {
-        "group": {
-          "preferences": "Preferences"
-        },
-        "footer-note": "Changes are saved on the connected qBittorrent server."
-      }
+      "title": "qBittorrent Settings"
     }
   },
   "pipes": {},
@@ -2099,9 +1969,6 @@
     },
     "torrent-add-queue": {
       "toast": {
-        "duplicate": {
-          "title": "Torrent Already Exists"
-        },
         "add-failed": {
           "title": "Failed to Add Torrent"
         },
@@ -2159,9 +2026,8 @@
       "info": {
         "update-available-title": "Update Available"
       },
-      "success": {
-        "up-to-date-title": "Up to Date",
-        "up-to-date": "You're running the latest version."
+      "button": {
+        "details": "Details"
       }
     },
     "torrent-command-handler": {
@@ -2200,6 +2066,10 @@
         "imported-title": "Configuration Imported",
         "settings": "Application settings",
         "servers": "Servers: {{ count }}"
+      },
+      "export": {
+        "exported-title": "Configuration Exported",
+        "export-failed-title": "Failed to Export Configuration"
       }
     },
     "tag-command-handler": {
@@ -2244,6 +2114,17 @@
         "gave-up-title": "Disconnected",
         "gave-up-message": "The server has been unreachable for 2 minutes."
       }
+    },
+    "duplicate-torrent": {
+      "title": "Torrent Already Exists",
+      "delete-failed-title": "Failed to Delete Torrent File",
+      "nothing-added": "Nothing was added."
+    },
+    "modal-leave": {
+      "toast": {
+        "busy-title": "Cannot Switch Views",
+        "busy": "An operation is still running. Wait for it or cancel it first."
+      }
     }
   },
   "utils": {},
@@ -2251,6 +2132,7 @@
     "error": {},
     "button": {
       "close": "Close",
+      "back": "Back",
       "browse": "Browse",
       "add": "Add",
       "cancel": "Cancel",
@@ -2272,7 +2154,8 @@
       "new": "New",
       "edit": "Edit",
       "refresh": "Refresh",
-      "retry": "Retry"
+      "retry": "Retry",
+      "more": "More"
     },
     "form": {
       "feedback": {
@@ -2345,7 +2228,9 @@
       "error": "Error",
       "warning": "Warning",
       "info": "Info",
-      "notification": "Notification"
+      "notification": "Notification",
+      "save-setting-failed-title": "Failed to Save Setting",
+      "copied-to-clipboard": "Copied to Clipboard"
     }
   },
   "language": {
@@ -2370,13 +2255,7 @@
       "quit": "Quit",
       "view-menu": "View",
       "view-torrent-list": "Torrent List",
-      "servers": "Servers",
-      "settings-menu": "Settings",
-      "app-settings": "BitButler Settings",
-      "qb-settings": "qBittorrent Settings",
-      "manage-tags": "Manage Tags",
-      "manage-categories": "Manage Categories",
-      "manage-servers": "Manage Servers",
+      "view-settings": "Settings",
       "help": "Help",
       "check-for-updates": "Check for Updates",
       "open-logs-folder": "Open Logs Folder",
@@ -2384,8 +2263,8 @@
       "about": "About BitButler",
       "export-menu": "Export",
       "import-menu": "Import",
-      "torrents": "Torrents",
-      "configuration": "Configuration"
+      "torrents": "Torrents…",
+      "configuration": "Configuration…"
     }
   }
 }

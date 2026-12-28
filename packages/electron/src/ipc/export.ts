@@ -8,14 +8,17 @@ import type {
   ExportStartPayload,
   ExportTorrentFileItem,
   ExportTorrentFilesResult,
+  ImportDoneEvent,
   ImportProgressEvent,
   ImportRestoreField,
+  ImportSettingFailure,
+  ImportSettingProblem,
   ImportStartPayload,
   QbTorrentContent,
 } from '@bitbutler/shared';
 import AdmZip from 'adm-zip';
 import archiver from 'archiver';
-import { dialog, ipcMain } from 'electron';
+import { app, dialog, ipcMain } from 'electron';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -138,6 +141,17 @@ export function registerExportIpcHandlers(): void {
 
   ipcMain.on('import:cancel', () => {
     importCancelled = true;
+  });
+
+  // The native save dialog, with the suggested name in the downloads folder. The export writes
+  // `<destDir>/<filename>.bbe`, so the chosen path comes back split.
+  ipcMain.handle('export:pick-save-path', async (_event, suggestedName: string) => {
+    const { canceled, filePath } = await dialog.showSaveDialog({
+      defaultPath: path.join(app.getPath('downloads'), `${suggestedName}.bbe`),
+      filters: [{ name: 'BitButler Export', extensions: ['bbe'] }],
+    });
+    if (canceled || !filePath) return undefined;
+    return { destDir: path.dirname(filePath), filename: path.basename(filePath, '.bbe') };
   });
 
   ipcMain.handle('export:open-bbe-picker', async () => {
@@ -371,6 +385,8 @@ export async function buildExportEntry(
       ratio_limit: info.ratio_limit,
       seeding_time_limit: info.seeding_time_limit,
       inactive_seeding_time_limit: info.inactive_seeding_time_limit,
+      share_limit_action: info.share_limit_action,
+      share_limits_mode: info.share_limits_mode,
       super_seeding: info.super_seeding,
       sequential_download: info.seq_dl,
       first_last_piece_prio: info.f_l_piece_prio,
@@ -498,15 +514,33 @@ export async function runImport(
       }
     }
 
+    // Torrents that were added but did not get every setting back, by lower-case hash.
+    const partial: ImportDoneEvent['partial'] = {};
     for (const entry of toProcess) {
       if (importCancelled) break;
-      if (!confirmedHashes.has(String(entry.hash ?? '').toLowerCase())) continue;
-      await applyTorrentSettings(serverId, entry, restoreFields, startMode, pathMappings).catch(
-        () => {},
-      );
+      const hash = String(entry.hash ?? '').toLowerCase();
+      if (!confirmedHashes.has(hash)) continue;
+      const failures = await applyTorrentSettings(
+        serverId,
+        entry,
+        restoreFields,
+        startMode,
+        pathMappings,
+      ).catch((err): ImportSettingProblem[] => {
+        // A step that throws outside its own guard (the file list, say) leaves every setting
+        // asked for in doubt.
+        console.warn(`[BitButler][export] Failed to restore the settings of ${entry.hash}.`, err);
+        return restoreFields.map((setting) => ({ setting, message: errorMessage(err) }));
+      });
+      if (failures.length) partial[hash] = failures;
     }
 
-    send('import:done', { total: toProcess.length, failed, alreadyExisted: alreadyExisted.length });
+    send('import:done', {
+      total: toProcess.length,
+      failed,
+      alreadyExisted: alreadyExisted.length,
+      partial,
+    } satisfies ImportDoneEvent);
   } catch (err) {
     send('import:error', { message: (err as Error)?.message ?? String(err) });
   }
@@ -564,31 +598,41 @@ async function applyTorrentSettings(
   restoreFields: ImportStartPayload['restoreFields'],
   startMode: ImportStartPayload['startMode'],
   pathMappings: ImportStartPayload['pathMappings'],
-): Promise<void> {
+): Promise<ImportSettingProblem[]> {
   const has = (field: ImportStartPayload['restoreFields'][number]): boolean =>
     restoreFields.includes(field);
+  // What did not come back, in the order it was tried: each setting once, with the first error
+  // qBittorrent gave for it.
+  const failures = new Map<ImportSettingFailure, string>();
+  const fail = (setting: ImportSettingFailure, err: unknown): void => {
+    if (!failures.has(setting)) failures.set(setting, errorMessage(err));
+  };
 
   if (has('save_path') && entry.save_path) {
     await details
       .setLocation(serverId, [entry.hash], applyPathMappings(entry.save_path, pathMappings))
       .catch((err) => {
         console.warn(`[BitButler][export] Failed to restore save_path for ${entry.hash}.`, err);
+        fail('save_path', err);
       });
   }
 
   if (has('categories') && entry.category) {
     await labels.setCategory(serverId, [entry.hash], entry.category).catch((err) => {
       console.warn(`[BitButler][export] Failed to restore category for ${entry.hash}.`, err);
+      fail('categories', err);
     });
   }
 
   if (has('tags')) {
     await labels.removeAllTags(serverId, [entry.hash]).catch((err) => {
       console.warn(`[BitButler][export] Failed to clear tags for ${entry.hash}.`, err);
+      fail('tags', err);
     });
     if (entry.tags?.length) {
       await labels.addTags(serverId, [entry.hash], entry.tags).catch((err) => {
         console.warn(`[BitButler][export] Failed to restore tags for ${entry.hash}.`, err);
+        fail('tags', err);
       });
     }
   }
@@ -611,6 +655,7 @@ async function applyTorrentSettings(
       if (base && base.name !== saved.name) {
         await details.renameFile(serverId, entry.hash, base.name, saved.name).catch((err) => {
           console.warn(`[BitButler][export] Failed to rename file for ${entry.hash}.`, err);
+          fail('renames', err);
         });
       }
     }
@@ -629,6 +674,7 @@ async function applyTorrentSettings(
           `[BitButler][export] Failed to restore file priorities for ${entry.hash}.`,
           err,
         );
+        fail('priorities', err);
       });
     }
   }
@@ -637,6 +683,7 @@ async function applyTorrentSettings(
     if (entry.up_limit !== undefined) {
       await details.setUploadLimit(serverId, entry.up_limit, [entry.hash]).catch((err) => {
         console.warn(`[BitButler][export] Failed to restore upload limit for ${entry.hash}.`, err);
+        fail('speed_limits', err);
       });
     }
     if (entry.dl_limit !== undefined) {
@@ -645,6 +692,7 @@ async function applyTorrentSettings(
           `[BitButler][export] Failed to restore download limit for ${entry.hash}.`,
           err,
         );
+        fail('speed_limits', err);
       });
     }
   }
@@ -657,15 +705,21 @@ async function applyTorrentSettings(
         entry.ratio_limit ?? -1,
         entry.seeding_time_limit ?? -1,
         entry.inactive_seeding_time_limit ?? -1,
+        {
+          action: knownValue(entry.share_limit_action, SHARE_LIMIT_ACTIONS),
+          mode: knownValue(entry.share_limits_mode, SHARE_LIMITS_MODES),
+        },
       )
       .catch((err) => {
         console.warn(`[BitButler][export] Failed to restore share limits for ${entry.hash}.`, err);
+        fail('share_limits', err);
       });
   }
 
   if (has('super_seeding') && entry.super_seeding !== undefined) {
     await setSuperSeeding(serverId, [entry.hash], entry.super_seeding).catch((err) => {
       console.warn(`[BitButler][export] Failed to restore super-seeding for ${entry.hash}.`, err);
+      fail('super_seeding', err);
     });
   }
 
@@ -674,8 +728,30 @@ async function applyTorrentSettings(
   if (shouldResume) {
     await start(serverId, [entry.hash]).catch((err) => {
       console.warn(`[BitButler][export] Failed to resume ${entry.hash} after import.`, err);
+      fail('start', err);
     });
   }
+
+  return [...failures].map(([setting, message]) => ({ setting, message }));
+}
+
+// The values qBittorrent knows (sharelimits.h). An archive can come from anywhere, so anything else
+// is dropped and the torrent keeps its own.
+const SHARE_LIMIT_ACTIONS: ReadonlySet<string> = new Set([
+  'Default',
+  'Stop',
+  'Remove',
+  'RemoveWithContent',
+  'EnableSuperSeeding',
+]);
+const SHARE_LIMITS_MODES: ReadonlySet<string> = new Set(['Default', 'MatchAny', 'MatchAll']);
+
+function knownValue(value: unknown, known: ReadonlySet<string>): string | undefined {
+  return typeof value === 'string' && known.has(value) ? value : undefined;
+}
+
+function errorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
 }
 
 function sleep(ms: number): Promise<void> {

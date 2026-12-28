@@ -1,6 +1,12 @@
 <div class="modal-header">
   <h5 class="modal-title">{{ 'components.modals.import-torrents.title' | translate }}</h5>
-  <button type="button" class="btn-close" aria-label="Close" (click)="close()"></button>
+  <button
+    type="button"
+    class="btn-close"
+    [attr.aria-label]="'general.button.close' | translate"
+    [disabled]="isRunning()"
+    (click)="close()"
+  ></button>
 </div>
 
 <div class="modal-body">
@@ -73,11 +79,6 @@
             <div class="bb-row">
               <span class="bb-row__label">
                 {{ 'components.modals.import-torrents.archive.export-type' | translate }}
-                <bb-popover
-                  [subject]="'components.modals.import-torrents.archive.export-type' | translate"
-                  [description]="exportTypePopoverDescription()"
-                  placement="right"
-                ></bb-popover>
               </span>
               <span class="bb-row__value">
                 <span
@@ -89,6 +90,11 @@
                       : ('components.modals.import-torrents.archive.legacy-mode' | translate)
                   }}
                 </span>
+                @if (metadata()!.export_mode !== 'full') {
+                  <span class="bb-row__sub d-block" data-testid="legacy-help">{{
+                    'components.modals.import-torrents.archive.legacy-help' | translate
+                  }}</span>
+                }
               </span>
             </div>
           </div>
@@ -104,8 +110,9 @@
             {{ 'components.modals.import-torrents.grid.description' | translate }}
           </p>
           <ag-grid-angular
-            class="w-100 d-block mb-2"
-            style="height: 420px"
+            class="import-grid w-100 d-block mb-2"
+            [style.height]="gridFitsRows() ? null : '420px'"
+            [domLayout]="gridFitsRows() ? 'autoHeight' : 'normal'"
             [loading]="false"
             [rowData]="importRows()"
             [columnDefs]="importColDefs"
@@ -137,6 +144,20 @@
               />
             }
           </div>
+          @if (showShareActionNote()) {
+            <bb-callout
+              class="d-block mt-3"
+              variant="warning"
+              data-testid="share-action-note"
+              [icon]="icons.faTriangleExclamation"
+              [title]="'components.modals.import-torrents.share-action-note.title' | translate"
+            >
+              <span class="mt-3">{{
+                'components.modals.import-torrents.share-action-note.message'
+                  | translate: removingShareActions()
+              }}</span>
+            </bb-callout>
+          }
         </app-bb-section-card>
 
         @if (showPathRemap()) {
@@ -219,18 +240,11 @@
                 [label]="
                   'components.modals.import-torrents.category-path-mapping.overwrite' | translate
                 "
+                [sub]="
+                  'components.modals.import-torrents.category-path-mapping.overwrite-sub'
+                    | translate
+                "
               >
-                <bb-popover
-                  bbLabelExtra
-                  [subject]="
-                    'components.modals.import-torrents.category-path-mapping.overwrite' | translate
-                  "
-                  [description]="
-                    'components.modals.import-torrents.category-path-mapping.overwrite-description'
-                      | translate
-                  "
-                  placement="right"
-                ></bb-popover>
               </app-bb-switch>
             </div>
             <p class="small mb-3">
@@ -378,7 +392,11 @@
                 'components.modals.import-torrents.report.status' | translate
               }}</span>
               <span class="bb-row__value">
-                @if (isDone()) {
+                @if (isDone() && donePartial() > 0) {
+                  <span class="text-warning">{{
+                    'components.modals.import-torrents.report.partial' | translate
+                  }}</span>
+                } @else if (isDone()) {
                   <span class="text-success">{{
                     'components.modals.import-torrents.report.success' | translate
                   }}</span>
@@ -397,6 +415,14 @@
                     'components.modals.import-torrents.report.imported' | translate
                   }}</span>
                   <span class="bb-row__value">{{ doneImported() }}</span>
+                </div>
+              }
+              @if (donePartial() > 0) {
+                <div class="bb-row">
+                  <span class="bb-row__label">{{
+                    'components.modals.import-torrents.report.partial-count' | translate
+                  }}</span>
+                  <span class="bb-row__value text-warning">{{ donePartial() }}</span>
                 </div>
               }
               @if (doneAlreadyExisted() > 0) {
@@ -426,6 +452,29 @@
             }
           </div>
 
+          @if (isDone() && importProblems().length) {
+            <ul class="bb-import-problems">
+              @for (problem of importProblems(); track $index) {
+                <li data-testid="import-problem">
+                  <span class="fw-semibold">{{ problem.label }}</span> -
+                  <span class="text-warning">{{ problem.message }}</span
+                  >&ngsp;<span class="text-body-secondary">({{ problem.count }})</span>
+                </li>
+              }
+            </ul>
+            <p class="small text-body-secondary mb-0">
+              {{ 'components.modals.import-torrents.report.log-hint' | translate }}
+              <button
+                type="button"
+                class="btn btn-link btn-sm p-0 align-baseline"
+                data-testid="import-open-log"
+                (click)="openLogsFolder()"
+              >
+                {{ 'components.modals.import-torrents.report.open-log' | translate }}
+              </button>
+            </p>
+          }
+
           @if (isError()) {
             <div class="alert alert-danger mb-0 mt-3 py-2">{{ state().error }}</div>
           }
@@ -437,7 +486,11 @@
 
 <div class="modal-footer">
   @if (isRunning()) {
-    <button type="button" class="btn btn-sm btn-split" (click)="cancelImport()">
+    <button
+      type="button"
+      class="btn btn-sm btn-outline-secondary btn-split"
+      (click)="cancelImport()"
+    >
       <bb-btn-content
         [icon]="icons.faXmark"
         [text]="'general.button.cancel' | translate"
@@ -445,7 +498,12 @@
       ></bb-btn-content>
     </button>
   } @else if (isDone()) {
-    <button type="button" class="btn btn-sm btn-split" (click)="close()" autofocus>
+    <button
+      type="button"
+      class="btn btn-sm btn-outline-secondary btn-split"
+      (click)="close()"
+      autofocus
+    >
       <bb-btn-content
         [icon]="icons.faXmark"
         [text]="'general.button.close' | translate"
@@ -453,6 +511,18 @@
       ></bb-btn-content>
     </button>
   } @else if (isError()) {
+    <button
+      type="button"
+      class="btn btn-sm btn-outline-secondary btn-split"
+      (click)="close()"
+      autofocus
+    >
+      <bb-btn-content
+        [icon]="icons.faXmark"
+        [text]="'general.button.close' | translate"
+        position="end"
+      ></bb-btn-content>
+    </button>
     <button type="button" class="btn btn-primary btn-sm bb-pill-btn" (click)="startImport()">
       <bb-btn-content
         [icon]="icons.faRotate"
@@ -460,14 +530,19 @@
         position="end"
       ></bb-btn-content>
     </button>
-    <button type="button" class="btn btn-sm btn-split" (click)="close()" autofocus>
+  } @else if (isReady()) {
+    <button
+      type="button"
+      class="btn btn-sm btn-outline-secondary btn-split"
+      (click)="close()"
+      autofocus
+    >
       <bb-btn-content
         [icon]="icons.faXmark"
-        [text]="'general.button.close' | translate"
+        [text]="'general.button.cancel' | translate"
         position="end"
       ></bb-btn-content>
     </button>
-  } @else if (isReady()) {
     <button
       type="button"
       class="btn btn-primary btn-sm bb-pill-btn"
@@ -477,13 +552,6 @@
       <bb-btn-content
         [icon]="icons.faFileImport"
         [text]="'components.modals.import-torrents.button.import' | translate"
-        position="end"
-      ></bb-btn-content>
-    </button>
-    <button type="button" class="btn btn-sm btn-split" (click)="close()" autofocus>
-      <bb-btn-content
-        [icon]="icons.faXmark"
-        [text]="'general.button.cancel' | translate"
         position="end"
       ></bb-btn-content>
     </button>

@@ -2,6 +2,7 @@
   class="bb-radio bb-ctl-hover"
   [class.bb-ctl-card]="isCard() || isTile()"
   [class.bb-radio--tile]="isTile()"
+  [class.bb-radio--segment]="isSegment()"
   [class.bb-ctl-disabled]="isDisabled()"
 >
   <span class="bb-ctl">
@@ -14,7 +15,7 @@
       (change)="onChange()"
       (blur)="group.touch()"
     />
-    @if (!isTile()) {
+    @if (!isTile() && !isSegment()) {
       <span class="bb-ctl-circle"></span>
     }
   </span>

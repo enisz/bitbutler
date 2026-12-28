@@ -1,15 +1,26 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NgSelectComponent } from '@ng-select/ng-select';
+import type { QbCategory } from '../../models/torrent.model';
+import { PlatformService } from '../../services/platform.service';
 import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
+import { TorrentStoreService } from '../../services/torrent-store.service';
 import { CategorySelect } from './category-select';
 
 describe('CategorySelect', () => {
   let component: CategorySelect;
   let fixture: ComponentFixture<CategorySelect>;
   let mockQbService: any;
+  let categoriesMap: ReturnType<typeof signal<Map<string, QbCategory>>>;
 
   beforeEach(async () => {
+    categoriesMap = signal(
+      new Map<string, QbCategory>([
+        ['movies', {} as QbCategory],
+        ['tv', {} as QbCategory],
+      ]),
+    );
     mockQbService = {
       torrents: {
         categories: vi.fn().mockResolvedValue({ movies: {}, tv: {} }),
@@ -22,6 +33,7 @@ describe('CategorySelect', () => {
       providers: [
         { provide: ServerStoreService, useValue: { currentServerId: signal('server-1') } },
         { provide: QbService, useValue: mockQbService },
+        { provide: TorrentStoreService, useValue: { categoriesMap } },
       ],
     }).compileComponents();
 
@@ -102,11 +114,15 @@ describe('CategorySelect', () => {
   });
 
   describe('initialization', () => {
-    it('should load categories on init', async () => {
-      await vi.waitUntil(() => component.categories().length > 0);
-      expect(mockQbService.torrents.categories).toHaveBeenCalled();
-      expect(component.categories()).toContain('movies');
-      expect(component.categories()).toContain('tv');
+    // The polling keeps the categories up to date; the select reads them instead of asking.
+    it('lists the categories the polling already has, without a request', () => {
+      expect(component.categories()).toEqual(['movies', 'tv']);
+      expect(mockQbService.torrents.categories).not.toHaveBeenCalled();
+    });
+
+    it('follows the polling when a category is added or removed elsewhere', () => {
+      categoriesMap.set(new Map([['music', {} as QbCategory]]));
+      expect(component.categories()).toEqual(['music']);
     });
 
     it('should call onChange when selectControl value changes', () => {
@@ -115,5 +131,32 @@ describe('CategorySelect', () => {
       component.selectControl.setValue('movies');
       expect(onChange).toHaveBeenCalledWith('movies');
     });
+  });
+
+  it.each([
+    ['touch', true, 0],
+    ['mouse', false, 1],
+  ])('autofocus on %s', async (_label, touch, calls) => {
+    Object.defineProperty(TestBed.inject(PlatformService), 'isTouch', { value: () => touch });
+    const focus = vi.spyOn(NgSelectComponent.prototype, 'focus').mockImplementation(() => {});
+
+    const other = TestBed.createComponent(CategorySelect);
+    other.componentRef.setInput('autofocus', true);
+    other.detectChanges();
+    await other.whenStable();
+
+    expect(focus).toHaveBeenCalledTimes(calls);
+    focus.mockRestore();
+  });
+
+  // ng-select takes '' as a chosen value and shows its clear button over an empty field.
+  it.each([
+    ['empty', '', false],
+    ['no', null, false],
+    ['a', 'movies', true],
+  ])('shows the clear button only with a value (%s category)', (_label, value, shown) => {
+    component.writeValue(value);
+    fixture.detectChanges();
+    expect(!!fixture.nativeElement.querySelector('.ng-clear-wrapper')).toBe(shown);
   });
 });

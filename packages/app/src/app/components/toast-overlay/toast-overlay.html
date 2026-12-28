@@ -1,21 +1,23 @@
-<div class="bb-toast-container" [class]="'bb-toast-pos-' + position()">
-  @for (toast of toasts(); track toast.id) {
+<div class="bb-toast-container">
+  @for (toast of visibleToasts(); track toast.id) {
     <div class="bb-toast-wrapper" [class.bb-toast-closing]="toast.isClosing">
       <div
         class="bb-toast"
         [attr.role]="toast.type === 'danger' || toast.type === 'warning' ? 'alert' : 'status'"
         [class]="'bb-toast-' + toast.type"
+        [class.bb-toast--pulse-a]="(toast.repeats ?? 0) % 2 === 1"
+        [class.bb-toast--pulse-b]="!!toast.repeats && toast.repeats % 2 === 0"
         (mouseenter)="onEnter(toast.id)"
         (mouseleave)="onLeave(toast.id)"
       >
-        <div class="bb-toast-header">
-          <fa-icon class="bb-toast-type-icon" [icon]="iconFor(toast.type)" />
+        <fa-icon class="bb-toast-type-icon" [icon]="iconFor(toast.type)" />
+        <div class="bb-toast-text">
           <div class="bb-toast-title">{{ toast.title }}</div>
-          <button type="button" class="bb-toast-close" (click)="dismiss(toast.id)">
-            <fa-icon [icon]="xmark" />
-          </button>
+          <div class="bb-toast-body" [innerHTML]="toast.html"></div>
         </div>
-        <div class="bb-toast-body" [innerHTML]="toast.html"></div>
+        <button type="button" class="bb-toast-close" (click)="dismiss(toast.id)">
+          <fa-icon [icon]="xmark" />
+        </button>
         @if (toast.actions?.length) {
           <div class="bb-toast-actions">
             @for (action of toast.actions; track action.label) {

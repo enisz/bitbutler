@@ -1,0 +1,87 @@
+<div class="bb-top__bar">
+  <button
+    type="button"
+    class="bb-icon-btn"
+    data-testid="phone-menu"
+    [attr.aria-label]="'pages.main.shell.menu' | translate"
+    (click)="menu.emit()"
+  >
+    <fa-icon [icon]="icons.faBars"></fa-icon>
+  </button>
+  @if (searchShown()) {
+    <label class="bb-top__search">
+      <fa-icon [icon]="icons.faMagnifyingGlass"></fa-icon>
+      <input
+        #searchInput
+        type="search"
+        data-testid="phone-search"
+        autocomplete="off"
+        [value]="search()"
+        [placeholder]="'pages.main.shell.search' | translate"
+        [attr.aria-label]="'pages.main.shell.search' | translate"
+        (input)="onSearch($any($event.target).value)"
+        (blur)="onSearchBlur()"
+        (keydown.escape)="clearSearch()"
+      />
+      <button
+        type="button"
+        class="bb-top__search-clear"
+        data-testid="phone-search-clear"
+        [attr.aria-label]="'pages.main.shell.clear-search' | translate"
+        (mousedown)="$event.preventDefault()"
+        (click)="clearSearch()"
+      >
+        <fa-icon [icon]="icons.faXmark"></fa-icon>
+      </button>
+    </label>
+  } @else {
+    <div class="bb-top__title">
+      <div class="bb-top__server" data-testid="phone-server-name">{{ serverName() }}</div>
+    </div>
+    <button
+      type="button"
+      class="bb-icon-btn"
+      data-testid="phone-search-open"
+      [attr.aria-label]="'pages.main.shell.search' | translate"
+      (click)="openSearch()"
+    >
+      <fa-icon [icon]="icons.faMagnifyingGlass"></fa-icon>
+    </button>
+  }
+  <button
+    type="button"
+    class="bb-icon-btn"
+    data-testid="phone-sort"
+    [attr.aria-label]="'pages.main.cards.sort.label' | translate"
+    (click)="sortOpen.set(true)"
+  >
+    <fa-icon [icon]="icons.faArrowDownWideShort"></fa-icon>
+  </button>
+  <button
+    type="button"
+    class="bb-icon-btn"
+    data-testid="phone-settings"
+    [attr.aria-label]="'pages.main.shell.settings' | translate"
+    (click)="openSettings()"
+  >
+    <fa-icon [icon]="icons.faGear"></fa-icon>
+  </button>
+</div>
+
+<app-bb-bottom-sheet [(open)]="sortOpen" [title]="'pages.main.cards.sort.label' | translate">
+  @for (key of keys; track key) {
+    <button
+      type="button"
+      class="dropdown-item bb-top__sort"
+      [class.bb-top__sort--active]="key === sort().key"
+      [attr.data-testid]="'sort-' + key"
+      [attr.aria-current]="key === sort().key ? 'true' : null"
+      (click)="selectSort(key)"
+    >
+      <span>{{ 'pages.main.cards.sort.' + key | translate }}</span>
+      @if (key === sort().key) {
+        <fa-icon [icon]="sort().desc ? icons.faArrowDown : icons.faArrowUp"></fa-icon>
+      }
+    </button>
+  }
+</app-bb-bottom-sheet>

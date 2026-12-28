@@ -1,8 +1,9 @@
-﻿import { signal } from '@angular/core';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { SelectionStoreService } from '../../services/selection-store.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
+import { footerOrder } from '../../test-utils/footer-order';
 import { DeleteTorrent } from './delete-torrent';
 
 describe('DeleteTorrent', () => {
@@ -85,5 +86,49 @@ describe('DeleteTorrent', () => {
 
       expect(component.selected()).toEqual([]);
     });
+  });
+
+  describe('wording and focus', () => {
+    const KEY = 'components.modals.delete-torrent.';
+    const pin = (...names: string[]) => {
+      const map = new Map(names.map((name, i) => [`h${i}`, { hash: `h${i}`, name, size: 1 }]));
+      mockTorrentStore.torrentsMap.set(map);
+      fixture.componentRef.setInput('hashes', [...map.keys()]);
+      fixture.detectChanges();
+    };
+    const text = (selector: string) =>
+      (fixture.nativeElement.querySelector(selector) as HTMLElement).textContent!.trim();
+
+    it('names a single torrent under the title and asks about it', () => {
+      pin('ubuntu.iso');
+      expect(text('.bb-modal-header__text .small')).toBe('ubuntu.iso');
+      expect(text('.modal-body p')).toBe(KEY + 'message-one');
+    });
+
+    it('counts several torrents under the title and asks about them', () => {
+      pin('a', 'b', 'c');
+      expect(text('.bb-modal-header__text .small')).toContain('general.label.torrent-selected');
+      expect(text('.modal-body p')).toBe(KEY + 'message-many');
+    });
+
+    it('focuses Cancel, not Delete, so a stray Enter deletes nothing', () => {
+      const focused = fixture.nativeElement.querySelector('.modal-footer [autofocus]');
+      expect(focused.classList).toContain('btn-outline-secondary');
+      expect(fixture.nativeElement.querySelectorAll('.modal-footer [autofocus]')).toHaveLength(1);
+    });
+  });
+
+  it('does not delete on Del: only the button does', () => {
+    document.dispatchEvent(
+      new KeyboardEvent('keyup', { bubbles: true, code: 'Delete', key: 'Delete' }),
+    );
+    expect(mockActiveModal.close).not.toHaveBeenCalled();
+  });
+
+  it('puts Cancel first and the main action last in the footer', async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(footerOrder(fixture.nativeElement)).toEqual(['cancel', 'action']);
   });
 });

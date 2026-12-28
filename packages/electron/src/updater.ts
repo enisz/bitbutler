@@ -49,7 +49,7 @@ export function registerUpdaterIpcHandlers(): void {
   autoUpdater.on('update-not-available', () => {
     sendUpdaterEvent({
       status: 'error',
-      message: t('components.modals.update-available.status.no-update-available'),
+      message: t('pages.settings.tab.updates.status.no-update-available'),
     });
   });
 
@@ -99,12 +99,21 @@ export function registerUpdaterIpcHandlers(): void {
 
 function getUpdateCapability(): UpdateCapability {
   if (!app.isPackaged) {
-    return { supported: false };
+    // Development only: lets the Updates pane be checked without a packaged build.
+    const override = process.env.BB_UPDATE_MODE;
+    const mode =
+      override === 'self' || override === 'download' || override === 'none' ? override : 'none';
+    return { mode, installKind: 'development' };
   }
 
   if (process.platform === 'linux') {
     if (process.env.APPIMAGE) {
-      return { supported: true };
+      return { mode: 'self', installKind: 'appimage' };
+    }
+
+    // The snap store updates it.
+    if (process.env.SNAP) {
+      return { mode: 'none', installKind: 'snap' };
     }
 
     // Deb/rpm builds carry a `package-type` marker file next to the app resources -
@@ -120,11 +129,13 @@ function getUpdateCapability(): UpdateCapability {
     // signature-verified either - acceptable trade-offs for a desktop app the user
     // is actively sitting at, not a headless service.
     const packageTypePath = path.posix.join(process.resourcesPath, 'package-type');
-    if (!existsSync(packageTypePath)) {
-      return { supported: false };
+    const packageType = existsSync(packageTypePath)
+      ? readFileSync(packageTypePath, 'utf8').trim()
+      : null;
+    if (packageType === 'deb' || packageType === 'rpm') {
+      return { mode: 'self', installKind: packageType };
     }
-    const packageType = readFileSync(packageTypePath, 'utf8').trim();
-    return { supported: packageType === 'deb' || packageType === 'rpm' };
+    return { mode: 'download', installKind: 'archive' };
   }
 
   if (process.platform === 'win32') {
@@ -144,10 +155,15 @@ function getUpdateCapability(): UpdateCapability {
       path.win32.dirname(process.execPath),
       'Uninstall BitButler.exe',
     );
-    return { supported: existsSync(uninstallerPath) };
+    if (existsSync(uninstallerPath)) {
+      return { mode: 'self', installKind: 'nsis' };
+    }
+    // Set by electron-builder's portable launcher; a zip extraction has no marker of its own.
+    const installKind = process.env.PORTABLE_EXECUTABLE_FILE ? 'portable' : 'zip';
+    return { mode: 'download', installKind };
   }
 
-  return { supported: false };
+  return { mode: 'download', installKind: 'unknown' };
 }
 
 function sendUpdaterEvent(event: UpdaterEvent): void {

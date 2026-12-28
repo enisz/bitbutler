@@ -230,9 +230,9 @@ describe('Login', () => {
   });
 
   describe('quick settings toolbar', () => {
-    it('should render three icon-only quick-setting buttons', () => {
+    it('should render four icon-only quick-setting buttons', () => {
       const buttons = fixture.debugElement.queryAll(By.css('.bb-quick-setting'));
-      expect(buttons.length).toBe(3);
+      expect(buttons.length).toBe(4);
     });
 
     it('should label each quick-setting button for accessibility', () => {
@@ -329,7 +329,10 @@ describe('Login', () => {
   describe('openManageServers', () => {
     it('should open the ManageServers modal', async () => {
       await component.openManageServers();
-      expect(modalMock.open).toHaveBeenCalledWith(expect.anything(), { size: 'xl' });
+      expect(modalMock.open).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ size: 'xl' }),
+      );
     });
 
     it('should set hideConnect to true on the opened modal', async () => {
@@ -365,7 +368,10 @@ describe('Login', () => {
   describe('addNewServer', () => {
     it('should open the ServerEditor modal in add mode', async () => {
       await component.addNewServer();
-      expect(modalMock.open).toHaveBeenCalledWith(expect.anything(), { size: 'lg' });
+      expect(modalMock.open).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ size: 'lg' }),
+      );
     });
 
     it('should emit SERVER_ADDED with the new id when the editor resolves', async () => {
@@ -562,6 +568,17 @@ describe('Login', () => {
         expect(translateMock.instant).toHaveBeenCalledWith('pages.login.error.connection-failed');
         expect(qbServiceMock.login).not.toHaveBeenCalled();
       });
+    });
+  });
+
+  it('opens the settings from the gear button', () => {
+    fixture.detectChanges();
+    (fixture.nativeElement as HTMLElement)
+      .querySelector<HTMLButtonElement>('[data-testid="login-open-settings"]')!
+      .click();
+
+    expect(TestBed.inject(CommandBusService).emit).toHaveBeenCalledWith({
+      type: 'UI_OPEN_SETTINGS',
     });
   });
 });

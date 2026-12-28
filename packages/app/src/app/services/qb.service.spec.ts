@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { type IpcResult, QB_METHODS } from '@bitbutler/shared';
@@ -40,7 +41,13 @@ describe('QbService', () => {
         { provide: ToastService, useValue: toastMock },
         {
           provide: ServerStoreService,
-          useValue: { suppressAutoLoginUntilManualConnect: vi.fn(), clearSelection: vi.fn() },
+          useValue: {
+            suppressAutoLoginUntilManualConnect: vi.fn(),
+            clearSelection: vi.fn(),
+            markSignedIn: vi.fn(),
+            markSignedOut: vi.fn(),
+            currentServerId: signal<string | null>('srv-1'),
+          },
         },
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
         { provide: TranslateService, useValue: { instant: (key: string) => key } },
@@ -283,6 +290,66 @@ describe('QbService', () => {
         expect(spy, key).toHaveBeenCalledTimes(1);
         expect(spy, key).toHaveBeenCalledWith(...args);
       }
+    });
+  });
+
+  it('marks the server signed in after a successful login', async () => {
+    vi.spyOn(window.bitbutler.qb.auth, 'login').mockResolvedValue(ok({ loggedIn: true }));
+
+    await service.auth.login('srv-1');
+
+    expect(TestBed.inject(ServerStoreService).markSignedIn).toHaveBeenCalledWith('srv-1');
+  });
+
+  it('does not mark signed in when the login is refused', async () => {
+    vi.spyOn(window.bitbutler.qb.auth, 'login').mockResolvedValue(ok({ loggedIn: false }));
+
+    await service.auth.login('srv-1');
+
+    expect(TestBed.inject(ServerStoreService).markSignedIn).not.toHaveBeenCalled();
+  });
+
+  it('marks signed out on logout, even when the logout call fails', async () => {
+    vi.spyOn(window.bitbutler.qb.auth, 'logout').mockRejectedValue(new Error('offline'));
+
+    await service.auth.logout('srv-1').catch(() => {});
+
+    expect(TestBed.inject(ServerStoreService).markSignedOut).toHaveBeenCalled();
+  });
+
+  describe('restoreSession', () => {
+    it('marks the selected server signed in when its session is still alive', async () => {
+      vi.spyOn(window.bitbutler.qb.auth, 'hasCookie').mockResolvedValue(ok(true));
+
+      await service.restoreSession();
+
+      expect(window.bitbutler.qb.auth.hasCookie).toHaveBeenCalledWith('srv-1');
+      expect(TestBed.inject(ServerStoreService).markSignedIn).toHaveBeenCalledWith('srv-1');
+    });
+
+    it('stays signed out when the selected server has no session', async () => {
+      vi.spyOn(window.bitbutler.qb.auth, 'hasCookie').mockResolvedValue(ok(false));
+
+      await service.restoreSession();
+
+      expect(TestBed.inject(ServerStoreService).markSignedIn).not.toHaveBeenCalled();
+    });
+
+    it('stays signed out without asking when no server is selected', async () => {
+      TestBed.inject(ServerStoreService).currentServerId.set(null);
+      const spy = vi.spyOn(window.bitbutler.qb.auth, 'hasCookie');
+
+      await service.restoreSession();
+
+      expect(spy).not.toHaveBeenCalled();
+      expect(TestBed.inject(ServerStoreService).markSignedIn).not.toHaveBeenCalled();
+    });
+
+    it('stays signed out, without throwing, when the check fails', async () => {
+      vi.spyOn(window.bitbutler.qb.auth, 'hasCookie').mockRejectedValue(new Error('IPC broke'));
+
+      await expect(service.restoreSession()).resolves.toBeUndefined();
+      expect(TestBed.inject(ServerStoreService).markSignedIn).not.toHaveBeenCalled();
     });
   });
 });

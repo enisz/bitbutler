@@ -17,12 +17,14 @@
               {{ 'pages.qb-settings.tab.queue-limits.field.max-active-downloads' | translate }}
             </span>
           </div>
-          <div class="bb-option__control">
+          <div class="bb-option__control bb-option__control--end">
             <input
               type="number"
               class="form-control"
               formControlName="max_active_downloads"
-              min="0"
+              (keydown.enter)="$any($event.target).blur()"
+              [class.is-invalid]="form.controls.max_active_downloads.invalid"
+              min="-1"
             />
           </div>
         </div>
@@ -32,12 +34,14 @@
               {{ 'pages.qb-settings.tab.queue-limits.field.max-active-uploads' | translate }}
             </span>
           </div>
-          <div class="bb-option__control">
+          <div class="bb-option__control bb-option__control--end">
             <input
               type="number"
               class="form-control"
               formControlName="max_active_uploads"
-              min="0"
+              (keydown.enter)="$any($event.target).blur()"
+              [class.is-invalid]="form.controls.max_active_uploads.invalid"
+              min="-1"
             />
           </div>
         </div>
@@ -47,12 +51,14 @@
               {{ 'pages.qb-settings.tab.queue-limits.field.max-active-torrents' | translate }}
             </span>
           </div>
-          <div class="bb-option__control">
+          <div class="bb-option__control bb-option__control--end">
             <input
               type="number"
               class="form-control"
               formControlName="max_active_torrents"
-              min="0"
+              (keydown.enter)="$any($event.target).blur()"
+              [class.is-invalid]="form.controls.max_active_torrents.invalid"
+              min="-1"
             />
           </div>
         </div>

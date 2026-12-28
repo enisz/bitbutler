@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faEraser, faFloppyDisk, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -37,6 +38,7 @@ import { TorrentStoreService } from '../../services/torrent-store.service';
     BbSpinner,
     AutofocusDirective,
     BbBtnContent,
+    FaIconComponent,
   ],
   templateUrl: './transfer-limit.html',
   styleUrl: './transfer-limit.scss',
@@ -145,12 +147,15 @@ export class TransferLimit implements OnInit, GuardableModal {
   public async canDeactivate(): Promise<boolean> {
     if (!this.form.dirty) return true;
 
-    return this.confirmService.confirm(
+    const leave = await this.confirmService.confirm(
       'components.modals.guard.unsaved-title',
       'components.modals.guard.unsaved-message',
       'components.modals.guard.btn-leave',
       'components.modals.guard.btn-stay',
     );
+    // Asked once: closing the dialog runs this check again.
+    if (leave) this.form.markAsPristine();
+    return leave;
   }
 
   public hasClearableValues(): boolean {

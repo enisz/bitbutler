@@ -19,6 +19,7 @@ import { MARKED_OPTIONS, MarkedOptions, MarkedRenderer, provideMarkdown } from '
 import { TimeagoCustomFormatter, TimeagoFormatter, TimeagoIntl, provideTimeago } from 'ngx-timeago';
 import { routes } from './app.routes';
 import { DateFormatService } from './services/date-format.service';
+import { QbService } from './services/qb.service';
 import { ThemeService } from './services/theme.service';
 
 export function markedOptionsFactory(): MarkedOptions {
@@ -34,15 +35,9 @@ export function markedOptionsFactory(): MarkedOptions {
     const cssClass = isPrReference ? ' class="bb-ua-pr-ref"' : '';
 
     const escapedHref = href.replace(/'/g, "\\'");
-    return `
-      <a
-        href="${href}"
-        title="${title}"
-        target="_blank"${cssClass}
-        onclick="event.preventDefault(); if(window.bitbutler?.electron?.openExternalUrl) { window.bitbutler.electron.openExternalUrl('${escapedHref}'); }"
-      >
-        ${text}
-      </a>`;
+    // On one line: whitespace around the text would show as a gap before "#123:" and be underlined.
+    const onclick = `event.preventDefault(); if(window.bitbutler?.electron?.openExternalUrl) { window.bitbutler.electron.openExternalUrl('${escapedHref}'); }`;
+    return `<a href="${href}" title="${title}" target="_blank"${cssClass} onclick="${onclick}">${text}</a>`;
   };
 
   return {
@@ -84,5 +79,7 @@ export const appConfig: ApplicationConfig = {
       const dateFormatService = inject(DateFormatService);
       return dateFormatService.init();
     }),
+    // Before the first navigation, so the route guards see a session that survived a reload.
+    provideAppInitializer(() => inject(QbService).restoreSession()),
   ],
 };

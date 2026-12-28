@@ -1,12 +1,11 @@
 <app-settings-shell
   [config]="config"
   [activePaneId]="activePaneId()"
-  [isDirty]="stateService.isDirty()"
-  [dirtyMap]="stateService.isDirtyMap()"
-  [paneDirtyMap]="paneDirtyMap()"
-  [paneVersions]="stateService.paneVersions()"
-  (discardPane)="stateService.discardPane($event)"
-  (restorePaneDefaults)="stateService.restorePaneDefaults($event)"
-  (save)="onSave()"
+  [preferencesStatus]="preferencesStatus()"
+  [signedIn]="signedIn()"
+  [errorKey]="'pages.qb-settings.error.load-failed'"
+  (action)="onAction($event)"
+  (closePane)="onClosePane()"
   (back)="onBack()"
+  (retry)="onRetry()"
 />

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { PlatformService } from '../services/platform.service';
 import { AutofocusDirective } from './autofocus';
 
 const flushPromises = () => new Promise<void>((resolve) => setTimeout(resolve));
@@ -90,6 +91,19 @@ describe('AutofocusDirective', () => {
     TestBed.configureTestingModule({ imports: [DynamicHostComponent] });
     const fixture = TestBed.createComponent(DynamicHostComponent);
     fixture.componentRef.setInput('enabled', false);
+    const inputEl = fixture.debugElement.query(By.css('input')).nativeElement;
+    const focusSpy = vi.spyOn(inputEl, 'focus');
+    fixture.detectChanges();
+    await flushPromises();
+    expect(focusSpy).not.toHaveBeenCalled();
+  });
+
+  it('does not focus when the platform reports touch', async () => {
+    TestBed.configureTestingModule({
+      imports: [StaticTrueHostComponent],
+      providers: [{ provide: PlatformService, useValue: { isTouch: () => true } }],
+    });
+    const fixture = TestBed.createComponent(StaticTrueHostComponent);
     const inputEl = fixture.debugElement.query(By.css('input')).nativeElement;
     const focusSpy = vi.spyOn(inputEl, 'focus');
     fixture.detectChanges();

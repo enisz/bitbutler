@@ -155,6 +155,10 @@ export class ImportConfiguration implements OnInit {
     );
   }
 
+  public isBusy(): boolean {
+    return this.importing();
+  }
+
   public cancel(): void {
     this.activeModal.dismiss();
   }

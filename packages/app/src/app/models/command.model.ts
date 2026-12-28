@@ -1,6 +1,6 @@
-import type { SelectedTorrentInput, TorrentDraft, UpdateCheckResponse } from '@bitbutler/shared';
-import { QbSettingsPaneId } from '../pages/qb-settings/qb-settings.interface';
+import type { SelectedTorrentInput, TorrentDraft } from '@bitbutler/shared';
 import { SettingsPaneId } from '../pages/settings/settings.interface';
+import { AddTorrentMode } from './add-torrent.model';
 import { Torrent } from './torrent.model';
 
 export type { SelectedTorrentInput };
@@ -11,10 +11,13 @@ export type UiCommand =
   | { type: 'UI_SERVER_EDITOR_OPEN'; id?: string }
   | { type: 'UI_TORRENT_DELETE_REQUEST'; defaultRemoveFiles?: boolean; hashes?: string[] }
   | { type: 'UI_OPEN_SETTINGS'; pane?: SettingsPaneId }
-  | { type: 'UI_OPEN_QB_SETTINGS'; pane?: QbSettingsPaneId }
+  | { type: 'UI_OPEN_LOGS_FOLDER' }
+  | { type: 'UI_PICK_CONFIGURATION_IMPORT' }
   | { type: 'UI_OPEN_TORRENT_DETAILS'; hash: string }
   | {
       type: 'UI_ADD_TORRENT';
+      /** File when left out. */
+      mode?: AddTorrentMode;
       draft?: TorrentDraft;
       selected?: SelectedTorrentInput;
     }
@@ -27,7 +30,6 @@ export type UiCommand =
   | { type: 'UI_SET_TORRENT_TAGS'; torrent: Torrent; hashes?: string[] }
   | { type: 'UI_SET_TORRENT_CATEGORY'; torrent: Torrent; hashes?: string[] }
   | { type: 'UI_OPEN_DESTINATION'; remotePath: string | null; hash: string }
-  | { type: 'UI_UPDATE_AVAILABLE'; update: UpdateCheckResponse }
   | { type: 'UI_RENAME_FILES'; hash: string }
   | { type: 'UI_TORRENT_PIN_TOP' }
   | { type: 'UI_TORRENT_PIN_BOTTOM' }
@@ -40,8 +42,8 @@ export type UiCommand =
   | { type: 'UI_IMPORT_TORRENTS'; bbePath?: string }
   | { type: 'UI_EXPORT_CONFIGURATION' }
   | { type: 'UI_IMPORT_CONFIGURATION'; bbcPath: string; serversOnly?: boolean }
+  /** Selects the torrent and scrolls to it, if the list shows it; filters are left alone. */
   | { type: 'UI_SCROLL_TO_TORRENT'; hash: string }
-  | { type: 'UI_TORRENT_EXISTS'; hash: string | null; originalPath: string | null }
   | { type: 'UI_DISCONNECT' }
   | { type: 'UI_VIEW_SELECT'; viewId: string }
   | { type: 'UI_QUIT' };

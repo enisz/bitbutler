@@ -88,24 +88,27 @@ describe('MenuBarCommandHandlerService', () => {
     service.start();
   });
 
-  it('should emit UI_ADD_TORRENT for file.addTorrent', () => {
-    clicks$.next({ action: 'file.addTorrent', ts: 1 });
-    expect(commandBusEmit).toHaveBeenCalledWith({ type: 'UI_ADD_TORRENT' });
-  });
-
-  it('should emit UI_OPEN_SETTINGS for settings.app', () => {
-    clicks$.next({ action: 'settings.app', ts: 1 });
-    expect(commandBusEmit).toHaveBeenCalledWith({ type: 'UI_OPEN_SETTINGS' });
-  });
-
-  it('should emit UI_OPEN_QB_SETTINGS for settings.qb', () => {
-    clicks$.next({ action: 'settings.qb', ts: 1 });
-    expect(commandBusEmit).toHaveBeenCalledWith({ type: 'UI_OPEN_QB_SETTINGS' });
+  it.each([
+    ['file.addTorrent', 'file'],
+    ['file.addTorrentLink', 'link'],
+    ['file.addTorrentFolder', 'folder'],
+  ])('should emit UI_ADD_TORRENT for %s in %s mode', (action, mode) => {
+    clicks$.next({ action, ts: 1 });
+    expect(commandBusEmit).toHaveBeenCalledWith({ type: 'UI_ADD_TORRENT', mode });
   });
 
   it('should emit UI_EXPORT_CONFIGURATION for file.exportConfiguration', () => {
     clicks$.next({ action: 'file.exportConfiguration', ts: 1 });
     expect(commandBusEmit).toHaveBeenCalledWith({ type: 'UI_EXPORT_CONFIGURATION' });
+  });
+
+  it('leaves picking the archive to UI_IMPORT_TORRENTS for file.importTorrents', () => {
+    const picker = vi.spyOn(window.bitbutler.export, 'openBbePicker');
+
+    clicks$.next({ action: 'file.importTorrents', ts: 1 });
+
+    expect(commandBusEmit).toHaveBeenCalledWith({ type: 'UI_IMPORT_TORRENTS' });
+    expect(picker).not.toHaveBeenCalled();
   });
 
   it('should start the import picker flow for file.importConfiguration', () => {

@@ -1,0 +1,20 @@
+<button
+  type="button"
+  class="bb-selection__close"
+  data-testid="selection-close"
+  [attr.aria-label]="'pages.main.selection.close' | translate"
+  (click)="clear()"
+>
+  <fa-icon [icon]="icons.faXmark"></fa-icon>
+</button>
+<div class="bb-selection__count" data-testid="selection-count">
+  {{ 'pages.main.selection.count' | translate: { count: count() } }}
+</div>
+<button
+  type="button"
+  class="bb-selection__all"
+  data-testid="selection-select-all"
+  (click)="selectAll()"
+>
+  {{ 'pages.main.selection.select-all' | translate }}
+</button>

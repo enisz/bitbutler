@@ -2,6 +2,9 @@ import { FormControl, FormGroup } from '@angular/forms';
 import { ShareLimitValue } from '../components/share-limit/share-limit';
 import { TransferLimitValue } from '../components/transfer-limit/transfer-limit';
 
+/** What the add torrent dialog takes. Chosen before it opens, fixed while it is open. */
+export type AddTorrentMode = 'file' | 'link' | 'folder';
+
 export type RootFolderMode = 'unset' | 'true' | 'false';
 
 export type AddTorrentSettings = {

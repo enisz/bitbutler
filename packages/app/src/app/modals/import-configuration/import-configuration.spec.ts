@@ -9,6 +9,7 @@ import { ConfirmService } from '../../services/confirm.service';
 import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { ToastService } from '../../services/toast.service';
+import { footerOrder } from '../../test-utils/footer-order';
 import { ImportConfiguration } from './import-configuration';
 
 const META: BbcMetadata = {
@@ -285,5 +286,12 @@ describe('ImportConfiguration', () => {
       expect(confirm).not.toHaveBeenCalled();
       expect(forceLogout).not.toHaveBeenCalled();
     });
+  });
+
+  it('puts Cancel first and the main action last in the footer', async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(footerOrder(fixture.nativeElement)).toEqual(['cancel', 'action']);
   });
 });

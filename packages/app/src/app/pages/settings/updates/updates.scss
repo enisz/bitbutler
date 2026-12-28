@@ -1,0 +1,167 @@
+.bb-row {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 16px;
+  align-items: baseline;
+  padding: 9px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--bs-border-color) 60%, transparent);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.bb-row__label,
+.bb-updates__muted {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--bb-control-placeholder);
+}
+
+.bb-row__value {
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.bb-row__value-sub {
+  margin-left: 6px;
+  color: var(--bb-control-placeholder);
+}
+
+// The text and the button side by side on a wide pane, the button under the text on a phone.
+.bb-updates__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-top: 8px;
+
+  p {
+    flex: 1 1 220px;
+  }
+}
+
+app-bb-progress {
+  display: block;
+  margin-top: 8px;
+}
+
+.bb-updates__releases {
+  margin-bottom: 12px;
+}
+
+.bb-updates__release {
+  padding: 10px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--bs-border-color) 60%, transparent);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.bb-updates__release-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bb-updates__release-version {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--bb-accent);
+}
+
+.bb-updates__earlier,
+.bb-updates__release-page {
+  padding-inline: 0;
+}
+
+.bb-updates__release-page {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bb-updates__notes {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.85rem;
+  line-height: 1.45;
+
+  ::ng-deep {
+    h1,
+    h2,
+    h3 {
+      margin: 0.75rem 0 0.375rem;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--bs-primary);
+    }
+
+    // No bullets: release-drafter starts every item with its PR number, which leads the line.
+    ul,
+    ol {
+      list-style: none;
+      padding-left: 1.75rem;
+      margin-bottom: 0.375rem;
+    }
+
+    li + li {
+      margin-top: 2px;
+    }
+
+    p {
+      margin-bottom: 0.5rem;
+    }
+
+    a {
+      color: var(--bs-secondary);
+    }
+  }
+}
+
+.bb-updates__assets {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+
+.bb-updates__asset {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px dashed var(--bs-border-color);
+  background: transparent;
+  color: var(--bs-body-color);
+  text-align: left;
+
+  &:hover {
+    background: var(--bb-hover-list-item-bg);
+  }
+}
+
+.bb-updates__asset-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+bb-callout {
+  display: block;
+  margin-top: 12px;
+}
+
+.bb-updates__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}

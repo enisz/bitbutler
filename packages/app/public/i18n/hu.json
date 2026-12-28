@@ -35,7 +35,8 @@
       "released": "Kiadva",
       "labels": {
         "release": "Kiadás",
-        "stack": "Technológiák"
+        "stack": "Technológiák",
+        "links": "Hivatkozások"
       },
       "stack": {
         "angular": "Frontend keretrendszer",
@@ -43,6 +44,10 @@
         "sqlite": "Helyi adatbázis",
         "ag-grid": "Adatkezelés",
         "typescript": "Logika és típusok"
+      },
+      "links": {
+        "source": "Forráskód",
+        "author": "Fejlesztő"
       }
     },
     "add-torrent": {
@@ -51,9 +56,8 @@
       "add-form": {
         "file-browser": "Torrent fájl",
         "folder-browser": "Mappa",
-        "recursive": "Rekurzív",
+        "recursive": "Almappák is",
         "magnet-links": "Linkek (soronként egy)",
-        "no-links": "Nincs link",
         "link-count": "{{ count }} link(ek)",
         "rename": "Név",
         "skip-hash-checking": "Hash-ellenőrzés kihagyása",
@@ -71,11 +75,10 @@
             "do-not-create-root-folder": "Közvetlenül a célba"
           }
         },
-        "auto-tmm": "Automatikus Torrentkezelés (TMM) használata",
+        "auto-tmm": "Automatikus torrentkezelés (TMM) használata",
         "sequential-download": "Sorrendi letöltés engedélyezése",
         "first-last-piece-prio": "Első és utolsó szelet priorizálása",
-        "size": "Méret",
-        "free-space": "Szabad hely"
+        "free-space-value": "{{size}} szabad"
       },
       "label": {
         "transfer-rate-limits": "Átviteli sebesség korlátok",
@@ -86,22 +89,8 @@
         "behaviour": "Viselkedés"
       },
       "popover": {
-        "root-folder": {
-          "title": "Gyökérmappa",
-          "description": {
-            "line1": "Meghatározza, hogy a torrent fájljai egy gyűjtőmappába kerüljenek, vagy közvetlenül a letöltési mentési útvonalra.",
-            "line2": "<strong>Alapértelmezett:</strong> A qBittorrent globális beállításaiban megadott értéket használja.",
-            "line3": "<strong>Mappa létrehozása:</strong> Mindenképpen létrehoz egy (a torrent neve alapján elnevezett) mappát a letöltési könyvtáron belül.",
-            "line4": "<strong>Nincs mappa:</strong> A fájlokat közvetlenül a letöltési könyvtárba helyezi. Hasznos egyetlen fájlból álló torrentek esetén a felesleges almappák elkerüléséhez."
-          }
-        },
         "skip-hash-checking": {
-          "title": "Hash-ellenőrzés kihagyása",
-          "sub": "Megbízik a lemezen lévő adatokban",
-          "description": {
-            "line1": "Alapesetben a qBittorrent ellenőrzi a lemezen lévő adatokat, hogy azok pontosan megegyeznek-e a torrenttel. Ennek engedélyezése kihagyja ezt a vizsgálatot.",
-            "line2": "Csak akkor használd, ha 100%-ig biztos vagy benne, hogy a fájlok a mentési útvonalon épek és hiánytalanok; különben hibás adatokat tölthetsz fel másoknak."
-          }
+          "sub": "Csak ha a lemezen lévő fájlok hiánytalanok és épek"
         },
         "paused-state": {
           "sub": "Sorba állítás indítás nélkül"
@@ -113,56 +102,7 @@
           "sub": "A szeletek sorrendben töltődnek le"
         },
         "first-last-piece-prio": {
-          "title": "Első/utolsó szelet priorizálása",
-          "sub": "Gyorsabb előnézet médiafájlokhoz",
-          "description": {
-            "line1": "Ez arra utasítja a klienst, hogy a fájl legelső és legutolsó darabjait azonnal szerezze be.",
-            "line2": "Segít ellenőrizni, hogy a fájl valódi-e, illetve bizonyos médialejátszók így már a letöltés befejezése előtt beolvashatják a metaadatokat (pl. időtartam, felbontás)."
-          }
-        },
-        "name": {
-          "title": "Név",
-          "description": {
-            "line1": "Beállítja a torrent megjelenítési nevét és a gyökérmappa nevét.",
-            "line2": "Ez nem érinti a torrenten belüli fájlneveket - csak a megjelenítési nevet és a gyökérmappa nevét (ha gyökérmappa létrehozása be van állítva)."
-          }
-        },
-        "file": {
-          "title": "Torrent fájl",
-          "description": {
-            "line1": "Válassz ki egy .torrent fájlt a számítógépedről. A fájl helyben kerül feldolgozásra - semmilyen adat nem kerül elküldésre, amíg a Hozzáadás gombra nem kattintasz.",
-            "line2": "Ha a fájl betöltődött, válts a Fájlok fülre, ahol egyenként áttekintheted és be- vagy kikapcsolhatod az egyes fájlokat a hozzáadás előtt."
-          }
-        },
-        "links": {
-          "title": "Linkek",
-          "description": {
-            "line1": "Illessz be egy vagy több mágneslinket vagy közvetlen .torrent URL-t ide, soronként egyet.",
-            "line2": "A mágneslinkkek magnet:?xt=urn:btih:… kezdetűek - a közvetlen .torrent URL-ekről a qBittorrent automatikusan letölti a fájlt."
-          }
-        },
-        "size": {
-          "title": "Méret",
-          "description": {
-            "line1": "A letöltésre kijelölt fájlok teljes mérete.",
-            "line2": "Mágneslinkek esetén a méret csak azután ismert, hogy a qBittorrent a hozzáadás után lekérte a torrent metaadatait, addig ez a mező kötőjelet mutat."
-          }
-        },
-        "free-space": {
-          "title": "Szabad hely",
-          "description": {
-            "line1": "A qBittorrent által a torrent betöltésekor jelentett szabad lemezterület.",
-            "line2": "Hasonlítsd össze a torrent méretével, hogy ellenőrizd, elegendő-e a szabad hely a hozzáadás előtt."
-          }
-        },
-        "recursive": {
-          "sub": "Almappák átvizsgálása is"
-        },
-        "input-mode": {
-          "title": "Bemeneti mód",
-          "description": {
-            "line1": "Válaszd ki, hogy ezt a torrentet egy helyi .torrent fájlból, egy mágneslinkből/URL-ből, vagy egy mappa .torrent fájlok után történő átvizsgálásával szeretnéd hozzáadni."
-          }
+          "sub": "Gyorsabb előnézet médiafájlokhoz"
         }
       },
       "tab": {
@@ -184,9 +124,6 @@
             "link-mode": "Nem elérhető link hozzáadásakor.",
             "folder-mode": "Nem elérhető, ha egyszerre több torrentet ad hozzá egy mappából.",
             "no-files": "Még nem érhető el fájllista."
-          },
-          "issue": {
-            "edit-in-progress": "Fejezd be a fájllista szerkesztését, mielőtt hozzáadod a torrentet."
           }
         }
       },
@@ -206,8 +143,8 @@
         "note-title": "Jó tudni",
         "description": {
           "line1": "A fájlok helyben kerülnek feldolgozásra - semmi nem kerül elküldésre a Hozzáadás gombra kattintásig.",
-          "line2": "Kapcsolja be a Rekurzív opciót vagy használja a Frissítés gombot a mappa újbóli beolvasásához, ha fájlokat módosított a lemezen.",
-          "line3": "Egy sor Nevére duplán kattintva átnevezheti azt - az Enter menti, az Esc visszavonja a módosítást.",
+          "line2": "Kapcsold be az \"Almappák is\" opciót, vagy használd a Frissítés gombot a mappa újbóli beolvasásához, ha fájlokat módosítottál a lemezen.",
+          "line3": "Egy sor nevére duplán kattintva átnevezheted - az Enter menti, az Esc visszavonja a módosítást.",
           "line4": "Csak az új torrentek választhatók ki."
         },
         "grid": {
@@ -223,12 +160,7 @@
       "input-mode": {
         "file": "Fájl",
         "link": "Link",
-        "folder": "Mappa",
-        "sub": {
-          "file": "Erről a gépről",
-          "link": "Magnet link vagy URL",
-          "folder": "Egy mappa összes fájlja"
-        }
+        "folder": "Mappa"
       },
       "feedback": {
         "no-server-selected": "Nincs kiválasztva szerver. Válassz szervert a torrent hozzáadása előtt.",
@@ -248,17 +180,13 @@
         "skipped": "Kihagy",
         "normal": "Normál",
         "high": "Magas",
-        "max": "Maximum"
-      },
-      "confirm": {
-        "cancel": {
-          "title": "Változtatások elvetése",
-          "message": "Nem mentett változtatásaid vannak. Biztosan elveted őket?"
-        }
+        "max": "Maximum",
+        "do-not-download": "Ne töltse le"
       },
       "validation": {
         "required": "A név nem lehet üres",
-        "pattern": "A név érvénytelen karaktereket tartalmaz (< > : \" / \\ | ? *)"
+        "pattern": "A név érvénytelen karaktereket tartalmaz (< > : \" / \\ | ? *)",
+        "taken": "Ezen a helyen már van ilyen nevű fájl vagy mappa"
       },
       "filter": {
         "placeholder": "Fájlok és mappák szűrése",
@@ -267,21 +195,26 @@
       "toolbar": {
         "expand-all": "Összes kibontása",
         "collapse-all": "Összes összecsukása"
+      },
+      "expand": "Kibontás",
+      "collapse": "Összecsukás",
+      "selection": {
+        "count": "{{count}} kijelölve",
+        "clear": "Kijelölés törlése"
+      },
+      "action": {
+        "priority": "Prioritás",
+        "rename": "Átnevezés",
+        "rename-one-only": "Átnevezéshez egyetlen fájlt vagy mappát jelölj ki.",
+        "select-all": "Összes kijelölése",
+        "invert": "Kijelölés megfordítása"
       }
     },
-    "bb-popover": {},
     "bb-progress": {},
     "bb-spinner": {},
     "category-select": {
       "label": "Kategória",
-      "popover": {
-        "title": "Kategória",
-        "description": {
-          "line1": "Kategóriát rendel a torrenthez. A kategóriák hasznosak a letöltések rendszerezéséhez, és alapértelmezett mentési útvonalat is meghatározhatnak.",
-          "line2": "Ha az automatikus torrentkezelés (TMM) engedélyezve van, a kategória megváltoztatása automatikusan áthelyezheti a fájlokat.",
-          "line3": "Az itt hozzáadott új kategória üres mentési útvonallal jön létre. Hogy ez hogyan befolyásolja a torrentek tárolási helyét, az a qBittorrent 'Alapértelmezett torrent kezelési mód' és 'Amikor a kategória mentési útvonala megváltozik' beállításaitól függ."
-        }
-      }
+      "help": "Auto TMM-nél a mentési útvonalat is ez adja"
     },
     "datepicker-filter": {},
     "datepicker-range-filter": {
@@ -298,7 +231,8 @@
       },
       "delete-torrent": {
         "title": "Torrent törlése",
-        "message": "Biztosan el akarod távolítani a(z) {{count}} kijelölt torrent(ek)et a listából?",
+        "message-one": "Biztosan eltávolítod ezt a torrentet a listából?",
+        "message-many": "Biztosan eltávolítod ezeket a torrenteket a listából?",
         "disk-space": "Ez {{size}} lemezterületet szabadít fel.",
         "delete-form": {
           "confirmation": "A fájlok törlése a lemezről is"
@@ -322,8 +256,8 @@
         }
       },
       "server-editor": {
-        "title-new": "Új Kapcsolat",
-        "title-edit": "Kapcsolat Szerkesztése",
+        "title-new": "Új kapcsolat",
+        "title-edit": "Kapcsolat szerkesztése",
         "editor-form": {
           "connection-name": "Kapcsolat neve",
           "protocol": "Protokoll",
@@ -348,7 +282,7 @@
         "title": "Új címke",
         "name-label": "Címke neve",
         "name-placeholder": "Címke neve",
-        "hint": "Vesszővel elválasztott lista használatával egyszerre több cimkét is hozzáadhatsz",
+        "hint": "Vesszővel elválasztott lista használatával egyszerre több címkét is hozzáadhatsz",
         "toast": {
           "create-failed-title": "Nem sikerült létrehozni a címkét",
           "create-failed": "Nem sikerült létrehozni a címké(ke)t."
@@ -371,7 +305,7 @@
         }
       },
       "credential-prompt": {
-        "title": "Csatlakozás",
+        "title": "Bejelentkezés",
         "save-credentials": "Hitelesítő adatok mentése",
         "save-credentials-sub": "Biztonságosan tárolva ezen az eszközön"
       },
@@ -390,20 +324,15 @@
           "save-failed": "Nem sikerült beállítani a mentési útvonalat",
           "download-failed": "Nem sikerült beállítani a letöltési útvonalat"
         },
-        "popover": {
-          "download-path": {
-            "title": "Letöltési útvonal",
-            "description": {
-              "line1": "Egy ideiglenes hely, amelyet csak a torrent letöltése közben használ a rendszer.",
-              "line2": "Hagyja üresen, ha nem szeretné felülírni ennél a torrentnél az alapértelmezett letöltési helyet."
-            }
-          }
+        "download-path": {
+          "label": "Letöltési útvonal",
+          "help": "Üresen: egyből a mentési útvonalra tölt"
         }
       },
       "set-torrent-tags": {
         "title": "Címkék beállítása",
         "toast": {
-          "set-failed-title": "Nem sikerült beállítani a torrent cimkéit"
+          "set-failed-title": "Nem sikerült beállítani a torrent címkéit"
         }
       },
       "torrent-details": {
@@ -416,7 +345,6 @@
         "general": {
           "loading": "Általános tulajdonságok betöltése",
           "name": "Név",
-          "copy-to-clipboard": "Másolás a vágólapra",
           "rename": "Torrent átnevezése",
           "delete": "Torrent törlése",
           "save-path": "Mentési útvonal",
@@ -459,8 +387,8 @@
           "force-reannounce": "Kényszerített újrajelentkezés",
           "last-seen-complete": "Utoljára teljesnek látva",
           "ratio-limit": "Arány korlát",
-          "seeding-time-limit": "Seedelési idő korlát",
-          "inactive-seeding-time-limit": "Inaktív seedelési idő korlát",
+          "seeding-time-limit": "Seedelési időkorlát",
+          "inactive-seeding-time-limit": "Tétlenségi időkorlát",
           "edit-share-limits": "Megosztási korlátok",
           "total-size": "Teljes méret",
           "pieces": "Szeletek",
@@ -478,7 +406,7 @@
           "sequential-download": "Szekvenciális letöltés",
           "first-last-piece-prio": "Első/utolsó szelet prioritása",
           "auto-tmm": "Auto TMM",
-          "super-seeding": "Super Seeding",
+          "super-seeding": "Super seeding",
           "force-start": "Kényszerített indítás",
           "tooltip": {
             "open-destination-unresolved": "A torrent mentési útvonala nem feloldható ezen a gépen."
@@ -490,110 +418,6 @@
             "information": "Információ"
           },
           "popover": {
-            "time-active": {
-              "title": "Aktív idő",
-              "description": "A teljes időtartam, amióta ez a torrent fut a kliensben."
-            },
-            "eta": {
-              "title": "Várható hátralévő idő",
-              "description": "A jelenlegi sebesség alapján becsült idő a letöltés befejezéséig."
-            },
-            "connections": {
-              "title": "Kapcsolatok",
-              "description": "Aktív kapcsolatok száma a peerekkel a torrentre vonatkozó összhathárhoz képest."
-            },
-            "downloaded": {
-              "title": "Letöltve",
-              "description": "A torrenthez sikeresen letöltött összes adatmennyiség."
-            },
-            "uploaded": {
-              "title": "Feltöltve",
-              "description": "A más peerekkel megosztott összes adatmennyiség."
-            },
-            "seeds": {
-              "title": "Seeder",
-              "description": "A jelenleg csatlakozott felhasználók száma, akik a fájl 100%-ával rendelkeznek."
-            },
-            "download-speed": {
-              "title": "Letöltési sebesség",
-              "description": "A jelenlegi adatfogadási sebesség."
-            },
-            "upload-speed": {
-              "title": "Feltöltési sebesség",
-              "description": "A jelenlegi adatküldési sebesség mások felé."
-            },
-            "peers": {
-              "title": "Peer",
-              "description": "Felhasználók, akik jelenleg töltik a fájlt (leecherek) és csak részei vannak meg."
-            },
-            "download-limit": {
-              "title": "Letöltési korlát",
-              "description": "A torrent letöltésének maximális megengedett sebessége."
-            },
-            "upload-limit": {
-              "title": "Feltöltési korlát",
-              "description": "A torrent feltöltésének maximális megengedett sebessége."
-            },
-            "wasted": {
-              "title": "Kárba veszett",
-              "description": "Sérülés vagy hash-hiba miatt eldobott adatok."
-            },
-            "share-ratio": {
-              "title": "Megosztási arány",
-              "description": "A feltöltött és letöltött adatok aránya (Feltöltött / Letöltött)."
-            },
-            "reannounce-in": {
-              "title": "Újrajelentkezés",
-              "description": "A tracker frissített peer-listájának kéréséig hátralévő idő."
-            },
-            "last-seen-complete": {
-              "title": "Utoljára teljesnek látva",
-              "description": "Amikor a kliens utoljára csatlakozott olyan peerhez, akinek megvolt a fájl 100%-a."
-            },
-            "ratio-limit": {
-              "title": "Arány korlát",
-              "description": "A feltöltési/letöltési arány, amelynél ez a torrent leáll a seedeléssel."
-            },
-            "seeding-time-limit": {
-              "title": "Seedelési idő korlát",
-              "description": "Mennyi ideig (percben) seedel ez a torrent a befejezés után."
-            },
-            "inactive-seeding-time-limit": {
-              "title": "Inaktív seedelési idő korlát",
-              "description": "Mennyi ideig (percben) maradhat inaktív ez a torrent seedelés közben, mielőtt leáll."
-            },
-            "total-size": {
-              "title": "Teljes méret",
-              "description": "A torrentben szereplő összes fájl teljes mérete."
-            },
-            "pieces": {
-              "title": "Szeletek",
-              "description": "A szeletek száma, amire a fájl fel van osztva, és ebből mennyi van meg neked."
-            },
-            "created-by": {
-              "title": "Készítette",
-              "description": "Az alkalmazás, amivel a .torrent fájlt eredetileg létrehozták."
-            },
-            "added-on": {
-              "title": "Hozzáadva",
-              "description": "Időpont, amikor a torrent bekerült a kliensbe."
-            },
-            "completed-on": {
-              "title": "Befejezve",
-              "description": "Időpont, amikor a letöltés elérte a 100%-ot."
-            },
-            "created-on": {
-              "title": "Létrehozva",
-              "description": "A .torrent fájl generálásának eredeti időpontja."
-            },
-            "info-hash-v1": {
-              "title": "Info Hash v1",
-              "description": "A torrent egyedi SHA-1 azonosítója."
-            },
-            "info-hash-v2": {
-              "title": "Info Hash v2",
-              "description": "Az egyedi SHA-256 azonosító BitTorrent v2 kompatibilis torrentekhez."
-            },
             "auto-tmm": {
               "sub": "A mentési útvonalat a kategória kezeli"
             },
@@ -604,14 +428,10 @@
               "sub": "A szeletek sorrendben töltődnek le"
             },
             "first-last-piece-prio": {
-              "title": "Első/Utolsó Szelet Prioritás",
-              "description": "Az első és utolsó szeletek letöltését helyezi előtérbe, hogy a médialejátszók hamarabb meg tudják nyitni és keresni a fájlban.",
               "sub": "Gyorsabb előnézet médiafájlokhoz"
             },
             "super-seeding": {
-              "title": "Super Seeding",
-              "description": "Egy speciális seedelési mód, amely gondosan szabályozza, mely szeleteket osztja meg a partnerekkel, így hatékonyabban terjeszti a torrentet, ha korlátozott feltöltési sávszélességgel te vagy az egyetlen seeder.",
-              "sub": "Csak seedeléskor hasznos"
+              "sub": "Akkor hasznos, ha te vagy az egyetlen seeder"
             }
           },
           "toast": {
@@ -628,7 +448,6 @@
             "removing-all-tags": "Az összes címke eltávolítása…",
             "remove-all-tags-failed": "Nem sikerült eltávolítani az összes címkét",
             "local-path-failed": "A helyi elérési út feloldása sikertelen!",
-            "copied-to-clipboard": "{{field}} a vágólapra másolva.",
             "rechecking": "Torrent ellenőrzése…",
             "recheck-failed": "Nem sikerült ellenőrizni a torrentet",
             "toggle-sequential-download-failed": "Nem sikerült átváltani a szekvenciális letöltést",
@@ -733,6 +552,9 @@
                 "description": "A kapcsolat Mikro Átviteli Protokollt (UDP-alapú) használ."
               }
             }
+          },
+          "list": {
+            "progress": "A peernél megvan"
           }
         },
         "trackers": {
@@ -764,45 +586,21 @@
             "working": "Működik",
             "updating": "Frissítés alatt",
             "not-working": "Nem működik"
+          },
+          "list": {
+            "trackers": "Trackerek ({{ count }})",
+            "tier": "{{ tier }}. szint",
+            "sources": "Egyéb források",
+            "peers": "{{ count }} peer"
           }
         },
         "hash": "Hash",
-        "added": "Hozzáadva"
-      },
-      "torrent-exists": {
-        "title": "A torrent már létezik",
-        "labels": {
-          "details": "Részletek",
-          "seeders": "{{ count }} seeder",
-          "leechers": "{{ count }} leecher"
-        },
-        "toast": {
-          "delete-failed-title": "Nem sikerült törölni a torrent fájlt"
-        }
-      },
-      "update-available": {
-        "title": "Frissítés elérhető",
-        "subtitle": "Jelenleg a v{{ current_version }} verziót használod, {{ count }} verzióval vagy lemaradva a legújabbtól (v{{ latest_version }}).",
-        "download-for": "Letöltés {{ os_name }} rendszerre",
-        "available-downloads": "Elérhető letöltések",
-        "code-signing-notice": {
-          "win32": "A BitButler még nincs kódaláírással ellátva, ezért Windows biztonsági figyelmeztetést jelezhet, vagy megszakíthatja az automatikus frissítést. Ha ez történik, telepítsd manuálisan a fent található fájlok egyikét.",
-          "linux": "A BitButler még nincs kódaláírással ellátva, ezért a frissítés telepítése jelszót kérhet, vagy a rendszerbeállításoktól függően sikertelen lehet. Ha ez történik, telepítsd manuálisan a fent található fájlok egyikét.",
-          "default": "A BitButler még nincs kódaláírással ellátva, ezért megszakíthatja az automatikus frissítést. Ha ez történik, telepítsd manuálisan a fent található fájlok egyikét."
-        },
-        "button": {
-          "skip-versions": "Ezen verziók kihagyása",
-          "view-releases": "Kiadások megtekintése",
-          "update-now": "Frissítés most"
-        },
-        "status": {
-          "checking": "Letöltés előkészítése...",
-          "downloading": "{{ asset_name }} letöltése",
-          "restarting": "Újraindítás a telepítéshez...",
-          "no-update-available": "Jelenleg nincs elérhető frissítés."
-        },
-        "toast": {
-          "update-failed-title": "Frissítés sikertelen"
+        "added": "Hozzáadva",
+        "tab": {
+          "general": "Általános",
+          "trackers": "Trackerek",
+          "peers": "Peerek",
+          "content": "Tartalom"
         }
       },
       "share-limit": {
@@ -813,22 +611,10 @@
           "set-failed-title": "Nem sikerült beállítani a megosztási arány korlátot"
         }
       },
-      "guard": {
-        "unsaved-title": "Mentetlen változtatások",
-        "unsaved-message": "Mentetlen változtatásaid vannak. Biztosan elhagyod?",
-        "btn-leave": "Elhagyás",
-        "btn-stay": "Maradás",
-        "unsaved-indicator": "Mentetlen változtatások"
-      },
       "manage-tags": {
-        "title": "Cimkék kezelése",
-        "column": {
-          "name": "Név",
-          "usage-count": "Használat"
-        },
         "delete-confirm": {
-          "title": "Cimke törlése",
-          "message": "Biztosan törölni szeretnéd a kijelölt cimké(ke)t? {{ count }} torrent használja őket."
+          "title": "Címke törlése",
+          "message": "Biztosan törölni szeretnéd a kijelölt címké(ke)t? {{ count }} torrent használja őket."
         },
         "menu": {
           "remove-from-torrents": "Eltávolítás az összes torrentről"
@@ -845,6 +631,9 @@
           "delete-failed": "Nem sikerült törölni a kijelölt címké(ke)t.",
           "clear-failed-title": "Nem sikerült eltávolítani a címkét a torrentekről",
           "clear-failed": "Nem sikerült eltávolítani a kijelölt címké(ke)t a torrentekről."
+        },
+        "button": {
+          "new": "Új címke"
         }
       },
       "manage-servers": {
@@ -861,68 +650,24 @@
           "title": "Szerver törlése",
           "message": "Biztosan törölni szeretnéd a \"{{ name }}\" szervert?",
           "message-plural": "Biztosan törölni szeretnél {{ count }} szervert?"
-        },
-        "column": {
-          "name": "Név",
-          "host": "Host",
-          "port": "Port",
-          "protocol": "Protokoll",
-          "username": "Felhasználónév",
-          "default": "Alapértelmezett",
-          "id": "Azonosító"
-        }
-      },
-      "export-configuration": {
-        "title": "Konfiguráció exportálása",
-        "contents": "A konfigurációs fájl tartalma:",
-        "app-settings": "Alkalmazásbeállítások",
-        "servers": "{{ count }} szerver és a hozzájuk tartozó beállítások",
-        "credentials-note": "A felhasználónevek és jelszavak nem kerülnek exportálásra. Importált szerverhez való első csatlakozáskor meg kell adnod őket.",
-        "button": {
-          "export": "Exportálás..."
-        },
-        "toast": {
-          "exported-title": "Konfiguráció exportálva",
-          "export-failed-title": "A konfiguráció exportálása sikertelen"
         }
       },
       "export-torrents": {
         "title": "Torrentek exportálása",
         "label": {
-          "connection": "Kapcsolat",
-          "scope": "Export hatóköre",
-          "save-location": "Mentési hely",
-          "dest-dir": "Könyvtár",
-          "filename": "Fájlnév",
           "progress": "Haladás",
-          "report": "Jelentés"
-        },
-        "placeholder": {
-          "dest-dir": "Válaszd ki az export könyvtárát",
-          "filename": "Fájlnév"
+          "report": "Jelentés",
+          "source": "Forrás",
+          "what": "Mit exportálsz"
         },
         "info": {
           "loading": "Kapcsolat adatainak betöltése...",
-          "server": "Szerver",
-          "url": "URL",
-          "webui-version": "WebUI verzió",
-          "qb-version": "qBittorrent verzió",
-          "export-type": "Export típusa",
           "full-export": "Teljes export",
-          "legacy-export": "Örökölt export"
-        },
-        "popover": {
-          "full-title": "Teljes export mód",
-          "full-line1": "A /api/v2/torrents/export végpont elérhetőnek bizonyult ezen a szerveren.",
-          "full-line2": "Az archívum tartalmazza a .torrent fájlokat. Importálás után minden metaadat teljesen visszaállítható.",
-          "legacy-title": "Örökölt export mód",
-          "legacy-line1": "A /api/v2/torrents/export végpont nem érhető el ezen a szerveren.",
-          "legacy-line2": "Csak a mágneslinkek kerülnek mentésre. A fájl-átnevezések és fájl-prioritások importálás után nem állíthatók vissza, mivel a mágneslinkek nem tartalmaznak fájlszerkezeti információt."
+          "legacy-export": "Örökölt export",
+          "full-help": "A .torrent fájlok is bekerülnek, így importálás után minden visszaállítható.",
+          "legacy-help": "Ez a szerver nem tud .torrent fájlt adni, csak magnet linkek kerülnek mentésre. A fájlok átnevezése és prioritása nem állítható vissza."
         },
         "scope": {
-          "torrents": "Torrentek",
-          "categories": "Kategóriák",
-          "tags": "Címkék",
           "all": "Összes",
           "filtered": "Szűrt",
           "selected": "Kijelölt",
@@ -930,23 +675,12 @@
             "all": "A szerver összes torrentje",
             "filtered": "A szűrőknek megfelelő torrentek",
             "selected": "A listában kijelölt torrentek"
-          }
-        },
-        "category-scope": {
-          "all": "Összes",
-          "assigned": "Hozzárendelt",
-          "sub": {
-            "all": "A szerver összes kategóriája",
-            "assigned": "Csak az exportált torrentek kategóriái"
-          }
-        },
-        "tag-scope": {
-          "all": "Összes",
-          "assigned": "Hozzárendelt",
-          "sub": {
-            "all": "A szerver összes címkéje",
-            "assigned": "Csak az exportált torrentek címkéi"
-          }
+          },
+          "only-used-categories": "Csak a használt kategóriák",
+          "only-used-categories-sub": "Kikapcsolva a szerver összes kategóriája bekerül ({{ count }}).",
+          "only-used-tags": "Csak a használt címkék",
+          "only-used-tags-sub": "Kikapcsolva a szerver összes címkéje bekerül ({{ count }}).",
+          "whole-server": "A szerver összes torrentje ({{ count }})"
         },
         "progress": {
           "fetching": "Lekérés"
@@ -1019,12 +753,7 @@
           "export-type": "Export típusa",
           "full-mode": "Teljes export",
           "legacy-mode": "Örökölt export",
-          "popover": {
-            "export-type": {
-              "full-description": "A teljes export a torrentek összes metaadatát tartalmazza, beleértve a fájl-átnevezéseket és a fájl prioritásokat is, így minden visszaállítási opció alkalmazható importáláskor.",
-              "legacy-description": "Az örökölt export csak mágneslinkekből épül fel, és nem tartalmaz fájlszerkezeti információt, ezért a fájl-átnevezések és a fájl prioritások nem állíthatók vissza."
-            }
-          }
+          "legacy-help": "A fájl-átnevezések és a prioritások nem állíthatók vissza"
         },
         "grid": {
           "description": "Ez felsorolja az archívumban található összes torrentet a visszaállítandó metaadatokkal együtt. Töröld egy sor jelölését, ha ki szeretnéd hagyni az importálásból - a cél szerveren már meglévő torrentek alapértelmezés szerint nincsenek bejelölve, de bejelölheted őket, hogy mindenképp importáld és felülírd a beállításaikat.",
@@ -1039,9 +768,10 @@
             "dl_limit": "Letöltési korlát",
             "up_limit": "Feltöltési korlát",
             "ratio_limit": "Arány korlát",
-            "seeding_time_limit": "Seedelési idő korlát",
-            "inactive_seeding_time_limit": "Inaktív seedelési idő korlát",
-            "auto_tmm": "Auto-TMM",
+            "seeding_time_limit": "Seedelési időkorlát",
+            "inactive_seeding_time_limit": "Tétlenségi időkorlát",
+            "share_limit_action": "Megosztási művelet",
+            "auto_tmm": "Auto TMM",
             "sequential_download": "Sorrendi letöltés",
             "super_seeding": "Super seeding",
             "first_last_piece_prio": "Első/utolsó szelet prioritása",
@@ -1052,8 +782,16 @@
             "pending": "Függőben",
             "duplicate": "Duplikátum",
             "imported": "Importálva",
+            "partial": "Részben sikerült",
             "failed": "Sikertelen",
             "skipped": "Kihagyva"
+          },
+          "share-limit-action": {
+            "Default": "Alapértelmezett",
+            "Stop": "Torrent leállítása",
+            "Remove": "Torrent eltávolítása",
+            "RemoveWithContent": "Torrent és fájlok törlése",
+            "EnableSuperSeeding": "Super seeding"
           }
         },
         "restore": {
@@ -1064,7 +802,7 @@
           "share_limits": "Megosztási korlátok",
           "renames": "Fájlok átnevezése",
           "priorities": "Fájl prioritások",
-          "auto_tmm": "Auto-TMM",
+          "auto_tmm": "Auto TMM",
           "sequential_download": "Sorrendi letöltés",
           "super_seeding": "Super seeding",
           "first_last_piece_prio": "Első/utolsó szelet prioritása",
@@ -1082,7 +820,7 @@
               "sub": "Letöltési és feltöltési korlátok visszaállítása torrentenként"
             },
             "share_limits": {
-              "sub": "Arány- és seedelési idő korlátok visszaállítása torrentenként"
+              "sub": "Arány- és seedelési időkorlátok visszaállítása torrentenként"
             },
             "renames": {
               "sub": "Fájl- és mappa-átnevezések visszaállítása a torrenten belül"
@@ -1091,7 +829,7 @@
               "sub": "Az egyes fájlok letöltési prioritásának visszaállítása"
             },
             "auto_tmm": {
-              "sub": "Az Automatikus Torrent Kezelés beállításának visszaállítása"
+              "sub": "Az automatikus torrentkezelés beállításának visszaállítása"
             },
             "sequential_download": {
               "sub": "A sorrendi letöltés beállításának visszaállítása"
@@ -1104,7 +842,10 @@
             }
           }
         },
-        "legacy-unsupported": "Legacy exportban nem elérhető - a mágneslinks nem tartalmaz fájlszerkezeti információt.",
+        "restore-failure": {
+          "start": "Indítás"
+        },
+        "legacy-unsupported": "Legacy exportban nem elérhető - a magnet link nem tartalmaz fájlszerkezeti információt.",
         "path-remap": {
           "description": "Mentési útvonalak átírása, ha a forrás és a cél szerver eltérő könyvtárszerkezetet használ. Minden szabály lecseréli az illeszkedő útvonal-előtagot - az első találat nyer.",
           "from": "Forrás előtag",
@@ -1115,7 +856,11 @@
           "note-title": "Tartsd szem előtt",
           "note-prefix": "Ha a <strong>Kategória mentési útvonalának módosításakor</strong> beállítás értéke <em>Váltás kézi módra</em>, egy kategória mentési útvonalának módosítása minden hozzá jelenleg hozzárendelt torrentnél kikapcsolja az Auto TMM-et - nem csak az importáltaknál. Ezt a beállítást itt találod: <strong>{{location}}</strong>.",
           "overwrite": "Meglévő kategóriák felülírása",
-          "overwrite-description": "Frissíti a meglévő kategóriák mentési útvonalát a qBittorrent szerkesztési végpontjának használatával. Ez megőrzi a meglévő torrent-hozzárendeléseket, de a 'Kategória mentési útvonalának módosításakor' beállítástól függően kiválthatja az Auto TMM viselkedést. Ha ki van kapcsolva, a meglévő kategóriák változatlanok maradnak."
+          "overwrite-sub": "Frissíti a meglévő kategóriák mentési útvonalát. Az Auto TMM beállításaitól függően fájlokat is áthelyezhet."
+        },
+        "share-action-note": {
+          "title": "Önmagukat törlő torrentek",
+          "message": "Az archívumban {{count}} torrent eltávolítja magát, amikor eléri a megosztási korlátot, ebből {{withContent}} a letöltött fájlokkal együtt. Ha ezt nem szeretnéd, kapcsold ki a Megosztási korlátok visszaállítását."
         },
         "start-mode": {
           "paused": "Szüneteltetve marad",
@@ -1130,11 +875,15 @@
         "report": {
           "status": "Állapot",
           "success": "Sikeres",
+          "partial": "Részben sikeres",
           "failed": "Sikertelen",
           "imported": "Importálva",
+          "partial-count": "Hiányos beállítások",
           "already-existed": "Már létezett",
           "skipped": "Kihagyva",
-          "failed-count": "Sikertelen"
+          "failed-count": "Sikertelen",
+          "log-hint": "A részleteket az app naplójában, a main.log fájlban találod.",
+          "open-log": "Naplómappa megnyitása"
         },
         "button": {
           "import": "Importálás"
@@ -1145,16 +894,12 @@
           "cancelled-message": "Az importálás megszakadt.",
           "success-title": "Import kész",
           "success-message": "{{count}} torrent importálva.",
+          "partial-title": "Import kész, hiányosan",
+          "partial-message": "{{count}} torrent importálva, ebből {{partial}} nem minden beállítással.",
           "failed-title": "Import sikertelen"
         }
       },
       "manage-categories": {
-        "title": "Kategóriák kezelése",
-        "column": {
-          "name": "Név",
-          "save-path": "Mentési útvonal",
-          "usage-count": "Használat"
-        },
         "delete-confirm": {
           "title": "Kategória törlése",
           "message": "Biztosan törölni szeretnéd a kijelölt kategóriákat? {{ count }} torrenthez vannak hozzárendelve."
@@ -1178,7 +923,25 @@
           "delete-failed": "Nem sikerült törölni a kijelölt kategóriákat.",
           "clear-failed-title": "Nem sikerült eltávolítani a kategóriát a torrentekről",
           "clear-failed": "Nem sikerült eltávolítani a kijelölt kategóriákat a torrentekről."
-        }
+        },
+        "button": {
+          "new": "Új kategória"
+        },
+        "default-path": "Alapértelmezett mentési útvonal"
+      },
+      "server-picker": {
+        "title": "Szerverek"
+      },
+      "guard": {
+        "unsaved-title": "Mentetlen változtatások",
+        "unsaved-message": "Mentetlen változtatásaid vannak. Biztosan elhagyod?",
+        "btn-leave": "Elhagyás",
+        "btn-stay": "Maradás"
+      },
+      "rename-file": {
+        "title-file": "Fájl átnevezése",
+        "title-folder": "Mappa átnevezése",
+        "name": "Név"
       }
     },
     "transfer-limit": {
@@ -1189,42 +952,15 @@
     "share-limit": {
       "ratio-limit": "Arány korlát",
       "seeding-time-limit": "Seedelési időkorlát",
-      "inactive-seeding-time-limit": "Inaktív seedelési időkorlát",
-      "popover": {
-        "ratio-limit": {
-          "title": "Arány korlát",
-          "description": "Seedelés leállítása, ha a feltöltés/letöltés arány eléri ezt az értéket."
-        },
-        "seeding-time-limit": {
-          "title": "Seedelési időkorlát",
-          "description": "Seedelés leállítása, miután a torrent ennyi percig seedelt."
-        },
-        "inactive-seeding-time-limit": {
-          "title": "Inaktív seedelési időkorlát",
-          "description": "Seedelés leállítása, ha a torrent ennyi percig inaktív volt."
-        }
-      },
+      "inactive-seeding-time-limit": "Tétlenségi időkorlát",
       "unit-minutes": "perc"
     },
     "tag-select": {
-      "label": "Címkék",
-      "popover": {
-        "title": "Címkék",
-        "description": {
-          "line1": "Egy vagy több címkét ad ehhez a torrenthez, rugalmas szűrési és csoportosítási lehetőségekért.",
-          "line2": "A kategóriákkal ellentétben egy torrenthez több címke is rendelhető, és a címkék nem befolyásolják a mentési útvonalat."
-        }
-      }
+      "label": "Címkék"
     },
     "save-path-select": {
       "label": "Mentési útvonal",
-      "popover": {
-        "title": "Mentési útvonal",
-        "description": {
-          "line1": "Az a mappa a lemezen, ahova a letöltött fájlok kerülnek.",
-          "line2": "Hagyja üresen, ha az alapértelmezett letöltési helyet szeretné használni (a qBittorrent beállításaiban megadott)."
-        }
-      }
+      "help": "Üresen: a qBittorrent alapértelmezése"
     },
     "toast-overlay": {},
     "column-filters": {
@@ -1269,6 +1005,28 @@
         "months": "Hónap",
         "years": "Év"
       }
+    },
+    "manager-list": {
+      "search": "Keresés",
+      "empty": "Nincs megjeleníthető elem.",
+      "usage": "{{ count }} torrent",
+      "usage-one": "1 torrent",
+      "usage-none": "Nincs torrent",
+      "remove": "Eltávolítás"
+    },
+    "servers-manager": {
+      "default-badge": "Alapértelmezett",
+      "button": {
+        "set-default": "Alapértelmezett",
+        "unset-default": "Nem alapértelmezett",
+        "new-server": "Új szerver",
+        "import": "Importálás"
+      },
+      "in-use": {
+        "title": "Használatban lévő szerver",
+        "message": "Szerkesztéshez vagy törléshez előbb bontsd a kapcsolatot."
+      },
+      "connected": "Csatlakozva"
     }
   },
   "pages": {
@@ -1281,11 +1039,13 @@
       "import-configuration-hint": "Vagy importálj egy konfigurációt.",
       "connecting": "Csatlakozás...",
       "server-form": {
-        "host": "Gép (Host)"
+        "host": "Gép (Host)",
+        "no-servers": "Nincs szerver"
       },
       "error": {
         "connection-failed": "A csatlakozás sikertelen."
-      }
+      },
+      "open-settings": "Beállítások"
     },
     "main": {
       "button-bar": {
@@ -1299,16 +1059,13 @@
           "up": "Fel",
           "down": "Le",
           "bottom": "Legalulra",
-          "settings-group": "Beállítások",
-          "manage-servers": "Szerverek",
-          "manage-tags": "Cimkék",
-          "manage-categories": "Kategóriák",
-          "settings": "BitButler",
-          "qb-settings": "qBittorrent"
+          "settings": "Beállítások"
         },
         "search-form": {
           "search": "Keresés..."
-        }
+        },
+        "toolbar-label": "Torrentműveletek",
+        "add-menu": "További hozzáadási módok"
       },
       "grid": {
         "context-menu": {
@@ -1398,8 +1155,7 @@
           },
           "toast": {
             "export-failed-title": "Exportálás sikertelen",
-            "export-failed-count": "{{total}} torrentből {{failed}} exportálása sikertelen.",
-            "copied-to-clipboard": "{{field}} a vágólapra másolva."
+            "export-failed-count": "{{total}} torrentből {{failed}} exportálása sikertelen."
           },
           "field": {
             "name": "Név",
@@ -1408,8 +1164,8 @@
             "magnet-links": "Magnet Linkek",
             "info-hash": "Info Hash",
             "info-hashes": "Info Hash-ek",
-            "save-path": "Mentési Útvonal",
-            "save-paths": "Mentési Útvonalak",
+            "save-path": "Mentési útvonal",
+            "save-paths": "Mentési útvonalak",
             "json": "JSON",
             "row-as-json": "Sor JSON-ként"
           }
@@ -1445,9 +1201,9 @@
             "completed": "Befejezve",
             "amount_left": "Hátralévő",
             "downloaded": "Letöltve",
-            "downloaded_session": "Letöltve (Munkamenet)",
+            "downloaded_session": "Letöltve (munkamenet)",
             "uploaded": "Feltöltve",
-            "uploaded_session": "Feltöltve (Munkamenet)",
+            "uploaded_session": "Feltöltve (munkamenet)",
             "dl_limit": "Letöltési korlát",
             "up_limit": "Feltöltési korlát",
             "ratio": "Arány",
@@ -1467,12 +1223,12 @@
             "auto_tmm": "Auto TMM",
             "seq_dl": "Sorrendi letöltés",
             "force_start": "Kényszerített indítás",
-            "super_seeding": "Super Seeding",
+            "super_seeding": "Super seeding",
             "f_l_piece_prio": "Első/utolsó rész prioritizálva",
             "availability": "Elérhetőség",
             "max_seeding_time": "Maximális seedelési idő",
             "max_inactive_seeding_time": "Maximális inaktív seedelési idő",
-            "inactive_seeding_time_limit": "Inaktív seedelési időkorlát",
+            "inactive_seeding_time_limit": "Tétlenségi időkorlát",
             "content_path": "Tartalom útvonala",
             "save_path": "Mentési útvonal",
             "download_path": "Letöltési útvonal",
@@ -1500,7 +1256,7 @@
             "time_active_raw": "Aktív idő (nyers)",
             "max_seeding_time_raw": "Maximális seedelési idő (nyers)",
             "max_inactive_seeding_time_raw": "Maximális inaktív seedelési idő (nyers)",
-            "inactive_seeding_time_limit_raw": "Inaktív seedelési időkorlát (nyers)",
+            "inactive_seeding_time_limit_raw": "Tétlenségi időkorlát (nyers)",
             "progress_percentage": "Haladás (%)",
             "progress_raw": "Haladás (nyers)",
             "state_hr": "Állapot (lefordítva)"
@@ -1531,6 +1287,13 @@
         "server-polling": "Szerver lekérdezés ({{interval}}s) - Kattints a szüneteltetéshez",
         "polling-paused": "Lekérdezés szüneteltetve - Kattints a folytatáshoz",
         "network-status": "Hálózati állapot",
+        "status": {
+          "connected": "Kapcsolódva",
+          "firewalled": "Tűzfal mögött",
+          "disconnected": "Nincs kapcsolat",
+          "offline": "Offline",
+          "reconnecting": "Újracsatlakozás"
+        },
         "global-session-ratio": "Globális munkamenet arány",
         "global-total-ratio": "Globális összesített arány",
         "global-session-downloaded": "Globális munkamenet letöltés",
@@ -1561,19 +1324,64 @@
           "categories": "Kategóriák",
           "tags": "Címkék",
           "save-paths": "Mentési útvonalak"
+        },
+        "clear-filter": "Szűrő törlése"
+      },
+      "cards": {
+        "loading": "Torrentek betöltése…",
+        "empty": "Még nincsenek torrentek.",
+        "no-matches": "Egy torrent sem felel meg a szűrőknek.",
+        "state": {
+          "downloading": "Letöltés",
+          "seeding": "Feltöltés",
+          "stopped": "Leállítva",
+          "stalled": "Elakadt",
+          "queued": "Várakozik",
+          "checking": "Ellenőrzés",
+          "error": "Hiba",
+          "other": "Ismeretlen"
+        },
+        "sort": {
+          "label": "Rendezés",
+          "added_on": "Hozzáadás ideje",
+          "name": "Név",
+          "size": "Méret",
+          "progress": "Haladás",
+          "dlspeed": "Letöltési sebesség",
+          "upspeed": "Feltöltési sebesség",
+          "ratio": "Arány",
+          "last_activity": "Utolsó aktivitás"
         }
+      },
+      "selection": {
+        "count": "{{count}} kiválasztva",
+        "select-all": "Összes kijelölése",
+        "close": "Kijelölés bezárása",
+        "start": "Indítás",
+        "stop": "Leállítás"
+      },
+      "shell": {
+        "menu": "Menü",
+        "close": "Bezárás",
+        "settings": "Beállítások",
+        "clear-search": "Keresés törlése",
+        "search": "Torrentek keresése",
+        "add": "Torrent hozzáadása",
+        "collapse-sidebar": "Oldalsáv összecsukása"
+      },
+      "transfer": {
+        "title": "Átvitel",
+        "download": "Letöltés",
+        "upload": "Feltöltés",
+        "limit": "Korlát: {{value}}",
+        "unlimited": "Korlátlan",
+        "alternative": "Alternatív sebességkorlátok",
+        "start-all": "Mind indítása",
+        "stop-all": "Mind leállítása"
       }
     },
     "settings": {
       "title": "Beállítások",
-      "success": {
-        "saved": "A módosításaid mentve vannak.",
-        "saved-title": "Beállítások mentve"
-      },
-      "error": {
-        "save-failed-title": "Beállítások mentése sikertelen",
-        "save-failed": "A módosításaid nem menthetők."
-      },
       "tab": {
         "general": {
           "title": "Általános",
@@ -1592,8 +1400,7 @@
               },
               "app": {
                 "description": "Válaszd ki, mely események jelenjenek meg felugró üzenetként a BitButlerben.",
-                "enabled": "Alkalmazáson belüli értesítések engedélyezése",
-                "position": "Alkalmazáson belüli értesítések helye"
+                "enabled": "Alkalmazáson belüli értesítések engedélyezése"
               },
               "category": {
                 "finished": "Letöltés befejezve",
@@ -1696,16 +1503,10 @@
             "notifications-os": "Rendszerértesítések",
             "notifications-app": "Alkalmazáson belüli értesítések"
           },
-          "position": {
-            "top-left": "Bal felül",
-            "top-right": "Jobb felül",
-            "bottom-right": "Jobb alul",
-            "bottom-left": "Bal alul"
-          },
           "mode": {
             "light": "Világos",
             "dark": "Sötét",
-            "system": "Rendszerszintű"
+            "system": "Rendszer"
           },
           "popover": {
             "notifications": {
@@ -1757,10 +1558,14 @@
         "server": {
           "server-settings-form": {
             "polling": {
-              "title": "Adatlekérdezés gyakorisága a qBittorrent API-ból",
               "foreground": "Előtérben futó lekérdezési időköz",
               "background": "Háttérben futó lekérdezési időköz",
-              "unit": "másodperc"
+              "foreground-short": "Előtérben",
+              "background-short": "Háttérben",
+              "foreground-help": "Amikor az alkalmazás meg van nyitva.",
+              "background-help": "Amikor le van kicsinyítve a tálcára. Itt érdemes ritkábban lekérdezni.",
+              "value": "{{ value }} mp",
+              "range": "{{ min }}-{{ max }} mp"
             },
             "path-mapping": {
               "title": "Távoli-helyi útvonal hozzárendelések",
@@ -1771,31 +1576,8 @@
                 "clear-mapping": "Hozzárendelés törlése",
                 "remove-mapping": "Hozzárendelés eltávolítása",
                 "add-mapping": "Hozzárendelés hozzáadása"
-              }
-            }
-          },
-          "popover": {
-            "api-polling": {
-              "title": "API lekérdezés",
-              "description": "A BitButler API lekérdezést használ a listában lévő torrentek aktuális állapotának lekéréséhez. Itt beállíthatod, milyen gyakran történjen ez meg."
-            },
-            "foreground-polling": {
-              "title": "Lekérdezés előtérben",
-              "description": "A lekérdezési gyakoriság, amikor az alkalmazás meg van nyitva."
-            },
-            "background-polling": {
-              "title": "Lekérdezés háttérben",
-              "description": {
-                "line1": "A lekérdezési gyakoriság, amikor az alkalmazás le van kicsinyítve a tálcára.",
-                "line2": "Amikor az alkalmazás a háttérben van, érdemes lehet kevesebb hálózati forgalmat generálni."
-              }
-            },
-            "path-mapping": {
-              "title": "Útvonal-hozzárendelés",
-              "description": {
-                "line1": "Ha a torrent mappáid helyileg is fel vannak csatolva, hozzárendelheted ezeket a távoli megfelelőjükhöz.",
-                "line2": "Így megnyithatod a helyi útvonalakat az operációs rendszer fájlkezelőjében a Torrent Részletei nézetből, vagy ha be van állítva, a torrent listából."
-              }
+              },
+              "help": "Így megnyithatod a torrentek mappáit a fájlkezelődben."
             }
           },
           "label": {
@@ -1813,15 +1595,9 @@
             "widget-pool": "Elérhető modulok",
             "widgets": "Modulok",
             "left": "Bal oldal",
-            "right": "Jobb oldal"
-          },
-          "popover": {
-            "widget-pool": {
-              "description": "Az állapotsorból eltávolított modulok ide kerülnek. Húzd vissza bármelyiket a bal vagy jobb oldali oszlopba, hogy újra megjelenjen."
-            },
-            "widgets": {
-              "description": "Ezek a modulok jelennek meg jelenleg az állapotsoron, a bal és jobb oldalra igazított csoportokra bontva."
-            }
+            "right": "Jobb oldal",
+            "move-up": "Mozgatás előre",
+            "move-down": "Mozgatás hátra"
           },
           "widget": {
             "connection-status": "Kapcsolati állapot",
@@ -1838,10 +1614,19 @@
             "session-stats": "Munkamenet statisztikák",
             "selection": "Kijelölési infó",
             "polling-indicator": "Lekérdezés jelző"
+          },
+          "restore-layout": {
+            "label": "Elrendezés visszaállítása",
+            "confirm-title": "Elrendezés visszaállítása",
+            "confirm-message": "Visszaállítod az állapotsor alapértelmezett elrendezését? A változás azonnal mentésre kerül."
+          },
+          "help": {
+            "widget-pool": "Húzd ide az elrejteni kívánt modulokat.",
+            "widgets": "Az állapotsoron megjelenő modulok."
           }
         },
         "torrent-list-grid": {
-          "title": "Torrent lista táblázat",
+          "title": "Torrentlista",
           "description": "Alkalmazásszintű torrent táblázat beállítások.",
           "torrent-list-grid-form": {
             "animate-rows": "Sorok animálása",
@@ -1850,6 +1635,7 @@
             "pause-on-modal": "Szüneteltetés modál esetén",
             "row-double-click": {
               "title": "Dupla kattintás viselkedése",
+              "touch-note": "Telefonon és tableten a koppintás mindig a torrent részleteit nyitja meg.",
               "value": {
                 "show": "Megjelenítés mappában / Célmappa megnyitása",
                 "details": "Torrent részleteinek megnyitása",
@@ -1857,7 +1643,7 @@
                 "inline-edit": "Helyszíni szerkesztés"
               },
               "sub": {
-                "show": "Megmutatja a torrent fájljait ezen a gépen",
+                "show": "Megmutatja a fájlokat ezen a gépen. Útvonal-hozzárendelés szükséges hozzá.",
                 "details": "Megnyitja a torrent részleteit",
                 "inline-edit": "A cella szerkesztése közvetlenül a táblázatban",
                 "nothing": "A dupla kattintásnak nincs hatása"
@@ -1876,7 +1662,8 @@
             "columns": "Oszlopok",
             "order": "Sorrend",
             "column-pool": "Oszlopkészlet",
-            "visible-columns": "Látható oszlopok"
+            "visible-columns": "Látható oszlopok",
+            "view": "Lista nézete"
           },
           "popover": {
             "animate-rows": {
@@ -1890,41 +1677,131 @@
             },
             "pause-on-modal": {
               "sub": "Szünetelteti a háttérlekérdezést, amíg egy modál nyitva van"
-            },
-            "double-click-behavior": {
-              "title": "Dupla kattintás viselkedése",
-              "description": "A torrent lista soraira duplán kattintva a következő műveletek történhetnek:",
-              "list-item-1": "<strong>Megjelenítés mappában / Célmappa megnyitása</strong>: Egyfájlos torrenteknél: Megnyitja a célmappát és kijelöli a fájlt. Többfájlos torrenteknél: Megnyitja a célmappát. <div class=\"text-warning\">Ehhez a funkcióhoz beállított Útvonal-hozzárendelés szükséges a szerverbeállításokban.</div>",
-              "list-item-2": "<strong>Torrent részleteinek megnyitása</strong>: megnyitja a részletes nézetet",
-              "list-item-3": "<strong>Nincs művelet</strong>: nos, nem történik semmi",
-              "list-item-4": "<strong>Helyszíni szerkesztés</strong>: Lehetővé teszi a megfelelő cellák közvetlen szerkesztését a rácsban - dupla kattintással szerkeszthető a cella, Enter-rel menthető, Escape-pel megszakítható. Csak azok az oszlopok szerkeszthetők, amelyekhez van közvetlen qBittorrent API végpont és nincs értékformázó."
-            },
-            "column-order": {
-              "title": "Oszlopok sorrendje",
-              "description": "Itt állíthatod be az engedélyezett oszlopok sorrendjét a torrent listában."
-            },
-            "column-pool": {
-              "title": "Oszlopkészlet",
-              "description": "Itt engedélyezheted vagy tilthatod le a torrent listában látható oszlopokat."
             }
           },
           "other": {
             "no-columns-selected": "Nincs oszlop kiválasztva.",
             "search-columns": "Oszlopok keresése és kijelölése..."
+          },
+          "view": {
+            "grid": "Táblázat",
+            "grid-sub": "Oszlopok, szűrők és rendezés",
+            "cards": "Kártyák",
+            "cards-sub": "Torrentenként egy kártya, érintéshez is"
+          },
+          "card-sort": {
+            "title": "Kártyák rendezése",
+            "sub": "A kártyák sorrendje. Megmarad a következő indításig is, és a rács is ezt követi.",
+            "ascending": "Növekvő",
+            "descending": "Csökkenő"
+          },
+          "restore-columns": {
+            "label": "Oszlopok visszaállítása",
+            "confirm-title": "Oszlopok visszaállítása",
+            "confirm-message": "Visszaállítod az alapértelmezett oszlopokat és sorrendjüket? A változás azonnal mentésre kerül."
+          }
+        },
+        "about": {
+          "title": "Névjegy",
+          "description": "Verzió, kiadási adatok és a projekt hivatkozásai."
+        },
+        "servers": {
+          "title": "Szerverek",
+          "description": "Az eszközön mentett qBittorrent szerverek."
+        },
+        "tags": {
+          "title": "Címkék",
+          "description": "A csatlakoztatott szerver címkéi."
+        },
+        "categories": {
+          "title": "Kategóriák",
+          "description": "A csatlakoztatott szerver kategóriái."
+        },
+        "backup": {
+          "title": "Mentés és visszaállítás",
+          "description": "Torrentek és beállítások mentése fájlba, és visszatöltése ide vagy egy másik gépre.",
+          "torrents": {
+            "title": "Torrentek · {{ name }}",
+            "title-no-server": "Torrentek",
+            "text": "A torrentek a kategóriáikkal és címkéikkel egy .bbe archívumba kerülnek. Visszatölthetők ide vagy egy másik szerverre.",
+            "no-server": "Csatlakozz egy szerverhez a torrentjei mentéséhez vagy betöltéséhez."
+          },
+          "configuration": {
+            "title": "Konfiguráció",
+            "text": "Az alkalmazás beállításai és a {{ count }} szerver egy .bbc fájlba kerülnek. A felhasználónevek és jelszavak nem."
+          },
+          "button": {
+            "import": "Importálás",
+            "export": "Exportálás"
+          }
+        },
+        "updates": {
+          "title": "Frissítések",
+          "description": "Az alkalmazás verziója, új kiadások keresése és telepítése.",
+          "installed": {
+            "title": "Telepített verzió",
+            "version": "Verzió",
+            "install": "Telepítés"
+          },
+          "install-kind": {
+            "nsis": "Windows telepítő (NSIS)",
+            "portable": "Hordozható",
+            "zip": "ZIP archívum",
+            "appimage": "AppImage",
+            "deb": "Debian csomag (deb)",
+            "rpm": "RPM csomag",
+            "snap": "Snap",
+            "archive": "Archívum (tar.gz)",
+            "development": "Fejlesztői build",
+            "unknown": "Ismeretlen"
+          },
+          "search": {
+            "title": "Keresés",
+            "last-checked": "Utoljára keresve: {{ time }}",
+            "never": "Még nem kerestél"
+          },
+          "button": {
+            "check": "Keresés most",
+            "checking": "Keresés…",
+            "update-now": "Frissítés most",
+            "skip": "Kihagyom",
+            "retry": "Újra",
+            "release-page": "Kiadás oldala"
+          },
+          "result": {
+            "up-to-date-title": "Naprakész",
+            "up-to-date-text": "A v{{ version }} a legújabb kiadás.",
+            "available-title": "Új verzió érhető el",
+            "earlier": "Korábbi verziók ({{ count }})",
+            "manual-text": "Ez a változat ({{ kind }}) nem tud magától frissülni. Töltsd le az új verziót, és cseréld le vele a mostanit.",
+            "none-text": "Ez a változat máshol frissül, például a csomagkezelővel.",
+            "skipped": "A v{{ version }} kihagyva. Az automatikus keresés erre a verzióra nem szól, a „Keresés most” továbbra is megmutatja.",
+            "downloading": "v{{ version }} letöltése…",
+            "downloading-sub": "{{ percent }}% · {{ transferred }} / {{ total }}",
+            "restart-note": "A letöltés után az alkalmazás újraindul, és a frissítés települ.",
+            "error-title": "A keresés nem sikerült",
+            "update-failed-title": "A frissítés nem sikerült"
+          },
+          "status": {
+            "no-update-available": "Jelenleg nincs elérhető frissítés."
+          },
+          "code-signing-notice": {
+            "win32": "A BitButler még nincs kódaláírással ellátva, ezért Windows biztonsági figyelmeztetést jelezhet, vagy megszakíthatja az automatikus frissítést. Ha ez történik, töltsd le és telepítsd kézzel a kiadás oldaláról.",
+            "linux": "A BitButler még nincs kódaláírással ellátva, ezért a frissítés telepítése jelszót kérhet, vagy a rendszerbeállításoktól függően sikertelen lehet. Ha ez történik, töltsd le és telepítsd kézzel a kiadás oldaláról.",
+            "default": "A BitButler még nincs kódaláírással ellátva, ezért megszakíthatja az automatikus frissítést. Ha ez történik, töltsd le és telepítsd kézzel a kiadás oldaláról.",
+            "download": "A BitButler még nincs kódaláírással ellátva, ezért a rendszer biztonsági figyelmeztetést jelezhet telepítéskor."
           }
         }
       },
       "nav": {
         "back": "Vissza",
-        "discard-changes": "Módosítások elvetése",
-        "discard-changes-hint": "Visszaállítja ezt a panelt az utoljára mentett értékekre.",
-        "restore-defaults": "Alapértékek",
-        "restore-defaults-hint": "Feltölti ezt a panelt az alapértelmezett értékekkel. Mentésig semmi sem kerül mentésre.",
-        "footer-note": "A módosítások csak erre az eszközre vonatkoznak.",
         "group": {
           "application": "Alkalmazás",
-          "server": "Kiszolgáló",
-          "interface": "Felület"
+          "current-server": "Aktuális szerver: {{name}}",
+          "data": "Adatok",
+          "help": "Súgó",
+          "session": "Munkamenet",
+          "servers": "Szerverek"
         },
         "pane": {
           "appearance": {
@@ -1937,40 +1814,38 @@
             "description": "Mely eseményekről és hogyan kapsz értesítést."
           },
           "polling": {
-            "description": "Kiszolgálószintű beállítások. Minden hozzáadott kiszolgálóra külön érvényesek."
+            "description": "Milyen gyakran kéri le a BitButler a torrentek állapotát ettől a szervertől."
           },
           "path-mappings": {
             "description": "Rendeld a távoli kiszolgáló útvonalait helyi útvonalakhoz, hogy a fájlok ezen az eszközön elérhetők legyenek."
           }
+        },
+        "action": {
+          "open-logs-folder": "Naplómappa megnyitása",
+          "disconnect": "Kapcsolat bontása",
+          "quit": "Kilépés"
         }
       }
     },
     "qb-settings": {
-      "title": "qBittorrent Beállítások",
-      "success": {
-        "saved": "A módosításaid mentve vannak.",
-        "saved-title": "qBittorrent Beállítások Mentve"
-      },
       "error": {
-        "save-failed-title": "Beállítások mentése sikertelen",
-        "save-failed": "A módosításaid nem menthetők.",
         "load-failed": "A qBittorrent beállításait nem sikerült betölteni."
       },
       "tab": {
         "bandwidth": {
           "title": "Sávszélesség",
-          "description": "Konfigurálja a le- és feltöltési sebességkorlátokat, a Teknős Módhoz tartozó alternatív korlátokat és az időalapú sebességütemezőt.",
+          "description": "Itt állíthatod be a le- és feltöltési sebességkorlátokat, a teknős módhoz tartozó alternatív korlátokat és az időalapú sebességütemezőt.",
           "label": {
-            "global-rate-limits": "Globális Sebességkorlátok",
-            "alt-rate-limits": "Alternatív Sebességkorlátok (Teknős Mód)",
-            "scheduler": "Sebesség Ütemező"
+            "global-rate-limits": "Globális sebességkorlátok",
+            "alt-rate-limits": "Alternatív sebességkorlátok (teknős mód)",
+            "scheduler": "Sebességütemező"
           },
           "field": {
-            "dl-limit": "Letöltési Korlát",
-            "up-limit": "Feltöltési Korlát",
-            "alt-dl-limit": "Alternatív Letöltési Korlát",
-            "alt-up-limit": "Alternatív Feltöltési Korlát",
-            "scheduler-enabled": "Sebesség ütemező engedélyezése",
+            "dl-limit": "Letöltési korlát",
+            "up-limit": "Feltöltési korlát",
+            "alt-dl-limit": "Alternatív letöltési korlát",
+            "alt-up-limit": "Alternatív feltöltési korlát",
+            "scheduler-enabled": "Sebességütemező engedélyezése",
             "schedule-from": "Tól",
             "schedule-to": "Ig",
             "scheduler-days": "Aktív ekkor"
@@ -1989,11 +1864,11 @@
           },
           "hint": {
             "global-rate-limits": "Beállítja az összes torrent kombinált maximális le- és feltöltési sebességét.",
-            "alt-rate-limits": "A Teknős Mód bekapcsolt állapotában érvényes sebességek. Az állapotsor teknős gombjával kapcsolható, vagy az alábbi ütemező kapcsolja automatikusan.",
+            "alt-rate-limits": "A teknős mód bekapcsolt állapotában érvényes sebességek. Az állapotsor teknős gombjával kapcsolható, vagy az alábbi ütemező kapcsolja automatikusan.",
             "scheduler": "Automatikusan az alternatív sebességkorlátokra vált egy beállított időablakban, a kiválasztott napokon."
           },
           "alt-limit-sub": {
-            "no-limit": "A Teknős Mód nem lassít",
+            "no-limit": "A teknős mód nem lassít",
             "custom": "Bekapcsolva erre lassít"
           }
         },
@@ -2001,15 +1876,15 @@
           "title": "Tárhely",
           "description": "Kezelje a torrentek mentési helyét, az ideiglenes fájlok kezelését és a fájlelnevezési lehetőségeket.",
           "label": {
-            "default-paths": "Alapértelmezett Útvonalak",
-            "temp-files": "Ideiglenes Fájlok",
+            "default-paths": "Alapértelmezett útvonalak",
+            "temp-files": "Ideiglenes fájlok",
             "file-management": "Fájlkezelés",
             "save-management": "Mentéskezelés"
           },
           "field": {
-            "save-path": "Alapértelmezett Mentési Útvonal",
+            "save-path": "Alapértelmezett mentési útvonal",
             "temp-path-enabled": "Befejezetlen torrentek külön mappában tartása",
-            "temp-path": "Befejezetlen Fájlok Mentési Útvonala",
+            "temp-path": "Befejezetlen fájlok mentési útvonala",
             "incomplete-files-ext": ".!qB kiterjesztés hozzáfűzése befejezetlen fájlokhoz",
             "torrent-content-layout": "Torrent tartalomszerkezet",
             "auto-tmm-enabled": "Alapértelmezett torrent kezelési mód",
@@ -2037,11 +1912,11 @@
           }
         },
         "queue-limits": {
-          "title": "Sor és Korlátok",
+          "title": "Sor és korlátok",
           "description": "Szabályozza, hány torrent lehet egyszerre aktív, és konfigurálja a sorba állítási viselkedést.",
           "label": {
-            "active-torrents": "Aktív Torrent Kezelés",
-            "download-behavior": "Letöltési Viselkedés"
+            "active-torrents": "Aktív torrent kezelés",
+            "download-behavior": "Letöltési viselkedés"
           },
           "field": {
             "queueing-enabled": "Torrent sorba állítási korlátok engedélyezése",
@@ -2052,15 +1927,15 @@
           }
         },
         "seeding-ratios": {
-          "title": "Terjesztési Arányok",
+          "title": "Megosztási korlátok",
           "description": "Állítson be automatikus korlátokat a feltöltési arány vagy az idő alapján a terjesztés leállításához.",
           "label": {
-            "stop-seeding": "Terjesztés Leállítása"
+            "stop-seeding": "Terjesztés leállítása"
           },
           "field": {
             "max-ratio": "Megosztási arány",
             "max-ratio-act": "Ha egy korlát teljesül",
-            "max-seeding-time": "Terjesztési idő"
+            "max-seeding-time": "Seedelési idő"
           },
           "ratio-act": {
             "pause": "Torrent szüneteltetése",
@@ -2075,12 +1950,7 @@
           }
         }
       },
-      "nav": {
-        "group": {
-          "preferences": "Beállítások"
-        },
-        "footer-note": "A módosítások a csatlakoztatott qBittorrent kiszolgálón mentődnek."
-      }
+      "title": "qBittorrent beállítások"
     }
   },
   "pipes": {},
@@ -2099,9 +1969,6 @@
     },
     "torrent-add-queue": {
       "toast": {
-        "duplicate": {
-          "title": "A torrent már létezik"
-        },
         "add-failed": {
           "title": "A torrent hozzáadása sikertelen"
         },
@@ -2159,9 +2026,8 @@
       "info": {
         "update-available-title": "Frissítés érhető el"
       },
-      "success": {
-        "up-to-date": "A legújabb verziót használod!",
-        "up-to-date-title": "Naprakész verzió"
+      "button": {
+        "details": "Részletek"
       }
     },
     "torrent-command-handler": {
@@ -2200,6 +2066,10 @@
         "imported-title": "Konfiguráció importálva",
         "settings": "Alkalmazásbeállítások",
         "servers": "Szerverek: {{ count }}"
+      },
+      "export": {
+        "exported-title": "Konfiguráció exportálva",
+        "export-failed-title": "A konfiguráció exportálása sikertelen"
       }
     },
     "tag-command-handler": {
@@ -2244,12 +2114,24 @@
         "gave-up-title": "Szétkapcsolva",
         "gave-up-message": "A szerver 2 percig nem volt elérhető."
       }
+    },
+    "duplicate-torrent": {
+      "title": "A torrent már létezik",
+      "delete-failed-title": "Nem sikerült törölni a torrent fájlt",
+      "nothing-added": "Semmi nem került hozzáadásra."
+    },
+    "modal-leave": {
+      "toast": {
+        "busy-title": "A nézet most nem váltható",
+        "busy": "Egy művelet még fut. Várd meg, vagy előbb szakítsd meg."
+      }
     }
   },
   "utils": {},
   "general": {
     "button": {
       "close": "Bezárás",
+      "back": "Vissza",
       "browse": "Tallózás",
       "add": "Hozzáadás",
       "cancel": "Mégse",
@@ -2271,7 +2153,8 @@
       "new": "Új",
       "edit": "Szerkesztés",
       "refresh": "Frissítés",
-      "retry": "Újra"
+      "retry": "Újra",
+      "more": "Továbbiak"
     },
     "form": {
       "feedback": {
@@ -2344,7 +2227,9 @@
       "error": "Hiba",
       "warning": "Figyelmeztetés",
       "info": "Infó",
-      "notification": "Értesítés"
+      "notification": "Értesítés",
+      "save-setting-failed-title": "Nem sikerült menteni a beállítást",
+      "copied-to-clipboard": "Vágólapra másolva"
     }
   },
   "language": {
@@ -2369,13 +2254,7 @@
       "quit": "Kilépés",
       "view-menu": "Nézet",
       "view-torrent-list": "Torrent lista",
-      "servers": "Szerverek",
-      "settings-menu": "Beállítások",
-      "app-settings": "BitButler beállítások",
-      "qb-settings": "qBittorrent beállítások",
-      "manage-tags": "Cimkék kezelése",
-      "manage-categories": "Kategóriák kezelése",
-      "manage-servers": "Szerverek kezelése",
+      "view-settings": "Beállítások",
       "help": "Súgó",
       "check-for-updates": "Frissítések keresése",
       "open-logs-folder": "Naplómappa megnyitása",
@@ -2383,8 +2262,8 @@
       "about": "A BitButlerről",
       "export-menu": "Exportálás",
       "import-menu": "Importálás",
-      "torrents": "Torrentek",
-      "configuration": "Konfiguráció"
+      "torrents": "Torrentek…",
+      "configuration": "Konfiguráció…"
     }
   }
 }

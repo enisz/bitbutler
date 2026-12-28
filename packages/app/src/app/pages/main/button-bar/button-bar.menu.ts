@@ -1,4 +1,5 @@
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import { AddTorrentEntry } from '../add-torrent-entries';
 
 export type ToolbarVariant =
   | 'default'
@@ -9,7 +10,7 @@ export type ToolbarVariant =
   | 'warning'
   | 'danger';
 
-export type ToolbarEntry = ToolbarAction | ToolbarDivider | ToolbarGroup;
+export type ToolbarEntry = ToolbarAction | ToolbarDivider;
 
 export interface ToolbarAction {
   kind: 'action';
@@ -18,18 +19,13 @@ export interface ToolbarAction {
   icon?: IconDefinition;
   disabled?: boolean;
   variant?: ToolbarVariant;
+  /** Queue buttons hide when the toolbar is narrow; the tablet selection bar still has them. */
+  group?: 'queue';
+  /** Shown in a menu on an arrow right after the button. */
+  menu?: AddTorrentEntry[];
 }
 
 export interface ToolbarDivider {
   kind: 'divider';
-}
-
-export interface ToolbarGroup {
-  kind: 'group';
-  id: string;
-  label: string;
-  icon?: IconDefinition;
-  disabled?: boolean;
-  variant?: ToolbarVariant;
-  items: ToolbarAction[];
+  group?: 'queue';
 }

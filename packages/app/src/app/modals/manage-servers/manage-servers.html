@@ -3,80 +3,23 @@
   <button
     type="button"
     class="btn-close"
-    aria-label="Close"
+    [attr.aria-label]="'general.button.close' | translate"
     (click)="activeModal.dismiss()"
   ></button>
 </div>
 
 <div class="modal-body">
-  <ag-grid-angular
-    class="w-100 d-block bb-manage-servers-grid"
-    (gridReady)="onGridReady($event)"
-    (gridDelete)="deleteSelected()"
-    [loading]="loading()"
-    [rowData]="servers()"
-    [columnDefs]="colDefs()"
-    [gridOptions]="gridOptions"
-    [theme]="theme() === 'dark' ? bbDark : bbLight"
-  />
+  <app-servers-manager [hideConnect]="hideConnect()" />
 </div>
 
 <div class="modal-footer">
-  <button type="button" class="btn btn-primary btn-sm btn-split" (click)="openNew()">
-    <bb-btn-content
-      [icon]="icon.faPlus"
-      [text]="'general.button.new' | translate"
-      position="end"
-    ></bb-btn-content>
-  </button>
   <button
     type="button"
-    class="btn btn-primary btn-sm btn-split"
-    [disabled]="!canEdit()"
-    (click)="openEdit()"
+    class="btn btn-sm btn-outline-secondary btn-split"
+    (click)="activeModal.close()"
   >
     <bb-btn-content
-      [icon]="icon.faPenToSquare"
-      [text]="'general.button.edit' | translate"
-      position="end"
-    ></bb-btn-content>
-  </button>
-  @if (!hideConnect()) {
-    <button
-      type="button"
-      class="btn btn-primary btn-sm btn-split"
-      [disabled]="!canConnect()"
-      (click)="connectSelected()"
-    >
-      <bb-btn-content
-        [icon]="icon.faPlug"
-        [text]="'general.button.connect' | translate"
-        position="end"
-      ></bb-btn-content>
-    </button>
-  }
-  <button
-    type="button"
-    class="btn btn-danger btn-sm btn-split"
-    [disabled]="!canDelete()"
-    (click)="deleteSelected()"
-  >
-    <bb-btn-content
-      [icon]="icon.faTrashCan"
-      [text]="'general.button.delete' | translate"
-      position="end"
-    ></bb-btn-content>
-  </button>
-  <button type="button" class="btn btn-primary btn-sm btn-split" (click)="importServers()">
-    <bb-btn-content
-      [icon]="icon.faFileImport"
-      [text]="'components.modals.manage-servers.button.import-servers' | translate"
-      position="end"
-    ></bb-btn-content>
-  </button>
-  <button type="button" class="btn btn-sm btn-split ms-auto" (click)="activeModal.close()">
-    <bb-btn-content
-      [icon]="icon.faXmark"
+      [icon]="icons.faXmark"
       [text]="'general.button.close' | translate"
       position="end"
     ></bb-btn-content>

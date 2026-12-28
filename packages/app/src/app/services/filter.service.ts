@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import type { FilterModel } from 'ag-grid-community';
 import { Torrent, TorrentState } from '../models/torrent.model';
+import { getTrackers, normalizeTracker } from '../pages/main/tracker.utils';
 import { TorrentStoreService } from './torrent-store.service';
 
 export type GridExternalFilterParams = {
@@ -50,6 +51,31 @@ function shallowEqualFilterModel(a: FilterModel, b: FilterModel): boolean {
   return JSON.stringify(a ?? {}) === JSON.stringify(b ?? {});
 }
 
+/** Whether a torrent passes the sidebar and search filters; the grid and the cards share it. */
+export function matchesExternalFilters(t: Torrent, f: GridExternalFilterParams): boolean {
+  if (f.states.size > 0 && !f.states.has(t.state)) return false;
+
+  if (f.trackers.size > 0) {
+    const trackers = getTrackers(t);
+    const keys = trackers.length ? trackers : [null];
+    if (!keys.some((tracker) => f.trackers.has(normalizeTracker(tracker)))) return false;
+  }
+
+  if (f.savePaths.size > 0 && !f.savePaths.has((t.save_path ?? '').trim() || '(none)')) {
+    return false;
+  }
+
+  if (f.categories.size > 0 && !f.categories.has((t.category ?? '').trim())) return false;
+
+  if (f.tags.size > 0 && !(t.tags ?? '').split(',').some((tag) => f.tags.has(tag.trim()))) {
+    return false;
+  }
+
+  const query = f.search.trim().toLowerCase();
+  if (!query) return true;
+  return `${t.name ?? ''} ${t.save_path ?? ''} ${t.tracker ?? ''}`.toLowerCase().includes(query);
+}
+
 @Injectable({ providedIn: 'root' })
 export class FilterService {
   private readonly torrentStore = inject(TorrentStoreService);
@@ -77,36 +103,7 @@ export class FilterService {
     ) {
       return all;
     }
-    return all.filter((t) => {
-      if (params.search && !t.name.toLowerCase().includes(params.search.toLowerCase())) {
-        return false;
-      }
-      if (params.states.size > 0 && !params.states.has(t.state)) {
-        return false;
-      }
-      if (params.categories.size > 0 && !params.categories.has(t.category)) {
-        return false;
-      }
-      if (params.savePaths.size > 0 && !params.savePaths.has(t.save_path)) {
-        return false;
-      }
-      if (params.trackers.size > 0) {
-        const tracker = (t.tracker ?? '').trim();
-        if (!params.trackers.has(tracker)) return false;
-      }
-      if (params.tags.size > 0) {
-        const torrentTags = new Set(
-          t.tags
-            .split(',')
-            .map((s) => s.trim())
-            .filter(Boolean),
-        );
-        if (![...params.tags].some((tag) => torrentTags.has(tag))) {
-          return false;
-        }
-      }
-      return true;
-    });
+    return all.filter((t) => matchesExternalFilters(t, params));
   });
 
   public get snapshot(): GridFilterState {

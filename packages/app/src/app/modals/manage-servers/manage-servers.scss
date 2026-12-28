@@ -1,11 +1,6 @@
-.bb-manage-servers-grid {
-  height: 500px;
-}
-
-.bb-row-active {
-  font-weight: 600;
-}
-
-.bb-manage-servers-grid ::ng-deep .ag-row-selected {
-  box-shadow: inset 2px 0 0 0 var(--bb-accent);
+// The body passes its height to the manager, so on a full screen modal (phone) a touch selection's
+// bar rests at the bottom of the body, as it does in the settings pane.
+.modal-body {
+  display: flex;
+  flex-direction: column;
 }

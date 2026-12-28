@@ -1,0 +1,50 @@
+// The value sits beside the slider on a wide pane, and at the end of the label on a phone, where
+// the slider takes the full width below with its two ends marked.
+.bb-polling__value {
+  font-weight: 700;
+  color: var(--bb-accent);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.bb-polling__head,
+.bb-polling__ticks {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.75rem;
+  color: var(--bb-control-placeholder);
+}
+
+.bb-polling__value--inline,
+.bb-polling__ticks {
+  display: none;
+}
+
+.bb-polling__head .bb-polling__value {
+  font-size: 0.9375rem;
+}
+
+.bb-option__label {
+  cursor: default;
+}
+
+@media (max-width: 575.98px) {
+  .bb-polling .bb-option__label {
+    justify-content: space-between;
+  }
+
+  .bb-polling__value--inline {
+    display: inline;
+    margin-inline-start: auto;
+  }
+
+  .bb-polling__head {
+    display: none;
+  }
+
+  .bb-polling__ticks {
+    display: flex;
+  }
+}

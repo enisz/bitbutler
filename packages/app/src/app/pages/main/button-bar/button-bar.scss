@@ -18,24 +18,51 @@
   border-bottom: 1px solid var(--bs-border-color);
 
   background: var(--bs-body-bg);
+  container-type: inline-size;
 }
 
+// Shrinks only as far as needed, so Settings stays right after the queue buttons on a wide toolbar.
 .bb-toolbar__left {
   display: flex;
   align-items: center;
   gap: 8px;
 
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
 }
 
-.bb-toolbar__groups {
+// Settings sits outside the clipped group, but looks like part of it: same gap, and dividers that
+// stretch to the buttons' height rather than the whole toolbar's.
+.bb-toolbar__fixed {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
+  margin-left: -2px;
+}
 
-  flex: 0 0 auto;
+// One split button: the action and its arrow share an edge, with a hairline between them.
+.bb-tool:has(+ .bb-toolbar__more) {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.bb-toolbar__more {
+  flex-shrink: 0;
+  margin-left: -8px;
+
+  .bb-tool {
+    min-width: 26px;
+    padding-inline: 6px;
+    border-left-color: color-mix(in srgb, var(--bb-secondary-ink) 30%, transparent);
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+
+  .bb-tool::after {
+    margin-left: 0;
+  }
 }
 
 .bb-toolbar__divider {
@@ -50,8 +77,11 @@
   opacity: 0.8;
 }
 
+// The search gives way first (shrink 100) down to 140px; only then does the action group clip.
 .bb-toolbar__search {
-  flex: 0 0 auto;
+  flex: 0 100 auto;
+  min-width: 140px;
+  margin-left: auto;
 }
 
 .bb-toolbar__search .form-control {
@@ -59,12 +89,15 @@
   max-width: 100%;
 }
 
-.bb-tool-group .bb-tool {
-  border-color: var(--bb-control-border);
-  background: var(--bb-control-bg);
+// A tablet in portrait: the queue buttons give way; the tablet selection bar still has them.
+@container (max-width: 760px) {
+  .bb-toolbar__queue {
+    display: none;
+  }
 }
 
 .bb-search {
+  flex-wrap: nowrap;
   border: 1px solid var(--bb-control-border);
   border-radius: var(--bb-control-radius);
   background-color: var(--bb-control-bg);
@@ -91,7 +124,7 @@
 }
 
 .bb-search__input {
-  min-width: 220px;
+  min-width: 0;
   padding-left: 0;
 }
 
@@ -114,32 +147,6 @@
   }
 }
 
-.bb-tool-group {
-  display: inline-flex;
-  align-items: center;
-}
-
-.bb-tool.dropdown-toggle::after {
-  display: none;
-}
-
-.bb-tool__caret {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-left: 4px;
-
-  fa-icon {
-    font-size: 9px;
-    line-height: 1;
-    transition: transform 120ms ease;
-  }
-}
-
-.bb-tool-group.show .bb-tool__caret fa-icon {
-  transform: rotate(180deg);
-}
-
 .bb-search:focus-within {
   border-color: var(--bb-control-focus-border);
   box-shadow: 0 0 0 0.2rem var(--bb-control-focus-ring);
@@ -149,10 +156,4 @@
 .bb-search .bb-search__input {
   display: flex;
   align-items: center;
-}
-
-@media (max-width: 1920px) {
-  .bb-tool__caret {
-    margin-left: 6px;
-  }
 }

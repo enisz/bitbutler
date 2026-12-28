@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
-import { unsavedChangesGuard } from './guards/unsaved-changes.guard';
+import { signedInGuard } from './guards/server-session.guard';
+import { SETTINGS_CHILD_ROUTES } from './pages/settings/settings.routes';
 
 export const routes: Routes = [
   {
@@ -11,22 +12,17 @@ export const routes: Routes = [
     children: [
       {
         path: 'torrent-list',
+        canActivate: [signedInGuard],
         loadComponent: () => import('./pages/main/main').then((mod) => mod.Main),
       },
-      { path: 'settings', pathMatch: 'full', redirectTo: 'settings/general' },
       {
-        path: 'settings/:pane',
+        path: 'settings',
         loadComponent: () =>
           import('./pages/settings/settings-page').then((mod) => mod.SettingsPage),
-        canDeactivate: [unsavedChangesGuard],
+        children: SETTINGS_CHILD_ROUTES,
       },
-      { path: 'qb-settings', pathMatch: 'full', redirectTo: 'qb-settings/bandwidth' },
-      {
-        path: 'qb-settings/:pane',
-        loadComponent: () =>
-          import('./pages/qb-settings/qb-settings-page').then((mod) => mod.QbSettingsPage),
-        canDeactivate: [unsavedChangesGuard],
-      },
+      { path: 'qb-settings', pathMatch: 'full', redirectTo: 'settings/bandwidth' },
+      { path: 'qb-settings/:pane', redirectTo: 'settings/:pane' },
     ],
   },
   {

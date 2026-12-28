@@ -16,6 +16,7 @@ describe('Status', () => {
 
   let filterMock: {
     external: ReturnType<typeof signal<typeof GRID_FILTER_INITIAL.external>>;
+    columns: ReturnType<typeof signal<typeof GRID_FILTER_INITIAL.columns>>;
     clearStates: ReturnType<typeof vi.fn>;
     setStates: ReturnType<typeof vi.fn>;
     clearTrackers: ReturnType<typeof vi.fn>;
@@ -52,6 +53,7 @@ describe('Status', () => {
     };
     filterMock = {
       external: signal({ ...GRID_FILTER_INITIAL.external }),
+      columns: signal({}),
       clearStates: vi.fn(),
       setStates: vi.fn(),
       clearTrackers: vi.fn(),
@@ -92,6 +94,23 @@ describe('Status', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  // "Clear all filters" empties the search too, so a search alone is reason enough to offer it.
+  it('offers clearing all filters when only a search is active', () => {
+    expect(component.hasAnyFilter()).toBe(false);
+
+    filterMock.external.set({ ...GRID_FILTER_INITIAL.external, search: 'linux' });
+
+    expect(component.hasAnyFilter()).toBe(true);
+  });
+
+  it('offers clearing all filters when only a column filter is active', () => {
+    expect(component.hasAnyFilter()).toBe(false);
+
+    filterMock.columns.set({ name: { filterType: 'text', filter: 'x' } });
+
+    expect(component.hasAnyFilter()).toBe(true);
   });
 
   describe('setGroup', () => {

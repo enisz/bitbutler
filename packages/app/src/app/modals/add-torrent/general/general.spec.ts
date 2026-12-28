@@ -7,6 +7,7 @@ import { TransferLimitValue } from '../../../components/transfer-limit/transfer-
 import { AddTorrentFormGroup, RootFolderMode } from '../../../models/add-torrent.model';
 import { DEFAULT_GENERAL_SETTINGS } from '../../../models/general-settings.model';
 import { GeneralSettingsService } from '../../../services/general-settings.service';
+import { PlatformService } from '../../../services/platform.service';
 import { QbService } from '../../../services/qb.service';
 import { ServerStoreService } from '../../../services/server-store.service';
 import { TorrentStoreService } from '../../../services/torrent-store.service';
@@ -49,7 +50,14 @@ describe('AddTorrentGeneral', () => {
       imports: [AddTorrentGeneral],
       providers: [
         { provide: ServerStoreService, useValue: { currentServerId: signal('server-1') } },
-        { provide: TorrentStoreService, useValue: { torrentsArray: signal([]) } },
+        {
+          provide: TorrentStoreService,
+          useValue: {
+            torrentsArray: signal([]),
+            categoriesMap: signal(new Map()),
+            tagsSet: signal(new Set()),
+          },
+        },
         {
           provide: GeneralSettingsService,
           useValue: {
@@ -85,6 +93,66 @@ describe('AddTorrentGeneral', () => {
     expect(component).toBeTruthy();
   });
 
+  it.each(['file', 'link', 'folder'] as const)(
+    'has no input type selector, only the %s field in the input card',
+    (mode) => {
+      fixture.componentRef.setInput('inputMode', mode);
+      fixture.detectChanges();
+
+      const root: HTMLElement = fixture.nativeElement;
+      expect(root.querySelector('app-bb-radio-group')).toBeNull();
+      const card = root.querySelector('app-bb-section-card')!;
+      const shown = { file: '#file_browser', link: '#magnet_links', folder: '#folder_browser' };
+      for (const [key, selector] of Object.entries(shown)) {
+        expect(card.querySelector(selector) !== null).toBe(key === mode);
+      }
+    },
+  );
+
+  describe('focus on open', () => {
+    const open = async (mode: 'file' | 'link' | 'folder', file = '', touch = false) => {
+      vi.spyOn(TestBed.inject(PlatformService), 'isTouch').mockReturnValue(touch);
+      fixture.destroy();
+      const f = TestBed.createComponent(AddTorrentGeneral);
+      const form = createForm();
+      form.controls.fileGroup.controls.file.setValue(file);
+      f.componentRef.setInput('form', form);
+      f.componentRef.setInput('inputMode', mode);
+      f.detectChanges();
+      await f.whenStable();
+      await new Promise((resolve) => setTimeout(resolve));
+      return f.nativeElement as HTMLElement;
+    };
+    const focused = () => document.activeElement as HTMLElement;
+
+    beforeEach(() => focused()?.blur());
+
+    it('goes to Browse in file mode without a file', async () => {
+      const root = await open('file');
+      expect(focused()).toBe(root.querySelector('[data-testid="browse-file"]'));
+    });
+
+    it('goes to the save path once a file is there', async () => {
+      const root = await open('file', 'movie.torrent');
+      expect(root.querySelector('app-save-path-select')!.contains(focused())).toBe(true);
+    });
+
+    it('goes to the links field in link mode', async () => {
+      const root = await open('link');
+      expect(focused()).toBe(root.querySelector('#magnet_links'));
+    });
+
+    it('goes to Browse in folder mode', async () => {
+      const root = await open('folder');
+      expect(focused()).toBe(root.querySelector('[data-testid="browse-folder"]'));
+    });
+
+    it.each(['file', 'link', 'folder'] as const)('stays out of %s mode on touch', async (mode) => {
+      const root = await open(mode, '', true);
+      expect(root.contains(focused())).toBe(false);
+    });
+  });
+
   it('should show the file picker in file mode', () => {
     expect(fixture.nativeElement.querySelector('#file_browser')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('#magnet_links')).toBeFalsy();
@@ -96,16 +164,6 @@ describe('AddTorrentGeneral', () => {
 
     expect(fixture.nativeElement.querySelector('#magnet_links')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('#file_browser')).toBeFalsy();
-  });
-
-  it('should emit inputModeChange when the link toggle is selected', () => {
-    const emitSpy = vi.spyOn(component.inputModeChange, 'emit');
-
-    const linkRadio: HTMLInputElement =
-      fixture.nativeElement.querySelectorAll('.bb-input-mode input')[1];
-    linkRadio.click();
-
-    expect(emitSpy).toHaveBeenCalledWith('link');
   });
 
   it('should emit fileSelected when the file input changes', () => {
@@ -126,12 +184,6 @@ describe('AddTorrentGeneral', () => {
     expect(component.form().controls.fileGroup.controls.rename.value).toBe('my-torrent');
   });
 
-  describe('ensureCategoryExists', () => {
-    it('should delegate to the nested CategorySelect and return true for an empty category', async () => {
-      expect(await component.ensureCategoryExists()).toBe(true);
-    });
-  });
-
   describe('defaultSavePath', () => {
     it('should resolve to the preferences save_path after construction', async () => {
       await fixture.whenStable();
@@ -140,25 +192,25 @@ describe('AddTorrentGeneral', () => {
   });
 
   describe('size field', () => {
+    const text = (selector: string) =>
+      (fixture.nativeElement.querySelector(selector) as HTMLElement).textContent!.trim();
+
     it('should show the selected file size in file mode', () => {
       fixture.componentRef.setInput('fileStats', { totalSize: 1000, selectedSize: 500 });
       fixture.detectChanges();
 
-      const sizeInput: HTMLInputElement = fixture.nativeElement.querySelector('#torrent_size');
-      expect(sizeInput.value).toBe('500 B');
+      expect(text('.bb-size-value')).toBe('500 B');
     });
 
     it('should show a dash in file mode before any file is loaded', () => {
-      const sizeInput: HTMLInputElement = fixture.nativeElement.querySelector('#torrent_size');
-      expect(sizeInput.value).toBe('-');
+      expect(text('.bb-size-value')).toBe('-');
     });
 
     it('should show a dash in link mode', () => {
       fixture.componentRef.setInput('inputMode', 'link');
       fixture.detectChanges();
 
-      const sizeInput: HTMLInputElement = fixture.nativeElement.querySelector('#torrent_size');
-      expect(sizeInput.value).toBe('-');
+      expect(text('.bb-size-value')).toBe('-');
     });
 
     it('should show the folder picker selected total size in folder mode', () => {
@@ -191,8 +243,7 @@ describe('AddTorrentGeneral', () => {
       picker.selectedPaths.set(new Set(['/downloads/a.torrent', '/downloads/b.torrent']));
       fixture.detectChanges();
 
-      const sizeInput: HTMLInputElement = fixture.nativeElement.querySelector('#torrent_size');
-      expect(sizeInput.value).toBe('750 B');
+      expect(text('.bb-size-value')).toBe('750 B');
     });
 
     it('should always show the free-space field regardless of input mode', () => {
@@ -200,8 +251,8 @@ describe('AddTorrentGeneral', () => {
       fixture.componentRef.setInput('inputMode', 'link');
       fixture.detectChanges();
 
-      const freeSpaceInput: HTMLInputElement = fixture.nativeElement.querySelector('#free_space');
-      expect(freeSpaceInput.value).toBe('1.95 KB');
+      expect(component.freeSpace()).toBe(2000);
+      expect(text('.bb-free-value')).toBe('components.add-torrent.add-form.free-space-value');
     });
   });
 
@@ -216,30 +267,19 @@ describe('AddTorrentGeneral', () => {
       expect(legends[1].textContent).toContain('components.add-torrent.label.torrent');
     });
 
-    it('should render the input mode as option cards and show a popover beside it', () => {
-      const toggle: HTMLElement = fixture.nativeElement.querySelector('.bb-input-mode');
+    it.each(['file', 'link', 'folder'] as const)(
+      'has no help text under the fields in %s mode',
+      (mode) => {
+        fixture.componentRef.setInput('inputMode', mode);
+        fixture.detectChanges();
 
-      expect(toggle.classList.contains('bb-radio-group--cards')).toBe(true);
+        const root: HTMLElement = fixture.nativeElement;
+        expect(root.querySelector('bb-popover, .form-text, .bb-option__sub')).toBeNull();
+        expect(root.querySelector('[aria-describedby]')).toBeNull();
+      },
+    );
 
-      // 6 popovers defined directly in general.html (input-mode, file/links, name, size,
-      // free-space, save-path) plus 1 each from the nested category/tag select components.
-      expect(fixture.nativeElement.querySelectorAll('bb-popover').length).toBe(8);
-    });
-
-    it('should render one titled card per input mode, with no icons', () => {
-      const toggle: HTMLElement = fixture.nativeElement.querySelector('.bb-input-mode');
-      const labels: HTMLElement[] = Array.from(toggle.querySelectorAll('.bb-radio__label'));
-
-      expect(labels.length).toBe(3);
-      expect(toggle.querySelectorAll('bb-btn-content, fa-icon').length).toBe(0);
-      expect(labels.map((label) => label.textContent?.trim())).toEqual([
-        'components.add-torrent.input-mode.file',
-        'components.add-torrent.input-mode.link',
-        'components.add-torrent.input-mode.folder',
-      ]);
-    });
-
-    it('should give the folder picker the full row width with no adjacent popover', () => {
+    it('should give the folder picker the full row width', () => {
       fixture.componentRef.setInput('inputMode', 'folder');
       fixture.detectChanges();
 
@@ -247,14 +287,6 @@ describe('AddTorrentGeneral', () => {
         'app-add-torrent-folder-picker',
       );
       expect(picker.parentElement?.classList.contains('col-12')).toBe(true);
-
-      // In folder mode the "Torrent" fieldset's rename/name-popover never renders (guarded by
-      // `inputMode() !== 'folder'`), but the size/free-space popovers now render unconditionally,
-      // so 4 direct popovers remain (input-mode, size, free-space, save-path) - the removed
-      // folder popover is not one of them - plus 1 each from the nested category/tag select
-      // components. The folder picker's own "recursive" toggle no longer uses a popover (it has
-      // an inline sub-label instead), so no extra popover comes from it.
-      expect(fixture.nativeElement.querySelectorAll('bb-popover').length).toBe(6);
     });
   });
 
@@ -304,12 +336,11 @@ describe('AddTorrentGeneral', () => {
   });
 
   describe('link counter', () => {
-    it('should show "no links" before the textarea is touched', () => {
+    it('shows no count before a link is typed', () => {
       fixture.componentRef.setInput('inputMode', 'link');
       fixture.detectChanges();
 
-      const counter: HTMLElement = fixture.nativeElement.querySelector('.link-count-summary');
-      expect(counter.textContent).toContain('components.add-torrent.add-form.no-links');
+      expect(fixture.nativeElement.querySelector('.link-count-summary')).toBeNull();
     });
 
     it('should count non-empty lines as links when the textarea changes', () => {
@@ -338,7 +369,7 @@ describe('AddTorrentGeneral', () => {
       expect(component.linkCount()).toBe(2);
     });
 
-    it('should go back to "no links" when the textarea is cleared', () => {
+    it('hides the count when the textarea is cleared', () => {
       fixture.componentRef.setInput('inputMode', 'link');
       fixture.detectChanges();
 
@@ -349,8 +380,7 @@ describe('AddTorrentGeneral', () => {
       textarea.dispatchEvent(new Event('input'));
       fixture.detectChanges();
 
-      const counter: HTMLElement = fixture.nativeElement.querySelector('.link-count-summary');
-      expect(counter.textContent).toContain('components.add-torrent.add-form.no-links');
+      expect(fixture.nativeElement.querySelector('.link-count-summary')).toBeNull();
     });
   });
 
@@ -368,16 +398,6 @@ describe('AddTorrentGeneral', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('#rename')).toBeFalsy();
-  });
-
-  it('should emit inputModeChange(folder) when the folder toggle is selected', () => {
-    const emitSpy = vi.spyOn(component.inputModeChange, 'emit');
-
-    const folderRadio: HTMLInputElement =
-      fixture.nativeElement.querySelectorAll('.bb-input-mode input')[2];
-    folderRadio.click();
-
-    expect(emitSpy).toHaveBeenCalledWith('folder');
   });
 
   describe('getSelectedFolderEntries', () => {
@@ -403,5 +423,18 @@ describe('AddTorrentGeneral', () => {
 
       expect(component.getSelectedFolderEntries()).toEqual([entry]);
     });
+  });
+
+  it('shows size and free space as one text line', () => {
+    fixture.componentRef.setInput('fileStats', { totalSize: 4096, selectedSize: 2048 });
+    fixture.componentRef.setInput('freeSpace', 1048576);
+    fixture.detectChanges();
+
+    const line = fixture.nativeElement.querySelector('.bb-size-line') as HTMLElement;
+    expect(line.textContent).toContain('2 KB');
+    expect(line.textContent).toContain('·');
+    expect(line.textContent).toContain('components.add-torrent.add-form.free-space-value');
+    expect(fixture.nativeElement.querySelector('#torrent_size')).toBeNull();
+    expect(fixture.nativeElement.querySelector('#free_space')).toBeNull();
   });
 });

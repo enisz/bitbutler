@@ -30,7 +30,7 @@
           <input
             type="text"
             class="form-control form-control-sm"
-            placeholder="Filter..."
+            [placeholder]="'components.column-filters.set.filter-placeholder' | translate"
             [formControl]="filterCtrl"
           />
           @if (filterCtrl.value) {
@@ -38,7 +38,7 @@
               type="button"
               class="bb-filter-clear"
               (click)="clearFilter()"
-              aria-label="Clear filter"
+              [attr.aria-label]="'pages.main.status.clear-filter' | translate"
             >
               <fa-icon [icon]="icons.faXmark"></fa-icon>
             </button>

@@ -8,51 +8,50 @@ import {
   OnInit,
   ViewChild,
   computed,
+  effect,
   inject,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { faAngular } from '@fortawesome/free-brands-svg-icons';
 import {
   faArrowDown,
   faArrowUp,
   faArrowsDownToLine,
   faArrowsUpToLine,
-  faAtom,
-  faChevronDown,
-  faFolderTree,
   faGear,
   faPause,
   faPlay,
   faPlayCircle,
   faPlus,
   faSearch,
-  faServer,
-  faSliders,
   faStopCircle,
-  faTags,
   faTrashCan,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import { NgbDropdownModule, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
-import { debounceTime, distinctUntilChanged } from 'rxjs';
+import { debounceTime, filter } from 'rxjs';
 import { BbTooltip } from '../../../directives/bb-tooltip';
+import { AddTorrentMode } from '../../../models/add-torrent.model';
 import { CommandBusService } from '../../../services/command-bus.service';
 import { FilterService } from '../../../services/filter.service';
+import { PlatformService } from '../../../services/platform.service';
 import { SelectionStoreService } from '../../../services/selection-store.service';
 import { TorrentStoreService } from '../../../services/torrent-store.service';
-import { ToolbarEntry } from './button-bar.menu';
+import { fitToViewport } from '../../../utils/dropdown-popper';
+import { addTorrentEntries } from '../add-torrent-entries';
+import { ToolbarAction, ToolbarEntry } from './button-bar.menu';
 
 @Component({
   selector: 'app-button-bar',
   standalone: true,
   imports: [
+    NgbDropdownModule,
     CommonModule,
     FontAwesomeModule,
     ReactiveFormsModule,
-    NgbDropdownModule,
     BbTooltip,
     TranslatePipe,
   ],
@@ -68,17 +67,32 @@ export class ButtonBar implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly modalService = inject(NgbModal);
 
+  private readonly addEntries = addTorrentEntries(inject(PlatformService).can('localFileSystem'));
+  protected readonly fitToViewport = fitToViewport;
+
   private shiftKey = false;
 
   @ViewChild('searchInput', { read: ElementRef })
   private searchInputRef?: ElementRef<HTMLInputElement>;
 
   public compact = false;
-  public icons = { faChevronDown, faSearch, faXmark };
+  public icons = { faSearch, faXmark };
   public readonly selected = this.selectionStore.selected;
   public readonly hasSelection = computed(() => this.selected().length > 0);
   public searchForm: FormGroup = new FormGroup({
     search: new FormControl(''),
+  });
+
+  // The field follows the search when it changes elsewhere ("Clear all filters" in the sidebar,
+  // for one). What is being typed stays as long as it is the same search, trailing space included.
+  private readonly followSearch = effect(() => {
+    const search = this.filterService.external().search;
+    untracked(() => {
+      const control = this.searchForm.get('search');
+      if (((control?.value as string | null) ?? '').trim() !== search) {
+        control?.setValue(search, { emitEvent: false });
+      }
+    });
   });
 
   readonly entries = computed<ToolbarEntry[]>(() => {
@@ -89,6 +103,7 @@ export class ButtonBar implements OnInit {
         label: 'pages.main.button-bar.button.add',
         icon: faPlus,
         variant: 'primary',
+        menu: this.addEntries,
       },
       { kind: 'divider' },
       {
@@ -132,7 +147,7 @@ export class ButtonBar implements OnInit {
         variant: 'warning',
         disabled: this.torrentStoreService.totalCount() === 0,
       },
-      { kind: 'divider' },
+      { kind: 'divider', group: 'queue' },
       {
         kind: 'action',
         id: 'queue.moveTop',
@@ -140,6 +155,7 @@ export class ButtonBar implements OnInit {
         icon: faArrowsUpToLine,
         variant: 'info',
         disabled: !this.hasSelection(),
+        group: 'queue',
       },
       {
         kind: 'action',
@@ -148,6 +164,7 @@ export class ButtonBar implements OnInit {
         icon: faArrowUp,
         variant: 'info',
         disabled: !this.hasSelection(),
+        group: 'queue',
       },
       {
         kind: 'action',
@@ -156,6 +173,7 @@ export class ButtonBar implements OnInit {
         icon: faArrowDown,
         variant: 'info',
         disabled: !this.hasSelection(),
+        group: 'queue',
       },
       {
         kind: 'action',
@@ -164,68 +182,19 @@ export class ButtonBar implements OnInit {
         icon: faArrowsDownToLine,
         variant: 'info',
         disabled: !this.hasSelection(),
+        group: 'queue',
       },
     ];
   });
 
-  readonly toolGroups = computed<ToolbarEntry[]>(() => {
-    return [
-      {
-        kind: 'group',
-        id: 'settings',
-        label: 'pages.main.button-bar.button.settings-group',
-        icon: faGear,
-        variant: 'default',
-        items: [
-          {
-            kind: 'action',
-            id: 'settings.open',
-            label: 'pages.main.button-bar.button.settings',
-            icon: faAngular,
-            variant: 'default',
-          },
-          {
-            kind: 'action',
-            id: 'qb-settings.open',
-            label: 'pages.main.button-bar.button.qb-settings',
-            icon: faAtom,
-            variant: 'default',
-          },
-        ],
-      },
-      { kind: 'divider' },
-      {
-        kind: 'group',
-        id: 'manage',
-        label: 'general.button.manage',
-        icon: faSliders,
-        variant: 'default',
-        items: [
-          {
-            kind: 'action',
-            id: 'manage.servers',
-            label: 'pages.main.button-bar.button.manage-servers',
-            icon: faServer,
-            variant: 'default',
-          },
-          {
-            kind: 'action',
-            id: 'manage.tags',
-            label: 'pages.main.button-bar.button.manage-tags',
-            icon: faTags,
-            variant: 'default',
-          },
-          {
-            kind: 'action',
-            id: 'manage.categories',
-            label: 'pages.main.button-bar.button.manage-categories',
-            icon: faFolderTree,
-            variant: 'default',
-          },
-        ],
-      },
-    ];
-  });
+  /** Outside the action group, which clips what does not fit: Settings must stay reachable. */
+  readonly settingsEntry: ToolbarAction = {
+    kind: 'action',
+    id: 'settings.open',
+    label: 'pages.main.button-bar.button.settings',
+    icon: faGear,
+    variant: 'default',
+  };
 
   @HostListener('window:keyup', ['$event'])
   public onWindowKeyUp(event: KeyboardEvent): void {
@@ -268,7 +237,9 @@ export class ButtonBar implements OnInit {
       .get('search')
       ?.valueChanges.pipe(
         debounceTime(500),
-        distinctUntilChanged(),
+        // Compared with the search in effect, not the last typed text: the search can change
+        // elsewhere, and the same text typed again afterwards must search again.
+        filter((search: string) => (search ?? '').trim() !== this.filterService.external().search),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((search: string) => this.filterService.setSearch(search ?? ''));
@@ -294,23 +265,11 @@ export class ButtonBar implements OnInit {
       case 'control.pauseAll':
         this.commandBusService.emit({ type: 'TORRENT_PAUSE_ALL' });
         break;
-      case 'qb-settings.open':
-        this.commandBusService.emit({ type: 'UI_OPEN_QB_SETTINGS' });
-        break;
       case 'settings.open':
         this.commandBusService.emit({ type: 'UI_OPEN_SETTINGS' });
         break;
-      case 'manage.servers':
-        this.commandBusService.emit({ type: 'UI_MANAGE_SERVERS' });
-        break;
-      case 'manage.tags':
-        this.commandBusService.emit({ type: 'UI_MANAGE_TAGS' });
-        break;
-      case 'manage.categories':
-        this.commandBusService.emit({ type: 'UI_MANAGE_CATEGORIES' });
-        break;
       case 'new.addTorrent':
-        this.commandBusService.emit({ type: 'UI_ADD_TORRENT' });
+        this.add('file');
         break;
       case 'queue.moveTop':
         this.commandBusService.emit({ type: 'QUEUE_MOVE_TOP' });
@@ -329,9 +288,12 @@ export class ButtonBar implements OnInit {
     }
   }
 
+  public add(mode: AddTorrentMode): void {
+    this.commandBusService.emit({ type: 'UI_ADD_TORRENT', mode });
+  }
+
   public trackBy(_i: number, e: ToolbarEntry): string {
     if (e.kind === 'action') return `a:${e.id}`;
-    if (e.kind === 'group') return `g:${e.id}`;
     return `d:${_i}`;
   }
 

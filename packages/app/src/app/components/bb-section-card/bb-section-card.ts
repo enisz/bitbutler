@@ -1,6 +1,10 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, input } from '@angular/core';
+import { isNarrow, observeWidth } from '../../utils/observe-width';
 
 let nextId = 0;
+
+/** Below this width the card keeps its frame but tightens its inner padding. */
+const NARROW_BELOW = 480;
 
 /**
  * A titled group of related controls: header band with the title, then the body.
@@ -20,10 +24,13 @@ let nextId = 0;
   host: {
     role: 'group',
     '[attr.aria-labelledby]': 'titleId',
+    '[class.bb-section-card--narrow]': 'narrow()',
   },
 })
 export class BbSectionCard {
   public readonly title = input.required<string>();
+
+  protected readonly narrow = isNarrow(observeWidth(inject(ElementRef)), NARROW_BELOW);
 
   protected readonly titleId = `bb-section-card-title-${nextId++}`;
 }

@@ -18,8 +18,7 @@ import {
   TransferLimitValue,
 } from '../../../components/transfer-limit/transfer-limit';
 import { BbOptionText } from '../../../directives/bb-option-text';
-import { QbService } from '../../../services/qb.service';
-import { ServerStoreService } from '../../../services/server-store.service';
+import { createPreferencesAutoSave } from '../preferences-auto-save';
 import { QbSettingsStateService } from '../qb-settings-state.service';
 import { QbSettingsTabComponent } from '../qb-settings.interface';
 
@@ -54,8 +53,6 @@ interface SchedulerDayOption {
 })
 export class Bandwidth implements QbSettingsTabComponent, OnInit {
   private readonly stateService = inject(QbSettingsStateService);
-  private readonly qbService = inject(QbService);
-  private readonly serverStoreService = inject(ServerStoreService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly translateService = inject(TranslateService);
 
@@ -125,8 +122,14 @@ export class Bandwidth implements QbSettingsTabComponent, OnInit {
 
   public form = new FormGroup({
     // KiB/s, null for no limit (0 in qBittorrent).
-    limits: new FormControl<TransferLimitValue>(NO_LIMITS, { nonNullable: true }),
-    altLimits: new FormControl<TransferLimitValue>(NO_LIMITS, { nonNullable: true }),
+    limits: new FormControl<TransferLimitValue>(NO_LIMITS, {
+      nonNullable: true,
+      updateOn: 'blur',
+    }),
+    altLimits: new FormControl<TransferLimitValue>(NO_LIMITS, {
+      nonNullable: true,
+      updateOn: 'blur',
+    }),
     scheduler_enabled: new FormControl<boolean>(false, { nonNullable: true }),
     schedule_from_hour: new FormControl<number>(0, { nonNullable: true }),
     schedule_from_min: new FormControl<number>(0, { nonNullable: true }),
@@ -134,6 +137,19 @@ export class Bandwidth implements QbSettingsTabComponent, OnInit {
     schedule_to_min: new FormControl<number>(0, { nonNullable: true }),
     scheduler_days: new FormControl<number>(0, { nonNullable: true }),
   });
+
+  private readonly autoSave = createPreferencesAutoSave(this.form, (raw) => ({
+    dl_limit: toBytes(raw.limits.downloadLimit),
+    up_limit: toBytes(raw.limits.uploadLimit),
+    alt_dl_limit: toBytes(raw.altLimits.downloadLimit),
+    alt_up_limit: toBytes(raw.altLimits.uploadLimit),
+    scheduler_enabled: raw.scheduler_enabled,
+    schedule_from_hour: raw.schedule_from_hour,
+    schedule_from_min: raw.schedule_from_min,
+    schedule_to_hour: raw.schedule_to_hour,
+    schedule_to_min: raw.schedule_to_min,
+    scheduler_days: raw.scheduler_days,
+  }));
 
   public ngOnInit(): void {
     const prefs = this.stateService.preferences();
@@ -156,16 +172,12 @@ export class Bandwidth implements QbSettingsTabComponent, OnInit {
       );
       this.updateSchedulerState(prefs.scheduler_enabled);
     }
-
-    this.stateService.registerSave('bandwidth', () => this.save());
+    // What was just loaded is the saved state.
+    this.autoSave.reset();
 
     this.form.controls.scheduler_enabled.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((enabled) => this.updateSchedulerState(enabled));
-
-    this.form.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.stateService.markDirty('bandwidth', true));
   }
 
   private updateSchedulerState(enabled: boolean): void {
@@ -179,21 +191,5 @@ export class Bandwidth implements QbSettingsTabComponent, OnInit {
     subControls.forEach((c) =>
       enabled ? c.enable({ emitEvent: false }) : c.disable({ emitEvent: false }),
     );
-  }
-
-  private async save(): Promise<void> {
-    const v = this.form.getRawValue();
-    await this.qbService.app.setPreferences(this.serverStoreService.currentServerId()!, {
-      dl_limit: toBytes(v.limits.downloadLimit),
-      up_limit: toBytes(v.limits.uploadLimit),
-      alt_dl_limit: toBytes(v.altLimits.downloadLimit),
-      alt_up_limit: toBytes(v.altLimits.uploadLimit),
-      scheduler_enabled: v.scheduler_enabled,
-      schedule_from_hour: v.schedule_from_hour,
-      schedule_from_min: v.schedule_from_min,
-      schedule_to_hour: v.schedule_to_hour,
-      schedule_to_min: v.schedule_to_min,
-      scheduler_days: v.scheduler_days,
-    });
   }
 }

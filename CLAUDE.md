@@ -88,7 +88,7 @@ The command handler services are `UiCommandHandlerService`, `MenuBarCommandHandl
 
 ### Routing & pages
 
-Lazy-loaded routes: `login`, `pages/torrent-list` (torrent grid), and two settings pages that share one `SettingsShell` layout: `pages/settings/:pane` (app settings) and `pages/qb-settings/:pane` (qBittorrent preferences). Every pane of a settings page stays mounted and the `:pane` parameter only selects which one is visible. `QbService.forceLogout()` logs out and navigates to `login` when a call returns `UNAUTHENTICATED` (the main process could not recover the session) or when the poller reports that the session expired or that it gave up.
+Lazy-loaded routes: `login`, `pages/torrent-list` (the torrent list, shown as the AG Grid or as cards) and `pages/settings/:pane`, one settings page in a `SettingsShell` master-detail layout that holds the app settings, the qBittorrent preferences of the current server and the server, tag and category managers. The old `pages/qb-settings/:pane` URLs redirect to it. Every pane stays mounted and the `:pane` parameter only selects which one is visible. Settings save as they are edited (`utils/auto-save.ts`); there is no Save button. `QbService.forceLogout()` logs out and navigates to `login` when a call returns `UNAUTHENTICATED` (the main process could not recover the session) or when the poller reports that the session expired or that it gave up.
 
 ### Theming & i18n
 

@@ -12,6 +12,7 @@ import { GeneralSettings } from './models/general-settings.model';
 import { CategoryCommandHandlerService } from './services/category-command-handler.service';
 import { CommandBusService } from './services/command-bus.service';
 import { ConfigurationService } from './services/configuration.service';
+import { DuplicateTorrentNoticeService } from './services/duplicate-torrent-notice.service';
 import { ElectronService } from './services/electron.service';
 import { GeneralSettingsService } from './services/general-settings.service';
 import { MenuBarCommandHandlerService } from './services/menu-bar-command-handler.service';
@@ -25,6 +26,7 @@ import { TorrentFinishedEvent, TorrentStoreService } from './services/torrent-st
 import { TransferLimitCommandHandlerService } from './services/transfer-limit-command-handler.service';
 import { UiCommandHandlerService } from './services/ui-command-handler.service';
 import { UpdateCommandHandlerService } from './services/update-command-handler.service';
+import { activeViewId } from './utils/active-view-id';
 
 @Component({
   selector: 'app-root',
@@ -37,6 +39,7 @@ export class App {
   private readonly electronService = inject(ElectronService);
   private readonly modalConfigService = inject(NgbModalConfig);
   private readonly openFilesService = inject(OpenFilesService);
+  private readonly duplicateNotice = inject(DuplicateTorrentNoticeService);
   private readonly commandBusService = inject(CommandBusService);
   private readonly torrentStoreService = inject(TorrentStoreService);
   private readonly uiCommandHandlerService = inject(UiCommandHandlerService);
@@ -92,11 +95,8 @@ export class App {
 
     const hash = first.draft.torrent?.infoHashV1?.toLowerCase();
     if (hash && this.torrentStoreService.torrentsMap().has(hash)) {
-      this.commandBusService.emit({
-        type: 'UI_TORRENT_EXISTS',
-        hash,
-        originalPath: first.draft.originalPath ?? null,
-      });
+      this.duplicateNotice.show(hash, first.draft.torrent?.name ?? '');
+      void this.duplicateNotice.deleteSourceIfEnabled(first.draft.originalPath);
       this.openFilesService.consumeCurrentDraft();
       return;
     }
@@ -107,6 +107,8 @@ export class App {
 
   constructor() {
     this.modalConfigService.keyboard = true;
+    // A click next to a dialog is easily a slip: only its buttons and Esc close it.
+    this.modalConfigService.backdrop = 'static';
     this.modalConfigService.centered = true;
     this.modalConfigService.animation = true;
     this.tooltipConfigService.container = 'body';
@@ -129,6 +131,8 @@ export class App {
       .subscribe((event: LangChangeEvent) => {
         this.setTimeagoLanguage(event.lang);
         this.setNgSelectTranslations();
+        // Screen readers pick their voice from the page language. The app calls US English 'us'.
+        document.documentElement.lang = event.lang === 'us' ? 'en' : event.lang;
         window.bitbutler.i18n.languageChanged(event.lang);
       });
 
@@ -167,8 +171,8 @@ export class App {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((event) => {
-        const match = event.urlAfterRedirects.match(/^\/pages\/([^/?#]+)/);
-        if (match) window.bitbutler.view.setActive(match[1]);
+        const viewId = activeViewId(event.urlAfterRedirects);
+        if (viewId) window.bitbutler.view.setActive(viewId);
       });
   }
 

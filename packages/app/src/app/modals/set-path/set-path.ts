@@ -12,7 +12,6 @@ import { faFloppyDisk, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { BbBtnContent } from '../../components/bb-btn-content/bb-btn-content';
-import { BbPopover } from '../../components/bb-popover/bb-popover';
 import { SavePathSelect } from '../../components/save-path-select/save-path-select';
 import { BbTooltip } from '../../directives/bb-tooltip';
 import { Torrent } from '../../models/torrent.model';
@@ -24,7 +23,7 @@ export type SetPathType = 'save' | 'download';
 
 @Component({
   selector: 'app-set-path',
-  imports: [ReactiveFormsModule, SavePathSelect, BbTooltip, TranslatePipe, BbBtnContent, BbPopover],
+  imports: [ReactiveFormsModule, SavePathSelect, BbTooltip, TranslatePipe, BbBtnContent],
   templateUrl: './set-path.html',
   styleUrl: './set-path.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -95,9 +94,10 @@ export class SetPath implements OnInit {
       return;
     }
 
-    const newPath = this.form.get('path')?.value;
+    // Emptied: the torrent downloads straight into its save path. Nothing to clear if none was set.
+    const newPath = this.form.get('path')?.value?.trim() ?? '';
 
-    if (!newPath) {
+    if (!newPath && !this.torrent().download_path) {
       this.activeModal.close();
       return;
     }
@@ -112,6 +112,10 @@ export class SetPath implements OnInit {
         this.translateService.instant('components.modals.set-path.error.download-failed'),
       );
     }
+  }
+
+  public hasUnsavedChanges(): boolean {
+    return this.form.dirty;
   }
 
   public canSave(): boolean {

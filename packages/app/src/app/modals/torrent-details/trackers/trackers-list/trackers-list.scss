@@ -1,0 +1,122 @@
+// Phone first: the real trackers as cards, DHT, PeX and LSD as rows of one card below them.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bb-list-message {
+  padding: 24px 12px;
+  text-align: center;
+  color: var(--bb-control-placeholder);
+}
+
+.bb-list-heading {
+  margin: 4px 2px 0;
+  font-size: 0.65625rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bb-control-placeholder);
+}
+
+.bb-tracker {
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background-color: var(--bb-chrome);
+  border: 1px solid var(--bs-border-color);
+}
+
+.bb-tracker__header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.bb-tracker__host {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.bb-tracker__status {
+  flex: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--bb-control-placeholder);
+}
+
+.bb-tracker__meta {
+  margin-top: 2px;
+  font-size: 0.78rem;
+  color: var(--bb-control-placeholder);
+  overflow-wrap: anywhere;
+}
+
+.bb-tracker__msg {
+  margin-top: 8px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+  background: color-mix(in srgb, var(--bs-body-color) 6%, transparent);
+}
+
+.bb-tracker__msg--error {
+  color: var(--bs-danger);
+  background: color-mix(in srgb, var(--bs-danger) 10%, transparent);
+}
+
+.bb-tracker__stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--bs-border-color);
+}
+
+.bb-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+}
+
+.bb-stat__value {
+  font-weight: 600;
+}
+
+.bb-stat__label {
+  font-size: 0.7rem;
+  color: var(--bb-control-placeholder);
+  overflow-wrap: anywhere;
+}
+
+.bb-sources {
+  padding-block: 2px;
+}
+
+.bb-source {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 0;
+
+  & + & {
+    border-top: 1px solid color-mix(in srgb, var(--bs-border-color) 70%, transparent);
+  }
+}
+
+.bb-source__name {
+  flex: 1;
+  font-weight: 600;
+}
+
+.bb-source__peers {
+  font-size: 0.78rem;
+  color: var(--bb-control-placeholder);
+}

@@ -30,6 +30,17 @@ export class SelectionStoreService {
     this.selected.set(selected);
   }
 
+  /** Adds the torrent to the selection, or takes it out if it is selected. Unknown hashes are skipped. */
+  toggleByHash(hash: string) {
+    const current = this.selected();
+    if (current.some((t) => t.hash === hash)) {
+      this.selected.set(current.filter((t) => t.hash !== hash));
+      return;
+    }
+    const torrent = this.torrents().get(hash);
+    if (torrent) this.selected.set([...current, torrent]);
+  }
+
   clear() {
     this.selected.set([]);
   }

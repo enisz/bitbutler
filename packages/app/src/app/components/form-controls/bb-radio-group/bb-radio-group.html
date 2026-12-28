@@ -1,3 +1,6 @@
 <div class="bb-radio-group__items">
   <ng-content></ng-content>
 </div>
+@if (narrowMode() === 'segmented' && selectedSub()) {
+  <div class="bb-ctl-sub bb-radio-group__sub">{{ selectedSub() }}</div>
+}

@@ -4,23 +4,16 @@ import { ServerRecord } from '@bitbutler/shared';
 import { DateFormatService } from '../../../services/date-format.service';
 import { ServerStoreService } from '../../../services/server-store.service';
 import { GeneralSettingsFormService } from '../general-settings-form.service';
-import { SettingsStateService } from '../settings-state.service';
 import { Startup } from './startup';
 
 describe('Startup', () => {
   let component: Startup;
   let fixture: ComponentFixture<Startup>;
 
-  let stateServiceMock: {
-    registerSave: ReturnType<typeof vi.fn>;
-    registerPaneActions: ReturnType<typeof vi.fn>;
-    markDirty: ReturnType<typeof vi.fn>;
-  };
   let serverStoreMock: { servers: ReturnType<typeof signal<ServerRecord[]>> };
   let dateFormatServiceMock: { applyFromSettings: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
-    stateServiceMock = { registerSave: vi.fn(), registerPaneActions: vi.fn(), markDirty: vi.fn() };
     serverStoreMock = { servers: signal([]) };
     dateFormatServiceMock = { applyFromSettings: vi.fn() };
 
@@ -28,7 +21,6 @@ describe('Startup', () => {
       imports: [Startup],
       providers: [
         GeneralSettingsFormService,
-        { provide: SettingsStateService, useValue: stateServiceMock },
         { provide: ServerStoreService, useValue: serverStoreMock },
         { provide: DateFormatService, useValue: dateFormatServiceMock },
       ],

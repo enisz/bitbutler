@@ -32,10 +32,12 @@ import { BbTooltip } from '../../../directives/bb-tooltip';
 import { QbServerState } from '../../../models/torrent.model';
 import { FilesizePipe } from '../../../pipes/filesize-pipe';
 import { CommandBusService } from '../../../services/command-bus.service';
+import { FilterService } from '../../../services/filter.service';
 import { GridViewStoreService } from '../../../services/grid-view-store.service';
 import { QbPollingService } from '../../../services/qb-polling.service';
 import { SelectionStoreService } from '../../../services/selection-store.service';
 import { StatusBarSettingsService } from '../../../services/status-bar-settings.service';
+import { TorrentListStateService } from '../../../services/torrent-list-state.service';
 
 export enum MouseClickButton {
   LEFT = 0,
@@ -58,6 +60,8 @@ export class ServerState {
   private readonly statusbarSettingsService = inject(StatusBarSettingsService);
   private readonly pollingService = inject(QbPollingService);
   private readonly commandBusService = inject(CommandBusService);
+  private readonly listStateService = inject(TorrentListStateService);
+  private readonly filterService = inject(FilterService);
 
   public settings = toSignal(this.statusbarSettingsService.asObservable());
 
@@ -84,7 +88,12 @@ export class ServerState {
   public useAltSpeedLimits = signal(false);
   public pollProgress = signal<number>(0);
   public selectedCount = computed(() => this.selectionStoreService.selected()?.length ?? 0);
-  public filteredCount = this.gridViewStoreService.filteredCount;
+  // Only the grid writes its store, so in cards view the count comes from the filter itself.
+  public filteredCount = computed(() =>
+    this.listStateService.view() === 'cards'
+      ? this.filterService.filtered().length
+      : this.gridViewStoreService.filteredCount(),
+  );
   public pollingInterval = signal<string>(
     (this.pollingService.getPollingInterval() / 1000).toString(),
   );
@@ -95,6 +104,10 @@ export class ServerState {
   // unreachable, so the widget reports the link instead until polling gets through again.
   public readonly displayStatus = computed(() =>
     this.pollingService.linkState() === 'reconnecting' ? 'reconnecting' : this.connectionStatus(),
+  );
+  /** qBittorrent reports connected, firewalled or disconnected; offline and reconnecting are ours. */
+  public readonly statusKey = computed(
+    () => `pages.main.server-state.status.${this.displayStatus()}`,
   );
   private _pauseToken: symbol | null = null;
 

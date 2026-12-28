@@ -3,10 +3,8 @@
     [files]="draft()!.torrent!.files"
     [expandAll]="true"
     [showMeta]="true"
-    [allowEdit]="true"
     [hideProgress]="true"
-    (saved)="saved.emit($event)"
-    (editModeChange)="editModeChange.emit($event)"
+    (changed)="changed.emit($event)"
     (statsChange)="statsChange.emit($event)"
   ></app-bb-file-tree>
 }

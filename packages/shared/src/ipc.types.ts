@@ -23,7 +23,7 @@ export type BitButlerQbTorrentsAddPayload = {
   options?: Record<string, unknown>;
 };
 
-export type MenuClickPayload = { action: string; ts: number; serverId?: string; viewId?: string };
+export type MenuClickPayload = { action: string; ts: number; viewId?: string };
 
 export type TorrentParsePayload = {
   source?: TorrentDraftSource;
@@ -67,6 +67,23 @@ export interface ExportProgressEvent {
   total: number;
   name: string;
   skipped: number;
+}
+
+/** A setting the import could not put back on a torrent it added; `start` is the resume after it. */
+export type ImportSettingFailure = ImportRestoreField | 'start';
+
+/** A setting that did not come back, with the error qBittorrent gave, as it gave it. */
+export interface ImportSettingProblem {
+  setting: ImportSettingFailure;
+  message: string;
+}
+
+export interface ImportDoneEvent {
+  total: number;
+  failed: number;
+  alreadyExisted: number;
+  /** Torrents that were added without every setting, by lower-case hash. */
+  partial: Record<string, ImportSettingProblem[]>;
 }
 
 export interface ImportProgressEvent {
@@ -117,6 +134,10 @@ export interface BbeTorrentEntry {
   ratio_limit?: number;
   seeding_time_limit?: number;
   inactive_seeding_time_limit?: number;
+  /** qBittorrent 5.1+ only; older archives and servers leave it out. */
+  share_limit_action?: string;
+  /** Newer qBittorrent only. */
+  share_limits_mode?: string;
   super_seeding?: boolean;
   sequential_download?: boolean;
   first_last_piece_prio?: boolean;
@@ -160,7 +181,10 @@ export interface ImportStartPayload {
   skipHashes: string[];
 }
 
+export type AppPlatform = 'desktop' | 'mobile';
+
 export interface BitButlerAPI {
+  appPlatform: AppPlatform;
   electron: {
     isDev(): Promise<boolean>;
     openExternalUrl(url: string): Promise<void>;
@@ -172,6 +196,7 @@ export interface BitButlerAPI {
     setLoginItem(settings: { openAtLogin: boolean }): Promise<void>;
     getDownloadsPath(): Promise<string>;
     quit(): void;
+    openLogsFolder(): void;
   };
 
   updater: {
@@ -271,6 +296,8 @@ export interface BitButlerAPI {
     start(payload: ExportStartPayload): void;
     cancel(): void;
     openBbePicker(): Promise<string | undefined>;
+    /** The native save dialog for an archive: the chosen folder and name without `.bbe`. */
+    pickSavePath(suggestedName: string): Promise<{ destDir: string; filename: string } | undefined>;
     readBbe(payload: { path: string }): Promise<BbeMetadata>;
     getServerInfo(serverId: string): Promise<BbeServerInfo>;
     saveTorrentFiles(payload: {
@@ -283,9 +310,7 @@ export interface BitButlerAPI {
     onDone(cb: (e: ExportDoneEvent) => void): () => void;
     onError(cb: (e: { message: string }) => void): () => void;
     onImportProgress(cb: (e: ImportProgressEvent) => void): () => void;
-    onImportDone(
-      cb: (e: { total: number; failed: number; alreadyExisted: number }) => void,
-    ): () => void;
+    onImportDone(cb: (e: ImportDoneEvent) => void): () => void;
     onImportError(cb: (e: { message: string }) => void): () => void;
   };
 }

@@ -10,10 +10,12 @@ import { ElectronService } from '../../../services/electron.service';
 import { FilterService, GRID_FILTER_INITIAL } from '../../../services/filter.service';
 import { GridStateService } from '../../../services/grid-state.service';
 import { GridViewStoreService } from '../../../services/grid-view-store.service';
+import { PlatformService } from '../../../services/platform.service';
 import { QbPollingService } from '../../../services/qb-polling.service';
 import { SelectionStoreService } from '../../../services/selection-store.service';
 import { ThemeService } from '../../../services/theme.service';
 import { TorrentListGridSettingsService } from '../../../services/torrent-list-grid.settings.service';
+import { TorrentListStateService } from '../../../services/torrent-list-state.service';
 import { UiFormatService } from '../../../services/ui-format.service';
 import { GridContextMenuService } from './context-menu/grid-context-menu.service';
 import { Grid } from './grid';
@@ -22,6 +24,7 @@ import { GridKeyboardNavService } from './grid-keyboard-nav.service';
 import { GridPinService } from './grid-pin.service';
 
 describe('Grid', () => {
+  const isTouch = signal(false);
   let component: Grid;
   let fixture: ComponentFixture<Grid>;
   let commandsSubject: Subject<any>;
@@ -49,11 +52,20 @@ describe('Grid', () => {
   let selectionStoreMock: {
     selected: ReturnType<typeof signal>;
     setByHashes: ReturnType<typeof vi.fn>;
+    toggleByHash: ReturnType<typeof vi.fn>;
+    clear: ReturnType<typeof vi.fn>;
   };
   let contextMenuServiceMock: { open: ReturnType<typeof vi.fn> };
+  let settings$: Subject<unknown>;
+  let listStateMock: {
+    syncFromGrid: ReturnType<typeof vi.fn>;
+    selectionMode: ReturnType<typeof signal<boolean>>;
+  };
 
   beforeEach(async () => {
     commandsSubject = new Subject<any>();
+    settings$ = new Subject<unknown>();
+    listStateMock = { syncFromGrid: vi.fn(), selectionMode: signal(false) };
 
     keyboardNavServiceMock = {
       onKeyUp: vi.fn(),
@@ -77,7 +89,12 @@ describe('Grid', () => {
       getPinnedBottomHashes: vi.fn().mockReturnValue([]),
     };
 
-    selectionStoreMock = { selected: signal([]), setByHashes: vi.fn() };
+    selectionStoreMock = {
+      selected: signal([]),
+      setByHashes: vi.fn(),
+      toggleByHash: vi.fn(),
+      clear: vi.fn(),
+    };
     contextMenuServiceMock = { open: vi.fn() };
     gridContextMenuServiceMock = {
       buildTorrentMenu: vi.fn().mockResolvedValue([]),
@@ -119,9 +136,11 @@ describe('Grid', () => {
         },
         {
           provide: TorrentListGridSettingsService,
-          useValue: { asObservable: vi.fn().mockReturnValue(new Subject().asObservable()) },
+          useValue: { asObservable: vi.fn().mockReturnValue(settings$.asObservable()) },
         },
         { provide: ElectronService, useValue: { openPath: vi.fn() } },
+        { provide: TorrentListStateService, useValue: listStateMock },
+        { provide: PlatformService, useValue: { isTouch, isPhone: signal(false) } },
         {
           provide: QbPollingService,
           useValue: { pause: vi.fn().mockReturnValue(Symbol()), resume: vi.fn() },
@@ -158,8 +177,144 @@ describe('Grid', () => {
     fixture.detectChanges();
   });
 
+  // Like the cards: a selection left behind would be exported or acted on from places where
+  // nobody can see it.
+  it('clears the selection when the grid goes away', () => {
+    fixture.destroy();
+
+    expect(selectionStoreMock.clear).toHaveBeenCalled();
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('touch: tap and long press, as the phone cards', () => {
+    const commandBus = () =>
+      TestBed.inject(CommandBusService) as unknown as { emit: ReturnType<typeof vi.fn> };
+    const longPressRow = (hash: string) => {
+      const host = fixture.nativeElement.querySelector('ag-grid-angular') as HTMLElement;
+      const row = document.createElement('div');
+      row.className = 'ag-row';
+      row.setAttribute('row-id', hash);
+      const cell = document.createElement('span');
+      row.appendChild(cell);
+      host.appendChild(row);
+      const menu = vi.fn();
+      host.addEventListener('contextmenu', menu);
+      cell.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0 }));
+      vi.advanceTimersByTime(800);
+      return menu;
+    };
+    const rowClick = (hash: string) =>
+      (component as any).handleRowClick({ data: { hash }, event: new MouseEvent('click') });
+
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => {
+      vi.useRealTimers();
+      isTouch.set(false);
+    });
+
+    it('a long press selects the row and opens no context menu', () => {
+      isTouch.set(true);
+      fixture.detectChanges();
+      const menu = longPressRow('h1');
+      expect(selectionStoreMock.setByHashes).toHaveBeenCalledWith(['h1']);
+      expect(menu).not.toHaveBeenCalled();
+    });
+
+    it('a long press in selection mode toggles the row', () => {
+      isTouch.set(true);
+      listStateMock.selectionMode.set(true);
+      fixture.detectChanges();
+      longPressRow('h2');
+      expect(selectionStoreMock.toggleByHash).toHaveBeenCalledWith('h2');
+      expect(selectionStoreMock.setByHashes).not.toHaveBeenCalled();
+    });
+
+    it('a long press does nothing with a mouse', () => {
+      longPressRow('h1');
+      expect(selectionStoreMock.setByHashes).not.toHaveBeenCalled();
+    });
+
+    it('a tap opens the details, or toggles the row in selection mode', () => {
+      isTouch.set(true);
+      rowClick('h1');
+      expect(commandBus().emit).toHaveBeenCalledWith({
+        type: 'UI_OPEN_TORRENT_DETAILS',
+        hash: 'h1',
+      });
+      commandBus().emit.mockClear();
+      listStateMock.selectionMode.set(true);
+      rowClick('h1');
+      expect(selectionStoreMock.toggleByHash).toHaveBeenCalledWith('h1');
+      expect(commandBus().emit).not.toHaveBeenCalled();
+    });
+
+    it('a mouse click is left to the grid', () => {
+      rowClick('h1');
+      expect(commandBus().emit).not.toHaveBeenCalled();
+      expect(selectionStoreMock.toggleByHash).not.toHaveBeenCalled();
+    });
+
+    it('a double tap runs no double click action', async () => {
+      isTouch.set(true);
+      (
+        TestBed.inject(TorrentListGridSettingsService).asObservable as ReturnType<typeof vi.fn>
+      ).mockReturnValue(of({ rowDoubleClickAction: 'DETAILS' }));
+      await (component as any).handleRowDoubleClick({ data: { hash: 'h1' } });
+      expect(commandBus().emit).not.toHaveBeenCalled();
+    });
+
+    it('the context menu a touch browser raises on a long press is not opened', async () => {
+      isTouch.set(true);
+      await (component as any).handleCellRightClick({
+        data: { hash: 'h1' },
+        event: new MouseEvent('contextmenu'),
+        value: 'x',
+        colDef: { headerName: 'Name' },
+        node: {},
+      });
+      expect(contextMenuServiceMock.open).not.toHaveBeenCalled();
+    });
+
+    it('a tap does not select through the grid on touch, a click does with a mouse', () => {
+      expect(component.gridOptions.rowSelection).toMatchObject({ enableClickSelection: true });
+      isTouch.set(true);
+      const touchGrid = TestBed.createComponent(Grid).componentInstance;
+      expect(touchGrid.gridOptions.rowSelection).toMatchObject({ enableClickSelection: false });
+    });
+  });
+
+  describe('list sort sync', () => {
+    const fakeApi = (columns: object[]) => ({
+      getColumnState: vi.fn().mockReturnValue(columns),
+      applyColumnState: vi.fn(),
+      setGridOption: vi.fn(),
+    });
+
+    it('sorting the grid by size updates the list sort', () => {
+      const api = fakeApi([
+        { colId: 'name', sort: 'asc', sortIndex: 1 },
+        { colId: 'size', sort: 'desc', sortIndex: 0 },
+      ]);
+      component.gridOptions.onSortChanged!({ api } as never);
+      expect(listStateMock.syncFromGrid).toHaveBeenCalledWith('size', 'desc', expect.any(Array));
+    });
+
+    it('a cleared grid sort is not synced', () => {
+      component.gridOptions.onSortChanged!({ api: fakeApi([{ colId: 'name' }]) } as never);
+      expect(listStateMock.syncFromGrid).not.toHaveBeenCalled();
+    });
+
+    it('a list sort change sorts the grid column', () => {
+      const api = fakeApi([]);
+      (component as unknown as { api: unknown }).api = api;
+      const columnState = [{ colId: 'name', sort: 'asc' }];
+      settings$.next({ columnState: null });
+      settings$.next({ columnState, pinnedTopHashes: [], pinnedBottomHashes: [] });
+      expect(api.applyColumnState).toHaveBeenCalledWith({ state: columnState, applyOrder: true });
+    });
   });
 
   it('currentTheme should return dark theme when effectiveMode is dark', () => {
@@ -407,6 +562,30 @@ describe('Grid', () => {
       expect(mockApi.ensureIndexVisible).toHaveBeenCalledWith(0, 'middle');
     });
 
+    it('selects the torrent when the list shows it', () => {
+      (component as any).api = {
+        getRowNode: vi.fn().mockReturnValue({ rowIndex: 5 }),
+        ensureIndexVisible: vi.fn(),
+      };
+
+      commandsSubject.next({ type: 'UI_SCROLL_TO_TORRENT', hash: 'abc123' });
+
+      expect(selectionStoreMock.setByHashes).toHaveBeenCalledWith(['abc123']);
+    });
+
+    it('leaves the selection and the filters alone when a filter hides the torrent', () => {
+      const mockApi = {
+        getRowNode: vi.fn().mockReturnValue({ rowIndex: null }),
+        ensureIndexVisible: vi.fn(),
+      };
+      (component as any).api = mockApi;
+
+      commandsSubject.next({ type: 'UI_SCROLL_TO_TORRENT', hash: 'abc123' });
+
+      expect(selectionStoreMock.setByHashes).not.toHaveBeenCalled();
+      expect(mockApi.ensureIndexVisible).not.toHaveBeenCalled();
+    });
+
     it('should not call ensureIndexVisible when the grid api is not yet initialised', () => {
       // component.api is null by default (grid not yet ready)
       const mockApi = {
@@ -417,6 +596,35 @@ describe('Grid', () => {
       commandsSubject.next({ type: 'UI_SCROLL_TO_TORRENT', hash: 'abc123' });
 
       expect(mockApi.ensureIndexVisible).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('selection hidden by a filter', () => {
+    it('deselects selected rows the filter hides, and keeps visible and pinned ones', () => {
+      const hidden = { rowIndex: null, rowPinned: null };
+      const visible = { rowIndex: 3, rowPinned: null };
+      const pinned = { rowIndex: null, rowPinned: 'top' };
+      const mockApi = {
+        getSelectedNodes: vi.fn().mockReturnValue([hidden, visible, pinned]),
+        setNodesSelected: vi.fn(),
+      };
+      (component as any).api = mockApi;
+
+      (component as any).deselectHiddenRows();
+
+      expect(mockApi.setNodesSelected).toHaveBeenCalledWith({ nodes: [hidden], newValue: false });
+    });
+
+    it('does nothing when every selected row is visible', () => {
+      const mockApi = {
+        getSelectedNodes: vi.fn().mockReturnValue([{ rowIndex: 0, rowPinned: null }]),
+        setNodesSelected: vi.fn(),
+      };
+      (component as any).api = mockApi;
+
+      (component as any).deselectHiddenRows();
+
+      expect(mockApi.setNodesSelected).not.toHaveBeenCalled();
     });
   });
 

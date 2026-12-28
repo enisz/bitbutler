@@ -1,0 +1,121 @@
+@if (loading()) {
+  <app-bb-spinner></app-bb-spinner>
+} @else {
+  <app-bb-manager-list
+    layout="cards"
+    [items]="sorted()"
+    [trackBy]="trackBy"
+    [filterFn]="matches"
+    [(selected)]="selected"
+    (edit)="onEdit($event)"
+    (contextMenu)="onContextMenu($event)"
+    (deleteKey)="deleteSelected()"
+  >
+    <div listTools class="bb-server-tools">
+      @if (selected().length && !isTouch()) {
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-danger btn-split"
+          data-testid="server-delete-selected"
+          [disabled]="!deletable().length"
+          (click)="deleteSelected()"
+        >
+          <bb-btn-content
+            [icon]="icons.faTrashCan"
+            [text]="('general.button.delete' | translate) + ' (' + deletable().length + ')'"
+            position="end"
+          ></bb-btn-content>
+        </button>
+      }
+      <button
+        type="button"
+        class="btn btn-sm btn-outline-primary btn-split"
+        data-testid="server-import"
+        (click)="importServers()"
+      >
+        <bb-btn-content
+          [icon]="icons.faFileImport"
+          [text]="'components.servers-manager.button.import' | translate"
+          position="end"
+        ></bb-btn-content>
+      </button>
+      <button
+        type="button"
+        class="btn btn-sm btn-primary btn-split"
+        data-testid="server-new"
+        (click)="openNew()"
+      >
+        <bb-btn-content
+          [icon]="icons.faPlus"
+          [text]="'components.servers-manager.button.new-server' | translate"
+          position="end"
+        ></bb-btn-content>
+      </button>
+    </div>
+
+    <ng-template let-server let-selecting="selecting">
+      <div class="bb-server-card" data-testid="server-card" [attr.data-server-id]="server.id">
+        <div class="bb-server-card__top">
+          <span class="bb-orb" [class.bb-orb--active]="isActiveServer(server.id)"></span>
+          <span class="bb-server-card__name">{{ server.name || server.host }}</span>
+          @if (server.auto_login) {
+            <fa-icon
+              class="bb-server-card__star"
+              [icon]="icons.faStar"
+              [bbTooltip]="'components.servers-manager.default-badge' | translate"
+            ></fa-icon>
+          }
+        </div>
+        <div class="bb-server-card__url">{{ url(server) }}</div>
+        @if (!selecting) {
+          <div class="bb-server-card__actions">
+            @if (isActiveServer(server.id)) {
+              <span class="bb-server-card__connected" data-testid="server-connected">
+                {{ 'components.servers-manager.connected' | translate }}
+              </span>
+            } @else if (hasSession()) {
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-primary btn-split"
+                data-testid="server-connect"
+                (click)="connect(server, $event)"
+                (dblclick)="$event.stopPropagation()"
+                (pointerdown)="$event.stopPropagation()"
+              >
+                <bb-btn-content
+                  [icon]="icons.faPlug"
+                  [text]="'general.button.connect' | translate"
+                  position="end"
+                ></bb-btn-content>
+              </button>
+            }
+            <button
+              type="button"
+              class="btn btn-sm bb-server-card__more"
+              data-testid="server-menu"
+              [attr.aria-label]="'general.button.more' | translate"
+              (click)="openMenu(server, $event)"
+              (dblclick)="$event.stopPropagation()"
+              (pointerdown)="$event.stopPropagation()"
+            >
+              <fa-icon [icon]="icons.faEllipsis"></fa-icon>
+            </button>
+          </div>
+        }
+      </div>
+    </ng-template>
+  </app-bb-manager-list>
+
+  @if (selected().length && isTouch()) {
+    <div class="bb-server-selection">
+      <app-bb-action-bar [actions]="selectionActions()" [centered]="true" />
+    </div>
+  }
+}
+
+<app-bb-menu-sheet
+  [(open)]="sheetOpen"
+  [title]="menuServer()?.name || menuServer()?.host || ''"
+  [subtitle]="menuServer() ? url(menuServer()!) : ''"
+  [entries]="sheetEntries()"
+/>

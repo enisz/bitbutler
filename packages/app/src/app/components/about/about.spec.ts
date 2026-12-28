@@ -30,21 +30,28 @@ describe('About', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should expose the tagline', () => {
-    expect(component.tagline).toBe('The Digital Butler for your Torrents');
+  it('shows the version from electronService', () => {
+    expect(fixture.nativeElement.querySelector('.bb-about__version').textContent).toContain(
+      'v1.2.3',
+    );
   });
 
-  it('should call openExternalUrl on electronService', () => {
-    component.openExternalUrl('https://example.com');
-    expect(mockElectronService.openExternalUrl).toHaveBeenCalledWith('https://example.com');
-  });
-
-  it('should call goToRelease on electronService', () => {
-    component.goToRelease();
+  it('opens the release page from the version', () => {
+    fixture.nativeElement.querySelector('.bb-about__version').click();
     expect(mockElectronService.goToRelease).toHaveBeenCalled();
   });
 
-  it('should load version from electronService', () => {
-    expect(component.version).toBe('1.2.3');
+  it.each([
+    ['about-link-source', 'https://github.com/enisz/bitbutler'],
+    ['about-link-author', 'https://github.com/enisz'],
+  ])('opens %s from its row in the links card', (testId, url) => {
+    fixture.nativeElement.querySelector(`[data-testid="${testId}"]`).click();
+    expect(mockElectronService.openExternalUrl).toHaveBeenCalledWith(url);
+  });
+
+  // The links sit in the body as a card: the footer keeps only the close button.
+  it('has only the close button in the footer', () => {
+    const footer: HTMLElement = fixture.nativeElement.querySelector('.modal-footer');
+    expect(footer.querySelectorAll('button').length).toBe(1);
   });
 });

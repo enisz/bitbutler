@@ -1,5 +1,7 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Toast } from '../../models/toast.model';
+import { PlatformService } from '../../services/platform.service';
 import { ToastService } from '../../services/toast.service';
 import { ToastOverlay } from './toast-overlay';
 
@@ -7,6 +9,7 @@ describe('ToastOverlay', () => {
   let component: ToastOverlay;
   let fixture: ComponentFixture<ToastOverlay>;
   let mockToastService: Partial<ToastService>;
+  const isPhone = signal(false);
 
   const makeToast = (id: string, type: Toast['type'] = 'success'): Toast => ({
     id,
@@ -18,6 +21,7 @@ describe('ToastOverlay', () => {
   });
 
   beforeEach(async () => {
+    isPhone.set(false);
     mockToastService = {
       dismiss: vi.fn(),
       pause: vi.fn(),
@@ -26,7 +30,10 @@ describe('ToastOverlay', () => {
 
     await TestBed.configureTestingModule({
       imports: [ToastOverlay],
-      providers: [{ provide: ToastService, useValue: mockToastService }],
+      providers: [
+        { provide: ToastService, useValue: mockToastService },
+        { provide: PlatformService, useValue: { isPhone } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ToastOverlay);
@@ -36,6 +43,60 @@ describe('ToastOverlay', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('lays out a compact toast: icon, title over message, close, actions below', () => {
+    component.add({ ...makeToast('a', 'danger'), actions: [{ label: 'Retry', onClick: vi.fn() }] });
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement.querySelector('.bb-toast');
+    expect(el.querySelector('.bb-toast-header')).toBeNull();
+    expect(el.querySelector(':scope > .bb-toast-type-icon')).not.toBeNull();
+    expect(el.querySelector(':scope > .bb-toast-text > .bb-toast-title')?.textContent).toContain(
+      'Title a',
+    );
+    expect(el.querySelector(':scope > .bb-toast-text > .bb-toast-body')).not.toBeNull();
+    expect(el.querySelector(':scope > .bb-toast-close')).not.toBeNull();
+    expect(el.querySelector(':scope > .bb-toast-actions .bb-toast-action')).not.toBeNull();
+  });
+
+  describe('visible toasts', () => {
+    const ids = () => component.visibleToasts().map((t) => t.id);
+
+    it('shows every toast off a phone', () => {
+      ['a', 'b', 'c'].forEach((id) => component.add(makeToast(id)));
+      expect(ids()).toEqual(['a', 'b', 'c']);
+    });
+
+    it('shows the newest 3 open toasts on a phone, and the closing ones until they leave', () => {
+      isPhone.set(true);
+      ['a', 'b', 'c', 'd'].forEach((id) => component.add(makeToast(id)));
+      expect(ids()).toEqual(['b', 'c', 'd']);
+      component.beginDismiss('d');
+      expect(ids()).toEqual(['a', 'b', 'c', 'd']);
+      component.remove('d');
+      expect(ids()).toEqual(['a', 'b', 'c']);
+    });
+
+    it('renders only the visible toasts', () => {
+      isPhone.set(true);
+      ['a', 'b', 'c', 'd'].forEach((id) => component.add(makeToast(id)));
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelectorAll('.bb-toast')).toHaveLength(3);
+    });
+  });
+
+  it('pulses a toast each time it is shown again', () => {
+    component.add(makeToast('a'));
+    fixture.detectChanges();
+    const el = () => fixture.nativeElement.querySelector('.bb-toast') as HTMLElement;
+    expect(el().className).not.toContain('bb-toast--pulse');
+    component.repeat('a');
+    fixture.detectChanges();
+    expect(el().classList).toContain('bb-toast--pulse-a');
+    component.repeat('a');
+    fixture.detectChanges();
+    expect(el().classList).toContain('bb-toast--pulse-b');
+    expect(el().classList).not.toContain('bb-toast--pulse-a');
   });
 
   it('should start with no toasts', () => {
@@ -119,17 +180,6 @@ describe('ToastOverlay', () => {
       for (const type of types) {
         expect(component.iconFor(type)).toBeDefined();
       }
-    });
-  });
-
-  describe('position', () => {
-    it('should default to bottom-right', () => {
-      expect(component.position()).toBe('bottom-right');
-    });
-
-    it('should update when set directly', () => {
-      component.position.set('top-left');
-      expect(component.position()).toBe('top-left');
     });
   });
 

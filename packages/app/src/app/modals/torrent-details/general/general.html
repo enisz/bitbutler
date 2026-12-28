@@ -141,7 +141,18 @@
       [title]="'components.modals.torrent-details.general.labels.title' | translate"
     >
       <div class="bb-rows">
-        <div class="bb-row">
+        <div
+          class="bb-row bb-row--pressable"
+          data-testid="row-name"
+          [attr.role]="torrent()!.data.name ? 'button' : null"
+          [attr.tabindex]="torrent()!.data.name ? 0 : null"
+          (click)="onCopy('name', torrent()!.data.name, true)"
+          (keydown.enter)="onCopy('name', torrent()!.data.name)"
+          (dblclick)="onEditGesture('name')"
+          bbLongPress
+          [bbLongPressEnabled]="isTouch()"
+          (bbLongPress)="edit('name')"
+        >
           <span class="bb-row__label">{{
             'components.modals.torrent-details.general.name' | translate
           }}</span>
@@ -152,20 +163,19 @@
             placement="bottom"
             >{{ torrent()!.data.name }}</span
           >
-          @if (torrent()!.data.name) {
-            <button
-              class="btn btn-sm btn-link bb-row__copy"
-              placement="top"
-              [bbTooltip]="
-                'components.modals.torrent-details.general.copy-to-clipboard' | translate
-              "
-              (click)="toClipboard('name', torrent()!.data.name)"
-            >
-              <fa-icon [icon]="icons['faCopy']" />
-            </button>
-          }
         </div>
-        <div class="bb-row">
+        <div
+          class="bb-row bb-row--pressable"
+          data-testid="row-save-path"
+          [attr.role]="torrent()!.data.save_path ? 'button' : null"
+          [attr.tabindex]="torrent()!.data.save_path ? 0 : null"
+          (click)="onCopy('save-path', torrent()!.data.save_path, true)"
+          (keydown.enter)="onCopy('save-path', torrent()!.data.save_path)"
+          (dblclick)="onEditGesture('save-path')"
+          bbLongPress
+          [bbLongPressEnabled]="isTouch()"
+          (bbLongPress)="edit('save-path')"
+        >
           <span class="bb-row__label">{{
             'components.modals.torrent-details.general.save-path' | translate
           }}</span>
@@ -176,20 +186,16 @@
             placement="bottom"
             >{{ torrent()!.data.save_path }}</span
           >
-          @if (torrent()!.data.save_path) {
-            <button
-              class="btn btn-sm btn-link bb-row__copy"
-              placement="top"
-              [bbTooltip]="
-                'components.modals.torrent-details.general.copy-to-clipboard' | translate
-              "
-              (click)="toClipboard('save-path', torrent()!.data.save_path)"
-            >
-              <fa-icon [icon]="icons['faCopy']" />
-            </button>
-          }
         </div>
-        <div class="bb-row">
+        <div
+          class="bb-row"
+          data-testid="row-remote-path"
+          [class.bb-row--pressable]="!!torrent()!.data.content_path"
+          [attr.role]="torrent()!.data.content_path ? 'button' : null"
+          [attr.tabindex]="torrent()!.data.content_path ? 0 : null"
+          (click)="onCopy('remote-path', torrent()!.data.content_path)"
+          (keydown.enter)="onCopy('remote-path', torrent()!.data.content_path)"
+        >
           <span class="bb-row__label">{{
             'components.modals.torrent-details.general.remote-path' | translate
           }}</span>
@@ -200,42 +206,37 @@
             placement="bottom"
             >{{ torrent()!.data.content_path }}</span
           >
-          @if (torrent()!.data.content_path) {
-            <button
-              class="btn btn-sm btn-link bb-row__copy"
-              placement="top"
-              [bbTooltip]="
-                'components.modals.torrent-details.general.copy-to-clipboard' | translate
-              "
-              (click)="toClipboard('remote-path', torrent()!.data.content_path)"
-            >
-              <fa-icon [icon]="icons['faCopy']" />
-            </button>
-          }
         </div>
         @if (localPath()) {
-          <div class="bb-row">
+          <div
+            class="bb-row"
+            data-testid="row-local-path"
+            [class.bb-row--pressable]="!!torrent()!.data.save_path"
+            [attr.role]="torrent()!.data.save_path ? 'button' : null"
+            [attr.tabindex]="torrent()!.data.save_path ? 0 : null"
+            (click)="onCopy('local-path', torrent()!.data.save_path)"
+            (keydown.enter)="onCopy('local-path', torrent()!.data.save_path)"
+          >
             <span class="bb-row__label">{{
               'components.modals.torrent-details.general.local-path' | translate
             }}</span>
             <span class="bb-row__value" [bbTooltip]="localPath()" overflowOnly placement="bottom">{{
               localPath()
             }}</span>
-            @if (torrent()!.data.save_path) {
-              <button
-                class="btn btn-sm btn-link bb-row__copy"
-                placement="top"
-                [bbTooltip]="
-                  'components.modals.torrent-details.general.copy-to-clipboard' | translate
-                "
-                (click)="toClipboard('local-path', torrent()!.data.save_path)"
-              >
-                <fa-icon [icon]="icons['faCopy']" />
-              </button>
-            }
           </div>
         }
-        <div class="bb-row">
+        <div
+          class="bb-row bb-row--pressable"
+          data-testid="row-category"
+          [attr.role]="torrent()!.data.category ? 'button' : null"
+          [attr.tabindex]="torrent()!.data.category ? 0 : null"
+          (click)="onCopy('category', torrent()!.data.category, true)"
+          (keydown.enter)="onCopy('category', torrent()!.data.category)"
+          (dblclick)="onEditGesture('category')"
+          bbLongPress
+          [bbLongPressEnabled]="isTouch()"
+          (bbLongPress)="edit('category')"
+        >
           <span class="bb-row__label">{{
             'components.modals.torrent-details.general.category' | translate
           }}</span>
@@ -246,20 +247,19 @@
             placement="bottom"
             >{{ torrent()!.data.category || '-' }}</span
           >
-          @if (torrent()!.data.category) {
-            <button
-              class="btn btn-sm btn-link bb-row__copy"
-              placement="top"
-              [bbTooltip]="
-                'components.modals.torrent-details.general.copy-to-clipboard' | translate
-              "
-              (click)="toClipboard('category', torrent()!.data.category)"
-            >
-              <fa-icon [icon]="icons['faCopy']" />
-            </button>
-          }
         </div>
-        <div class="bb-row">
+        <div
+          class="bb-row bb-row--pressable"
+          data-testid="row-tags"
+          [attr.role]="torrent()!.data.tags ? 'button' : null"
+          [attr.tabindex]="torrent()!.data.tags ? 0 : null"
+          (click)="onCopy('tags', torrent()!.data.tags, true)"
+          (keydown.enter)="onCopy('tags', torrent()!.data.tags)"
+          (dblclick)="onEditGesture('tags')"
+          bbLongPress
+          [bbLongPressEnabled]="isTouch()"
+          (bbLongPress)="edit('tags')"
+        >
           <span class="bb-row__label">{{
             'components.modals.torrent-details.general.tags' | translate
           }}</span>
@@ -274,20 +274,16 @@
               -
             }
           </span>
-          @if (torrent()!.data.tags) {
-            <button
-              class="btn btn-sm btn-link bb-row__copy"
-              placement="top"
-              [bbTooltip]="
-                'components.modals.torrent-details.general.copy-to-clipboard' | translate
-              "
-              (click)="toClipboard('tags', torrent()!.data.tags)"
-            >
-              <fa-icon [icon]="icons['faCopy']" />
-            </button>
-          }
         </div>
-        <div class="bb-row">
+        <div
+          class="bb-row"
+          data-testid="row-comment"
+          [class.bb-row--pressable]="!!torrent()!.properties.comment"
+          [attr.role]="torrent()!.properties.comment ? 'button' : null"
+          [attr.tabindex]="torrent()!.properties.comment ? 0 : null"
+          (click)="onCopy('comment', torrent()!.properties.comment)"
+          (keydown.enter)="onCopy('comment', torrent()!.properties.comment)"
+        >
           <span class="bb-row__label">
             {{ 'components.modals.torrent-details.general.comment' | translate }}
           </span>
@@ -303,18 +299,6 @@
               -
             }
           </span>
-          @if (torrent()!.properties.comment) {
-            <button
-              class="btn btn-sm btn-link bb-row__copy"
-              placement="top"
-              [bbTooltip]="
-                'components.modals.torrent-details.general.copy-to-clipboard' | translate
-              "
-              (click)="toClipboard('comment', torrent()!.properties.comment)"
-            >
-              <fa-icon [icon]="icons['faCopy']" />
-            </button>
-          }
         </div>
       </div>
     </app-bb-section-card>
@@ -349,17 +333,6 @@
           [label]="'components.modals.torrent-details.general.super-seeding' | translate"
           [sub]="'components.modals.torrent-details.general.popover.super-seeding.sub' | translate"
         >
-          <bb-popover
-            bbLabelExtra
-            placement="top"
-            [subject]="
-              'components.modals.torrent-details.general.popover.super-seeding.title' | translate
-            "
-            [description]="
-              'components.modals.torrent-details.general.popover.super-seeding.description'
-                | translate
-            "
-          ></bb-popover>
         </app-bb-switch>
         <app-bb-switch
           [checked]="torrent()!.data.f_l_piece_prio"
@@ -370,18 +343,6 @@
               | translate
           "
         >
-          <bb-popover
-            bbLabelExtra
-            placement="top"
-            [subject]="
-              'components.modals.torrent-details.general.popover.first-last-piece-prio.title'
-                | translate
-            "
-            [description]="
-              'components.modals.torrent-details.general.popover.first-last-piece-prio.description'
-                | translate
-            "
-          ></bb-popover>
         </app-bb-switch>
       </div>
     </app-bb-section-card>
@@ -393,16 +354,6 @@
         <div class="bb-cell">
           <span class="bb-cell__label">
             {{ 'components.modals.torrent-details.general.time-active' | translate }}
-            <bb-popover
-              placement="top"
-              [subject]="
-                'components.modals.torrent-details.general.popover.time-active.title' | translate
-              "
-              [description]="
-                'components.modals.torrent-details.general.popover.time-active.description'
-                  | translate
-              "
-            ></bb-popover>
           </span>
           <span
             class="bb-cell__value"
@@ -415,13 +366,6 @@
         <div class="bb-cell">
           <span class="bb-cell__label">
             {{ 'components.modals.torrent-details.general.eta' | translate }}
-            <bb-popover
-              placement="top"
-              [subject]="'components.modals.torrent-details.general.popover.eta.title' | translate"
-              [description]="
-                'components.modals.torrent-details.general.popover.eta.description' | translate
-              "
-            ></bb-popover>
           </span>
           <span
             class="bb-cell__value"
@@ -443,16 +387,6 @@
         <div class="bb-cell">
           <span class="bb-cell__label">
             {{ 'components.modals.torrent-details.general.connections' | translate }}
-            <bb-popover
-              placement="top"
-              [subject]="
-                'components.modals.torrent-details.general.popover.connections.title' | translate
-              "
-              [description]="
-                'components.modals.torrent-details.general.popover.connections.description'
-                  | translate
-              "
-            ></bb-popover>
           </span>
           <span class="bb-cell__value"
             >{{ torrent()!.properties.nb_connections }}
@@ -467,16 +401,6 @@
         <div class="bb-cell">
           <span class="bb-cell__label">
             {{ 'components.modals.torrent-details.general.downloaded' | translate }}
-            <bb-popover
-              placement="top"
-              [subject]="
-                'components.modals.torrent-details.general.popover.downloaded.title' | translate
-              "
-              [description]="
-                'components.modals.torrent-details.general.popover.downloaded.description'
-                  | translate
-              "
-            ></bb-popover>
           </span>
           <span
             class="bb-cell__value"
@@ -493,15 +417,6 @@
         <div class="bb-cell">
           <span class="bb-cell__label">
             {{ 'components.modals.torrent-details.general.uploaded' | translate }}
-            <bb-popover
-              placement="top"
-              [subject]="
-                'components.modals.torrent-details.general.popover.uploaded.title' | translate
-              "
-              [description]="
-                'components.modals.torrent-details.general.popover.uploaded.description' | translate
-              "
-            ></bb-popover>
           </span>
           <span
             class="bb-cell__value"
@@ -514,15 +429,6 @@
         <div class="bb-cell">
           <span class="bb-cell__label">
             {{ 'components.modals.torrent-details.general.seeds' | translate }}
-            <bb-popover
-              placement="top"
-              [subject]="
-                'components.modals.torrent-details.general.popover.seeds.title' | translate
-              "
-              [description]="
-                'components.modals.torrent-details.general.popover.seeds.description' | translate
-              "
-            ></bb-popover>
           </span>
           <span class="bb-cell__value"
             >{{ torrent()!.data.num_seeds }} ({{ torrent()!.properties.seeds_total }}
@@ -532,15 +438,6 @@
         <div class="bb-cell">
           <span class="bb-cell__label">
             {{ 'components.modals.torrent-details.general.peers' | translate }}
-            <bb-popover
-              placement="top"
-              [subject]="
-                'components.modals.torrent-details.general.popover.peers.title' | translate
-              "
-              [description]="
-                'components.modals.torrent-details.general.popover.peers.description' | translate
-              "
-            ></bb-popover>
           </span>
           <span class="bb-cell__value"
             >{{ torrent()!.data.num_leechs }} ({{ torrent()!.properties.peers_total }}
@@ -550,16 +447,6 @@
         <div class="bb-cell">
           <span class="bb-cell__label">
             {{ 'components.modals.torrent-details.general.download-speed' | translate }}
-            <bb-popover
-              placement="top"
-              [subject]="
-                'components.modals.torrent-details.general.popover.download-speed.title' | translate
-              "
-              [description]="
-                'components.modals.torrent-details.general.popover.download-speed.description'
-                  | translate
-              "
-            ></bb-popover>
           </span>
           <span
             class="bb-cell__value"
@@ -572,16 +459,6 @@
         <div class="bb-cell">
           <span class="bb-cell__label">
             {{ 'components.modals.torrent-details.general.upload-speed' | translate }}
-            <bb-popover
-              placement="top"
-              [subject]="
-                'components.modals.torrent-details.general.popover.upload-speed.title' | translate
-              "
-              [description]="
-                'components.modals.torrent-details.general.popover.upload-speed.description'
-                  | translate
-              "
-            ></bb-popover>
           </span>
           <span
             class="bb-cell__value"
@@ -594,16 +471,6 @@
         <div class="bb-cell">
           <span class="bb-cell__label">
             {{ 'components.modals.torrent-details.general.download-limit' | translate }}
-            <bb-popover
-              placement="top"
-              [subject]="
-                'components.modals.torrent-details.general.popover.download-limit.title' | translate
-              "
-              [description]="
-                'components.modals.torrent-details.general.popover.download-limit.description'
-                  | translate
-              "
-            ></bb-popover>
           </span>
           <span
             class="bb-cell__value"
@@ -616,16 +483,6 @@
         <div class="bb-cell">
           <span class="bb-cell__label">
             {{ 'components.modals.torrent-details.general.upload-limit' | translate }}
-            <bb-popover
-              placement="top"
-              [subject]="
-                'components.modals.torrent-details.general.popover.upload-limit.title' | translate
-              "
-              [description]="
-                'components.modals.torrent-details.general.popover.upload-limit.description'
-                  | translate
-              "
-            ></bb-popover>
           </span>
           <span
             class="bb-cell__value"
@@ -638,15 +495,6 @@
         <div class="bb-cell">
           <span class="bb-cell__label">
             {{ 'components.modals.torrent-details.general.wasted' | translate }}
-            <bb-popover
-              placement="top"
-              [subject]="
-                'components.modals.torrent-details.general.popover.wasted.title' | translate
-              "
-              [description]="
-                'components.modals.torrent-details.general.popover.wasted.description' | translate
-              "
-            ></bb-popover>
           </span>
           <span
             class="bb-cell__value"
@@ -667,16 +515,6 @@
         <div class="bb-cell">
           <span class="bb-cell__label">
             {{ 'components.modals.torrent-details.general.share-ratio' | translate }}
-            <bb-popover
-              placement="top"
-              [subject]="
-                'components.modals.torrent-details.general.popover.share-ratio.title' | translate
-              "
-              [description]="
-                'components.modals.torrent-details.general.popover.share-ratio.description'
-                  | translate
-              "
-            ></bb-popover>
           </span>
           <span
             class="bb-cell__value"
@@ -690,16 +528,6 @@
         <div class="bb-cell">
           <span class="bb-cell__label">
             {{ 'components.modals.torrent-details.general.reannounce-in' | translate }}
-            <bb-popover
-              placement="top"
-              [subject]="
-                'components.modals.torrent-details.general.popover.reannounce-in.title' | translate
-              "
-              [description]="
-                'components.modals.torrent-details.general.popover.reannounce-in.description'
-                  | translate
-              "
-            ></bb-popover>
           </span>
           <span
             class="bb-cell__value"
@@ -720,39 +548,18 @@
         <div class="bb-cell">
           <span class="bb-cell__label">
             {{ 'components.modals.torrent-details.general.last-seen-complete' | translate }}
-            <bb-popover
-              placement="top"
-              [subject]="
-                'components.modals.torrent-details.general.popover.last-seen-complete.title'
-                  | translate
-              "
-              [description]="
-                'components.modals.torrent-details.general.popover.last-seen-complete.description'
-                  | translate
-              "
-            ></bb-popover>
           </span>
           <span
-            class="bb-cell__value"
-            [bbTooltip]="torrent()!.data.last_activity | localTimestamp"
+            class="bb-cell__value bb-date"
+            [bbTooltip]="(torrent()!.data.seen_complete | localTimestamp) || '-'"
             overflowOnly
             placement="bottom"
-            >{{ torrent()!.data.last_activity | localTimestamp }}</span
+            >{{ (torrent()!.data.seen_complete | localTimestamp) || '-' }}</span
           >
         </div>
         <div class="bb-cell">
           <span class="bb-cell__label">
             {{ 'components.modals.torrent-details.general.ratio-limit' | translate }}
-            <bb-popover
-              placement="top"
-              [subject]="
-                'components.modals.torrent-details.general.popover.ratio-limit.title' | translate
-              "
-              [description]="
-                'components.modals.torrent-details.general.popover.ratio-limit.description'
-                  | translate
-              "
-            ></bb-popover>
           </span>
           <span
             class="bb-cell__value"
@@ -765,17 +572,6 @@
         <div class="bb-cell">
           <span class="bb-cell__label">
             {{ 'components.modals.torrent-details.general.seeding-time-limit' | translate }}
-            <bb-popover
-              placement="top"
-              [subject]="
-                'components.modals.torrent-details.general.popover.seeding-time-limit.title'
-                  | translate
-              "
-              [description]="
-                'components.modals.torrent-details.general.popover.seeding-time-limit.description'
-                  | translate
-              "
-            ></bb-popover>
           </span>
           <span
             class="bb-cell__value"
@@ -790,17 +586,6 @@
             {{
               'components.modals.torrent-details.general.inactive-seeding-time-limit' | translate
             }}
-            <bb-popover
-              placement="top"
-              [subject]="
-                'components.modals.torrent-details.general.popover.inactive-seeding-time-limit.title'
-                  | translate
-              "
-              [description]="
-                'components.modals.torrent-details.general.popover.inactive-seeding-time-limit.description'
-                  | translate
-              "
-            ></bb-popover>
           </span>
           <span
             class="bb-cell__value"
@@ -820,16 +605,6 @@
         <div class="bb-cell">
           <span class="bb-cell__label">
             {{ 'components.modals.torrent-details.general.total-size' | translate }}
-            <bb-popover
-              placement="top"
-              [subject]="
-                'components.modals.torrent-details.general.popover.total-size.title' | translate
-              "
-              [description]="
-                'components.modals.torrent-details.general.popover.total-size.description'
-                  | translate
-              "
-            ></bb-popover>
           </span>
           <span
             class="bb-cell__value"
@@ -846,15 +621,6 @@
         <div class="bb-cell">
           <span class="bb-cell__label">
             {{ 'components.modals.torrent-details.general.pieces' | translate }}
-            <bb-popover
-              placement="top"
-              [subject]="
-                'components.modals.torrent-details.general.popover.pieces.title' | translate
-              "
-              [description]="
-                'components.modals.torrent-details.general.popover.pieces.description' | translate
-              "
-            ></bb-popover>
           </span>
           <span class="bb-cell__value"
             >{{ torrent()!.properties.pieces_num }}
@@ -867,16 +633,6 @@
         <div class="bb-cell">
           <span class="bb-cell__label">
             {{ 'components.modals.torrent-details.general.created-by' | translate }}
-            <bb-popover
-              placement="top"
-              [subject]="
-                'components.modals.torrent-details.general.popover.created-by.title' | translate
-              "
-              [description]="
-                'components.modals.torrent-details.general.popover.created-by.description'
-                  | translate
-              "
-            ></bb-popover>
           </span>
           <span
             class="bb-cell__value"
@@ -889,18 +645,9 @@
         <div class="bb-cell">
           <span class="bb-cell__label">
             {{ 'components.modals.torrent-details.general.added-on' | translate }}
-            <bb-popover
-              placement="top"
-              [subject]="
-                'components.modals.torrent-details.general.popover.added-on.title' | translate
-              "
-              [description]="
-                'components.modals.torrent-details.general.popover.added-on.description' | translate
-              "
-            ></bb-popover>
           </span>
           <span
-            class="bb-cell__value"
+            class="bb-cell__value bb-date"
             [bbTooltip]="torrent()!.data.added_on | localTimestamp"
             overflowOnly
             placement="bottom"
@@ -911,20 +658,10 @@
         <div class="bb-cell">
           <span class="bb-cell__label">
             {{ 'components.modals.torrent-details.general.completed-on' | translate }}
-            <bb-popover
-              placement="top"
-              [subject]="
-                'components.modals.torrent-details.general.popover.completed-on.title' | translate
-              "
-              [description]="
-                'components.modals.torrent-details.general.popover.completed-on.description'
-                  | translate
-              "
-            ></bb-popover>
           </span>
           <span class="bb-cell__value">
             @if (torrent()!.data.completion_on > 0) {
-              {{ torrent()!.data.completion_on | localTimestamp }}
+              <span class="bb-date">{{ torrent()!.data.completion_on | localTimestamp }}</span>
             } @else {
               -
             }
@@ -936,19 +673,9 @@
         <div class="bb-cell">
           <span class="bb-cell__label">
             {{ 'components.modals.torrent-details.general.created-on' | translate }}
-            <bb-popover
-              placement="top"
-              [subject]="
-                'components.modals.torrent-details.general.popover.created-on.title' | translate
-              "
-              [description]="
-                'components.modals.torrent-details.general.popover.created-on.description'
-                  | translate
-              "
-            ></bb-popover>
           </span>
           <span
-            class="bb-cell__value"
+            class="bb-cell__value bb-date"
             [bbTooltip]="torrent()!.properties.creation_date | localTimestamp"
             overflowOnly
             placement="bottom"
@@ -958,87 +685,55 @@
             torrent()!.properties.creation_date * 1000 | timeago
           }}</small>
         </div>
-        <div class="bb-cell bb-cell--wide">
+        <div
+          class="bb-cell bb-cell--wide"
+          data-testid="row-info-hash-v1"
+          [class.bb-cell--pressable]="!!torrent()!.data.infohash_v1"
+          [attr.role]="torrent()!.data.infohash_v1 ? 'button' : null"
+          [attr.tabindex]="torrent()!.data.infohash_v1 ? 0 : null"
+          (click)="onCopy('info-hash-v1', torrent()!.data.infohash_v1)"
+          (keydown.enter)="onCopy('info-hash-v1', torrent()!.data.infohash_v1)"
+        >
           <span class="bb-cell__label">
             {{ 'components.modals.torrent-details.general.info-hash-v1' | translate }}
-            <bb-popover
-              placement="top"
-              [subject]="
-                'components.modals.torrent-details.general.popover.info-hash-v1.title' | translate
-              "
-              [description]="
-                'components.modals.torrent-details.general.popover.info-hash-v1.description'
-                  | translate
-              "
-            ></bb-popover>
           </span>
-          <div class="bb-cell__value-row">
-            <span
-              class="bb-cell__value"
-              [bbTooltip]="torrent()!.data.infohash_v1"
-              overflowOnly
-              placement="bottom"
-            >
-              @if (torrent()!.data.infohash_v1) {
-                <code>{{ torrent()!.data.infohash_v1 }}</code>
-              } @else {
-                -
-              }
-            </span>
+          <span
+            class="bb-cell__value"
+            [bbTooltip]="torrent()!.data.infohash_v1"
+            overflowOnly
+            placement="bottom"
+          >
             @if (torrent()!.data.infohash_v1) {
-              <button
-                class="btn btn-sm btn-link bb-cell__copy"
-                placement="top"
-                [bbTooltip]="
-                  'components.modals.torrent-details.general.copy-to-clipboard' | translate
-                "
-                (click)="toClipboard('info-hash-v1', torrent()!.data.infohash_v1)"
-              >
-                <fa-icon [icon]="icons['faCopy']" />
-              </button>
+              <code>{{ torrent()!.data.infohash_v1 }}</code>
+            } @else {
+              -
             }
-          </div>
+          </span>
         </div>
-        <div class="bb-cell bb-cell--wide">
+        <div
+          class="bb-cell bb-cell--wide"
+          data-testid="row-info-hash-v2"
+          [class.bb-cell--pressable]="!!torrent()!.data.infohash_v2"
+          [attr.role]="torrent()!.data.infohash_v2 ? 'button' : null"
+          [attr.tabindex]="torrent()!.data.infohash_v2 ? 0 : null"
+          (click)="onCopy('info-hash-v2', torrent()!.data.infohash_v2)"
+          (keydown.enter)="onCopy('info-hash-v2', torrent()!.data.infohash_v2)"
+        >
           <span class="bb-cell__label">
             {{ 'components.modals.torrent-details.general.info-hash-v2' | translate }}
-            <bb-popover
-              placement="top"
-              [subject]="
-                'components.modals.torrent-details.general.popover.info-hash-v2.title' | translate
-              "
-              [description]="
-                'components.modals.torrent-details.general.popover.info-hash-v2.description'
-                  | translate
-              "
-            ></bb-popover>
           </span>
-          <div class="bb-cell__value-row">
-            <span
-              class="bb-cell__value"
-              [bbTooltip]="torrent()!.data.infohash_v2"
-              overflowOnly
-              placement="bottom"
-            >
-              @if (torrent()!.data.infohash_v2) {
-                <code>{{ torrent()!.data.infohash_v2 }}</code>
-              } @else {
-                -
-              }
-            </span>
+          <span
+            class="bb-cell__value"
+            [bbTooltip]="torrent()!.data.infohash_v2"
+            overflowOnly
+            placement="bottom"
+          >
             @if (torrent()!.data.infohash_v2) {
-              <button
-                class="btn btn-sm btn-link bb-cell__copy"
-                placement="top"
-                [bbTooltip]="
-                  'components.modals.torrent-details.general.copy-to-clipboard' | translate
-                "
-                (click)="toClipboard('info-hash-v2', torrent()!.data.infohash_v2)"
-              >
-                <fa-icon [icon]="icons['faCopy']" />
-              </button>
+              <code>{{ torrent()!.data.infohash_v2 }}</code>
+            } @else {
+              -
             }
-          </div>
+          </span>
         </div>
       </div>
     </app-bb-section-card>

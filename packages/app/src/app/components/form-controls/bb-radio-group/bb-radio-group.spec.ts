@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FakeResizeObserver } from '../../../test-utils/fake-resize-observer';
 import { BbRadio } from './bb-radio';
 import { BbRadioGroup, BbRadioGroupAppearance } from './bb-radio-group';
 
@@ -25,6 +26,11 @@ import { BbRadioGroup, BbRadioGroupAppearance } from './bb-radio-group';
     <app-bb-radio-group class="tiles" appearance="tiles" [(value)]="tile">
       <app-bb-radio value="us" label="English"><span bbRadioIcon class="flag"></span></app-bb-radio>
       <app-bb-radio value="hu" label="Magyar" />
+    </app-bb-radio-group>
+    <app-bb-radio-group class="forced" appearance="cards" narrow="list" [(value)]="free">
+      <app-bb-radio [value]="1" label="One" sub="First" />
+      <app-bb-radio [value]="2" label="Two" sub="Second" />
+      <app-bb-radio [value]="3" label="Three" sub="Third" />
     </app-bb-radio-group>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -122,5 +128,79 @@ describe('BbRadioGroup', () => {
     inputs('.tiles')[1].click();
 
     expect(host.tile()).toBe('hu');
+  });
+
+  describe('in a narrow container', () => {
+    let restore: () => void;
+
+    beforeEach(() => {
+      restore = FakeResizeObserver.install();
+      fixture = TestBed.createComponent(HostComponent);
+      host = fixture.componentInstance;
+      host.appearance.set('cards');
+      fixture.detectChanges();
+    });
+    afterEach(() => restore());
+
+    const resize = (width: number) => {
+      FakeResizeObserver.resizeAll(width);
+      fixture.detectChanges();
+    };
+
+    it('stays cards when wide', () => {
+      resize(700);
+      expect(element('.form').classList).not.toContain('bb-radio-group--segmented');
+      expect(fixture.nativeElement.querySelectorAll('.form .bb-ctl-card')).toHaveLength(3);
+    });
+
+    it('turns cards with 3 options into a segmented control', () => {
+      resize(360);
+      expect(element('.form').classList).toContain('bb-radio-group--segmented');
+      expect(element('.form').getAttribute('role')).toBe('radiogroup');
+      expect(fixture.nativeElement.querySelectorAll('.form .bb-ctl-card')).toHaveLength(0);
+    });
+
+    it('turns cards with 4 options into a compact list', () => {
+      resize(360);
+      expect(element('.free').classList).toContain('bb-radio-group--compact');
+      expect(element('.free').classList).not.toContain('bb-radio-group--segmented');
+    });
+
+    it('lets narrow="list" force the list for 3 options', () => {
+      resize(360);
+      expect(element('.forced').classList).toContain('bb-radio-group--compact');
+    });
+
+    it('shows only the selected option sub-text below the segmented control', () => {
+      resize(360);
+      expect(element('.form .bb-radio__sub')).toBeNull();
+      const subs = fixture.nativeElement.querySelectorAll('.form .bb-radio-group__sub');
+      expect(subs).toHaveLength(1);
+      expect(subs[0].textContent.trim()).toBe('Default');
+    });
+
+    it('shows sub-text only under the selected row of a compact list', () => {
+      resize(360);
+      inputs('.forced')[0].click();
+      fixture.detectChanges();
+      const subs = element('.forced').querySelectorAll('.bb-radio__sub');
+      expect(subs).toHaveLength(1);
+      expect(subs[0].textContent).toBe('First');
+    });
+
+    it('still writes the chosen segment to the form control', () => {
+      host.control.setValue('low');
+      resize(360);
+      inputs('.form')[1].click();
+      expect(host.control.value).toBe('normal');
+    });
+
+    it('never changes list and tiles appearances', () => {
+      host.appearance.set('list');
+      fixture.detectChanges();
+      resize(360);
+      expect(element('.form').className).not.toMatch(/--segmented|--compact/);
+      expect(element('.tiles').className).not.toMatch(/--segmented|--compact/);
+    });
   });
 });

@@ -8,6 +8,7 @@ import { ContextMenuEntry } from '../../../pages/main/grid/context-menu/context-
 import { GridContextMenuService } from '../../../pages/main/grid/context-menu/grid-context-menu.service';
 import { ContextMenuService } from '../../../services/context-menu.service';
 import { ThemeService } from '../../../services/theme.service';
+import { TorrentListStateService } from '../../../services/torrent-list-state.service';
 import { TrackersGridSettingsService } from '../../../services/trackers-grid.settings.service';
 import { TorrentDetailsDataService } from '../torrent-details-data.service';
 import { Trackers } from './trackers';
@@ -27,6 +28,7 @@ function findItem(
 }
 
 describe('Trackers', () => {
+  const view = signal<'grid' | 'cards'>('grid');
   let component: Trackers;
   let fixture: ComponentFixture<Trackers>;
   let mockSettingsService: { load: ReturnType<typeof vi.fn>; save: ReturnType<typeof vi.fn> };
@@ -53,6 +55,7 @@ describe('Trackers', () => {
   });
 
   beforeEach(async () => {
+    view.set('grid');
     mockSettingsService = {
       load: vi.fn().mockResolvedValue({ columnState: [] }),
       save: vi.fn().mockResolvedValue(undefined),
@@ -70,6 +73,7 @@ describe('Trackers', () => {
           provide: TorrentDetailsDataService,
           useValue: { trackers: signal<QbTorrentTracker[]>([]), trackersLoading: signal(true) },
         },
+        { provide: TorrentListStateService, useValue: { view } },
         { provide: ThemeService, useValue: { effectiveMode: signal('light') } },
         { provide: TrackersGridSettingsService, useValue: mockSettingsService },
         { provide: ContextMenuService, useValue: mockContextMenuService },
@@ -321,6 +325,23 @@ describe('Trackers', () => {
     it('does not open context menu when the event has no column', () => {
       component.gridOptions.onColumnHeaderContextMenu?.({ column: null, api: {} } as any);
       expect(mockContextMenuService.open).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('list view setting', () => {
+    const q = (selector: string) => fixture.nativeElement.querySelector(selector);
+
+    it('grid view renders the AG Grid', () => {
+      fixture.detectChanges();
+      expect(q('ag-grid-angular')).not.toBeNull();
+      expect(q('app-trackers-list')).toBeNull();
+    });
+
+    it('cards view renders the list', () => {
+      view.set('cards');
+      fixture.detectChanges();
+      expect(q('app-trackers-list')).not.toBeNull();
+      expect(q('ag-grid-angular')).toBeNull();
     });
   });
 });

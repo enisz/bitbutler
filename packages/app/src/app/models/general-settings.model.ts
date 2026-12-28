@@ -1,6 +1,5 @@
 import { ThemeFamily, ThemeMode } from '../services/theme.service';
 
-export type ToastPosition = 'top-left' | 'top-right' | 'bottom-right' | 'bottom-left';
 export type SavePathInputType = 'select' | 'typeahead';
 
 export type DateFormatPreset = 'follow-language' | 'iso' | 'us' | 'eu' | 'custom';
@@ -46,7 +45,6 @@ export interface NotificationSettings {
   };
   app: {
     enabled: boolean;
-    position: ToastPosition;
     finished: boolean;
     errors: boolean;
     updates: boolean;
@@ -117,7 +115,6 @@ export const DEFAULT_GENERAL_SETTINGS: GeneralSettings = {
     },
     app: {
       enabled: true,
-      position: 'bottom-right',
       finished: true,
       errors: true,
       updates: true,
