@@ -302,6 +302,7 @@ jobs:
       - name: Upload the debug APK
         uses: actions/upload-artifact@v7
         with:
-          name: bitbutler-debug-apk
-          path: packages/mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          path: packages/mobile/android/app/build/outputs/apk/debug/bitbutler-debug-*.apk
+          archive: false
+          if-no-files-found: error
           retention-days: 7

@@ -44,6 +44,14 @@ android {
     }
 }
 
+// Named like the other files of a release: bitbutler-2.0.6.apk, or bitbutler-debug-2.0.6.apk.
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        def type = variant.buildType == 'release' ? '' : "${variant.buildType}-"
+        variant.outputs.each { it.outputFileName.set("bitbutler-${type}${appVersion}.apk") }
+    }
+}
+
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
