@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const ipcHandlers = vi.hoisted(() => new Map<string, (...args: unknown[]) => unknown>());
 const ipcOnHandlers = vi.hoisted(() => new Map<string, (...args: unknown[]) => unknown>());
-const mockAxiosGet = vi.hoisted(() => vi.fn());
+const mockCheckForUpdate = vi.hoisted(() => vi.fn());
 const mockShellOpenExternal = vi.hoisted(() => vi.fn());
 const mockShellOpenPath = vi.hoisted(() => vi.fn(() => Promise.resolve('')));
 const mockShellShowItemInFolder = vi.hoisted(() => vi.fn());
@@ -41,9 +41,7 @@ vi.mock('../logs-folder.js', () => ({
   openLogsFolder: mockOpenLogsFolder,
 }));
 
-vi.mock('axios', () => ({
-  default: { get: mockAxiosGet },
-}));
+vi.mock('@bitbutler/core/releases.js', () => ({ checkForUpdate: mockCheckForUpdate }));
 
 describe('electron IPC handlers', () => {
   beforeEach(() => {
@@ -162,142 +160,15 @@ describe('electron IPC handlers', () => {
     });
   });
 
-  describe('electron:check-for-update', () => {
-    it('returns { updateAvailable: false, currentVersion } when no releases exist', async () => {
-      mockAppGetVersion.mockReturnValue('1.0.0');
-      mockAxiosGet.mockResolvedValue({ data: [] });
-      const handlers = await registerAndGetHandlers();
-      expect(await handlers.get('electron:check-for-update')!(null)).toEqual({
-        updateAvailable: false,
-        currentVersion: '1.0.0',
-      });
+  it('electron:check-for-update looks for releases newer than this version', async () => {
+    mockAppGetVersion.mockReturnValue('1.0.0');
+    mockCheckForUpdate.mockResolvedValue({ updateAvailable: false, currentVersion: '1.0.0' });
+    const handlers = await registerAndGetHandlers();
+    expect(await handlers.get('electron:check-for-update')!(null)).toEqual({
+      updateAvailable: false,
+      currentVersion: '1.0.0',
     });
-
-    it('returns { updateAvailable: false, error } on network failure', async () => {
-      mockAxiosGet.mockRejectedValue(new Error('Network error'));
-      const handlers = await registerAndGetHandlers();
-      const result = (await handlers.get('electron:check-for-update')!(null)) as any;
-      expect(result.updateAvailable).toBe(false);
-      expect(result.error).toBe('Network error');
-    });
-
-    it('returns { updateAvailable: true, releases } when newer version exists', async () => {
-      mockAppGetVersion.mockReturnValue('1.0.0');
-      mockAxiosGet.mockResolvedValue({
-        data: [
-          {
-            tag_name: 'v2.0.0',
-            draft: false,
-            prerelease: false,
-            published_at: '2024-06-01T00:00:00Z',
-          },
-        ],
-      });
-      const handlers = await registerAndGetHandlers();
-      const result = (await handlers.get('electron:check-for-update')!(null)) as any;
-      expect(result.updateAvailable).toBe(true);
-      expect(result.currentVersion).toBe('1.0.0');
-      expect(result.releases).toHaveLength(1);
-      expect(result.releases[0].tag_name).toBe('v2.0.0');
-    });
-
-    it('filters out draft releases', async () => {
-      mockAppGetVersion.mockReturnValue('1.0.0');
-      mockAxiosGet.mockResolvedValue({
-        data: [
-          {
-            tag_name: 'v2.0.0',
-            draft: true,
-            prerelease: false,
-            published_at: '2024-06-01T00:00:00Z',
-          },
-        ],
-      });
-      const handlers = await registerAndGetHandlers();
-      const result = (await handlers.get('electron:check-for-update')!(null)) as any;
-      expect(result.updateAvailable).toBe(false);
-    });
-
-    it('filters out prerelease releases', async () => {
-      mockAppGetVersion.mockReturnValue('1.0.0');
-      mockAxiosGet.mockResolvedValue({
-        data: [
-          {
-            tag_name: 'v2.0.0-beta.1',
-            draft: false,
-            prerelease: true,
-            published_at: '2024-06-01T00:00:00Z',
-          },
-        ],
-      });
-      const handlers = await registerAndGetHandlers();
-      const result = (await handlers.get('electron:check-for-update')!(null)) as any;
-      expect(result.updateAvailable).toBe(false);
-    });
-
-    it('filters out releases that are not newer than current version', async () => {
-      mockAppGetVersion.mockReturnValue('2.0.0');
-      mockAxiosGet.mockResolvedValue({
-        data: [
-          {
-            tag_name: 'v1.5.0',
-            draft: false,
-            prerelease: false,
-            published_at: '2024-01-01T00:00:00Z',
-          },
-          {
-            tag_name: 'v2.0.0',
-            draft: false,
-            prerelease: false,
-            published_at: '2024-06-01T00:00:00Z',
-          },
-        ],
-      });
-      const handlers = await registerAndGetHandlers();
-      const result = (await handlers.get('electron:check-for-update')!(null)) as any;
-      expect(result.updateAvailable).toBe(false);
-    });
-
-    it('ignores releases with invalid semver tags', async () => {
-      mockAppGetVersion.mockReturnValue('1.0.0');
-      mockAxiosGet.mockResolvedValue({
-        data: [
-          {
-            tag_name: 'not-a-version',
-            draft: false,
-            prerelease: false,
-            published_at: '2024-06-01T00:00:00Z',
-          },
-        ],
-      });
-      const handlers = await registerAndGetHandlers();
-      const result = (await handlers.get('electron:check-for-update')!(null)) as any;
-      expect(result.updateAvailable).toBe(false);
-    });
-
-    it('returns multiple filtered releases sorted by date descending', async () => {
-      mockAppGetVersion.mockReturnValue('1.0.0');
-      mockAxiosGet.mockResolvedValue({
-        data: [
-          {
-            tag_name: 'v2.0.0',
-            draft: false,
-            prerelease: false,
-            published_at: '2024-01-01T00:00:00Z',
-          },
-          {
-            tag_name: 'v3.0.0',
-            draft: false,
-            prerelease: false,
-            published_at: '2024-06-01T00:00:00Z',
-          },
-        ],
-      });
-      const handlers = await registerAndGetHandlers();
-      const result = (await handlers.get('electron:check-for-update')!(null)) as any;
-      expect(result.updateAvailable).toBe(true);
-      expect(result.releases[0].tag_name).toBe('v3.0.0');
-    });
+    expect(mockCheckForUpdate).toHaveBeenCalledExactlyOnceWith('1.0.0');
   });
 
   it('electron:get-app-platform returns mobile for phone and tablet', async () => {
