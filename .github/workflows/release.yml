@@ -128,13 +128,25 @@ jobs:
         with:
           name: versioned-packages
 
-      - run: npm run build:ui
+      - name: Desktop frontend and Electron
+        run: npm run build:ui
+      - name: Mobile frontend
+        run: npm run build:mobile
 
-      - name: Upload Angular build
+      - name: Upload the desktop frontend
         uses: actions/upload-artifact@v7
         with:
-          name: angular-dist
-          path: dist/
+          name: desktop-frontend
+          path: dist/bitbutler
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Upload the mobile frontend
+        uses: actions/upload-artifact@v7
+        with:
+          name: mobile-frontend
+          path: dist/mobile
+          if-no-files-found: error
           retention-days: 1
 
   electron-pack:
@@ -176,11 +188,11 @@ jobs:
         with:
           name: versioned-packages
 
-      - name: Download Angular build
+      - name: Download the desktop frontend
         uses: actions/download-artifact@v8
         with:
-          name: angular-dist
-          path: dist/
+          name: desktop-frontend
+          path: dist/bitbutler
 
       - name: Compile Electron TypeScript
         run: npm run build:electron
@@ -195,10 +207,63 @@ jobs:
           path: dist-electron/
           retention-days: 1
 
+  android-pack:
+    name: '[4/6] Package Android'
+    runs-on: ubuntu-latest
+    needs: [bump-version, build-app]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      - uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'gradle'
+
+      # The version of the APK comes from the root package.json.
+      - name: Apply bumped package versions
+        uses: actions/download-artifact@v8
+        with:
+          name: versioned-packages
+
+      - name: Download the mobile frontend
+        uses: actions/download-artifact@v8
+        with:
+          name: mobile-frontend
+          path: dist/mobile
+
+      - run: npm run sync --workspace=packages/mobile
+
+      # The key was made by scripts/android-release-key.sh.
+      - name: Build and sign the APK
+        working-directory: packages/mobile/android
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/release.p12
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ]; then
+            echo "::error::The signing key is missing from the repository secrets."
+            exit 1
+          fi
+          trap 'rm -f "$ANDROID_KEYSTORE_FILE"' EXIT
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$ANDROID_KEYSTORE_FILE"
+          ./gradlew assembleRelease --console=plain
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs \
+            app/build/outputs/apk/release/bitbutler-*.apk
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-dist
+          path: packages/mobile/android/app/build/outputs/apk/release/bitbutler-*.apk
+          if-no-files-found: error
+          retention-days: 1
+
   commit-and-tag:
     name: '[5/6] Commit & Tag'
     runs-on: ubuntu-latest
-    needs: [bump-version, build-app, electron-pack]
+    needs: [bump-version, build-app, electron-pack, android-pack]
     permissions:
       contents: write
     outputs:
@@ -251,6 +316,12 @@ jobs:
           name: electron-dist-windows-latest
           path: dist-electron/
 
+      - name: Download the APK
+        uses: actions/download-artifact@v8
+        with:
+          name: android-dist
+          path: dist-electron/
+
       - name: Draft release notes
         uses: release-drafter/release-drafter@v7
         with:
@@ -276,6 +347,7 @@ jobs:
             dist-electron/*.rpm
             dist-electron/*.snap
             dist-electron/*.tar.gz
+            dist-electron/*.apk
             dist-electron/latest.yml
             dist-electron/latest-linux.yml
 
