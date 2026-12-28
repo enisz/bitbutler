@@ -83,6 +83,7 @@ export type {
   ExportTorrentFileItem,
   ExportTorrentFilesResult,
   AppPlatform,
+  LocalNetworkState,
   ImportDoneEvent,
   ImportProgressEvent,
   ImportSettingFailure,

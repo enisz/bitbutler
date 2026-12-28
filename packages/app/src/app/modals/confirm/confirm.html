@@ -31,7 +31,12 @@
       position="end"
     ></bb-btn-content>
   </button>
-  <button type="button" class="btn btn-danger btn-sm btn-split" (click)="activeModal.close(true)">
+  <button
+    type="button"
+    class="btn btn-sm btn-split"
+    [class]="'btn-' + okVariant()"
+    (click)="activeModal.close(true)"
+  >
     <bb-btn-content
       [icon]="okIcon()"
       [text]="btnOkText() | translate"

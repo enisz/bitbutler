@@ -262,6 +262,13 @@ const api: BitButlerAPI = {
     languageChanged: (lang) => ipcRenderer.send('i18n:language-changed', { lang }),
   },
 
+  // Only Android restricts it.
+  localNetwork: {
+    getState: async () => 'granted',
+    request: async () => 'granted',
+    openSettings: async () => undefined,
+  },
+
   config: {
     exportToFile: () => ipcRenderer.invoke('config:export'),
     openPicker: () => ipcRenderer.invoke('config:open-picker'),

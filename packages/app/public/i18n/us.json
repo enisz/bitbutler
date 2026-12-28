@@ -2137,6 +2137,12 @@
         "gave-up-message": "The server has been unreachable for 2 minutes."
       }
     },
+    "local-network": {
+      "explain-title": "Access to the Local Network",
+      "explain-message": "Your server is on your own network, and Android asks for permission before an app may reach it. The next question is about nearby devices: BitButler only uses the permission to connect to the servers you add. It does not look for other devices and does not use your location.",
+      "blocked-message": "The server does not answer. If it is on your own network, allow \"Nearby devices\" for BitButler in the settings of Android.",
+      "open-settings": "Open Settings"
+    },
     "open-files": {
       "failed-title": "Failed to Open Torrent",
       "no-link": "There is no link in the shared text."
@@ -2157,6 +2163,8 @@
   "general": {
     "error": {},
     "button": {
+      "continue": "Continue",
+      "not-now": "Not Now",
       "close": "Close",
       "back": "Back",
       "browse": "Browse",

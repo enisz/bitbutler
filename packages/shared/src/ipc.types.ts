@@ -183,6 +183,8 @@ export interface ImportStartPayload {
 
 export type AppPlatform = 'desktop' | 'mobile';
 
+export type LocalNetworkState = 'granted' | 'prompt' | 'denied';
+
 export interface BitButlerAPI {
   appPlatform: AppPlatform;
   electron: {
@@ -290,6 +292,18 @@ export interface BitButlerAPI {
 
   i18n: {
     languageChanged(lang: string): void;
+  };
+
+  /**
+   * The permission of Android 17 to reach servers on the local network. Always granted elsewhere.
+   * `denied` means that Android does not ask again, and only its settings can change it.
+   */
+  localNetwork: {
+    getState(): Promise<LocalNetworkState>;
+    /** Asks the user, and resolves with the state after the answer. */
+    request(): Promise<LocalNetworkState>;
+    /** The page of the app in the settings of Android. */
+    openSettings(): Promise<void>;
   };
 
   config: {

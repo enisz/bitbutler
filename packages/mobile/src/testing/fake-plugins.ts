@@ -17,7 +17,11 @@ export function createFakePlugins(handler: Parameters<typeof createNativeHttp>[0
     browser: { open: vi.fn(async () => undefined) },
     app: createFakeApp(),
     opened: createFakeOpenedItems(),
-    localNetwork: { request: vi.fn(async () => ({ granted: true })) },
+    localNetwork: {
+      getState: vi.fn(async () => ({ state: 'granted' as const })),
+      request: vi.fn(async () => ({ state: 'granted' as const })),
+      openSettings: vi.fn(async () => undefined),
+    },
     pickFile: vi.fn(async (): Promise<PickedFile | undefined> => undefined),
   } satisfies MobilePlugins;
 }

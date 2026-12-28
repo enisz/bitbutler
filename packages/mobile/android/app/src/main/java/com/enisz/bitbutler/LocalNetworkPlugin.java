@@ -1,9 +1,11 @@
 package com.enisz.bitbutler;
 
 import android.Manifest;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Build;
+import android.provider.Settings;
 import com.getcapacitor.JSObject;
-import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -21,17 +23,35 @@ public class LocalNetworkPlugin extends Plugin {
     static final String ALIAS = "localNetwork";
 
     @PluginMethod
+    public void getState(PluginCall call) {
+        call.resolve(new JSObject().put("state", state()));
+    }
+
+    @PluginMethod
     public void request(PluginCall call) {
-        if (isGranted()) resolve(call);
-        else requestPermissionForAlias(ALIAS, call, "resolve");
+        if ("granted".equals(state())) getState(call);
+        else requestPermissionForAlias(ALIAS, call, "answered");
     }
 
     @PermissionCallback
-    private void resolve(PluginCall call) {
-        call.resolve(new JSObject().put("granted", isGranted()));
+    private void answered(PluginCall call) {
+        getState(call);
     }
 
-    private boolean isGranted() {
-        return Build.VERSION.SDK_INT < 37 || getPermissionState(ALIAS) == PermissionState.GRANTED;
+    @PluginMethod
+    public void openSettings(PluginCall call) {
+        Uri app = Uri.fromParts("package", getContext().getPackageName(), null);
+        getActivity().startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app));
+        call.resolve();
+    }
+
+    /** "denied" only when Android does not ask again. */
+    private String state() {
+        if (Build.VERSION.SDK_INT < 37) return "granted";
+        return switch (getPermissionState(ALIAS)) {
+            case GRANTED -> "granted";
+            case DENIED -> "denied";
+            default -> "prompt";
+        };
     }
 }

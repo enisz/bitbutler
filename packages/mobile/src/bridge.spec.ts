@@ -132,14 +132,6 @@ describe('buildBridge', () => {
     expect(await bridge.torrent.deleteFile({ path })).toMatchObject({ ok: false });
   });
 
-  it('asks for the local network when it signs in, not when it polls', async () => {
-    const { bridge, id, plugins } = await setup();
-    expect(plugins.localNetwork.request).not.toHaveBeenCalled();
-    await bridge.qb.auth.login(id);
-    await bridge.qb.torrents.info(id);
-    expect(plugins.localNetwork.request).toHaveBeenCalledOnce();
-  });
-
   it('rests while the app is in the background', async () => {
     const { bridge, id, plugins, qb } = await setup();
     await bridge.qb.auth.login(id);

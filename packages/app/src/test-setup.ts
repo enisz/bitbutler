@@ -178,6 +178,11 @@ window.bitbutler = {
   i18n: {
     languageChanged: noop,
   },
+  localNetwork: {
+    getState: () => Promise.resolve('granted'),
+    request: () => Promise.resolve('granted'),
+    openSettings: noopVoidAsync,
+  },
   config: {
     exportToFile: () => Promise.resolve({ canceled: true }),
     openPicker: () => Promise.resolve(undefined),

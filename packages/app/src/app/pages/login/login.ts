@@ -37,6 +37,7 @@ import { ConfigurationService } from '../../services/configuration.service';
 import { CredentialPromptService } from '../../services/credential-prompt.service';
 import { ElectronService } from '../../services/electron.service';
 import { GeneralSettingsService } from '../../services/general-settings.service';
+import { LocalNetworkService } from '../../services/local-network.service';
 import { ModalLauncherService } from '../../services/modal-launcher.service';
 import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
@@ -68,6 +69,7 @@ import { setModalInput } from '../../utils/modal-input';
 export class Login implements OnInit {
   private readonly themeService = inject(ThemeService);
   private readonly modalLauncher = inject(ModalLauncherService);
+  private readonly localNetwork = inject(LocalNetworkService);
   private readonly router = inject(Router);
   private readonly qbittorrentService = inject(QbService);
   private readonly serverStoreService = inject(ServerStoreService);
@@ -210,6 +212,8 @@ export class Login implements OnInit {
       }
     }
 
+    await this.localNetwork.prepare(currentServer.host);
+
     this.loading.set(true);
     const loadingModalRef = this.modalLauncher.open(AppLoader, {
       kind: 'confirm',
@@ -245,13 +249,12 @@ export class Login implements OnInit {
         loadingModalRef.close();
         this.router.navigate(['/pages/torrent-list']);
       })
-      .catch((error) => {
+      .catch(async (error) => {
         console.error(Login.name, 'connect', error);
         loadingModalRef.close();
-        this.toastService.danger(
-          error.message,
-          this.translateService.instant('pages.login.error.connection-failed'),
-        );
+        const title = this.translateService.instant('pages.login.error.connection-failed');
+        if (await this.localNetwork.reportBlocked(error, title)) return;
+        this.toastService.danger(error.message, title);
       })
       .finally(() => this.loading.set(false));
   }

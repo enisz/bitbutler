@@ -2137,6 +2137,12 @@
         "gave-up-message": "A szerver 2 percig nem volt elérhető."
       }
     },
+    "local-network": {
+      "explain-title": "Hozzáférés a helyi hálózathoz",
+      "explain-message": "A szervered a saját hálózatodon van, és az Android engedélyt kér, mielőtt egy alkalmazás elérheti. A következő kérdés közeli eszközökről szól: a BitButler ezt csak arra használja, hogy a felvett szervereidhez csatlakozzon. Más eszközöket nem keres, és a helyzetedet nem használja.",
+      "blocked-message": "A szerver nem válaszol. Ha a saját hálózatodon van, engedélyezd a BitButlernek a „Közeli eszközök” elérését az Android beállításaiban.",
+      "open-settings": "Beállítások megnyitása"
+    },
     "open-files": {
       "failed-title": "Nem sikerült megnyitni a torrentet",
       "no-link": "A megosztott szövegben nincs link."
@@ -2156,6 +2162,8 @@
   "utils": {},
   "general": {
     "button": {
+      "continue": "Tovább",
+      "not-now": "Most nem",
       "close": "Bezárás",
       "back": "Vissza",
       "browse": "Tallózás",

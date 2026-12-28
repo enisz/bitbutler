@@ -9,6 +9,7 @@ import { CommandBusService } from '../../services/command-bus.service';
 import { ConfigurationService } from '../../services/configuration.service';
 import { ElectronService } from '../../services/electron.service';
 import { GeneralSettingsService } from '../../services/general-settings.service';
+import { LocalNetworkService } from '../../services/local-network.service';
 import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { ServerService } from '../../services/server.service';
@@ -495,6 +496,30 @@ describe('Login', () => {
       expect(errorSpy).toHaveBeenCalledWith(Login.name, 'connect', expect.any(Error));
       expect(toastServiceMock.danger).toHaveBeenCalledWith('ECONNREFUSED', '');
       expect(translateMock.instant).toHaveBeenCalledWith('pages.login.error.connection-failed');
+    });
+
+    it('explains the local network permission before it connects', async () => {
+      setCurrentServer();
+      qbServiceMock.login.mockResolvedValue({ loggedIn: true });
+      const prepare = vi.spyOn(TestBed.inject(LocalNetworkService), 'prepare').mockResolvedValue();
+
+      await component.connect();
+
+      expect(prepare).toHaveBeenCalledOnce();
+      expect(prepare.mock.invocationCallOrder[0]).toBeLessThan(
+        qbServiceMock.login.mock.invocationCallOrder.at(-1)!,
+      );
+    });
+
+    it('leaves the failure to the local network message when that is the reason', async () => {
+      setCurrentServer();
+      qbServiceMock.login.mockRejectedValue(new Error('timeout'));
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      vi.spyOn(TestBed.inject(LocalNetworkService), 'reportBlocked').mockResolvedValue(true);
+
+      await component.connect();
+
+      expect((TestBed.inject(ToastService) as any).danger).not.toHaveBeenCalled();
     });
 
     describe('missing credentials', () => {

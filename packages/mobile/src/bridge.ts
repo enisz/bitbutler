@@ -21,7 +21,7 @@ import { createConfiguration } from './configuration.js';
 import { createEventHub } from './event-hub.js';
 import type { PickedFile } from './file-picker.js';
 import { type NativeHttp, createSendHttp } from './http-client.js';
-import { type LocalNetworkPlugin, askForLocalNetwork } from './local-network.js';
+import { type LocalNetworkPlugin, createLocalNetwork } from './local-network.js';
 import { type OpenedItems, type OpenedItemsPlugin, createOpenedItems } from './opened-items.js';
 import { type PasswordStorage, createServers } from './servers.js';
 import { createSettings } from './settings.js';
@@ -101,7 +101,7 @@ export async function buildBridge(plugins: MobilePlugins): Promise<BitButlerAPI>
 
     server: isolate(servers.api),
     view: { setActive: nothing },
-    qb: buildQbBridge(plugins.localNetwork),
+    qb: buildQbBridge(),
     qbPoll: { onEvent: polls.subscribe },
 
     torrentQueue: {
@@ -141,6 +141,7 @@ export async function buildBridge(plugins: MobilePlugins): Promise<BitButlerAPI>
 
     settings: isolate(createSettings(store)),
     i18n: { languageChanged: nothing },
+    localNetwork: createLocalNetwork(plugins.localNetwork),
 
     config: isolate(
       createConfiguration({
@@ -171,15 +172,12 @@ export async function buildBridge(plugins: MobilePlugins): Promise<BitButlerAPI>
   };
 }
 
-function buildQbBridge(localNetwork: LocalNetworkPlugin): BitButlerQbAPI {
+function buildQbBridge(): BitButlerQbAPI {
   const bridge: Record<string, Record<string, (...args: unknown[]) => Promise<unknown>>> = {};
   for (const name of QB_METHODS) {
     const [group, method] = name.split('.');
     bridge[group] ??= {};
-    const call = (...args: unknown[]) => dispatchQbCall(name, args);
-    bridge[group][method] = isolated(
-      name === 'auth.login' ? askForLocalNetwork(localNetwork, call) : call,
-    );
+    bridge[group][method] = isolated((...args) => dispatchQbCall(name, args));
   }
   return bridge as unknown as BitButlerQbAPI;
 }
