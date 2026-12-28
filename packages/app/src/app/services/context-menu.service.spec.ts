@@ -1,6 +1,7 @@
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { Injector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { BackService } from './back.service';
 import { ContextMenuService } from './context-menu.service';
 
 describe('ContextMenuService', () => {
@@ -70,5 +71,13 @@ describe('ContextMenuService', () => {
     service.openAt(100, 200, config);
     service.ngOnDestroy();
     expect(mockOverlayRef.dispose).toHaveBeenCalled();
+  });
+
+  it('closes on the back button', () => {
+    service.open({ items: [] } as never);
+    const back = TestBed.inject(BackService);
+    expect(back.back()).toBe(true);
+    expect(mockOverlayRef.dispose).toHaveBeenCalledOnce();
+    expect(back.back()).toBe(false);
   });
 });

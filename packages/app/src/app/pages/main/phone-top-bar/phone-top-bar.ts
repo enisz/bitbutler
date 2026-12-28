@@ -23,6 +23,7 @@ import {
 import { TranslatePipe } from '@ngx-translate/core';
 import { BbBottomSheet } from '../../../components/bb-bottom-sheet/bb-bottom-sheet';
 import { CARD_SORT_KEYS, CardSortKey } from '../../../models/torrent-list-grid.model';
+import { BackService } from '../../../services/back.service';
 import { CommandBusService } from '../../../services/command-bus.service';
 import { FilterService } from '../../../services/filter.service';
 import { ServerStoreService } from '../../../services/server-store.service';
@@ -69,6 +70,10 @@ export class PhoneTopBar {
    */
   private readonly searchOpened = signal(false);
   protected readonly searchShown = computed(() => this.searchOpened() || this.search() !== '');
+
+  constructor() {
+    inject(BackService).closeWhile(this.searchShown, () => this.clearSearch());
+  }
 
   protected openSearch(): void {
     this.searchOpened.set(true);

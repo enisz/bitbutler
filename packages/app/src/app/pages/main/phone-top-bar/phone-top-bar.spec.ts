@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateModule } from '@ngx-translate/core';
+import { BackService } from '../../../services/back.service';
 import { CommandBusService } from '../../../services/command-bus.service';
 import { FilterService, GRID_FILTER_INITIAL } from '../../../services/filter.service';
 import { ServerStateStoreService } from '../../../services/server-state-store.service';
@@ -126,6 +127,15 @@ describe('PhoneTopBar', () => {
       fixture.detectChanges();
       expect(setSearch).toHaveBeenLastCalledWith('');
       expect(input()).toBeNull();
+    });
+
+    it('the back button clears the search and hides the field', () => {
+      external.update((e) => ({ ...e, search: 'linux' }));
+      fixture.detectChanges();
+      expect(TestBed.inject(BackService).back()).toBe(true);
+      fixture.detectChanges();
+      expect(setSearch).toHaveBeenCalledWith('');
+      expect(q('phone-search')).toBeNull();
     });
 
     it('a search set elsewhere shows the field', () => {

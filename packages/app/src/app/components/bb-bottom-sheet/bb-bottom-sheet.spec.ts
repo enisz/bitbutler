@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { BackService } from '../../services/back.service';
 import { BbBottomSheet } from './bb-bottom-sheet';
 
 @Component({
@@ -59,5 +60,15 @@ describe('BbBottomSheet', () => {
     fixture.debugElement.query(By.css('.bb-sheet__panel')).nativeElement.click();
     fixture.detectChanges();
     expect(fixture.componentInstance.open()).toBe(true);
+  });
+
+  it('closes on the back button', () => {
+    const fixture = setup();
+    fixture.componentInstance.open.set(true);
+    fixture.detectChanges();
+    expect(TestBed.inject(BackService).back()).toBe(true);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.open()).toBe(false);
+    expect(TestBed.inject(BackService).back()).toBe(false);
   });
 });

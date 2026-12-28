@@ -150,10 +150,11 @@ export class OpenFilesService {
       draft.error.code === 'NO_LINK'
         ? this.translateService.instant('services.open-files.no-link')
         : `"${draft.originalName}": ${draft.error.message}`;
-    this.toastService.danger(
-      message,
-      this.translateService.instant('services.open-files.failed-title'),
-    );
+    // As text: the name comes from another app.
+    this.toastService.showText(message, {
+      type: 'danger',
+      title: this.translateService.instant('services.open-files.failed-title'),
+    });
     return true;
   }
 

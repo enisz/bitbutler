@@ -222,6 +222,7 @@ const api: BitButlerAPI = {
     drainOpenFiles: () => ipcRenderer.invoke('window:open-files:drain'),
     drainOpenTorrents: () => ipcRenderer.invoke('window:open-torrents:drain'),
     onOpenLinks: () => () => undefined,
+    onBack: () => () => undefined,
     onOpenBbe: (callback) =>
       makeIpcSubscription('bb:open-bbe', (p) => (typeof p === 'string' ? p : ''), callback),
     drainOpenBbe: () => ipcRenderer.invoke('window:open-bbe:drain'),

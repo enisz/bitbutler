@@ -26,8 +26,11 @@ import java.util.List;
 @CapacitorPlugin(name = "OpenedItems")
 public class OpenedItemsPlugin extends Plugin {
 
-    private static final int MAX_FILES = 50;
+    // Another app decides how much it sends, so all of it together has to fit in the memory.
+    private static final int MAX_ITEMS = 50;
+    private static final int MAX_TEXT_LENGTH = 100_000;
     private static final int MAX_FILE_BYTES = 20 * 1024 * 1024;
+    private static final int MAX_TOTAL_BYTES = 40 * 1024 * 1024;
 
     // Static: the items outlive an activity that Android creates again.
     private static final List<Uri> files = new ArrayList<>();
@@ -51,18 +54,18 @@ public class OpenedItemsPlugin extends Plugin {
             switch (action) {
                 case Intent.ACTION_VIEW -> {
                     Uri uri = intent.getData();
-                    if (uri != null && "magnet".equalsIgnoreCase(uri.getScheme())) texts.add(uri.toString());
+                    if (uri != null && "magnet".equalsIgnoreCase(uri.getScheme())) addText(uri.toString());
                     else addFile(uri);
                 }
                 case Intent.ACTION_SEND -> {
                     Uri uri = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri.class);
                     CharSequence text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
                     if (uri != null) addFile(uri);
-                    else if (text != null) texts.add(text.toString());
+                    else if (text != null) addText(text.toString());
                 }
                 case Intent.ACTION_SEND_MULTIPLE -> {
                     List<Uri> uris = IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri.class);
-                    if (uris != null) uris.stream().limit(MAX_FILES).forEach(this::addFile);
+                    if (uris != null) uris.forEach(this::addFile);
                 }
                 default -> {
                     return false;
@@ -73,7 +76,11 @@ public class OpenedItemsPlugin extends Plugin {
     }
 
     private void addFile(Uri uri) {
-        if (uri != null) files.add(uri);
+        if (uri != null && files.size() < MAX_ITEMS) files.add(uri);
+    }
+
+    private void addText(String text) {
+        if (texts.size() < MAX_ITEMS) texts.add(text.substring(0, Math.min(text.length(), MAX_TEXT_LENGTH)));
     }
 
     @PluginMethod
@@ -88,26 +95,33 @@ public class OpenedItemsPlugin extends Plugin {
         }
 
         JSArray fileResults = new JSArray();
-        for (Uri uri : takenFiles) fileResults.put(read(uri));
+        int bytesLeft = MAX_TOTAL_BYTES;
+        for (Uri uri : takenFiles) {
+            JSObject file = new JSObject();
+            fileResults.put(file);
+            bytesLeft -= read(uri, file, Math.min(bytesLeft, MAX_FILE_BYTES));
+        }
         JSObject result = new JSObject();
         result.put("files", fileResults);
         result.put("texts", new JSArray(takenTexts));
         call.resolve(result);
     }
 
-    private JSObject read(Uri uri) {
-        JSObject file = new JSObject();
+    /** Fills in the name and the content or the error, and returns the size. */
+    private int read(Uri uri, JSObject file, int maxBytes) {
         file.put("name", "torrent");
         try {
             requireForeignContent(uri);
             file.put("name", nameOf(uri));
-            file.put("data", Base64.encodeToString(readBytes(uri), Base64.NO_WRAP));
+            byte[] data = readBytes(uri, maxBytes);
+            file.put("data", Base64.encodeToString(data, Base64.NO_WRAP));
+            return data.length;
         } catch (Exception e) {
             // Whatever the other app's provider throws must not take BitButler down.
             String message = e.getMessage();
             file.put("error", message != null ? message : e.getClass().getSimpleName());
+            return 0;
         }
-        return file;
     }
 
     /** Another app must not be able to make BitButler open its own private files. */
@@ -133,14 +147,14 @@ public class OpenedItemsPlugin extends Plugin {
         return last != null ? last : "torrent";
     }
 
-    private byte[] readBytes(Uri uri) throws IOException {
+    private byte[] readBytes(Uri uri, int maxBytes) throws IOException {
         try (InputStream in = getContext().getContentResolver().openInputStream(uri)) {
             if (in == null) throw new IOException("The file cannot be read.");
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] buffer = new byte[64 * 1024];
             for (int count = in.read(buffer); count != -1; count = in.read(buffer)) {
                 out.write(buffer, 0, count);
-                if (out.size() > MAX_FILE_BYTES) throw new IOException("The file is larger than 20 MB.");
+                if (out.size() > maxBytes) throw new IOException("The file is too large.");
             }
             return out.toByteArray();
         }

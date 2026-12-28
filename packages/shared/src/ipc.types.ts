@@ -245,6 +245,11 @@ export interface BitButlerAPI {
     drainOpenFiles(): Promise<string[]>;
     onTorrentDrafts(callback: (drafts: TorrentDraft[]) => void): () => void;
     drainOpenTorrents(): Promise<TorrentDraft[]>;
+    /**
+     * The back button of Android. The handler says whether it closed something; if not, the app goes
+     * to the background. Never called on the desktop.
+     */
+    onBack(handler: () => boolean): () => void;
     /** Links that another app opened or shared. Only on Android. */
     onOpenLinks(callback: (links: string[]) => void): () => void;
     onOpenBbe(callback: (path: string) => void): () => void;

@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   HostListener,
   OnInit,
   computed,
@@ -81,9 +82,13 @@ export class AddTorrent implements OnInit {
     // since this listener only runs after the event has bubbled past the target, that flag is
     // already set by the time we see it - so a dropdown-close never also cancels the modal.
     if (event.defaultPrevented) return;
+    // Another dialog is open on top of this one: the key is for that.
+    const top = [...document.querySelectorAll('ngb-modal-window')].at(-1);
+    if (top && !top.contains(this.element)) return;
     this.handleCancel();
   }
   public readonly activeModal = inject(NgbActiveModal);
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   private readonly serverStoreService = inject(ServerStoreService);
   private readonly addTorrentSettings = inject(AddTorrentSettingsService);

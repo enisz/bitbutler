@@ -2,6 +2,7 @@ import { NgComponentOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   Type,
   afterRenderEffect,
@@ -19,6 +20,7 @@ import { faChevronLeft } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BbSpinner } from '../../components/bb-spinner/bb-spinner';
 import { AppCommand } from '../../models/command.model';
+import { BackService } from '../../services/back.service';
 import { PlatformService } from '../../services/platform.service';
 import { isNarrow, observeWidth } from '../../utils/observe-width';
 import {
@@ -100,6 +102,11 @@ export class SettingsShell {
   private navScrollTop = 0;
 
   constructor() {
+    const removeFromBack = inject(BackService).push(() =>
+      this.narrow() && this.activePane() ? this.closePane.emit() : this.back.emit(),
+    );
+    inject(DestroyRef).onDestroy(removeFromBack);
+
     effect(() => {
       void this.loadPanes(this.panes());
     });

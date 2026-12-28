@@ -89,7 +89,7 @@ describe('OpenFilesService', () => {
   describe('what another app opened', () => {
     let onDrafts!: (drafts: TorrentDraft[]) => void;
     let onLinks!: (links: string[]) => void;
-    let danger: ReturnType<typeof vi.spyOn>;
+    let toast: ReturnType<typeof vi.spyOn>;
     let capable: boolean;
 
     beforeEach(() => {
@@ -103,7 +103,9 @@ describe('OpenFilesService', () => {
         return () => {};
       });
       vi.spyOn(TestBed.inject(PlatformService), 'can').mockImplementation(() => capable);
-      danger = vi.spyOn(TestBed.inject(ToastService), 'danger').mockReturnValue(undefined as never);
+      toast = vi
+        .spyOn(TestBed.inject(ToastService), 'showText')
+        .mockReturnValue(undefined as never);
       service.start();
     });
 
@@ -125,25 +127,25 @@ describe('OpenFilesService', () => {
           error: { message: 'Broken.' },
         },
       ]);
-      expect(danger).toHaveBeenCalledWith(
-        '"a.torrent": Broken.',
-        'services.open-files.failed-title',
-      );
+      expect(toast).toHaveBeenCalledWith('"a.torrent": Broken.', {
+        type: 'danger',
+        title: 'services.open-files.failed-title',
+      });
       expect(service.pendingDrafts()).toEqual([]);
     });
 
     it('explains a shared text without a link', () => {
       onDrafts([{ source: 'renderer', receivedAt: 1, error: { message: 'x', code: 'NO_LINK' } }]);
-      expect(danger).toHaveBeenCalledWith(
+      expect(toast).toHaveBeenCalledWith(
         'services.open-files.no-link',
-        'services.open-files.failed-title',
+        expect.objectContaining({ type: 'danger' }),
       );
     });
 
     it('leaves a broken file to the dialog on the desktop', () => {
       capable = true;
       onDrafts([{ ...makeDraft('/a.torrent'), error: { message: 'Broken.' } }]);
-      expect(danger).not.toHaveBeenCalled();
+      expect(toast).not.toHaveBeenCalled();
       expect(service.pendingDrafts()).toHaveLength(1);
     });
   });

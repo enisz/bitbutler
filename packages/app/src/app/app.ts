@@ -9,6 +9,7 @@ import { strings as usStrings } from 'ngx-timeago/language-strings/en.js';
 import { strings as huStrings } from 'ngx-timeago/language-strings/hu.js';
 import { filter, from } from 'rxjs';
 import { GeneralSettings } from './models/general-settings.model';
+import { BackService } from './services/back.service';
 import { CategoryCommandHandlerService } from './services/category-command-handler.service';
 import { CommandBusService } from './services/command-bus.service';
 import { ConfigurationService } from './services/configuration.service';
@@ -121,6 +122,7 @@ export class App {
     this.setNgSelectTranslations();
 
     this.openFilesService.start();
+    inject(BackService).start();
     this.uiCommandHandlerService.start();
     this.menuBarCommandHandlerService.start();
     this.torrentCommandHandlerService.start();

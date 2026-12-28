@@ -14,6 +14,7 @@ import type {
   ContextMenuConfig,
   ContextMenuPosition,
 } from '../pages/main/grid/context-menu/context-menu.types';
+import { BackService } from './back.service';
 
 const posBottomRight: ConnectedPosition = {
   originX: 'start',
@@ -52,7 +53,10 @@ export class ContextMenuService implements OnDestroy {
   private readonly overlay = inject(Overlay);
   private readonly injector = inject(Injector);
 
+  private readonly backService = inject(BackService);
+
   private overlayRef?: OverlayRef;
+  private removeFromBack?: () => void;
   private lastMousePosition = { x: 0, y: 0 };
 
   constructor() {
@@ -76,6 +80,8 @@ export class ContextMenuService implements OnDestroy {
   public close(): void {
     this.overlayRef?.dispose();
     this.overlayRef = undefined;
+    this.removeFromBack?.();
+    this.removeFromBack = undefined;
   }
 
   public openAt<TPayload>(
@@ -113,6 +119,7 @@ export class ContextMenuService implements OnDestroy {
       panelClass: 'bb-context-menu-panel',
     });
 
+    this.removeFromBack = this.backService.push(() => this.close());
     this.overlayRef.backdropClick().subscribe(() => this.close());
     this.overlayRef.keydownEvents().subscribe((e) => {
       if (e.key === 'Escape') this.close();

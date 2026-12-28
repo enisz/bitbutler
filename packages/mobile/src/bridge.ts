@@ -15,6 +15,7 @@ import {
 } from '@bitbutler/shared';
 import type { AppPlugin } from '@capacitor/app';
 import type { BrowserPlugin } from '@capacitor/browser';
+import { createBackButton } from './app-events.js';
 import { fromBase64 } from './base64.js';
 import { createConfiguration } from './configuration.js';
 import { createEventHub } from './event-hub.js';
@@ -39,7 +40,7 @@ export interface MobilePlugins {
   files: FileStorage;
   share: ShareSheet;
   browser: Pick<BrowserPlugin, 'open'>;
-  app: Pick<AppPlugin, 'exitApp'>;
+  app: Pick<AppPlugin, 'exitApp' | 'minimizeApp' | 'addListener'>;
   opened: OpenedItemsPlugin;
   pickFile(): Promise<PickedFile | undefined>;
 }
@@ -118,6 +119,7 @@ export async function buildBridge(plugins: MobilePlugins): Promise<BitButlerAPI>
       onOpenFiles: neverFires,
       drainOpenFiles: async () => [],
       ...opened.window,
+      ...createBackButton(plugins.app),
       drainOpenTorrents: async () => [],
       onOpenBbe: neverFires,
       drainOpenBbe: async () => [],

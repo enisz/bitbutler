@@ -17,6 +17,7 @@ import {
   faPlus,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { BbLogo } from '../../components/bb-logo/bb-logo';
@@ -24,6 +25,7 @@ import { BbMenuSheet } from '../../components/bb-menu-sheet/bb-menu-sheet';
 import { ToastAnchor } from '../../directives/toast-anchor';
 import { DEFAULT_SIDEBAR_SETTINGS } from '../../models/sidebar-settings.model';
 import { Maindata } from '../../models/torrent.model';
+import { BackService } from '../../services/back.service';
 import { CommandBusService } from '../../services/command-bus.service';
 import { ModalLauncherService } from '../../services/modal-launcher.service';
 import { PlatformService } from '../../services/platform.service';
@@ -74,7 +76,7 @@ const DOCKED_SIDEBAR_MIN_WIDTH = 1000;
   styleUrl: './main.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    '(document:keydown.escape)': 'closeDrawer()',
+    '(document:keydown.escape)': 'onEscape()',
   },
 })
 export class Main implements OnDestroy {
@@ -88,6 +90,7 @@ export class Main implements OnDestroy {
 
   private readonly commandBus = inject(CommandBusService);
   private readonly modalLauncher = inject(ModalLauncherService);
+  private readonly modalService = inject(NgbModal);
   private readonly listState = inject(TorrentListStateService);
   private readonly width = observeWidth(inject<ElementRef<HTMLElement>>(ElementRef));
 
@@ -107,6 +110,11 @@ export class Main implements OnDestroy {
   public readonly sidebarCollapsed = computed(
     () => !this.isDrawer() && (this.sidebarSettings()?.collapsed ?? false),
   );
+
+  /** With a dialog open the key is for that one; the drawer below it stays. */
+  protected onEscape(): void {
+    if (!this.modalService.hasOpenModals()) this.closeDrawer();
+  }
 
   public closeDrawer(): void {
     this.drawerOpen.set(false);
@@ -176,6 +184,9 @@ export class Main implements OnDestroy {
   });
 
   constructor() {
+    const back = inject(BackService);
+    back.closeWhile(this.selectionMode, () => this.listState.clearSelection());
+    back.closeWhile(this.drawerOpen, () => this.closeDrawer());
     this.serverStoreService.refresh();
   }
 

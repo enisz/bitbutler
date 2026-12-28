@@ -1,6 +1,7 @@
 import { Injectable, Type, inject } from '@angular/core';
 import { NgbModal, NgbModalOptions, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { ClosableModal } from '../models/guardable-modal.interface';
+import { BackService } from './back.service';
 import { PlatformService } from './platform.service';
 import { ToastService } from './toast.service';
 
@@ -31,6 +32,7 @@ export class ModalLauncherService {
   private readonly modalService = inject(NgbModal);
   private readonly platform = inject(PlatformService);
   private readonly toastService = inject(ToastService);
+  private readonly backService = inject(BackService);
 
   open<T>(component: Type<T>, options: ModalLaunchOptions): NgbModalRef {
     const modalOptions = this.optionsFor(options);
@@ -41,6 +43,8 @@ export class ModalLauncherService {
         !(ref.componentInstance as ClosableModal | undefined)?.isBusy?.() &&
         (modalOptions.beforeDismiss?.() ?? true),
     });
+    const removeFromBack = this.closeOnBack();
+    ref.result.then(removeFromBack, removeFromBack);
     if (modalOptions.fullscreen) {
       // A full screen modal covers the page's bars: the toasts sit above its footer instead. The
       // window is in the DOM now, its footer only once the content has rendered.
@@ -63,6 +67,18 @@ export class ModalLauncherService {
       );
     }
     return ref;
+  }
+
+  /** Back presses Escape in the dialog that was just opened, so it follows the dialog's own rules. */
+  private closeOnBack(): () => void {
+    const modalWindow = [...document.querySelectorAll('ngb-modal-window')].at(-1);
+    return this.backService.push(() => {
+      const focused = document.activeElement;
+      const target = modalWindow?.contains(focused) ? focused : modalWindow;
+      target?.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+      );
+    });
   }
 
   optionsFor({ kind, size, ...options }: ModalLaunchOptions): NgbModalOptions {
