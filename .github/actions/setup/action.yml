@@ -1,0 +1,15 @@
+name: Set up the workspace
+description: Node, npm and the packages of every workspace. Needs a checkout first.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v6
+      with:
+        node-version: '24'
+        cache: 'npm'
+    - run: npm install -g npm@11
+      shell: bash
+    - run: npm ci
+      shell: bash
+      env:
+        ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
