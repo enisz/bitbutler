@@ -156,16 +156,8 @@ public class OpenedItemsPlugin extends Plugin {
         int bytesLeft = MAX_TOTAL_BYTES;
         long deadline = SystemClock.elapsedRealtime() + TimeUnit.SECONDS.toMillis(READ_TIMEOUT_SECONDS);
         for (Uri uri : takenFiles) {
-            int maxBytes = Math.min(bytesLeft, MAX_FILE_BYTES);
-            Future<JSObject> reading = executor.submit(() -> read(uri, maxBytes));
-            JSObject file;
-            try {
-                file = reading.get(Math.max(0, deadline - SystemClock.elapsedRealtime()), TimeUnit.MILLISECONDS);
-            } catch (Exception e) {
-                reading.cancel(true);
-                String name = uri.getLastPathSegment();
-                file = new JSObject().put("name", name != null ? name : "torrent").put("error", "The file did not arrive in time.");
-            }
+            long timeLeft = deadline - SystemClock.elapsedRealtime();
+            JSObject file = timeLeft > 0 ? readInTime(uri, Math.min(bytesLeft, MAX_FILE_BYTES), timeLeft) : tooLate(uri);
             fileResults.put(file);
             // 4 characters of base64 for every 3 bytes.
             bytesLeft -= file.getString("data", "").length() / 4 * 3;
@@ -174,6 +166,21 @@ public class OpenedItemsPlugin extends Plugin {
         result.put("files", fileResults);
         result.put("texts", new JSArray(takenTexts));
         call.resolve(result);
+    }
+
+    private JSObject readInTime(Uri uri, int maxBytes, long milliseconds) {
+        Future<JSObject> reading = executor.submit(() -> read(uri, maxBytes));
+        try {
+            return reading.get(milliseconds, TimeUnit.MILLISECONDS);
+        } catch (Exception e) {
+            reading.cancel(true);
+            return tooLate(uri);
+        }
+    }
+
+    private JSObject tooLate(Uri uri) {
+        String name = uri.getLastPathSegment();
+        return new JSObject().put("name", name != null ? name : "torrent").put("error", "The file did not arrive in time.");
     }
 
     /** The name with the content or the error. */
@@ -220,6 +227,8 @@ public class OpenedItemsPlugin extends Plugin {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] buffer = new byte[64 * 1024];
             for (int count = in.read(buffer); count != -1; count = in.read(buffer)) {
+                // Given up: nobody waits for the rest.
+                if (Thread.currentThread().isInterrupted()) throw new IOException("Cancelled.");
                 out.write(buffer, 0, count);
                 if (out.size() > maxBytes) throw new IOException("The file is too large.");
             }
