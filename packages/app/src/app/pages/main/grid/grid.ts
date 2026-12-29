@@ -50,7 +50,6 @@ import { GridInlineEditService } from './grid-inline-edit.service';
 import { GridKeyboardNavService } from './grid-keyboard-nav.service';
 import { GridPinService } from './grid-pin.service';
 import { getGridColDefs, getGridOptions } from './grid.lib';
-import { SEARCHED_COLUMNS } from './renderers/highlight-cell-renderer/highlight-cell-renderer';
 
 @Component({
   selector: 'app-grid',
@@ -328,7 +327,7 @@ export class Grid implements AfterViewInit {
     if (search === this.highlightedSearch) return;
     this.highlightedSearch = search;
     // Forced: the values are the same, only the marks in them change.
-    this.api.refreshCells({ columns: SEARCHED_COLUMNS, force: true });
+    this.api.refreshCells({ columns: ['name'], force: true });
   };
 
   private onColumnFilterChange = (model: FilterModel) => {

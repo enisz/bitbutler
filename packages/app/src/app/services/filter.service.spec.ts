@@ -234,11 +234,13 @@ describe('FilterService', () => {
       expect(names()).toEqual(['b']);
     });
 
-    it('searches the save path and the tracker too', () => {
+    it('searches the name only, ignoring case', () => {
+      service.setSearch('B');
+      expect(names()).toEqual(['b']);
       service.setSearch('example.org');
-      expect(names()).toEqual(['a']);
+      expect(names()).toEqual([]);
       service.setSearch('/downloads');
-      expect(names()).toEqual(['a']);
+      expect(names()).toEqual([]);
     });
 
     describe('special filters', () => {

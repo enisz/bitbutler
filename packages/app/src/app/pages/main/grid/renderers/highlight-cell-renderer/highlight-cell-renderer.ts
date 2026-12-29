@@ -33,6 +33,3 @@ export const highlightSelector: ColDef<Torrent>['cellRendererSelector'] = (param
   (params.context as TorrentGridContext | undefined)?.getSearch()
     ? { component: renderHighlight }
     : undefined;
-
-/** The columns the search looks at. */
-export const SEARCHED_COLUMNS = ['name', 'save_path', 'tracker'];

@@ -86,7 +86,7 @@ export function matchesExternalFilters(t: Torrent, f: GridExternalFilterParams):
 
   const query = f.search.trim().toLowerCase();
   if (!query) return true;
-  return `${t.name ?? ''} ${t.save_path ?? ''} ${t.tracker ?? ''}`.toLowerCase().includes(query);
+  return (t.name ?? '').toLowerCase().includes(query);
 }
 
 @Injectable({ providedIn: 'root' })
