@@ -27,9 +27,13 @@ const cache = new Map<string, FileType>(
   ),
 );
 
+/** qBittorrent can add its own ending to files that are not complete yet. */
+export function withoutIncompleteEnding(name: string): string {
+  return name.replace(/\.!qB$/i, '');
+}
+
 export function fileTypeOf(name: string): FileType {
-  // qBittorrent can add its own ending to files that are not complete yet.
-  const base = name.replace(/\.!qB$/i, '').replace(/^.*[\\/]/, '');
+  const base = withoutIncompleteEnding(name).replace(/^.*[\\/]/, '');
   const dot = base.lastIndexOf('.');
   if (dot <= 0) return 'other';
   const extension = base.slice(dot + 1).toLowerCase();

@@ -14,7 +14,9 @@ import {
   faFileZipper,
 } from '@fortawesome/free-solid-svg-icons';
 import mime from 'mime';
+import { FileType, fileTypeOf, withoutIncompleteEnding } from '../../utils/file-types';
 
+/** Files with an icon of their own; the others get the one of their type. */
 const MIME_ICON_MAP: Record<string, IconDefinition> = {
   // Documents
   'application/pdf': faFilePdf,
@@ -52,24 +54,21 @@ const MIME_ICON_MAP: Record<string, IconDefinition> = {
   'text/javascript': faFileCode,
   'text/html': faFileCode,
   'text/css': faFileCode,
-  'text/markdown': faFileLines,
+};
 
-  // Broad category fallbacks (e.g. image/jpeg, audio/mpeg, video/mp4, text/plain)
-  image: faFileImage,
-  audio: faFileAudio,
+const TYPE_ICON_MAP: Record<FileType, IconDefinition> = {
   video: faFileVideo,
-  text: faFileLines,
+  audio: faFileAudio,
+  image: faFileImage,
+  document: faFileLines,
+  archive: faFileZipper,
+  other: faFile,
 };
 
 /**
- * Resolves a file name to its corresponding Font Awesome icon based on its MIME type.
+ * Resolves a file name to its corresponding Font Awesome icon based on its ending.
  */
 export function getFileIcon(fileName: string): IconDefinition {
-  const mimeType = mime.getType(fileName);
-  if (!mimeType) return faFile;
-
-  if (MIME_ICON_MAP[mimeType]) return MIME_ICON_MAP[mimeType];
-
-  const mainType = mimeType.split('/')[0];
-  return MIME_ICON_MAP[mainType] ?? faFile;
+  const mimeType = mime.getType(withoutIncompleteEnding(fileName));
+  return (mimeType && MIME_ICON_MAP[mimeType]) || TYPE_ICON_MAP[fileTypeOf(fileName)];
 }

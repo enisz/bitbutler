@@ -76,4 +76,22 @@ describe('getFileIcon', () => {
   it('resolves the icon based on the file name regardless of its directory path', () => {
     expect(getFileIcon('movies/2024/movie.mp4')).toBe(faFileVideo);
   });
+
+  it.each([
+    ['movie.rmvb', faFileVideo],
+    ['movie.divx', faFileVideo],
+    ['song.ape', faFileAudio],
+    ['movie.en.srt', faFileLines],
+    ['book.epub', faFileLines],
+    ['disk.iso', faFileZipper],
+    ['backup.tar.xz', faFileZipper],
+    ['movie.r00', faFileZipper],
+  ])('knows the type of %s, which has no icon of its own', (name, icon) => {
+    expect(getFileIcon(name)).toBe(icon);
+  });
+
+  it('ignores the ending that qBittorrent adds to incomplete files', () => {
+    expect(getFileIcon('report.pdf.!qB')).toBe(faFilePdf);
+    expect(getFileIcon('movie.mkv.!qB')).toBe(faFileVideo);
+  });
 });
