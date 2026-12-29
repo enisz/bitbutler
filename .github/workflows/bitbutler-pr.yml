@@ -20,7 +20,7 @@ jobs:
       packaging: ${{ steps.filter.outputs.packaging }}
       any-source: ${{ steps.filter.outputs.any-source }}
     steps:
-      - uses: dorny/paths-filter@v4
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
           # A change of these checks runs all of them.
@@ -153,8 +153,6 @@ jobs:
     runs-on: ubuntu-latest
     needs: [detect-changes, build]
     if: needs.detect-changes.outputs.packaging == 'true'
-    env:
-      ELECTRON_MIRROR: 'https://npmmirror.com/mirrors/electron/'
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup
@@ -171,8 +169,6 @@ jobs:
     runs-on: windows-latest
     needs: [detect-changes, build]
     if: needs.detect-changes.outputs.packaging == 'true'
-    env:
-      ELECTRON_MIRROR: 'https://npmmirror.com/mirrors/electron/'
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup

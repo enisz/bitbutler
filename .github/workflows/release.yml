@@ -153,8 +153,6 @@ jobs:
     name: '[4/6] Package Electron (${{ matrix.job_name }})'
     runs-on: ${{ matrix.os }}
     needs: [bump-version, build-app]
-    env:
-      ELECTRON_MIRROR: 'https://npmmirror.com/mirrors/electron/'
     strategy:
       fail-fast: true
       matrix:
@@ -323,7 +321,7 @@ jobs:
           path: dist-electron/
 
       - name: Draft release notes
-        uses: release-drafter/release-drafter@v7
+        uses: release-drafter/release-drafter@d1a19e60e81a7e650d00a7de9277f87e439117ea # v7.11.0
         with:
           tag: ${{ needs.bump-version.outputs.raw_version }}
           name: BitButler ${{ needs.bump-version.outputs.raw_version }}
@@ -335,7 +333,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload release assets
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           tag_name: ${{ needs.bump-version.outputs.raw_version }}
           files: |
