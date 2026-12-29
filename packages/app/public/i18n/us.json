@@ -1379,7 +1379,7 @@
           "no-match": "No columns match your search.",
           "default": "Default",
           "restore-title": "Restore Columns",
-          "restore-message": "Restore the default columns and their order? The change is saved right away.",
+          "restore-message": "Restore the default columns and their order? Pinned columns are unpinned. The change is saved right away.",
           "restore": "Restore Columns"
         }
       },

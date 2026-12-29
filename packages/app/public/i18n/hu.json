@@ -1379,7 +1379,7 @@
           "no-match": "Nincs a keresésnek megfelelő oszlop.",
           "default": "Alapértelmezett",
           "restore-title": "Oszlopok visszaállítása",
-          "restore-message": "Visszaállítod az alapértelmezett oszlopokat és sorrendjüket? A változás azonnal mentésre kerül.",
+          "restore-message": "Visszaállítod az alapértelmezett oszlopokat és sorrendjüket? A rögzített oszlopok rögzítése megszűnik. A változás azonnal mentésre kerül.",
           "restore": "Oszlopok visszaállítása"
         }
       },

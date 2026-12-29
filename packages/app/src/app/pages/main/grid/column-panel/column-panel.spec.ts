@@ -131,6 +131,7 @@ describe('ColumnPanel', () => {
     const restore = () =>
       element().querySelector<HTMLButtonElement>('[data-testid="restore"]')!.click();
     drop(2, 0);
+    api.setColumnsPinned(['ratio'], 'left');
 
     confirm.mockResolvedValue(false);
     restore();
@@ -140,6 +141,7 @@ describe('ColumnPanel', () => {
     confirm.mockResolvedValue(true);
     restore();
     await vi.waitFor(() => expect(shownInGrid()).toEqual(['name', 'size', 'eta', 'ratio']));
+    expect(api.getColumn('ratio')!.isPinned()).toBe(false);
   });
 
   it('closes with its button and with Escape', () => {

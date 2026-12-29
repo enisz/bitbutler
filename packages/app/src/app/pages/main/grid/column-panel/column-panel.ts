@@ -129,6 +129,7 @@ export class ColumnPanel implements OnInit {
     );
     if (!confirmed || this.api().isDestroyed()) return;
 
+    this.api().applyColumnState({ defaultState: { pinned: null } });
     this.applyOrder(DEFAULT_TORRENT_LIST_GRID_SETTINGS.columnState as string[]);
   }
 
