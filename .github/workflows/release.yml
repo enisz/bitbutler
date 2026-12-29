@@ -23,8 +23,8 @@ jobs:
     name: '[1/6] Lint & Tests'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: 'npm'
@@ -80,8 +80,8 @@ jobs:
       version: ${{ steps.bump.outputs.version }}
       raw_version: ${{ steps.bump.outputs.raw_version }}
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
 
@@ -130,8 +130,8 @@ jobs:
     runs-on: ubuntu-latest
     needs: [bump-version]
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: 'npm'
@@ -182,8 +182,8 @@ jobs:
             target: --win
             job_name: 'Windows'
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: 'npm'
@@ -227,7 +227,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: [bump-version, build-app]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - uses: actions/setup-java@v6
         with:
@@ -284,7 +284,7 @@ jobs:
     outputs:
       commit_sha: ${{ steps.commit.outputs.sha }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -323,7 +323,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Download Linux artifacts
         uses: actions/download-artifact@v8
