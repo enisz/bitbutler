@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launchers cut the icon to a circle of at least 66 units in the middle: the letters are inside it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="-45">
+        <path
+            android:fillColor="#3399DD"
+            android:pathData="M-30,21h168v14h-168z" />
+        <path
+            android:pathData="M44,24.5V31.5H46.5A3.5,3.5 0 0 0 46.5,24.5ZM58,24.5H53.2V31.5H58M53.2,28H57.3M61,24.5L64,31.5L67,24.5"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="1.9"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>
