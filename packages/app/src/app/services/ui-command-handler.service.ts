@@ -215,6 +215,7 @@ export class UiCommandHandlerService {
           const propertiesModalRef = this.modalLauncher.open(TorrentProperties, {
             kind: 'form',
             scrollable: true,
+            centered: false,
           });
           setModalInput(propertiesModalRef, 'hashes', command.hashes);
           propertiesModalRef.result.catch(() => {});
