@@ -88,7 +88,6 @@ describe('PlatformService', () => {
     'nativeMenu',
     'startup',
     'localFileSystem',
-    'autoUpdate',
     'torrentArchive',
     'quit',
     'logsFolder',

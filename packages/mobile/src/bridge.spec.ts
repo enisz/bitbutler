@@ -219,7 +219,6 @@ describe('buildBridge', () => {
     const { bridge, plugins } = await setup();
     expect(bridge.appPlatform).toBe('mobile' satisfies BitButlerAPI['appPlatform']);
     expect(await bridge.electron.getPlatform()).toBe('android');
-    expect(await bridge.updater.getCapability()).toEqual({ mode: 'none', installKind: 'unknown' });
     expect(await bridge.notification.show({ title: 'x' })).toEqual({ ok: true, shown: false });
     expect(await bridge.window.setOpenFilesEnabled(true)).toEqual({ enabled: true });
     expect(await bridge.window.drainOpenFiles()).toEqual([]);

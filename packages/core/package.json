@@ -10,7 +10,8 @@
     }
   },
   "dependencies": {
-    "parse-torrent": "^11.0.19"
+    "parse-torrent": "^11.0.19",
+    "semver": "^7.7.4"
   },
   "devDependencies": {
     "@bitbutler/shared": "*"

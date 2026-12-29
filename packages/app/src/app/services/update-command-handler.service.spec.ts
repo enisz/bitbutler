@@ -3,7 +3,6 @@ import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { CommandBusService } from './command-bus.service';
-import { PlatformService } from './platform.service';
 import { ToastService } from './toast.service';
 import { UpdateCheckService } from './update-check.service';
 import { UpdateCommandHandlerService } from './update-command-handler.service';
@@ -12,7 +11,6 @@ const flushPromises = () => new Promise<void>((resolve) => setTimeout(resolve));
 
 describe('UpdateCommandHandlerService', () => {
   let commands$: Subject<any>;
-  let autoUpdate: boolean;
   let check: ReturnType<typeof vi.fn>;
   let toastSuccess: ReturnType<typeof vi.fn>;
   let toastDanger: ReturnType<typeof vi.fn>;
@@ -29,7 +27,6 @@ describe('UpdateCommandHandlerService', () => {
 
   beforeEach(() => {
     commands$ = new Subject();
-    autoUpdate = true;
     latestSkipped.set(false);
     check = vi.fn().mockResolvedValue({ updateAvailable: false });
     toastSuccess = vi.fn();
@@ -40,7 +37,6 @@ describe('UpdateCommandHandlerService', () => {
     TestBed.configureTestingModule({
       providers: [
         UpdateCommandHandlerService,
-        { provide: PlatformService, useValue: { can: () => autoUpdate } },
         { provide: CommandBusService, useValue: { commands$: commands$.asObservable(), emit } },
         { provide: UpdateCheckService, useValue: { check, latestSkipped } },
         {
@@ -137,14 +133,5 @@ describe('UpdateCommandHandlerService', () => {
     await run('manual');
 
     expect(emit).toHaveBeenCalledWith({ type: 'UI_OPEN_SETTINGS', pane: 'updates' });
-  });
-
-  it('does nothing on a platform without updates', async () => {
-    autoUpdate = false;
-
-    await run('manual');
-
-    expect(check).not.toHaveBeenCalled();
-    expect(emit).not.toHaveBeenCalled();
   });
 });

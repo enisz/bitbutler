@@ -83,7 +83,7 @@
                   "with": "src/platform/install-bridge.mobile.ts"
                 }
               ],
-              "allowedCommonJsDependencies": ["path", "queue-microtask"]
+              "allowedCommonJsDependencies": ["path", "queue-microtask", "semver"]
             }
           },
           "defaultConfiguration": "production"

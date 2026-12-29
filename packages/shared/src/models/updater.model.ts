@@ -9,6 +9,7 @@ export type InstallKind =
   | 'deb'
   | 'rpm'
   | 'snap'
+  | 'apk'
   | 'archive'
   | 'development'
   | 'unknown';

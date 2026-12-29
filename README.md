@@ -99,10 +99,13 @@ Check our [Contributing Guide](.github/CONTRIBUTING.md) for more details on how 
 1.  **Download & Install:** Grab the [latest version](https://github.com/enisz/bitbutler/releases/latest) from the Releases page. You can find multiple formats depending on your preference:
     - **Windows:** Setup (`.exe`), Portable (`.exe`), or Archive (`.zip`)
     - **Linux:** AppImage, `.deb`, `.rpm`, `.snap`, or `.tar.gz`
+    - **Android 8 or newer:** `.apk`
 2.  **Connect:** Enter your qBittorrent-nox server's IP address and credentials.
 3.  **Manage:** Start organizing your torrents immediately.
 
 Note: On Windows, you may see a "Windows protected your PC" warning. This is because the app is not signed with an expensive developer certificate. You can click "More info" and then "Run anyway" to start the Butler.
+
+On Android, open the downloaded `.apk` on your phone. The first time, Android asks you to allow your browser or file manager to install apps. After that BitButler finds and downloads new versions itself, under Settings > Updates.
 
 ## For the Developers
 

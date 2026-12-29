@@ -8,7 +8,6 @@ export type Capability =
   | 'nativeMenu'
   | 'startup'
   | 'localFileSystem'
-  | 'autoUpdate'
   | 'torrentArchive'
   | 'quit'
   | 'logsFolder'
@@ -28,7 +27,6 @@ function capabilitiesFor(platform: AppPlatform): Readonly<Record<Capability, boo
     nativeMenu: desktop,
     startup: desktop,
     localFileSystem: desktop,
-    autoUpdate: desktop,
     torrentArchive: desktop,
     quit: true,
     logsFolder: desktop,

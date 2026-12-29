@@ -1773,6 +1773,7 @@
             "deb": "Debian csomag (deb)",
             "rpm": "RPM csomag",
             "snap": "Snap",
+            "apk": "Android csomag (APK)",
             "archive": "Archívum (tar.gz)",
             "development": "Fejlesztői build",
             "unknown": "Ismeretlen"
@@ -1797,16 +1798,19 @@
             "earlier": "Korábbi verziók ({{ count }})",
             "manual-text": "Ez a változat ({{ kind }}) nem tud magától frissülni. Töltsd le az új verziót, és cseréld le vele a mostanit.",
             "none-text": "Ez a változat máshol frissül, például a csomagkezelővel.",
+            "development-text": "A fejlesztői változat nem frissül magától.",
             "skipped": "A v{{ version }} kihagyva. Az automatikus keresés erre a verzióra nem szól, a „Keresés most” továbbra is megmutatja.",
             "downloading": "v{{ version }} letöltése…",
             "downloading-sub": "{{ percent }}% · {{ transferred }} / {{ total }}",
             "restart-note": "A letöltés után az alkalmazás újraindul, és a frissítés települ.",
+            "confirm-note": "A letöltés után az Android megkérdezi, hogy telepítse-e a frissítést.",
             "error-title": "A keresés nem sikerült",
             "update-failed-title": "A frissítés nem sikerült"
           },
           "status": {
             "no-update-available": "Jelenleg nincs elérhető frissítés."
           },
+          "android-notice": "Az Android telepítés előtt rákérdez a frissítésre. Az első alkalommal azt is engedélyezned kell, hogy a BitButler alkalmazást telepíthessen.",
           "code-signing-notice": {
             "win32": "A BitButler még nincs kódaláírással ellátva, ezért Windows biztonsági figyelmeztetést jelezhet, vagy megszakíthatja az automatikus frissítést. Ha ez történik, töltsd le és telepítsd kézzel a kiadás oldaláról.",
             "linux": "A BitButler még nincs kódaláírással ellátva, ezért a frissítés telepítése jelszót kérhet, vagy a rendszerbeállításoktól függően sikertelen lehet. Ha ez történik, töltsd le és telepítsd kézzel a kiadás oldaláról.",

@@ -1773,6 +1773,7 @@
             "deb": "Debian package (deb)",
             "rpm": "RPM package",
             "snap": "Snap",
+            "apk": "Android package (APK)",
             "archive": "Archive (tar.gz)",
             "development": "Development build",
             "unknown": "Unknown"
@@ -1797,16 +1798,19 @@
             "earlier": "Earlier versions ({{ count }})",
             "manual-text": "This build ({{ kind }}) can't update itself. Download the new version and replace the current one with it.",
             "none-text": "This build is updated elsewhere, for example by the package manager.",
+            "development-text": "A development build does not update itself.",
             "skipped": "v{{ version }} is skipped. The automatic check won't mention it again; Check now still shows it.",
             "downloading": "Downloading v{{ version }}…",
             "downloading-sub": "{{ percent }}% · {{ transferred }} / {{ total }}",
             "restart-note": "After the download the app restarts and installs the update.",
+            "confirm-note": "After the download Android asks whether to install the update.",
             "error-title": "Check failed",
             "update-failed-title": "Update failed"
           },
           "status": {
             "no-update-available": "No update is currently available."
           },
+          "android-notice": "Android asks before it installs the update. The first time, it also asks you to allow BitButler to install apps.",
           "code-signing-notice": {
             "win32": "BitButler isn't code-signed yet, which may trigger a Windows security warning or interrupt the automatic update. If that happens, download and install it manually from the release page.",
             "linux": "BitButler isn't code-signed yet, so installing the update may prompt for your password or fail depending on your setup. If that happens, download and install it manually from the release page.",

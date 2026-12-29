@@ -1,7 +1,6 @@
-import type { HostPlatform, UpdateCheckResponse } from '@bitbutler/shared';
-import axios from 'axios';
+import { checkForUpdate } from '@bitbutler/core/releases.js';
+import type { HostPlatform } from '@bitbutler/shared';
 import { app, dialog, ipcMain, shell } from 'electron';
-import semver from 'semver';
 import { openLogsFolder } from '../logs-folder.js';
 import { getWindowMode } from '../main-window.js';
 
@@ -14,7 +13,7 @@ export function registerElectronIpcHandlers(): void {
     showOpenDialog(defaultPath),
   );
   ipcMain.handle('electron:get-platform', async () => getPlatform());
-  ipcMain.handle('electron:check-for-update', async () => checkForUpdate());
+  ipcMain.handle('electron:check-for-update', async () => checkForUpdate(app.getVersion()));
   ipcMain.handle('electron:set-login-item', async (_event, settings: { openAtLogin: boolean }) =>
     setLoginItem(settings),
   );
@@ -56,35 +55,4 @@ async function showOpenDialog(defaultPath?: string): Promise<string | undefined>
 
 function setLoginItem({ openAtLogin }: { openAtLogin: boolean }): void {
   app.setLoginItemSettings({ openAtLogin });
-}
-
-async function checkForUpdate(): Promise<UpdateCheckResponse> {
-  try {
-    const response = await axios.get<UpdateCheckResponse['releases']>(
-      `https://api.github.com/repos/enisz/bitbutler/releases?per_page=100`,
-      { headers: { 'User-Agent': 'Electron-App-Updater' } },
-    );
-
-    const currentVersion = app.getVersion();
-    const releases = (response.data ?? [])
-      .filter((r) => !r.draft && !r.prerelease)
-      .filter((r) => {
-        const v = r.tag_name.replace(/^v/, '');
-        return semver.valid(v) && semver.gt(v, currentVersion);
-      })
-      .sort(
-        (a, b) =>
-          new Date(b.published_at ?? b.created_at).getTime() -
-          new Date(a.published_at ?? a.created_at).getTime(),
-      );
-
-    if (releases.length > 0) {
-      return { updateAvailable: true, currentVersion, releases };
-    }
-
-    return { updateAvailable: false, currentVersion };
-  } catch (error) {
-    console.error('Update check failed:', (error as Error).message);
-    return { updateAvailable: false, error: (error as Error).message };
-  }
 }

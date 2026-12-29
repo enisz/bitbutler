@@ -1,18 +1,23 @@
 import { describe, expect, it, vi } from 'vitest';
-import { confirmsCopy } from './system-info.js';
+import { confirmsCopy, readSystemInfo } from './system-info.js';
 
-describe('confirmsCopy', () => {
+const info = { sdk: 37, version: '2.0.6', debug: false };
+
+describe('system info', () => {
+  it('does not keep the app from starting when it cannot be read', async () => {
+    expect(await readSystemInfo({ getInfo: async () => info })).toEqual(info);
+
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect(await readSystemInfo({ getInfo: () => Promise.reject(new Error('no')) })).toBeNull();
+    expect(error).toHaveBeenCalledOnce();
+  });
+
   it.each([
     [32, false],
     [33, true],
     [37, true],
-  ])('on API level %i: %s', async (sdk, expected) => {
-    expect(await confirmsCopy({ getInfo: async () => ({ sdk }) })).toBe(expected);
-  });
-
-  it('does not keep the app from starting when it fails', async () => {
-    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    expect(await confirmsCopy({ getInfo: () => Promise.reject(new Error('no')) })).toBe(false);
-    expect(error).toHaveBeenCalledOnce();
+  ])('on API level %i the system confirms a copy: %s', (sdk, expected) => {
+    expect(confirmsCopy({ ...info, sdk })).toBe(expected);
+    expect(confirmsCopy(null)).toBe(false);
   });
 });

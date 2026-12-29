@@ -7,12 +7,16 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
-/** The web view hides the version of Android from the page. */
+/** The web view hides the version of Android from the page, and the page does not know its own build. */
 @CapacitorPlugin(name = "SystemInfo")
 public class SystemInfoPlugin extends Plugin {
 
     @PluginMethod
     public void getInfo(PluginCall call) {
-        call.resolve(new JSObject().put("sdk", Build.VERSION.SDK_INT));
+        JSObject info = new JSObject();
+        info.put("sdk", Build.VERSION.SDK_INT);
+        info.put("version", BuildConfig.VERSION_NAME);
+        info.put("debug", BuildConfig.DEBUG);
+        call.resolve(info);
     }
 }
