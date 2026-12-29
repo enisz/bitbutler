@@ -2,7 +2,7 @@ import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { TranslateModule, TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { ToastAnchor } from '../../directives/toast-anchor';
 import { BackService } from '../../services/back.service';
@@ -69,7 +69,7 @@ describe('Main', () => {
 
   async function createComponent(): Promise<void> {
     await TestBed.configureTestingModule({
-      imports: [Main, TranslateModule.forRoot()],
+      imports: [Main],
       providers: [
         { provide: ActivatedRoute, useValue: { paramMap: route } },
         { provide: ThemeService, useValue: themeMock },

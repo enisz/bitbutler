@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
 import { SelectionStoreService } from '../../../services/selection-store.service';
 import { TorrentListStateService } from '../../../services/torrent-list-state.service';
 import { SelectionHeader } from './selection-header';
@@ -16,7 +15,7 @@ describe('SelectionHeader', () => {
     selectAll.mockReset();
     clearSelection.mockReset();
     TestBed.configureTestingModule({
-      imports: [SelectionHeader, TranslateModule.forRoot()],
+      imports: [SelectionHeader],
       providers: [
         { provide: SelectionStoreService, useValue: { selected: signal([{}, {}]) } },
         { provide: TorrentListStateService, useValue: { selectAll, clearSelection } },

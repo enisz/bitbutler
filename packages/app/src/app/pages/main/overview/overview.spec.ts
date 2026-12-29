@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
 import { provideTimeago } from 'ngx-timeago';
 import { Torrent } from '../../../models/torrent.model';
 import { CommandBusService } from '../../../services/command-bus.service';
@@ -48,7 +47,7 @@ describe('Overview', () => {
     emit.mockReset();
     showOnly.mockReset();
     TestBed.configureTestingModule({
-      imports: [Overview, TranslateModule.forRoot()],
+      imports: [Overview],
       providers: [
         provideTimeago(),
         { provide: CommandBusService, useValue: { emit } },

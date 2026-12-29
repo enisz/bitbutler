@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateService } from '@ngx-translate/core';
 import { BbActionBar } from '../../../components/bb-action-bar/bb-action-bar';
 import { CommandBusService } from '../../../services/command-bus.service';
 import { PlatformService } from '../../../services/platform.service';
@@ -50,7 +50,7 @@ describe('SelectionActionBar', () => {
     buildTorrentMenu.mockReset();
     buildTorrentMenu.mockResolvedValue(menu);
     TestBed.configureTestingModule({
-      imports: [SelectionActionBar, TranslateModule.forRoot()],
+      imports: [SelectionActionBar],
       providers: [
         { provide: CommandBusService, useValue: { emit } },
         { provide: PlatformService, useValue: { isPhone } },

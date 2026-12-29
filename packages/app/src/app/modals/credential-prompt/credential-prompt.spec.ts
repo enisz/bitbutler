@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { TranslateModule } from '@ngx-translate/core';
 import { footerOrder } from '../../test-utils/footer-order';
 import { CredentialPrompt } from './credential-prompt';
 
@@ -13,7 +12,7 @@ describe('CredentialPrompt', () => {
     mockActiveModal = { close: vi.fn(), dismiss: vi.fn() };
 
     await TestBed.configureTestingModule({
-      imports: [CredentialPrompt, TranslateModule.forRoot()],
+      imports: [CredentialPrompt],
       providers: [{ provide: NgbActiveModal, useValue: mockActiveModal }],
     }).compileComponents();
 

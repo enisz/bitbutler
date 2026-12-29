@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
 import { CommandBusService } from '../../../services/command-bus.service';
 import { QbPollingService } from '../../../services/qb-polling.service';
 import { ServerStateStoreService } from '../../../services/server-state-store.service';
@@ -28,7 +27,7 @@ describe('TransferSheet', () => {
       free_space_on_disk: 5 * 1024 ** 3,
     });
     TestBed.configureTestingModule({
-      imports: [TransferSheet, TranslateModule.forRoot()],
+      imports: [TransferSheet],
       providers: [
         { provide: CommandBusService, useValue: { emit } },
         { provide: ServerStateStoreService, useValue: { state } },

@@ -1,7 +1,6 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { TranslateModule } from '@ngx-translate/core';
 import { CommandBusService } from '../../services/command-bus.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { ServerPicker } from './server-picker';
@@ -27,7 +26,7 @@ describe('ServerPicker', () => {
     emit.mockReset();
     modal.close.mockReset();
     TestBed.configureTestingModule({
-      imports: [ServerPicker, TranslateModule.forRoot()],
+      imports: [ServerPicker],
       providers: [
         { provide: CommandBusService, useValue: { emit } },
         { provide: NgbActiveModal, useValue: modal },

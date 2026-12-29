@@ -112,7 +112,7 @@ export class ServerLogGrid {
       mode: 'multiRow',
       checkboxes: false,
       headerCheckbox: false,
-      enableClickSelection: true,
+      enableClickSelection: 'enableSelection',
     },
     rowClassRules: {
       'text-info-emphasis bg-info-subtle': ({ data }) => data?.type === QbLogMessageType.Info,

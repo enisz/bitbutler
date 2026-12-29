@@ -2,7 +2,7 @@ import { Component, OnInit, computed, inject, input } from '@angular/core';
 import { FormControl, ReactiveFormsModule, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { faFloppyDisk, faPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { BbBtnContent } from '../../components/bb-btn-content/bb-btn-content';
 import { SavePathSelect } from '../../components/save-path-select/save-path-select';
 import { CommandBusService } from '../../services/command-bus.service';
@@ -18,7 +18,7 @@ export interface CategoryEditorEntry {
 @Component({
   selector: 'app-category-editor',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslateModule, SavePathSelect, BbBtnContent],
+  imports: [ReactiveFormsModule, TranslatePipe, SavePathSelect, BbBtnContent],
   templateUrl: './category-editor.html',
 })
 export class CategoryEditor implements OnInit {

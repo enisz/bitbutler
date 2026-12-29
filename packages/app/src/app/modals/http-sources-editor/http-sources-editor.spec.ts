@@ -1,7 +1,6 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { TranslateModule } from '@ngx-translate/core';
 import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { ToastService } from '../../services/toast.service';
@@ -38,7 +37,7 @@ describe('HttpSourcesEditor', () => {
     torrents.addWebSeeds.mockResolvedValue(undefined);
     torrents.editWebSeed.mockResolvedValue(undefined);
     TestBed.configureTestingModule({
-      imports: [HttpSourcesEditor, TranslateModule.forRoot()],
+      imports: [HttpSourcesEditor],
       providers: [
         { provide: NgbActiveModal, useValue: modal },
         { provide: ToastService, useValue: toast },

@@ -60,7 +60,7 @@ export class Polling implements SettingsTabComponent {
   }
 
   /** Milliseconds as seconds in the language's number format: 2,5 in Hungarian, 2.5 in English. */
-  public seconds(ms: number, lang: string | undefined): string {
+  public seconds(ms: number, lang: string | null): string {
     const locale = (lang && LANGUAGE_LOCALE_MAP[lang]) || DEFAULT_LOCALE;
     return new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(ms / 1000);
   }

@@ -3,7 +3,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { faPlay } from '@fortawesome/free-solid-svg-icons';
 import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
-import { TranslateModule } from '@ngx-translate/core';
 import { PlatformService } from '../../services/platform.service';
 import { BbActionBar } from './bb-action-bar';
 import { BbAction } from './bb-action-bar.model';
@@ -64,7 +63,7 @@ describe('BbActionBar', () => {
     ran = [];
     isPhone.set(false);
     TestBed.configureTestingModule({
-      imports: [HostComponent, TranslateModule.forRoot()],
+      imports: [HostComponent],
       providers: [{ provide: PlatformService, useValue: { isPhone } }],
     });
     fixture = TestBed.createComponent(HostComponent);

@@ -2,7 +2,6 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BbeTorrentEntry, ImportSettingProblem } from '@bitbutler/shared';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { TranslateModule } from '@ngx-translate/core';
 import { TimeagoIntl, provideTimeago } from 'ngx-timeago';
 import { GRID_ROW_MUTED_CLASS } from '../../app.const';
 import { ExportService } from '../../services/export.service';
@@ -54,7 +53,7 @@ describe('ImportTorrents', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [ImportTorrents, TranslateModule.forRoot()],
+      imports: [ImportTorrents],
       providers: [
         { provide: NgbActiveModal, useValue: { dismiss: vi.fn() } },
         { provide: ExportService, useValue: mockExportService },

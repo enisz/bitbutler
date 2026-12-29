@@ -1,7 +1,6 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TorrentFileEntry } from '@bitbutler/shared';
-import { TranslateModule } from '@ngx-translate/core';
 import { ContextMenuService } from '../../services/context-menu.service';
 import { ModalLauncherService } from '../../services/modal-launcher.service';
 import { PlatformService } from '../../services/platform.service';
@@ -54,7 +53,7 @@ describe('BbFileTree', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [BbFileTree, TranslateModule.forRoot()],
+      imports: [BbFileTree],
       providers: [
         { provide: PlatformService, useValue: { isTouch, isPhone: () => false } },
         { provide: ContextMenuService, useValue: contextMenu },

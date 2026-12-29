@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { NgbModalConfig } from '@ng-bootstrap/ng-bootstrap';
 import { NgSelectConfig } from '@ng-select/ng-select';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateService } from '@ngx-translate/core';
 import { TimeagoIntl, provideTimeago } from 'ngx-timeago';
 import { Subject } from 'rxjs';
 import { App } from './app';
@@ -44,7 +44,7 @@ const makePendingDraft = (overrides: {
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [App, TranslateModule.forRoot()],
+      imports: [App],
       providers: [
         provideZonelessChangeDetection(),
         provideRouter([

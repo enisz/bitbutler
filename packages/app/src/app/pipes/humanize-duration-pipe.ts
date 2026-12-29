@@ -1,6 +1,7 @@
 import { Injectable, Pipe, PipeTransform, inject } from '@angular/core';
 import { DurationFormat } from '@formatjs/intl-durationformat';
 import { TranslateService } from '@ngx-translate/core';
+import { DEFAULT_LOCALE, LANGUAGE_LOCALE_MAP } from '../models/general-settings.model';
 
 @Injectable({ providedIn: 'root' })
 @Pipe({
@@ -12,7 +13,7 @@ export class HumanizeDurationPipe implements PipeTransform {
   private translate = inject(TranslateService);
 
   transform(ms: number, style: 'long' | 'short' | 'narrow' = 'long', precision = Infinity): string {
-    const locale = this.translate.getCurrentLang() || this.translate.getFallbackLang() || 'en-US';
+    const locale = LANGUAGE_LOCALE_MAP[this.translate.getCurrentLang() ?? ''] ?? DEFAULT_LOCALE;
 
     if (ms === null || ms === undefined || isNaN(ms) || ms === 0) {
       return '';
@@ -36,10 +37,6 @@ export class HumanizeDurationPipe implements PipeTransform {
       fields.slice(firstNonZero + precision).forEach((f) => (duration[f] = 0));
     }
 
-    try {
-      return new DurationFormat(locale, { style }).format(duration);
-    } catch {
-      return new DurationFormat('en-US', { style }).format(duration);
-    }
+    return new DurationFormat(locale, { style }).format(duration);
   }
 }

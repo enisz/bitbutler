@@ -3,7 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faCheck, faEraser, faXmark } from '@fortawesome/free-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { IFilterAngularComp } from 'ag-grid-angular';
 import { IAfterGuiAttachedParams, IDoesFilterPassParams, IFilterParams } from 'ag-grid-community';
 import { debounceTime, startWith } from 'rxjs/operators';
@@ -52,7 +52,7 @@ export function buildValueCounts<T>(
     FormsModule,
     ReactiveFormsModule,
     FontAwesomeModule,
-    TranslateModule,
+    TranslatePipe,
     BbBtnContent,
   ],
   templateUrl: './set-column-filter.html',

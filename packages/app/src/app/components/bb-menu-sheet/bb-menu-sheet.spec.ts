@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
 import { ContextMenuEntry } from '../../pages/main/grid/context-menu/context-menu.types';
 import { CommandBusService } from '../../services/command-bus.service';
 import { BbMenuSheet } from './bb-menu-sheet';
@@ -24,7 +23,7 @@ describe('BbMenuSheet', () => {
     emit.mockReset();
     fn.mockReset();
     TestBed.configureTestingModule({
-      imports: [BbMenuSheet, TranslateModule.forRoot()],
+      imports: [BbMenuSheet],
       providers: [{ provide: CommandBusService, useValue: { emit } }],
     });
     fixture = TestBed.createComponent(BbMenuSheet);

@@ -70,6 +70,9 @@ describe('Login', () => {
     };
     translateMock = mockTranslateService();
     translateMock.get.mockImplementation((key: string) => of(key));
+    translateMock.translate.mockImplementation((key) =>
+      signal(typeof key === 'function' ? key() : key),
+    );
     generalSettingsMock = {
       load: vi.fn().mockResolvedValue({
         language: { language: 'us' },

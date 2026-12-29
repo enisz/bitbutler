@@ -3,8 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { HumanizeDurationPipe } from './humanize-duration-pipe';
 
 const translateMock = {
-  getCurrentLang: () => 'en-US',
-  getFallbackLang: () => 'en-US',
+  getCurrentLang: vi.fn(() => 'us'),
 };
 
 describe('HumanizeDurationPipe', () => {
@@ -19,6 +18,18 @@ describe('HumanizeDurationPipe', () => {
 
   it('creates an instance', () => {
     expect(pipe).toBeTruthy();
+  });
+
+  // The codes of the languages, 'us' among them, are not all locales. With an unknown one the
+  // text would follow the language of the operating system.
+  it.each([
+    ['us', '2 minutes'],
+    ['hu', '2 perc'],
+    ['unknown', '2 minutes'],
+  ])('writes the language %s as %s', (lang, expected) => {
+    translateMock.getCurrentLang.mockReturnValue(lang);
+
+    expect(pipe.transform(120000)).toBe(expected);
   });
 
   it('returns "" for null', () => {

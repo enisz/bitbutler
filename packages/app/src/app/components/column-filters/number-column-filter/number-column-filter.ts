@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faCheck, faEraser } from '@fortawesome/free-solid-svg-icons';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { IFilterAngularComp } from 'ag-grid-angular';
 import { IDoesFilterPassParams } from 'ag-grid-community';
 import { BbBtnContent } from '../../bb-btn-content/bb-btn-content';
@@ -30,7 +30,7 @@ function createEmptyNumberValue(): NumberFilterValue {
 @Component({
   selector: 'app-number-column-filter',
   standalone: true,
-  imports: [FormsModule, NgSelectModule, FontAwesomeModule, TranslateModule, BbBtnContent],
+  imports: [FormsModule, NgSelectModule, FontAwesomeModule, TranslatePipe, BbBtnContent],
   templateUrl: './number-column-filter.html',
   styleUrl: './number-column-filter.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
 import { BackService } from '../../../services/back.service';
 import { CommandBusService } from '../../../services/command-bus.service';
 import { FilterService, GRID_FILTER_INITIAL } from '../../../services/filter.service';
@@ -26,7 +25,7 @@ describe('PhoneTopBar', () => {
     external.set(GRID_FILTER_INITIAL.external);
     setSort.mockReset();
     TestBed.configureTestingModule({
-      imports: [PhoneTopBar, TranslateModule.forRoot()],
+      imports: [PhoneTopBar],
       providers: [
         { provide: CommandBusService, useValue: { emit } },
         {

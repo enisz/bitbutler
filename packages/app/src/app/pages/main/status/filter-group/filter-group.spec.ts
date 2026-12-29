@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
 import { FilterGroupComponent, FilterItem } from './filter-group';
 
 const sampleItems: FilterItem[] = [
@@ -13,7 +12,7 @@ describe('FilterGroupComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FilterGroupComponent, TranslateModule.forRoot()],
+      imports: [FilterGroupComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FilterGroupComponent);

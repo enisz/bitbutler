@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
 import { ContextMenuEntry } from '../../../pages/main/grid/context-menu/context-menu.types';
 import { GridContextMenuService } from '../../../pages/main/grid/context-menu/grid-context-menu.service';
 import { ConfirmService } from '../../../services/confirm.service';
@@ -59,7 +58,7 @@ describe('HttpSources', () => {
       hash: () => 'h1',
     };
     TestBed.configureTestingModule({
-      imports: [HttpSources, TranslateModule.forRoot()],
+      imports: [HttpSources],
       providers: [
         { provide: TorrentDetailsDataService, useValue: data },
         { provide: QbService, useValue: { torrents } },

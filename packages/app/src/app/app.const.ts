@@ -25,6 +25,7 @@ const GRID_PARAMS_SHARED = {
   inputFocusBorder: 'var(--bb-control-focus-border)',
   inputFocusShadow: '0 0 0 0.2rem var(--bb-control-focus-ring)',
   spacing: 6,
+  tooltipArrowSize: 0,
   borderRadius: 0,
   wrapperBorderRadius: 0,
   pinnedRowBorder: '2px solid var(--bb-accent)',
@@ -50,6 +51,10 @@ export const GRID_SHARED_OPTIONS: GridOptions = {
   suppressCellFocus: true,
   columnHoverHighlight: false,
   tooltipMouseTrack: true,
+  tooltipAnchor: 'pointer',
+  tooltipPosition: 'bottom-start',
+  tooltipOffset: { vertical: 18, horizontal: 0 },
+  tooltipHideDelay: 10_000,
   preventDefaultOnContextMenu: true,
   suppressContextMenu: true,
 };

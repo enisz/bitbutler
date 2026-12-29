@@ -19,7 +19,7 @@ import {
   NgbDatepickerNavigateEvent,
 } from '@ng-bootstrap/ng-bootstrap';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { IFilterAngularComp } from 'ag-grid-angular';
 import { IAfterGuiAttachedParams, IDoesFilterPassParams, IFilterParams } from 'ag-grid-community';
 import { CustomDatepickerI18n } from '../../../services/custom-datepicker-i18n.service';
@@ -47,7 +47,7 @@ type NavigableDatepicker = Pick<NgbDatepicker, 'navigateTo'>;
   imports: [
     FormsModule,
     NgbDatepickerModule,
-    TranslateModule,
+    TranslatePipe,
     NgSelectModule,
     FontAwesomeModule,
     BbBtnContent,
