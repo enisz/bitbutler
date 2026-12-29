@@ -20,7 +20,7 @@ export interface StatRow {
   count: number;
 }
 
-export type SpaceField = 'category' | 'tracker' | 'folder';
+export type SpaceField = 'category' | 'tag' | 'tracker' | 'folder';
 
 export interface DiskFit {
   result: 'fits' | 'short' | 'unknown';
@@ -43,7 +43,7 @@ export interface MonthRow {
   count: number;
 }
 
-const positive = (value: number | null | undefined): number =>
+export const positive = (value: number | null | undefined): number =>
   value != null && value > 0 ? value : 0;
 
 const isFinished = (t: Torrent): boolean => (t.progress ?? 0) >= 1;
@@ -71,17 +71,22 @@ export function sizeOnDisk(t: Torrent): number {
 }
 
 /**
- * Torrents of the same files, for example uploaded to several trackers, oldest first.
+ * The same for torrents of the same files.
  *
  * A torrent without a folder of its own reports the save path as its content path; that says
  * nothing about its files, so it stands alone.
  */
+export function filesKey(t: Torrent): string {
+  const path = trimSlash(t.content_path);
+  const own = path !== '' && path !== trimSlash(t.save_path);
+  return own ? `path:${path}` : `hash:${t.hash}`;
+}
+
+/** Torrents of the same files, for example uploaded to several trackers, oldest first. */
 export function groupBySharedFiles(torrents: readonly Torrent[]): Torrent[][] {
   const groups = new Map<string, Torrent[]>();
   for (const t of torrents) {
-    const path = trimSlash(t.content_path);
-    const own = path !== '' && path !== trimSlash(t.save_path);
-    const key = own ? `path:${path}` : `hash:${t.hash}`;
+    const key = filesKey(t);
     const group = groups.get(key);
     if (group) group.push(t);
     else groups.set(key, [t]);
@@ -103,21 +108,28 @@ export function totalSpace(groups: readonly Torrent[][]): number {
   return groups.reduce((sum, group) => sum + groupSize(group), 0);
 }
 
-function trackerKeys(t: Torrent): string[] {
+export function trackerKeys(t: Torrent): string[] {
   const trackers = getTrackers(t);
   return [...new Set((trackers.length ? trackers : [null]).map(normalizeTracker))];
+}
+
+function tagKeys(t: Torrent): string[] {
+  const tags = (t.tags ?? '').split(',').map((tag) => tag.trim());
+  const named = [...new Set(tags.filter(Boolean))];
+  return named.length ? named : [''];
 }
 
 /** The keys are those of the sidebar filters. */
 const SPACE_KEYS: Record<SpaceField, (t: Torrent) => string[]> = {
   category: (t) => [(t.category ?? '').trim()],
   folder: (t) => [(t.save_path ?? '').trim() || '(none)'],
+  tag: tagKeys,
   tracker: trackerKeys,
 };
 
 /**
- * Shared files count once, for their oldest torrent. By tracker they count for each of their
- * trackers, so those rows can add up to more than the total.
+ * Shared files count once, for their oldest torrent. By tracker and by tag they count for each of
+ * theirs, so those rows can add up to more than the total.
  */
 export function spaceBy(groups: readonly Torrent[][], field: SpaceField): StatRow[] {
   const rows = new Map<string, StatRow>();
@@ -129,7 +141,7 @@ export function spaceBy(groups: readonly Torrent[][], field: SpaceField): StatRo
 
   for (const group of groups) {
     for (const t of group) for (const key of SPACE_KEYS[field](t)) row(key).count++;
-    const owners = field === 'tracker' ? group : group.slice(0, 1);
+    const owners = field === 'tracker' || field === 'tag' ? group : group.slice(0, 1);
     for (const key of new Set(owners.flatMap(SPACE_KEYS[field]))) row(key).size += groupSize(group);
   }
 
