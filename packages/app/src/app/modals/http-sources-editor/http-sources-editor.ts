@@ -18,6 +18,7 @@ import { ClosableModal } from '../../models/guardable-modal.interface';
 import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { ToastService } from '../../services/toast.service';
+import { escapeHtml } from '../../utils/escape-html';
 import { isWebAddress } from '../../utils/web-address';
 
 /** Adds HTTP sources to a torrent, one per line, or edits the one given in `url`. */
@@ -98,7 +99,8 @@ export class HttpSourcesEditor implements OnInit, ClosableModal {
     } catch (err) {
       console.error(HttpSourcesEditor.name, 'save', err);
       this.toastService.danger(
-        err instanceof Error ? err.message : String(err),
+        // The toast shows HTML, and the server repeats the address in its message.
+        escapeHtml(err instanceof Error ? err.message : String(err)),
         this.translateService.instant(
           from !== null
             ? 'components.modals.http-sources-editor.toast.update-failed-title'

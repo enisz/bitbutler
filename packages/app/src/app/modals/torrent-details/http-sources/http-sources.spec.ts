@@ -152,9 +152,12 @@ describe('HttpSources', () => {
   it('says when removing failed', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     confirm.confirm.mockResolvedValue(true);
-    torrents.removeWebSeeds.mockRejectedValue(new Error('gone'));
+    torrents.removeWebSeeds.mockRejectedValue(new Error('<b>gone</b>'));
     await fixture.componentInstance.remove(URL_A);
-    expect(toast.danger).toHaveBeenCalledWith('gone', expect.stringContaining('remove-failed'));
+    expect(toast.danger).toHaveBeenCalledWith(
+      '&lt;b&gt;gone&lt;/b&gt;',
+      expect.stringContaining('remove-failed'),
+    );
   });
 
   it('has copy, edit and remove in the context menu, with a mouse only', () => {

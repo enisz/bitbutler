@@ -97,12 +97,12 @@ describe('HttpSourcesEditor', () => {
 
   it('stays open with the text when the save fails', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    torrents.addWebSeeds.mockRejectedValue(new Error('refused'));
+    torrents.addWebSeeds.mockRejectedValue(new Error('<b>refused</b>'));
     open();
     type('http://a.example/');
     await save();
     expect(toast.danger).toHaveBeenCalledWith(
-      'refused',
+      '&lt;b&gt;refused&lt;/b&gt;',
       'components.modals.http-sources-editor.toast.add-failed-title',
     );
     expect(modal.close).not.toHaveBeenCalled();

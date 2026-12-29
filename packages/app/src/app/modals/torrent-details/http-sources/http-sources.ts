@@ -95,7 +95,8 @@ export class HttpSources implements TorrentDetailTabComponent {
     } catch (err) {
       console.error(HttpSources.name, 'remove', err);
       this.toastService.danger(
-        err instanceof Error ? err.message : String(err),
+        // The toast shows HTML, and the server repeats the address in its message.
+        escapeHtml(err instanceof Error ? err.message : String(err)),
         this.translateService.instant(
           'components.modals.torrent-details.http-sources.toast.remove-failed-title',
         ),
