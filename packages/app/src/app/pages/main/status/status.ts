@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import {
@@ -26,28 +26,18 @@ import { BbBtnContent } from '../../../components/bb-btn-content/bb-btn-content'
 import { BbTooltip } from '../../../directives/bb-tooltip';
 import {
   DEFAULT_SIDEBAR_SETTINGS,
-  SidebarActiveFilters,
   SidebarFilterGroupsOpen,
 } from '../../../models/sidebar-settings.model';
 import { TorrentState } from '../../../models/torrent.model';
 import { CommandBusService } from '../../../services/command-bus.service';
 import { FilterService } from '../../../services/filter.service';
+import { SidebarFiltersService } from '../../../services/sidebar-filters.service';
 import { SidebarSettingsService } from '../../../services/sidebar-settings.service';
 import { TorrentStoreService } from '../../../services/torrent-store.service';
 import { getTrackers, normalizeTracker } from '../tracker.utils';
 import { FilterGroupAction, FilterGroupComponent, FilterItem } from './filter-group/filter-group';
 
 type CountItem = { key: string; label: string; count: number };
-
-type StatusKey =
-  | 'all'
-  | 'downloading'
-  | 'completed'
-  | 'active'
-  | 'inactive'
-  | 'stopped'
-  | 'checking'
-  | 'errored';
 
 @Component({
   selector: 'app-status',
@@ -70,10 +60,14 @@ export class Status {
   private readonly commandBusService = inject(CommandBusService);
   private readonly translateService = inject(TranslateService);
   private readonly sidebarSettingsService = inject(SidebarSettingsService);
+  private readonly sidebarFilters = inject(SidebarFiltersService);
   private readonly filtersSig = this.filterService.external;
   private readonly languageChanged = toSignal(this.translateService.onLangChange);
 
   readonly collapsed = input(false);
+
+  /** The user changed a filter here. */
+  readonly filterChange = output<void>();
 
   readonly totalCount = this.store.totalCount;
   readonly countsByState = this.store.countsByState;
@@ -87,7 +81,7 @@ export class Status {
   constructor() {
     void this.sidebarSettingsService
       .load()
-      .then((settings) => this.restoreActiveFilters(settings.activeFilters));
+      .then((settings) => this.sidebarFilters.restore(settings.activeFilters));
   }
 
   public setGroupOpen(group: keyof SidebarFilterGroupsOpen, open: boolean): void {
@@ -96,34 +90,6 @@ export class Status {
       collapsed: current?.collapsed ?? DEFAULT_SIDEBAR_SETTINGS.collapsed,
       filterGroupsOpen: { ...this.filterGroupsOpen(), [group]: open },
       activeFilters: current?.activeFilters ?? DEFAULT_SIDEBAR_SETTINGS.activeFilters,
-    });
-  }
-
-  private restoreActiveFilters(activeFilters: SidebarActiveFilters): void {
-    const statusKeys = activeFilters.statusKeys.filter((key) => key in this.groups);
-    this.selectedStatusKeys.set(new Set(statusKeys));
-    const states = new Set<TorrentState>();
-    for (const key of statusKeys) for (const s of this.groups[key as StatusKey]) states.add(s);
-    this.filterService.setStates(states);
-    this.filterService.setTrackers(activeFilters.trackers);
-    this.filterService.setSavePaths(activeFilters.savePaths);
-    this.filterService.setCategories(activeFilters.categories);
-    this.filterService.setTags(activeFilters.tags);
-  }
-
-  private persistActiveFilters(): void {
-    const current = this.sidebarSettings();
-    const filters = this.filtersSig();
-    this.sidebarSettingsService.save({
-      collapsed: current?.collapsed ?? DEFAULT_SIDEBAR_SETTINGS.collapsed,
-      filterGroupsOpen: current?.filterGroupsOpen ?? DEFAULT_SIDEBAR_SETTINGS.filterGroupsOpen,
-      activeFilters: {
-        statusKeys: [...this.selectedStatusKeys()],
-        trackers: [...filters.trackers],
-        savePaths: [...filters.savePaths],
-        categories: [...filters.categories],
-        tags: [...filters.tags],
-      },
     });
   }
 
@@ -150,6 +116,7 @@ export class Status {
     return (
       Object.keys(this.filterService.columns()).length > 0 ||
       f.search !== '' ||
+      !!f.special ||
       f.states.size > 0 ||
       f.trackers.size > 0 ||
       f.savePaths.size > 0 ||
@@ -175,25 +142,6 @@ export class Status {
     faArrowsSpin,
     faEraser,
     faList,
-  };
-
-  private readonly groups: Record<StatusKey, TorrentState[]> = {
-    all: [],
-    downloading: ['downloading', 'forcedDL', 'queuedDL', 'metaDL', 'stalledDL'],
-    completed: [
-      'uploading',
-      'pausedUP',
-      'stoppedUP',
-      'queuedUP',
-      'stalledUP',
-      'checkingUP',
-      'forcedUP',
-    ],
-    active: ['downloading', 'uploading', 'forcedDL', 'forcedUP', 'metaDL', 'moving', 'allocating'],
-    inactive: ['queuedDL', 'queuedUP', 'stalledDL', 'stalledUP'],
-    stopped: ['pausedDL', 'pausedUP', 'stoppedDL', 'stoppedUP'],
-    checking: ['checkingDL', 'checkingUP', 'checkingResumeData'],
-    errored: ['error', 'missingFiles'],
   };
 
   readonly statusItems = computed<FilterItem[]>(() => {
@@ -282,63 +230,25 @@ export class Status {
     ];
   });
 
-  private toggleKey(current: ReadonlySet<string>, key: string): Set<string> {
-    const next = new Set(current);
-    if (next.has(key)) next.delete(key);
-    else next.add(key);
-    return next;
-  }
-
-  private readonly selectedStatusKeys = signal<ReadonlySet<string>>(new Set());
-
-  readonly activeStatusKeys = this.selectedStatusKeys.asReadonly();
+  readonly activeStatusKeys = this.sidebarFilters.statusKeys;
 
   public setGroup(key: string): void {
-    if (key === 'all') {
-      this.selectedStatusKeys.set(new Set());
-      this.filterService.clearStates();
-      this.persistActiveFilters();
-      return;
-    }
-    if (!(key in this.groups)) return;
-    const nextKeys = this.toggleKey(this.selectedStatusKeys(), key);
-    this.selectedStatusKeys.set(nextKeys);
-    const next = new Set<TorrentState>();
-    for (const k of nextKeys) for (const s of this.groups[k as StatusKey]) next.add(s);
-    this.filterService.setStates(next);
-    this.persistActiveFilters();
+    this.sidebarFilters.toggleStatus(key);
+    this.filterChange.emit();
   }
 
   readonly activeTrackerKeys = computed<ReadonlySet<string>>(() => this.filtersSig().trackers);
 
   readonly activeSavePathKeys = computed<ReadonlySet<string>>(() => this.filtersSig().savePaths);
 
-  public clearTrackers(): void {
-    this.filterService.clearTrackers();
-    this.persistActiveFilters();
-  }
-
   public setTrackerGroup(key: string): void {
-    if (key === 'all') {
-      this.clearTrackers();
-      return;
-    }
-    this.filterService.setTrackers(this.toggleKey(this.filtersSig().trackers, key));
-    this.persistActiveFilters();
-  }
-
-  public clearSavePaths(): void {
-    this.filterService.clearSavePaths();
-    this.persistActiveFilters();
+    this.sidebarFilters.toggleTracker(key);
+    this.filterChange.emit();
   }
 
   public setSavePathGroup(key: string): void {
-    if (key === 'all') {
-      this.clearSavePaths();
-      return;
-    }
-    this.filterService.setSavePaths(this.toggleKey(this.filtersSig().savePaths, key));
-    this.persistActiveFilters();
+    this.sidebarFilters.toggleSavePath(key);
+    this.filterChange.emit();
   }
 
   readonly trackersWithCounts = computed<FilterItem[]>(() => {
@@ -397,37 +307,18 @@ export class Status {
 
   readonly activeTagKeys = computed<ReadonlySet<string>>(() => this.filtersSig().tags);
 
-  public clearCategories(): void {
-    this.filterService.clearCategories();
-    this.persistActiveFilters();
-  }
-
   public setCategoryGroup(key: string): void {
-    if (key === 'all') {
-      this.clearCategories();
-      return;
-    }
-    this.filterService.setCategories(this.toggleKey(this.filtersSig().categories, key));
-    this.persistActiveFilters();
-  }
-
-  public clearTags(): void {
-    this.filterService.clearTags();
-    this.persistActiveFilters();
-  }
-
-  public clearAll(): void {
-    this.selectedStatusKeys.set(new Set());
-    this.filterService.resetAll();
-    this.persistActiveFilters();
+    this.sidebarFilters.toggleCategory(key);
+    this.filterChange.emit();
   }
 
   public setTagGroup(key: string): void {
-    if (key === 'all') {
-      this.clearTags();
-      return;
-    }
-    this.filterService.setTags(this.toggleKey(this.filtersSig().tags, key));
-    this.persistActiveFilters();
+    this.sidebarFilters.toggleTag(key);
+    this.filterChange.emit();
+  }
+
+  public clearAll(): void {
+    this.sidebarFilters.clearAll();
+    this.filterChange.emit();
   }
 }
