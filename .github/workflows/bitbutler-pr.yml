@@ -27,6 +27,9 @@ jobs:
           filters: |
             app:
               - 'packages/app/**'
+              - 'scripts/logo*'
+              - 'readme/logo-*'
+              - 'build/installerSidebar.bmp'
               - 'packages/shared/**'
               - 'package.json'
               - 'package-lock.json'
@@ -48,7 +51,7 @@ jobs:
               - 'packages/electron/package.json'
               - 'packages/core/package.json'
               - 'build/**'
-              - 'packages/app/public/bitbutler.*'
+              - 'packages/app/public/bitbutler*'
               - '.github/workflows/bitbutler-pr.yml'
               - '.github/actions/**'
             any-source:
@@ -78,6 +81,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup
+      - run: npm run test:logo
       - run: npm run test:coverage:app
       - name: Upload coverage report (App)
         if: always()

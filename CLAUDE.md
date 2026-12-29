@@ -29,6 +29,8 @@ npm run lint            # ESLint (max-warnings=0 - zero warnings allowed)
 npm run lint:fix        # Auto-fix lint issues
 npm run format          # Prettier format entire codebase
 npm test                # Run tests across all workspaces
+npm run logo            # Draw the logo with the major version into the icons, the README and the installer (the release workflow runs it)
+npm run test:logo       # Test that script
 npm run test:hooks      # Test the Claude Code and commit-msg checks in .claude/hooks (not run by CI)
 npm run build           # Angular production build
 npm run build:electron  # Compile Electron TypeScript
@@ -97,6 +99,10 @@ The command handler services are `UiCommandHandlerService`, `MenuBarCommandHandl
 ### Routing & pages
 
 Lazy-loaded routes: `login`, `pages/:view` and `pages/settings/:pane`. The views of the main page (`models/main-view.model.ts`) are `torrent-list` (shown as the AG Grid or as cards) and `overview`; they share one `Main` instance, so switching keeps the sidebar and the polling. A setting chooses which one opens after signing in. The numbers of the overview are pure functions in `utils/torrent-stats.ts`, and its links set one filter through `SidebarFiltersService.showOnly()`. The properties window (`modals/torrent-properties`) adds up the selected torrents with the same functions; its file types take one request per torrent, which stop when it closes. `pages/settings/:pane` is one settings page in a `SettingsShell` master-detail layout that holds the app settings, the qBittorrent preferences of the current server and the server, tag and category managers. The old `pages/qb-settings/:pane` URLs redirect to it. Every pane stays mounted and the `:pane` parameter only selects which one is visible. Settings save as they are edited (`utils/auto-save.ts`); there is no Save button. `QbService.forceLogout()` logs out and navigates to `login` when a call returns `UNAUTHENTICATED` (the main process could not recover the session) or when the poller reports that the session expired or that it gave up.
+
+### Logo
+
+The logo carries the major version of the app, except below 32 pixels and in the tray (`bitbutler-small.png`). `components/bb-logo/version-number.ts` holds the outlines of the digits and their place; `BbLogo` and `scripts/logo.mjs` both use it, and Node runs it without compiling, so it must not import anything. The script draws every image file from `readme/logo-light.svg`. The release workflow runs it after raising the version and commits the result, so the files follow the released version. The drawing itself is in `bb-logo.html` and in the two README files: change it in all three.
 
 ### Theming & i18n
 
