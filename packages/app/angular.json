@@ -68,7 +68,8 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true,
-              "outputHashing": "media"
+              "outputHashing": "media",
+              "externalDependencies": ["marked-katex-extension"]
             },
             "mobile": {
               "outputPath": "../../dist/mobile",

@@ -2,7 +2,11 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import type { FilterModel } from 'ag-grid-community';
 import { Torrent, TorrentState } from '../models/torrent.model';
 import { getTrackers, normalizeTracker } from '../pages/main/tracker.utils';
+import { TorrentStatsService } from './torrent-stats.service';
 import { TorrentStoreService } from './torrent-store.service';
+
+/** Filters without a place in the sidebar; the overview sets them. */
+export type SpecialFilter = 'stuck' | 'idle';
 
 export type GridExternalFilterParams = {
   search: string;
@@ -11,6 +15,9 @@ export type GridExternalFilterParams = {
   savePaths: Set<string>;
   categories: Set<string>;
   tags: Set<string>;
+  special?: SpecialFilter | null;
+  /** The torrents `special` lets through. */
+  specialHashes?: ReadonlySet<string> | null;
 };
 
 export type GridFilterState = {
@@ -30,7 +37,9 @@ export const GRID_FILTER_INITIAL: GridFilterState = {
   columns: {},
 };
 
-function shallowEqualSets<T>(a: Set<T>, b: Set<T>): boolean {
+const NO_HASHES: ReadonlySet<string> = new Set();
+
+function shallowEqualSets<T>(a: ReadonlySet<T>, b: ReadonlySet<T>): boolean {
   if (a.size !== b.size) return false;
   for (const v of a) if (!b.has(v)) return false;
   return true;
@@ -43,7 +52,9 @@ function shallowEqualExternal(a: GridExternalFilterParams, b: GridExternalFilter
     shallowEqualSets(a.trackers, b.trackers) &&
     shallowEqualSets(a.savePaths, b.savePaths) &&
     shallowEqualSets(a.categories, b.categories) &&
-    shallowEqualSets(a.tags, b.tags)
+    shallowEqualSets(a.tags, b.tags) &&
+    (a.special ?? null) === (b.special ?? null) &&
+    shallowEqualSets(a.specialHashes ?? NO_HASHES, b.specialHashes ?? NO_HASHES)
   );
 }
 
@@ -53,6 +64,8 @@ function shallowEqualFilterModel(a: FilterModel, b: FilterModel): boolean {
 
 /** Whether a torrent passes the sidebar and search filters; the grid and the cards share it. */
 export function matchesExternalFilters(t: Torrent, f: GridExternalFilterParams): boolean {
+  if (f.specialHashes && !f.specialHashes.has(t.hash)) return false;
+
   if (f.states.size > 0 && !f.states.has(t.state)) return false;
 
   if (f.trackers.size > 0) {
@@ -79,6 +92,7 @@ export function matchesExternalFilters(t: Torrent, f: GridExternalFilterParams):
 @Injectable({ providedIn: 'root' })
 export class FilterService {
   private readonly torrentStore = inject(TorrentStoreService);
+  private readonly stats = inject(TorrentStatsService);
 
   private readonly _external = signal<GridExternalFilterParams>(GRID_FILTER_INITIAL.external, {
     equal: shallowEqualExternal,
@@ -87,14 +101,34 @@ export class FilterService {
     equal: shallowEqualFilterModel,
   });
 
-  readonly external = this._external.asReadonly();
+  // Whether a torrent is idle depends on the others with the same files, so the matching ones are
+  // looked up once per change and not for each row.
+  private readonly specialHashes = computed<ReadonlySet<string> | null>(() => {
+    switch (this._external().special) {
+      case 'stuck':
+        return new Set(this.stats.stuck().map((t) => t.hash));
+      case 'idle':
+        return new Set(this.stats.idle().flatMap((group) => group.map((t) => t.hash)));
+      default:
+        return null;
+    }
+  });
+
+  readonly external = computed<GridExternalFilterParams>(
+    () => {
+      const params = this._external();
+      return params.special ? { ...params, specialHashes: this.specialHashes() } : params;
+    },
+    { equal: shallowEqualExternal },
+  );
   readonly columns = this._columns.asReadonly();
 
   readonly filtered = computed<Torrent[]>(() => {
-    const params = this._external();
+    const params = this.external();
     const all = this.torrentStore.torrentsArray();
     if (
       !params.search &&
+      !params.special &&
       params.states.size === 0 &&
       params.trackers.size === 0 &&
       params.savePaths.size === 0 &&
@@ -107,7 +141,7 @@ export class FilterService {
   });
 
   public get snapshot(): GridFilterState {
-    return { external: this._external(), columns: this._columns() };
+    return { external: this.external(), columns: this._columns() };
   }
 
   public get activeStates(): ReadonlySet<TorrentState> {
@@ -167,6 +201,10 @@ export class FilterService {
     this.setTags([]);
   }
 
+  public setSpecial(special: SpecialFilter | null): void {
+    this._external.update((prev) => ({ ...prev, special }));
+  }
+
   public setColumnModel(model: FilterModel): void {
     this._columns.set(model ?? {});
   }
@@ -194,6 +232,7 @@ export class FilterService {
       savePaths: new Set<string>(),
       categories: new Set<string>(),
       tags: new Set<string>(),
+      special: null,
     });
     this._columns.set({});
   }

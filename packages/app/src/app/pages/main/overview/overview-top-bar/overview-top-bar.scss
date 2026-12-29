@@ -1,0 +1,43 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--bb-header-height);
+  box-sizing: border-box;
+  // In line with the cards below, which keep to a centered column.
+  padding: 0 max(20px, calc((100% - 1460px) / 2));
+  border-bottom: 1px solid var(--bs-border-color);
+  background-color: var(--bs-body-bg);
+}
+
+:host(.bb-overview-bar--drawer) {
+  padding: 0 8px;
+}
+
+// The same title as on the settings pages.
+.bb-overview-bar__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 1.2rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bb-icon-btn {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--bs-body-color);
+
+  &:hover,
+  &:active {
+    background-color: var(--bb-control-hover-bg);
+  }
+}

@@ -7,8 +7,10 @@ import {
   effect,
   inject,
   signal,
+  untracked,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import {
   faBars,
@@ -19,14 +21,16 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Subscription } from 'rxjs';
+import { Subscription, map } from 'rxjs';
 import { BbLogo } from '../../components/bb-logo/bb-logo';
 import { BbMenuSheet } from '../../components/bb-menu-sheet/bb-menu-sheet';
 import { ToastAnchor } from '../../directives/toast-anchor';
+import { MainView } from '../../models/main-view.model';
 import { DEFAULT_SIDEBAR_SETTINGS } from '../../models/sidebar-settings.model';
 import { Maindata } from '../../models/torrent.model';
 import { BackService } from '../../services/back.service';
 import { CommandBusService } from '../../services/command-bus.service';
+import { MainViewService } from '../../services/main-view.service';
 import { ModalLauncherService } from '../../services/modal-launcher.service';
 import { PlatformService } from '../../services/platform.service';
 import { QbPollingService } from '../../services/qb-polling.service';
@@ -43,12 +47,16 @@ import { CardSort } from './card-sort/card-sort';
 import { TorrentCardList } from './cards/torrent-card-list/torrent-card-list';
 import { ContextMenuEntry } from './grid/context-menu/context-menu.types';
 import { Grid } from './grid/grid';
+import { Overview } from './overview/overview';
+import { OverviewTopBar } from './overview/overview-top-bar/overview-top-bar';
 import { PhoneStatusBar } from './phone-status-bar/phone-status-bar';
 import { PhoneTopBar } from './phone-top-bar/phone-top-bar';
 import { SelectionActionBar } from './selection-action-bar/selection-action-bar';
 import { SelectionHeader } from './selection-header/selection-header';
 import { ServerState } from './server-state/server-state';
+import { SpecialFilterBar } from './special-filter-bar/special-filter-bar';
 import { Status } from './status/status';
+import { ViewNav } from './view-nav/view-nav';
 
 /** The sidebar stays docked only on a page wider than this; below it, it is a drawer. */
 const DOCKED_SIDEBAR_MIN_WIDTH = 1000;
@@ -71,6 +79,10 @@ const DOCKED_SIDEBAR_MIN_WIDTH = 1000;
     PhoneStatusBar,
     SelectionHeader,
     SelectionActionBar,
+    Overview,
+    OverviewTopBar,
+    SpecialFilterBar,
+    ViewNav,
   ],
   templateUrl: './main.html',
   styleUrl: './main.scss',
@@ -100,6 +112,12 @@ export class Main implements OnDestroy {
   public readonly view = this.listState.view;
   public readonly selectionMode = this.listState.selectionMode;
 
+  public readonly mainView = toSignal(
+    inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('view') as MainView)),
+    { requireSync: true },
+  );
+  public readonly onOverview = computed(() => this.mainView() === 'overview');
+
   // A width of 0 means "not laid out yet": stay docked rather than flash the drawer.
   public readonly isDrawer = computed(
     () => this.isPhone() || (this.width() > 0 && this.width() <= DOCKED_SIDEBAR_MIN_WIDTH),
@@ -118,6 +136,10 @@ export class Main implements OnDestroy {
 
   public closeDrawer(): void {
     this.drawerOpen.set(false);
+  }
+
+  public showList(): void {
+    this.commandBus.emit({ type: 'UI_VIEW_SELECT', viewId: 'torrent-list' });
   }
 
   /** The server name in the sidebar header was pressed. */
@@ -183,8 +205,17 @@ export class Main implements OnDestroy {
     if (!this.isDrawer()) this.drawerOpen.set(false);
   });
 
+  private readonly mainViewService = inject(MainViewService);
+  private readonly _lastViewEffect = effect(() => this.mainViewService.last.set(this.mainView()));
+
+  // The menu commands act on the selection, which nobody sees on the overview.
+  private readonly _selectionEffect = effect(() => {
+    if (this.onOverview()) untracked(() => this.listState.clearSelection());
+  });
+
   constructor() {
     const back = inject(BackService);
+    back.closeWhile(this.onOverview, () => this.showList());
     back.closeWhile(this.selectionMode, () => this.listState.clearSelection());
     back.closeWhile(this.drawerOpen, () => this.closeDrawer());
     this.serverStoreService.refresh();

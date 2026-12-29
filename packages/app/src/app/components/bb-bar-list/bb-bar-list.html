@@ -1,0 +1,18 @@
+@for (row of rows(); track row.key) {
+  <button
+    type="button"
+    class="bb-bar"
+    [disabled]="!row.clickable"
+    [bbTooltip]="row.tooltip ?? ''"
+    [disableTooltip]="!row.tooltip"
+    placement="top"
+    container="body"
+    (click)="picked.emit(row.key)"
+  >
+    <span class="bb-bar__label">{{ row.label }}</span>
+    <span class="bb-bar__track" aria-hidden="true">
+      <span class="bb-bar__fill" [style.width.%]="width(row)"></span>
+    </span>
+    <span class="bb-bar__value">{{ row.text }}</span>
+  </button>
+}

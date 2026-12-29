@@ -1,8 +1,9 @@
 import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslateModule, TranslatePipe } from '@ngx-translate/core';
-import { Subject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { ToastAnchor } from '../../directives/toast-anchor';
 import { BackService } from '../../services/back.service';
 import { CommandBusService } from '../../services/command-bus.service';
@@ -63,12 +64,14 @@ describe('Main', () => {
     selectionMode: ReturnType<typeof signal<boolean>>;
     clearSelection: ReturnType<typeof vi.fn>;
   };
+  const route = new BehaviorSubject(convertToParamMap({ view: 'torrent-list' }));
   let platform: { isPhone: ReturnType<typeof signal<boolean>>; can: () => boolean };
 
   async function createComponent(): Promise<void> {
     await TestBed.configureTestingModule({
       imports: [Main, TranslateModule.forRoot()],
       providers: [
+        { provide: ActivatedRoute, useValue: { paramMap: route } },
         { provide: ThemeService, useValue: themeMock },
         { provide: ServerStoreService, useValue: serverStoreMock },
         { provide: QbPollingService, useValue: qbPollingMock },
@@ -102,6 +105,7 @@ describe('Main', () => {
   beforeEach(() => {
     restoreResizeObserver = FakeResizeObserver.install();
     commandEmit.mockReset();
+    route.next(convertToParamMap({ view: 'torrent-list' }));
     listState = {
       view: signal<'grid' | 'cards'>('grid'),
       selectionMode: signal(false),
@@ -142,6 +146,62 @@ describe('Main', () => {
     expect(toastMock.registerAnchor).toHaveBeenCalledWith(
       fixture.nativeElement.querySelector('.bb-fab'),
     );
+  });
+
+  describe('overview', () => {
+    const q = (selector: string) => fixture.nativeElement.querySelector(selector);
+    const goTo = async (view: string) => {
+      route.next(convertToParamMap({ view }));
+      await fixture.whenStable();
+    };
+
+    it('takes the place of the list; the sidebar and the polling stay', async () => {
+      serverStoreMock.currentServerId.set('a');
+      await createComponent();
+      const sidebar = q('app-status');
+      expect(q('app-grid')).not.toBeNull();
+
+      await goTo('overview');
+
+      expect(q('app-grid')).toBeNull();
+      expect(q('app-button-bar')).toBeNull();
+      expect(q('app-overview-top-bar')).not.toBeNull();
+      expect(q('app-status')).toBe(sidebar);
+      expect(qbPollingMock.startMaindataPolling).toHaveBeenCalledTimes(1);
+    });
+
+    it('drops the selection, which the menu commands would act on', async () => {
+      await createComponent();
+      expect(listState.clearSelection).not.toHaveBeenCalled();
+      await goTo('overview');
+      expect(listState.clearSelection).toHaveBeenCalledTimes(1);
+    });
+
+    it('has no add button on a phone, and back leads to the list', async () => {
+      platform.isPhone.set(true);
+      await createComponent();
+      const back = TestBed.inject(BackService);
+      expect(back.back()).toBe(false);
+      await goTo('overview');
+      expect(q('.bb-fab')).toBeNull();
+      expect(back.back()).toBe(true);
+      expect(commandEmit).toHaveBeenCalledWith({
+        type: 'UI_VIEW_SELECT',
+        viewId: 'torrent-list',
+      });
+    });
+
+    it('a filter of the sidebar opens the list, but does nothing more on the list', async () => {
+      await createComponent();
+      q('app-status').dispatchEvent(new CustomEvent('filterChange'));
+      expect(commandEmit).not.toHaveBeenCalled();
+      await goTo('overview');
+      q('app-status').dispatchEvent(new CustomEvent('filterChange'));
+      expect(commandEmit).toHaveBeenCalledWith({
+        type: 'UI_VIEW_SELECT',
+        viewId: 'torrent-list',
+      });
+    });
   });
 
   it('should create', async () => {

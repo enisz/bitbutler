@@ -1,4 +1,5 @@
 import { ThemeFamily, ThemeMode } from '../services/theme.service';
+import { MainView } from './main-view.model';
 
 export type SavePathInputType = 'select' | 'typeahead';
 
@@ -57,6 +58,8 @@ export interface GeneralSettings {
     deleteTorrentFile: boolean;
     deleteTorrentFileOnDuplicate: boolean;
     automaticUpdate: boolean;
+    /** What opens after signing in to a server. */
+    startView: MainView;
   };
   language: {
     language: string;
@@ -85,6 +88,7 @@ export const DEFAULT_GENERAL_SETTINGS: GeneralSettings = {
     deleteTorrentFile: true,
     deleteTorrentFileOnDuplicate: true,
     automaticUpdate: true,
+    startView: 'torrent-list',
   },
   language: {
     language: 'us',

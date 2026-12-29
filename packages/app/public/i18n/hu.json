@@ -41,6 +41,7 @@
       "stack": {
         "angular": "Frontend keretrendszer",
         "electron": "Asztali héj",
+        "capacitor": "Mobil héj",
         "sqlite": "Helyi adatbázis",
         "ag-grid": "Adatkezelés",
         "typescript": "Logika és típusok"
@@ -1378,6 +1379,78 @@
         "alternative": "Alternatív sebességkorlátok",
         "start-all": "Mind indítása",
         "stop-all": "Mind leállítása"
+      },
+      "view-nav": {
+        "label": "Nézetek",
+        "torrents": "Torrentek",
+        "overview": "Áttekintés",
+        "problems": "({{count}} torrent igényel figyelmet)"
+      },
+      "special-filter": {
+        "stuck": "Elakadt letöltések: {{count}}",
+        "idle": "Régóta nem mozdult: {{count}}"
+      },
+      "overview": {
+        "title": "Áttekintés",
+        "ratio": "Arány",
+        "others": "Egyéb ({{count}})",
+        "amount-tooltip": "{{label}}: {{size}}, {{count}} torrent",
+        "none": {
+          "category": "Nincs kategória",
+          "tracker": "Nincs tracker",
+          "folder": "Nincs mappa"
+        },
+        "attention": {
+          "title": "Figyelmet igényel"
+        },
+        "failed": {
+          "title": "{{count}} hibás torrent",
+          "sub": "{{missing}} hiányzó fájlokkal, {{errors}} hibával",
+          "none": "Nincs hibás torrent",
+          "none-sub": "Nincs hiba és nincs hiányzó fájl"
+        },
+        "stuck": {
+          "title": "{{count}} elakadt letöltés",
+          "sub": "Egy napja nem mozdult, {{count}} teljes forrás nélkül",
+          "none": "Nincs elakadt letöltés",
+          "none-sub": "Semmi sem vár egy napnál régebben"
+        },
+        "disk": {
+          "fits": "A letöltések elférnek",
+          "short": "Nincs elég hely a letöltésekhez",
+          "unknown": "A szabad hely nem ismert",
+          "sub": "{{remaining}} van hátra, {{free}} szabad az alapértelmezett mappa lemezén",
+          "sub-unknown": "{{remaining}} van hátra"
+        },
+        "space": {
+          "title": "Mi foglalja a helyet",
+          "by": "Csoportosítás",
+          "category": "Kategória",
+          "tracker": "Tracker",
+          "folder": "Mappa",
+          "sub": "Összesen {{size}}.",
+          "sub-shared": "A több torrentben szereplő fájlok egyszer számítanak.",
+          "sub-tracker": "A több trackerre feltöltött fájlok mindegyiknél számítanak."
+        },
+        "balance": {
+          "title": "Trackerek mérlege",
+          "sub": "A szerveren most meglévő torrentek alapján.",
+          "up": "Fel",
+          "down": "Le"
+        },
+        "idle": {
+          "title": "Régóta nem mozdult",
+          "all": "Mind a {{count}}",
+          "sub": "Fél éve inaktív, befejezett torrentek, a legnagyobb elöl. Együtt {{size}} helyet foglalnak.",
+          "none": "Nincs fél éve inaktív, befejezett torrent.",
+          "name": "Név",
+          "size": "Méret",
+          "last": "Utoljára aktív"
+        },
+        "added": {
+          "title": "Új torrentek havonta",
+          "sub": "{{size}} az utolsó 12 hónapban. A törölt torrentek nincsenek benne."
+        }
       }
     },
     "settings": {
@@ -1390,7 +1463,8 @@
             "behavior": {
               "delete-torrent-after-added": "Torrent fájlok törlése a listához adás után.",
               "delete-torrent-on-duplicate": "A torrent fájlok törlése, ha a torrent már szerepel a listában.",
-              "automatic-update": "Automatikus frissítés"
+              "automatic-update": "Automatikus frissítés",
+              "start-view": "Bejelentkezés után ez nyíljon meg"
             },
             "notifications": {
               "os": {
@@ -1501,7 +1575,8 @@
             "notifications": "Értesítések",
             "date-format": "Dátumformátum",
             "notifications-os": "Rendszerértesítések",
-            "notifications-app": "Alkalmazáson belüli értesítések"
+            "notifications-app": "Alkalmazáson belüli értesítések",
+            "start-view": "Kezdőnézet"
           },
           "mode": {
             "light": "Világos",
@@ -1552,6 +1627,10 @@
             },
             "automatic-update": {
               "sub": "Új verzió keresése minden induláskor"
+            },
+            "start-view": {
+              "torrent-list": "Az összes torrent, szűrőkkel",
+              "overview": "Hibák, tárhely és trackerek egy pillantásra"
             }
           }
         },
@@ -1702,8 +1781,7 @@
           }
         },
         "about": {
-          "title": "Névjegy",
-          "description": "Verzió, kiadási adatok és a projekt hivatkozásai."
+          "title": "Névjegy"
         },
         "servers": {
           "title": "Szerverek",
@@ -2320,6 +2398,7 @@
       "quit": "Kilépés",
       "view-menu": "Nézet",
       "view-torrent-list": "Torrent lista",
+      "view-overview": "Áttekintés",
       "view-settings": "Beállítások",
       "help": "Súgó",
       "check-for-updates": "Frissítések keresése",

@@ -12,6 +12,7 @@ import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 import { AppCommand } from '../../models/command.model';
 import { CommandBusService } from '../../services/command-bus.service';
+import { MainViewService } from '../../services/main-view.service';
 import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { QbSettingsStateService } from '../qb-settings/qb-settings-state.service';
@@ -36,6 +37,7 @@ export class SettingsPage {
   private readonly commandBusService = inject(CommandBusService);
   private readonly qbService = inject(QbService);
   private readonly serverStoreService = inject(ServerStoreService);
+  private readonly mainViewService = inject(MainViewService);
 
   public readonly serverName = computed(() => this.serverStoreService.currentServer()?.name ?? '');
   public readonly signedIn = this.serverStoreService.signedIn;
@@ -84,7 +86,9 @@ export class SettingsPage {
   }
 
   public onBack(): void {
-    void this.router.navigate([this.signedIn() ? '/pages/torrent-list' : '/login']);
+    void this.router.navigate(
+      this.signedIn() ? [`/pages/${this.mainViewService.last()}`] : ['/login'],
+    );
   }
 
   // The login page selects a server before there is a session, which has nothing to load.

@@ -1,5 +1,35 @@
 @if (settingsLoaded()) {
   <form [formGroup]="generalSettingsForm" class="bb-cards">
+    <app-bb-section-card [title]="'pages.settings.tab.general.label.start-view' | translate">
+      <div class="bb-options" formGroupName="behavior">
+        <div class="bb-option bb-option--stacked">
+          <div class="bb-option__text" bbOptionText>
+            <span class="bb-option__label" id="start-view-label">
+              {{
+                'pages.settings.tab.general.general-settings-form.behavior.start-view' | translate
+              }}
+            </span>
+          </div>
+          <app-bb-radio-group
+            appearance="cards"
+            formControlName="startView"
+            aria-labelledby="start-view-label"
+          >
+            <app-bb-radio
+              value="torrent-list"
+              [label]="'pages.main.view-nav.torrents' | translate"
+              [sub]="'pages.settings.tab.general.popover.start-view.torrent-list' | translate"
+            />
+            <app-bb-radio
+              value="overview"
+              [label]="'pages.main.view-nav.overview' | translate"
+              [sub]="'pages.settings.tab.general.popover.start-view.overview' | translate"
+            />
+          </app-bb-radio-group>
+        </div>
+      </div>
+    </app-bb-section-card>
+
     <app-bb-section-card [title]="'pages.settings.tab.general.label.torrent-handling' | translate">
       <div class="bb-options" formGroupName="behavior">
         <app-bb-switch

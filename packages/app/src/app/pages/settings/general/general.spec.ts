@@ -37,6 +37,18 @@ describe('General', () => {
     expect(component).toBeTruthy();
   });
 
+  it('offers both views to start with, the list being the default', () => {
+    fixture.detectChanges();
+    const radios = [
+      ...fixture.nativeElement.querySelectorAll('[aria-labelledby="start-view-label"] input'),
+    ];
+    expect(radios.map((r: HTMLInputElement) => r.checked)).toEqual([true, false]);
+    radios[1].click();
+    expect(component.generalSettingsForm.controls.behavior.controls.startView.value).toBe(
+      'overview',
+    );
+  });
+
   describe('behavior card template', () => {
     it('renders the delete-on-duplicate switch, enabled because deleteTorrentFile defaults to true', () => {
       fixture.detectChanges();

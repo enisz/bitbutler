@@ -68,8 +68,8 @@
       "
     >
       <div class="bb-settings__column">
-        @if (activePane(); as active) {
-          <p class="bb-settings__pane-description">{{ active.descriptionKey | translate }}</p>
+        @if (activePane()?.descriptionKey; as description) {
+          <p class="bb-settings__pane-description">{{ description | translate }}</p>
         }
 
         @if (loadedComponents().size > 0) {

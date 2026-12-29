@@ -68,6 +68,7 @@ export function rebuildMenu(mainWindowArg?: Electron.BrowserWindow | null): void
           label: t('electron.menu.view-menu'),
           submenu: [
             viewItem('torrent-list', 'electron.menu.view-torrent-list'),
+            viewItem('overview', 'electron.menu.view-overview'),
             viewItem('settings', 'electron.menu.view-settings', 'CmdOrCtrl+,'),
           ],
         },

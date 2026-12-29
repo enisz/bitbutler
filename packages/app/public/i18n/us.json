@@ -41,6 +41,7 @@
       "stack": {
         "angular": "Frontend Framework",
         "electron": "Desktop Shell",
+        "capacitor": "Mobile Shell",
         "sqlite": "Local Database",
         "ag-grid": "Data Management",
         "typescript": "Logic & Types"
@@ -1378,6 +1379,78 @@
         "alternative": "Alternative speed limits",
         "start-all": "Start all",
         "stop-all": "Stop all"
+      },
+      "view-nav": {
+        "label": "Views",
+        "torrents": "Torrents",
+        "overview": "Overview",
+        "problems": "({{count}} torrent(s) need attention)"
+      },
+      "special-filter": {
+        "stuck": "Stuck downloads: {{count}}",
+        "idle": "Idle for a long time: {{count}}"
+      },
+      "overview": {
+        "title": "Overview",
+        "ratio": "Ratio",
+        "others": "Others ({{count}})",
+        "amount-tooltip": "{{label}}: {{size}}, {{count}} torrent(s)",
+        "none": {
+          "category": "No category",
+          "tracker": "No tracker",
+          "folder": "No folder"
+        },
+        "attention": {
+          "title": "Needs attention"
+        },
+        "failed": {
+          "title": "{{count}} failed torrent(s)",
+          "sub": "{{missing}} with missing files, {{errors}} with an error",
+          "none": "No failed torrents",
+          "none-sub": "No errors and no missing files"
+        },
+        "stuck": {
+          "title": "{{count}} stuck download(s)",
+          "sub": "No activity for a day, {{count}} without a complete source",
+          "none": "No stuck downloads",
+          "none-sub": "Nothing has waited for more than a day"
+        },
+        "disk": {
+          "fits": "The downloads fit",
+          "short": "Not enough space for the downloads",
+          "unknown": "Free space is not known",
+          "sub": "{{remaining}} left to download, {{free}} free on the disk of the default folder",
+          "sub-unknown": "{{remaining}} left to download"
+        },
+        "space": {
+          "title": "What takes the space",
+          "by": "Group by",
+          "category": "Category",
+          "tracker": "Tracker",
+          "folder": "Folder",
+          "sub": "{{size}} in total.",
+          "sub-shared": "Files shared by several torrents count once.",
+          "sub-tracker": "Files uploaded to several trackers count for each of them."
+        },
+        "balance": {
+          "title": "Tracker balance",
+          "sub": "Based on the torrents that are on the server now.",
+          "up": "Up",
+          "down": "Down"
+        },
+        "idle": {
+          "title": "Idle for a long time",
+          "all": "All {{count}}",
+          "sub": "Finished torrents without activity for half a year, largest first. Together they take {{size}}.",
+          "none": "No finished torrent has been idle for half a year.",
+          "name": "Name",
+          "size": "Size",
+          "last": "Last active"
+        },
+        "added": {
+          "title": "New torrents per month",
+          "sub": "{{size}} in the last 12 months. Deleted torrents are not included."
+        }
       }
     },
     "settings": {
@@ -1390,7 +1463,8 @@
             "behavior": {
               "delete-torrent-after-added": "Delete torrent files after adding them to the list.",
               "delete-torrent-on-duplicate": "Delete torrent files when the torrent already exists in the list.",
-              "automatic-update": "Automatic updates"
+              "automatic-update": "Automatic updates",
+              "start-view": "Open after signing in to a server"
             },
             "notifications": {
               "os": {
@@ -1501,7 +1575,8 @@
             "notifications": "Notifications",
             "date-format": "Date Format",
             "notifications-os": "System Notifications",
-            "notifications-app": "In-app Notifications"
+            "notifications-app": "In-app Notifications",
+            "start-view": "Start View"
           },
           "mode": {
             "light": "Light",
@@ -1552,6 +1627,10 @@
             },
             "automatic-update": {
               "sub": "Checks for a new version on every launch"
+            },
+            "start-view": {
+              "torrent-list": "All torrents, with the filters",
+              "overview": "Problems, space and trackers at a glance"
             }
           }
         },
@@ -1702,8 +1781,7 @@
           }
         },
         "about": {
-          "title": "About",
-          "description": "Version, release details and project links."
+          "title": "About"
         },
         "servers": {
           "title": "Servers",
@@ -2321,6 +2399,7 @@
       "quit": "Quit",
       "view-menu": "View",
       "view-torrent-list": "Torrent List",
+      "view-overview": "Overview",
       "view-settings": "Settings",
       "help": "Help",
       "check-for-updates": "Check for Updates",

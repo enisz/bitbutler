@@ -1,0 +1,17 @@
+@if (special(); as filter) {
+  <div class="bb-special-filter" role="status" data-testid="special-filter">
+    <fa-icon [icon]="icons.faFilter"></fa-icon>
+    <span class="bb-special-filter__text">{{
+      'pages.main.special-filter.' + filter | translate: { count: count() }
+    }}</span>
+    <button
+      type="button"
+      class="bb-special-filter__clear"
+      data-testid="special-filter-clear"
+      [attr.aria-label]="'pages.main.status.clear-filter' | translate"
+      (click)="clear()"
+    >
+      <fa-icon [icon]="icons.faXmark"></fa-icon>
+    </button>
+  </div>
+}

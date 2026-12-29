@@ -240,5 +240,41 @@ describe('FilterService', () => {
       service.setSearch('/downloads');
       expect(names()).toEqual(['a']);
     });
+
+    describe('special filters', () => {
+      const old = (days: number) => Math.floor(Date.now() / 1000 - days * 86400);
+      const store = () => TestBed.inject(TorrentStoreService);
+      const apply = (full_update: boolean, torrents: Record<string, Partial<Torrent>>) =>
+        store().applyMaindata({ full_update, torrents } as never);
+
+      beforeEach(() =>
+        apply(true, {
+          stuck: { name: 'stuck', state: 'stalledDL', added_on: old(3), last_activity: old(2) },
+          idle: { name: 'idle', state: 'stalledUP', progress: 1, added_on: old(300) },
+          fresh: { name: 'fresh', state: 'stalledDL', added_on: old(0.5) },
+        }),
+      );
+
+      it('show only the stuck or only the idle torrents, together with the other filters', () => {
+        service.setSpecial('stuck');
+        expect(names()).toEqual(['stuck']);
+        service.setSpecial('idle');
+        expect(names()).toEqual(['idle']);
+        service.setSearch('nothing');
+        expect(names()).toEqual([]);
+        service.resetAll();
+        expect(names()).toEqual(['stuck', 'idle', 'fresh']);
+      });
+
+      it('follow the torrents, but only report a change when the matching ones change', () => {
+        service.setSpecial('stuck');
+        const before = service.external();
+        apply(false, { idle: { upspeed: 1 } });
+        expect(service.external()).toBe(before);
+        apply(false, { stuck: { state: 'downloading' } });
+        expect(service.external()).not.toBe(before);
+        expect(names()).toEqual([]);
+      });
+    });
   });
 });

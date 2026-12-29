@@ -1,0 +1,21 @@
+@if (menuButton()) {
+  <button
+    type="button"
+    class="bb-icon-btn"
+    data-testid="overview-menu"
+    [attr.aria-label]="'pages.main.shell.menu' | translate"
+    (click)="menu.emit()"
+  >
+    <fa-icon [icon]="icons.faBars"></fa-icon>
+  </button>
+}
+<h1 class="bb-overview-bar__title">{{ 'pages.main.overview.title' | translate }}</h1>
+<button
+  type="button"
+  class="bb-icon-btn"
+  data-testid="overview-settings"
+  [attr.aria-label]="'pages.main.shell.settings' | translate"
+  (click)="openSettings()"
+>
+  <fa-icon [icon]="icons.faGear"></fa-icon>
+</button>
