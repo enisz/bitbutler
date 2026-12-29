@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { signedInGuard } from './guards/server-session.guard';
-import { MAIN_VIEWS } from './pages/main/main-view';
+import { isMainView } from './models/main-view.model';
 import { SETTINGS_CHILD_ROUTES } from './pages/settings/settings.routes';
 
 export const routes: Routes = [
@@ -22,7 +22,7 @@ export const routes: Routes = [
       {
         // One route for the views of the main page: switching keeps the page, and its polling.
         path: ':view',
-        canMatch: [(_route, segments) => MAIN_VIEWS.includes(segments[0].path)],
+        canMatch: [(_route, segments) => isMainView(segments[0].path)],
         canActivate: [signedInGuard],
         loadComponent: () => import('./pages/main/main').then((mod) => mod.Main),
       },

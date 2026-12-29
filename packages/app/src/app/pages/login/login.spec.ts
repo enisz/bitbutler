@@ -71,7 +71,10 @@ describe('Login', () => {
     translateMock = mockTranslateService();
     translateMock.get.mockImplementation((key: string) => of(key));
     generalSettingsMock = {
-      load: vi.fn().mockResolvedValue({ language: { language: 'us' } }),
+      load: vi.fn().mockResolvedValue({
+        language: { language: 'us' },
+        behavior: { startView: 'torrent-list' },
+      }),
       save: vi.fn().mockResolvedValue(undefined),
     };
     electronMock = {
@@ -458,6 +461,28 @@ describe('Login', () => {
       expect(serverStoreMock.refresh).toHaveBeenCalledTimes(1);
       expect(getServerInfo).not.toHaveBeenCalled();
       expect(router.navigate).toHaveBeenCalledWith(['/pages/torrent-list']);
+    });
+
+    it.each([
+      ['overview', '/pages/overview'],
+      ['something-else', '/pages/torrent-list'],
+    ])('opens the start view of the settings: %s', async (startView, path) => {
+      setCurrentServer();
+      qbServiceMock.login.mockResolvedValue({ loggedIn: true });
+      generalSettingsMock.load.mockResolvedValue({ behavior: { startView } });
+      await component.connect();
+      expect((TestBed.inject(Router) as any).navigate).toHaveBeenCalledWith([path]);
+    });
+
+    it('does not fail the login when the settings cannot be read', async () => {
+      setCurrentServer();
+      qbServiceMock.login.mockResolvedValue({ loggedIn: true });
+      generalSettingsMock.load.mockRejectedValue(new Error('no settings'));
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      await component.connect();
+      expect((TestBed.inject(Router) as any).navigate).toHaveBeenCalledWith([
+        '/pages/torrent-list',
+      ]);
     });
 
     it('does not fail the login when the refresh throws', async () => {

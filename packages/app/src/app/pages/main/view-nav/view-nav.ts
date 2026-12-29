@@ -3,9 +3,9 @@ import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faChartSimple, faList } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BbTooltip } from '../../../directives/bb-tooltip';
+import { MainView } from '../../../models/main-view.model';
 import { CommandBusService } from '../../../services/command-bus.service';
 import { TorrentStatsService } from '../../../services/torrent-stats.service';
-import { MainView } from '../main-view';
 
 /** The switch between the torrent list and the overview, on top of the sidebar. */
 @Component({

@@ -1463,7 +1463,8 @@
             "behavior": {
               "delete-torrent-after-added": "Delete torrent files after adding them to the list.",
               "delete-torrent-on-duplicate": "Delete torrent files when the torrent already exists in the list.",
-              "automatic-update": "Automatic updates"
+              "automatic-update": "Automatic updates",
+              "start-view": "Open after signing in to a server"
             },
             "notifications": {
               "os": {
@@ -1574,7 +1575,8 @@
             "notifications": "Notifications",
             "date-format": "Date Format",
             "notifications-os": "System Notifications",
-            "notifications-app": "In-app Notifications"
+            "notifications-app": "In-app Notifications",
+            "start-view": "Start View"
           },
           "mode": {
             "light": "Light",
@@ -1625,6 +1627,10 @@
             },
             "automatic-update": {
               "sub": "Checks for a new version on every launch"
+            },
+            "start-view": {
+              "torrent-list": "All torrents, with the filters",
+              "overview": "Problems, space and trackers at a glance"
             }
           }
         },

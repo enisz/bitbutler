@@ -9,6 +9,7 @@ import {
   GeneralSettings,
   SavePathInputType,
 } from '../../models/general-settings.model';
+import { MainView } from '../../models/main-view.model';
 import { DateFormatService } from '../../services/date-format.service';
 import { GeneralSettingsService } from '../../services/general-settings.service';
 import { ThemeFamily, ThemeMode, ThemeService } from '../../services/theme.service';
@@ -35,6 +36,7 @@ export class GeneralSettingsFormService {
         { nonNullable: true },
       ),
       automaticUpdate: new FormControl(true, { nonNullable: true }),
+      startView: new FormControl<MainView>('torrent-list', { nonNullable: true }),
     }),
     language: new FormGroup({
       language: new FormControl('us', { nonNullable: true }),

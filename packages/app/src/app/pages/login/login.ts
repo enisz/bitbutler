@@ -32,6 +32,8 @@ import { BbLogo } from '../../components/bb-logo/bb-logo';
 import { BbQuickSetting } from '../../components/bb-quick-setting/bb-quick-setting';
 import { BbTooltip } from '../../directives/bb-tooltip';
 import { LANGUAGE_OPTIONS } from '../../models/general-settings.model';
+import { DEFAULT_GENERAL_SETTINGS } from '../../models/general-settings.model';
+import { MainView, isMainView } from '../../models/main-view.model';
 import { CommandBusService } from '../../services/command-bus.service';
 import { ConfigurationService } from '../../services/configuration.service';
 import { CredentialPromptService } from '../../services/credential-prompt.service';
@@ -247,7 +249,7 @@ export class Login implements OnInit {
 
         await this.windowService.setOpenFilesEnabled(true);
         loadingModalRef.close();
-        this.router.navigate(['/pages/torrent-list']);
+        this.router.navigate([`/pages/${await this.startView()}`]);
       })
       .catch(async (error) => {
         console.error(Login.name, 'connect', error);
@@ -257,6 +259,16 @@ export class Login implements OnInit {
         this.toastService.danger(error.message, title);
       })
       .finally(() => this.loading.set(false));
+  }
+
+  private async startView(): Promise<MainView> {
+    try {
+      const { startView } = (await this.generalSettingsService.load()).behavior;
+      if (isMainView(startView)) return startView;
+    } catch (e) {
+      console.error(Login.name, 'startView', e);
+    }
+    return DEFAULT_GENERAL_SETTINGS.behavior.startView;
   }
 
   public async openManageServers(): Promise<void> {
