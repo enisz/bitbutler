@@ -278,6 +278,10 @@ describe('Grid', () => {
       expect(contextMenuServiceMock.open).not.toHaveBeenCalled();
     });
 
+    it('Ctrl+A leaves out the rows that a filter hides', () => {
+      expect(component.gridOptions.rowSelection).toMatchObject({ selectAll: 'filtered' });
+    });
+
     it('a tap does not select through the grid on touch, a click does with a mouse', () => {
       expect(component.gridOptions.rowSelection).toMatchObject({ enableClickSelection: true });
       isTouch.set(true);

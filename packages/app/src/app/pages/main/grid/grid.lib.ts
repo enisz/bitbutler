@@ -1167,6 +1167,8 @@ export function getGridOptions(
       checkboxes: false,
       headerCheckbox: false,
       enableClickSelection: !opts.isTouch,
+      // Ctrl+A: only the rows that the filters show.
+      selectAll: 'filtered',
     },
     overlayComponentSelector: (params: IOverlayParams<Torrent>) => {
       switch (params.overlayType) {
