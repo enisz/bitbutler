@@ -180,6 +180,31 @@
   }
 }
 
+// The wide button at the bottom of a side panel.
+.btn-panel-action {
+  background-color: var(--bb-accent);
+  color: var(--bb-primary-ink);
+  border: none;
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 0.4rem 0.75rem;
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--bb-accent) 85%, #fff 15%);
+    color: var(--bb-primary-ink);
+  }
+
+  &:active {
+    background-color: color-mix(in srgb, var(--bb-accent) 75%, #000 25%);
+  }
+
+  // The divider of .btn-split, for an icon at the end.
+  .btn-text + .btn-icon {
+    box-shadow: inset 1px 0 0 color-mix(in srgb, currentColor 20%, transparent);
+  }
+}
+
 // Login CTA: large button matching the control radius. With .btn-split the icon becomes a chip inset in it.
 .btn-pill-cta {
   --bs-btn-padding-y: 0.75rem;
@@ -368,6 +393,11 @@ ngb-modal-window {
 .ag-header-cell-text {
   text-transform: uppercase;
   letter-spacing: 0.08em;
+}
+
+// A column too narrow for its name; the tooltip and screen readers still have it.
+.bb-header-no-text .ag-header-cell-text {
+  opacity: 0;
 }
 
 .bb-ag-light .ag-row-hover,
@@ -1729,6 +1759,14 @@ $bb-options-grid-breakpoint: 991.98px;
     grid-template-columns: 1fr;
     gap: 0;
   }
+
+  // The last row has no divider under its left half either. Next to a full-width row the count
+  // does not tell which half an option is in.
+  @media (min-width: 992px) {
+    &:not(:has(> .bb-option--wide)) > .bb-option:nth-last-child(2):nth-child(odd) {
+      border-bottom: none;
+    }
+  }
 }
 
 .bb-option--wide {
@@ -1991,4 +2029,26 @@ body {
   > .bb-cards__group {
     display: contents;
   }
+}
+
+// The part of a text that the search found. A light background needs more of the color.
+.bb-highlight {
+  --bb-highlight-bg: color-mix(in srgb, var(--bb-accent) 40%, transparent);
+
+  padding: 0;
+  border-radius: 3px;
+  color: inherit;
+  background-color: var(--bb-highlight-bg);
+  box-shadow: 0 0 0 1px var(--bb-highlight-bg);
+
+  [data-bs-theme='light'] & {
+    --bb-highlight-bg: color-mix(in srgb, var(--bb-accent) 65%, transparent);
+  }
+}
+
+// A cell of the torrent list that shows the search; it is cut off like the grid's own cells.
+.bb-highlight-cell {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

@@ -28,6 +28,7 @@ import { GridRowNavigationDirective } from '../../../directives/grid-row-navigat
 import { LongPressDirective } from '../../../directives/long-press';
 import { TorrentListGridSettings } from '../../../models/torrent-list-grid.model';
 import { Torrent } from '../../../models/torrent.model';
+import { BackService } from '../../../services/back.service';
 import { CommandBusService } from '../../../services/command-bus.service';
 import { ContextMenuService } from '../../../services/context-menu.service';
 import { DateFormatService } from '../../../services/date-format.service';
@@ -42,6 +43,7 @@ import { TorrentListGridSettingsService } from '../../../services/torrent-list-g
 import { TorrentListStateService } from '../../../services/torrent-list-state.service';
 import { TorrentStoreService } from '../../../services/torrent-store.service';
 import { UiFormatService } from '../../../services/ui-format.service';
+import { ColumnPanel } from './column-panel/column-panel';
 import { getFormattedCellValue } from './context-menu/cell-value-formatter.util';
 import { GridContextMenuService } from './context-menu/grid-context-menu.service';
 import { GridInlineEditService } from './grid-inline-edit.service';
@@ -52,7 +54,7 @@ import { getGridColDefs, getGridOptions } from './grid.lib';
 @Component({
   selector: 'app-grid',
   standalone: true,
-  imports: [LongPressDirective, AgGridAngular, GridRowNavigationDirective],
+  imports: [LongPressDirective, AgGridAngular, ColumnPanel, GridRowNavigationDirective],
   providers: [
     GridStateService,
     GridContextMenuService,
@@ -97,6 +99,10 @@ export class Grid implements AfterViewInit {
   private isApplyingFilterFromService = false;
   private hasLoadedInitialState = false;
   private isRestoringGridState = false;
+  private highlightedSearch = '';
+
+  /** The grid whose columns the open panel shows; null while the panel is closed. */
+  protected readonly panelApi = signal<GridApi<Torrent> | null>(null);
 
   public readonly theme = this.themeService.effectiveMode;
   public gridOptions: GridOptions<Torrent>;
@@ -121,6 +127,11 @@ export class Grid implements AfterViewInit {
     // Like the cards: a selection left behind would be exported or acted on from places where
     // nobody can see it (settings, for one).
     this.destroyRef.onDestroy(() => this.selectionStore.clear());
+
+    inject(BackService).closeWhile(
+      () => this.panelApi() !== null,
+      () => this.panelApi.set(null),
+    );
 
     this.gridOptions = getGridOptions(
       this.contextMenuService,
@@ -168,6 +179,7 @@ export class Grid implements AfterViewInit {
             this.editPauseToken = null;
           }
         },
+        openColumnPanel: this.openColumnPanel,
       },
     );
 
@@ -244,12 +256,14 @@ export class Grid implements AfterViewInit {
   private applyGridSettings(settings: TorrentListGridSettings): void {
     if (!this.api || !settings) return;
 
-    if (settings.columnState && Array.isArray(settings.columnState)) {
+    if (Array.isArray(settings.columnState) && !this.gridStateService.isOwn(settings.columnState)) {
       this.api.applyColumnState({ state: settings.columnState as ColumnState[], applyOrder: true });
     }
 
     this.api.setGridOption('pagination', settings.pagination);
     this.api.setGridOption('animateRows', settings.animateRows);
+    this.api.setGridOption('animateColumnResizing', settings.animateColumns);
+    this.api.setGridOption('suppressColumnMoveAnimation', !settings.animateColumns);
     this.compactRows.set(settings.compactRows ?? false);
 
     this.gridPinService.applyPinnedState(
@@ -286,6 +300,8 @@ export class Grid implements AfterViewInit {
     this.api?.deselectAll();
   }
 
+  private openColumnPanel = () => this.panelApi.set(this.api);
+
   private queueSave = () => this.saveGridState$.next();
   /**
    * AG Grid keeps a row selected after a filter hides it; a bulk action must only touch rows
@@ -306,6 +322,12 @@ export class Grid implements AfterViewInit {
     await new Promise((r) => setTimeout(r, 0));
     this.api.onFilterChanged();
     this.isApplyingFilterFromService = false;
+
+    const { search } = this.filterService.external();
+    if (search === this.highlightedSearch) return;
+    this.highlightedSearch = search;
+    // Forced: the values are the same, only the marks in them change.
+    this.api.refreshCells({ columns: ['name'], force: true });
   };
 
   private onColumnFilterChange = (model: FilterModel) => {
@@ -329,9 +351,25 @@ export class Grid implements AfterViewInit {
     }
   };
 
-  /** Touch: a long press selects the row and starts selection mode, or toggles the row in it. */
+  /**
+   * Touch: a long press on a header opens its menu. On a row it selects the row and starts
+   * selection mode, or toggles the row in it.
+   */
   public onLongPress(press: MouseEvent): void {
-    const row = press.target instanceof Element ? press.target.closest('.ag-row') : null;
+    const target = press.target instanceof Element ? press.target : null;
+    const colId = target?.closest('.ag-header-cell')?.getAttribute('col-id');
+    const column = colId ? this.api?.getColumn(colId) : null;
+    if (this.api && column) {
+      this.contextMenuService.openAt(press.clientX, press.clientY, {
+        items: this.gridContextMenuService.buildHeaderMenu(
+          { api: this.api, column },
+          this.openColumnPanel,
+        ),
+      });
+      return;
+    }
+
+    const row = target?.closest('.ag-row');
     const hash = row?.getAttribute('row-id');
     if (!hash) return;
     if (this.torrentListStateService.selectionMode()) this.selectionStore.toggleByHash(hash);

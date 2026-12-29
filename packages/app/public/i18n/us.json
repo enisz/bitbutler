@@ -1218,6 +1218,7 @@
             "move-down": "Move down",
             "move-to-bottom": "Move to bottom",
             "hide-column": "Hide Column",
+            "choose-columns": "Columns...",
             "show-all": "Show All",
             "hide-all": "Hide All",
             "pin-to-top": "Pin to top",
@@ -1243,7 +1244,8 @@
             "already-pinned-left": "This column is already pinned to the left.",
             "already-pinned-right": "This column is already pinned to the right.",
             "column-not-pinned": "This column is not pinned.",
-            "export-unavailable": "The /api/v2/torrents/export endpoint is not available on this server."
+            "export-unavailable": "The /api/v2/torrents/export endpoint is not available on this server.",
+            "always-visible": "This column is always visible."
           },
           "toast": {
             "export-failed-title": "Export Failed",
@@ -1367,6 +1369,18 @@
               }
             }
           }
+        },
+        "column-panel": {
+          "title": "Columns",
+          "search": "Search columns",
+          "visible": "Visible",
+          "hidden": "Hidden",
+          "pinned": "Pinned",
+          "no-match": "No columns match your search.",
+          "default": "Default",
+          "restore-title": "Restore Columns",
+          "restore-message": "Restore the default columns and their order? Pinned columns are unpinned. The change is saved right away.",
+          "restore": "Restore Columns"
         }
       },
       "server-state": {
@@ -1802,6 +1816,7 @@
           "description": "Application level torrent grid settings.",
           "torrent-list-grid-form": {
             "animate-rows": "Animate Rows",
+            "animate-columns": "Animate Columns",
             "pagination": "Pagination",
             "compact-rows": "Compact Rows",
             "pause-on-modal": "Pause on Modal",
@@ -1820,26 +1835,18 @@
                 "inline-edit": "Edit the double-clicked cell in place",
                 "nothing": "Double-clicking a row has no effect"
               }
-            },
-            "column-actions": {
-              "move-to-top": "Move to top",
-              "move-up": "Move up",
-              "move-down": "Move down",
-              "move-to-bottom": "Move to bottom",
-              "remove": "Remove"
             }
           },
           "label": {
             "grid-options": "Grid Options",
-            "columns": "Columns",
-            "order": "Order",
-            "column-pool": "Column Pool",
-            "visible-columns": "Visible Columns",
             "view": "List view"
           },
           "popover": {
             "animate-rows": {
               "sub": "Smoothly transitions row changes in the torrent list"
+            },
+            "animate-columns": {
+              "sub": "Smoothly transitions the columns when their width or order changes"
             },
             "pagination": {
               "sub": "Splits the torrent list into pages instead of one long list"
@@ -1850,10 +1857,6 @@
             "pause-on-modal": {
               "sub": "Pauses background polling while a modal is open"
             }
-          },
-          "other": {
-            "no-columns-selected": "No columns selected.",
-            "search-columns": "Search and select columns..."
           },
           "view": {
             "grid": "Grid",
@@ -1866,11 +1869,6 @@
             "sub": "How the cards are sorted. Kept between sessions; the grid follows it too.",
             "ascending": "Ascending",
             "descending": "Descending"
-          },
-          "restore-columns": {
-            "label": "Restore Columns",
-            "confirm-title": "Restore Columns",
-            "confirm-message": "Restore the default columns and their order? The change is saved right away."
           }
         },
         "about": {

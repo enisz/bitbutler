@@ -52,6 +52,10 @@ import { LoadingOverlay } from './overlays/loading-overlay/loading-overlay';
 import { NoRowOverlay } from './overlays/no-row-overlay/no-row-overlay';
 import { CodeCellRenderer } from './renderers/code-cell-renderer/code-cell-renderer';
 import { CompactProgressCellRenderer } from './renderers/compact-progress-cell-renderer/compact-progress-cell-renderer';
+import {
+  TorrentGridContext,
+  highlightSelector,
+} from './renderers/highlight-cell-renderer/highlight-cell-renderer';
 import { ProgressCellRenderer } from './renderers/progress-cell-renderer/progress-cell-renderer';
 import { StatusDotCellRenderer } from './renderers/status-dot-cell-renderer/status-dot-cell-renderer';
 
@@ -86,6 +90,7 @@ export function getGridColDefs(
       field: 'state',
       headerName: translateService.instant('pages.main.grid.grid-lib.col-def.status_dot'),
       headerTooltip: translateService.instant('pages.main.grid.grid-lib.col-def.status_dot'),
+      headerClass: 'bb-header-no-text',
       minWidth: 40,
       width: 44,
       resizable: false,
@@ -101,6 +106,9 @@ export function getGridColDefs(
       minWidth: 50,
       width: 590,
       tooltipField: 'name',
+      // Without it nothing tells which torrent a row is.
+      lockVisible: true,
+      cellRendererSelector: highlightSelector,
       filter: TextColumnFilter,
     },
     {
@@ -1137,6 +1145,7 @@ export function getGridOptions(
     handleCellValueChanged: (e: CellValueChangedEvent<Torrent>) => void;
     onCellEditingStarted: () => void;
     onCellEditingStopped: () => void;
+    openColumnPanel: () => void;
   },
 ): GridOptions<Torrent> {
   return {
@@ -1150,6 +1159,7 @@ export function getGridOptions(
     paginationPageSizeSelector: [50, 100, 500, 1000],
     paginationPageSize: 50,
     gridId: 'torrent-list',
+    context: { getSearch: () => opts.getLatestFilters().search } satisfies TorrentGridContext,
     columnDefs: getGridColDefs(uiFormatService, translateService, torrentStoreService),
     getRowId: (params: GetRowIdParams<Torrent>) => params.data.hash,
     rowClassRules: {
@@ -1258,7 +1268,8 @@ export function getGridOptions(
         .getColumnState()
         .filter((column) => column.sort)
         .sort((a, b) => (a.sortIndex ?? 0) - (b.sortIndex ?? 0));
-      if (primary) opts.onSorted(primary.colId, primary.sort ?? null, e.api.getColumnState());
+      if (primary)
+        opts.onSorted(primary.colId, primary.sort ?? null, gridStateService.columnState(e.api));
     },
     onRowDataUpdated: opts.updateInViewCount,
     // After filter changes and after data updates that move a row out of the filter.
@@ -1295,11 +1306,12 @@ export function getGridOptions(
     },
 
     onColumnHeaderContextMenu: (e: ColumnHeaderContextMenuEvent<Torrent>) => {
-      if (!e.column) {
+      // On touch a long press opens the menu (Grid.onLongPress), as not every browser raises this.
+      if (!e.column || opts.isTouch) {
         return;
       }
       contextMenuService.open({
-        items: gridContextMenuService.buildHeaderMenu(e),
+        items: gridContextMenuService.buildHeaderMenu(e, opts.openColumnPanel),
         payload: {
           colId: e.column?.getId(),
           displayName: e.api.getDisplayNameForColumn(e.column as Column, 'header'),

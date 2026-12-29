@@ -26,7 +26,7 @@
     >
       <div class="bb-card">
         <div class="bb-card__top">
-          <span class="bb-name">{{ torrent.name }}</span>
+          <app-bb-highlight class="bb-name" [text]="torrent.name" [query]="search()" />
           <ng-container
             *ngTemplateOutlet="trailing; context: { $implicit: torrent }"
           ></ng-container>

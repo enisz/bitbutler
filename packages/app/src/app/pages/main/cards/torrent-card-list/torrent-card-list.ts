@@ -16,6 +16,7 @@ import { faCheck, faEllipsis } from '@fortawesome/free-solid-svg-icons';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 import { filter, firstValueFrom } from 'rxjs';
+import { BbHighlight } from '../../../../components/bb-highlight/bb-highlight';
 import { BbProgress } from '../../../../components/bb-progress/bb-progress';
 import { formatProgressPercent } from '../../../../components/bb-progress/format-progress-percent';
 import { variantForTorrentState } from '../../../../components/bb-progress/torrent-state-variant';
@@ -65,6 +66,7 @@ export function etaLabel(torrent: Pick<Torrent, 'eta'>): string {
     NgTemplateOutlet,
     TranslatePipe,
     FontAwesomeModule,
+    BbHighlight,
     BbProgress,
     LongPressDirective,
   ],
@@ -98,6 +100,7 @@ export class TorrentCardList implements OnDestroy {
   public readonly itemSize = CARD_ITEM_SIZE;
   public readonly isPrimed = this.torrentStore.isPrimed;
   public readonly totalCount = this.torrentStore.totalCount;
+  protected readonly search = computed(() => this.filterService.external().search);
   public readonly hasSearch = computed(() => this.filterService.external().search.length > 0);
 
   public readonly selectionMode = this.listState.selectionMode;

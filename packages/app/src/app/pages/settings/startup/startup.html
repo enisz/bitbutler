@@ -1,7 +1,7 @@
 @if (settingsLoaded()) {
   <form [formGroup]="generalSettingsForm" class="bb-cards">
     <app-bb-section-card [title]="'pages.settings.tab.general.label.startup' | translate">
-      <div class="bb-options bb-options--grid bb-startup-grid">
+      <div class="bb-options bb-options--grid">
         <app-bb-switch
           inputId="open-at-login"
           [formControl]="generalSettingsForm.controls.startup.controls.openAtLogin"

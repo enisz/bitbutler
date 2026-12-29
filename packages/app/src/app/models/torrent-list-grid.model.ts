@@ -28,6 +28,7 @@ export interface TorrentListGridSettings {
   filterModel: FilterModel | null;
   pagination: boolean;
   animateRows: boolean;
+  animateColumns: boolean;
   compactRows: boolean;
   rowDoubleClickAction: RowDoubleClickAction;
   pinnedTopHashes: string[];
@@ -39,6 +40,7 @@ export interface TorrentListGridSettings {
 
 export const DEFAULT_TORRENT_LIST_GRID_SETTINGS: TorrentListGridSettings = {
   columnState: [
+    'status_dot',
     'name',
     'size',
     'progress',
@@ -54,6 +56,7 @@ export const DEFAULT_TORRENT_LIST_GRID_SETTINGS: TorrentListGridSettings = {
   filterModel: {},
   pagination: false,
   animateRows: true,
+  animateColumns: true,
   compactRows: false,
   rowDoubleClickAction: 'DETAILS',
   pinnedTopHashes: [],

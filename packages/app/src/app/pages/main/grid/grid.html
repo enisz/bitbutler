@@ -1,8 +1,11 @@
 <ag-grid-angular
-  class="w-100 h-100"
+  class="flex-grow-1 min-w-0 h-100"
   bbLongPress
   [bbLongPressEnabled]="isTouch()"
   (bbLongPress)="onLongPress($event)"
   [gridOptions]="gridOptions"
   [theme]="currentTheme()"
 />
+@if (panelApi(); as api) {
+  <app-column-panel [api]="api" (closed)="panelApi.set(null)" />
+}

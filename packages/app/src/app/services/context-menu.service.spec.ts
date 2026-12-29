@@ -53,6 +53,22 @@ describe('ContextMenuService', () => {
     expect(() => service.close()).not.toThrow();
   });
 
+  it('a right click closes the open menu, the long press that opened it does not', () => {
+    service.openAt(1, 2, { items: [] } as any);
+    mockOverlayRef.hasAttached.mockReturnValue(true);
+    const contextMenu = (pointerType: string) => {
+      const event = new MouseEvent('contextmenu', { cancelable: true });
+      Object.defineProperty(event, 'pointerType', { value: pointerType });
+      document.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+    };
+
+    contextMenu('touch');
+    expect(mockOverlayRef.dispose).not.toHaveBeenCalled();
+    contextMenu('mouse');
+    expect(mockOverlayRef.dispose).toHaveBeenCalled();
+  });
+
   it('should update lastMousePosition via openAt()', () => {
     const config = { items: [] } as any;
     service.openAt(100, 200, config);

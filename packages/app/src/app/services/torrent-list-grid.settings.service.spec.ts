@@ -60,6 +60,31 @@ describe('TorrentListGridSettingsService', () => {
     }
   });
 
+  it('brings back a hidden name as the first column and leaves the others', async () => {
+    const load = async (columnState: unknown) => {
+      mockSettingsService.get.mockResolvedValue({
+        ...DEFAULT_TORRENT_LIST_GRID_SETTINGS,
+        columnState,
+      });
+      return (await service.reload()).columnState as { colId: string; hide: boolean }[];
+    };
+
+    expect(
+      await load([
+        { colId: 'size', hide: false },
+        { colId: 'eta', hide: true },
+        { colId: 'name', hide: true, width: 200 },
+      ]),
+    ).toEqual([
+      { colId: 'name', hide: false, width: 200 },
+      { colId: 'size', hide: false },
+      { colId: 'eta', hide: true },
+    ]);
+
+    const fromIds = await load(['size']);
+    expect(fromIds.filter((c) => !c.hide).map((c) => c.colId)).toEqual(['name', 'size']);
+  });
+
   it('should keep null columnState as null', async () => {
     mockSettingsService.get.mockResolvedValue({
       ...DEFAULT_TORRENT_LIST_GRID_SETTINGS,

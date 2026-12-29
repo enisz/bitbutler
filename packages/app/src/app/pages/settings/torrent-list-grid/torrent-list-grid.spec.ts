@@ -1,16 +1,15 @@
 import { NO_ERRORS_SCHEMA, computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
-import { DEFAULT_TORRENT_LIST_GRID_SETTINGS } from '../../../models/torrent-list-grid.model';
-import { ConfirmService } from '../../../services/confirm.service';
 import { PlatformService } from '../../../services/platform.service';
 import { TorrentListGridSettingsService } from '../../../services/torrent-list-grid.settings.service';
 import { TorrentListGrid } from './torrent-list-grid';
 
 const DEFAULT_SETTINGS = {
-  columnState: [],
+  columnState: [{ colId: 'size', hide: false, width: 77 }],
   pagination: true,
   animateRows: true,
+  animateColumns: true,
   rowDoubleClickAction: 'DETAILS' as const,
   pausePollingOnModal: false,
   view: 'grid' as const,
@@ -22,7 +21,6 @@ describe('TorrentListGrid', () => {
   let component: TorrentListGrid;
   let fixture: ComponentFixture<TorrentListGrid>;
 
-  const confirm = vi.fn();
   let gridSettingsMock: {
     asObservable: ReturnType<typeof vi.fn>;
     update: ReturnType<typeof vi.fn>;
@@ -33,7 +31,6 @@ describe('TorrentListGrid', () => {
   beforeEach(async () => {
     isPhone.set(false);
     isTouch.set(false);
-    confirm.mockReset().mockResolvedValue(true);
     saved.mockReset();
     gridSettingsMock = {
       asObservable: vi.fn().mockReturnValue(of(DEFAULT_SETTINGS)),
@@ -46,7 +43,6 @@ describe('TorrentListGrid', () => {
     await TestBed.configureTestingModule({
       imports: [TorrentListGrid],
       providers: [
-        { provide: ConfirmService, useValue: { confirm } },
         { provide: TorrentListGridSettingsService, useValue: gridSettingsMock },
         {
           provide: PlatformService,
@@ -110,7 +106,7 @@ describe('TorrentListGrid', () => {
 
   describe('grid-only options', () => {
     const gridOnly = () =>
-      ['#animateRows', '#pagination', '#compactRows', '.column-drop-list'].filter((selector) =>
+      ['#animateRows', '#animateColumns', '#pagination', '#compactRows'].filter((selector) =>
         fixture.nativeElement.querySelector(selector.replace(/^#(.*)/, '[inputid="$1"]')),
       );
 
@@ -118,7 +114,7 @@ describe('TorrentListGrid', () => {
       expect(gridOnly()).toHaveLength(4);
     });
 
-    it('hides column, pagination, animate and compact options in cards view', () => {
+    it('hides pagination, animate and compact options in cards view', () => {
       component.torrentListGridForm.controls.view.setValue('cards');
       fixture.detectChanges();
 
@@ -130,31 +126,6 @@ describe('TorrentListGrid', () => {
       fixture.detectChanges();
 
       expect(gridOnly()).toEqual([]);
-    });
-  });
-
-  describe('drop', () => {
-    it('should reorder orderedColumns when an item is moved', () => {
-      component.orderedColumns.set([
-        { value: 'name', label: 'Name' },
-        { value: 'size', label: 'Size' },
-        { value: 'progress', label: 'Progress' },
-      ]);
-      component.drop({ previousIndex: 0, currentIndex: 2 } as any);
-      const ids = component.orderedColumns().map((c) => c.value);
-      expect(ids[0]).toBe('size');
-      expect(ids[1]).toBe('progress');
-      expect(ids[2]).toBe('name');
-    });
-
-    it('saves the new order after a drop', async () => {
-      component.orderedColumns.set([
-        { value: 'name', label: 'Name' },
-        { value: 'size', label: 'Size' },
-      ]);
-      component.drop({ previousIndex: 0, currentIndex: 1 } as any);
-      await flush();
-      expect(saved).toHaveBeenCalled();
     });
   });
 
@@ -184,235 +155,26 @@ describe('TorrentListGrid', () => {
     });
   });
 
-  it('a failed save puts the column order back', async () => {
-    component.columns.set([
-      { value: 'name', label: 'Name' },
-      { value: 'size', label: 'Size' },
-    ]);
-    component.torrentListGridForm.controls.columns.setValue(['name', 'size']);
-    await flush();
+  it('a failed save puts the options back', async () => {
     gridSettingsMock.update.mockRejectedValueOnce(new Error('disk full'));
 
-    component.moveDown(0);
+    component.torrentListGridForm.controls.view.setValue('cards');
+    await flush();
+    fixture.detectChanges();
+
+    expect(component.torrentListGridForm.controls.view.value).toBe('grid');
+    expect(fixture.nativeElement.querySelector('[inputid="animateRows"]')).not.toBeNull();
+  });
+
+  it('saves the column animation and leaves the columns to the list', async () => {
+    component.torrentListGridForm.controls.animateColumns.setValue(false);
     await flush();
 
-    expect(component.orderedColumns().map((c) => c.value)).toEqual(['name', 'size']);
-  });
-
-  describe('moveUp', () => {
-    it('should swap the item with its predecessor', () => {
-      component.orderedColumns.set([
-        { value: 'name', label: 'Name' },
-        { value: 'size', label: 'Size' },
-        { value: 'progress', label: 'Progress' },
-      ]);
-      component.moveUp(1);
-      const ids = component.orderedColumns().map((c) => c.value);
-      expect(ids).toEqual(['size', 'name', 'progress']);
-    });
-
-    it('should be a no-op at the first index', () => {
-      component.orderedColumns.set([
-        { value: 'name', label: 'Name' },
-        { value: 'size', label: 'Size' },
-      ]);
-      component.moveUp(0);
-      const ids = component.orderedColumns().map((c) => c.value);
-      expect(ids).toEqual(['name', 'size']);
-    });
-
-    it('should be a no-op for an out-of-range index', async () => {
-      component.orderedColumns.set([
-        { value: 'name', label: 'Name' },
-        { value: 'size', label: 'Size' },
-      ]);
-      component.moveUp(5);
-      const ids = component.orderedColumns().map((c) => c.value);
-      expect(ids).toEqual(['name', 'size']);
-      await flush();
-      expect(saved).not.toHaveBeenCalled();
-    });
-
-    it('saves the change', async () => {
-      component.orderedColumns.set([
-        { value: 'name', label: 'Name' },
-        { value: 'size', label: 'Size' },
-      ]);
-      component.moveUp(1);
-      await flush();
-      expect(saved).toHaveBeenCalled();
-    });
-  });
-
-  describe('moveDown', () => {
-    it('should swap the item with its successor', () => {
-      component.orderedColumns.set([
-        { value: 'name', label: 'Name' },
-        { value: 'size', label: 'Size' },
-        { value: 'progress', label: 'Progress' },
-      ]);
-      component.moveDown(0);
-      const ids = component.orderedColumns().map((c) => c.value);
-      expect(ids).toEqual(['size', 'name', 'progress']);
-    });
-
-    it('should be a no-op at the last index', () => {
-      component.orderedColumns.set([
-        { value: 'name', label: 'Name' },
-        { value: 'size', label: 'Size' },
-      ]);
-      component.moveDown(1);
-      const ids = component.orderedColumns().map((c) => c.value);
-      expect(ids).toEqual(['name', 'size']);
-    });
-
-    it('saves the change', async () => {
-      component.orderedColumns.set([
-        { value: 'name', label: 'Name' },
-        { value: 'size', label: 'Size' },
-      ]);
-      component.moveDown(0);
-      await flush();
-      expect(saved).toHaveBeenCalled();
-    });
-  });
-
-  describe('moveToTop', () => {
-    it('should move the item to the front', () => {
-      component.orderedColumns.set([
-        { value: 'name', label: 'Name' },
-        { value: 'size', label: 'Size' },
-        { value: 'progress', label: 'Progress' },
-      ]);
-      component.moveToTop(2);
-      const ids = component.orderedColumns().map((c) => c.value);
-      expect(ids).toEqual(['progress', 'name', 'size']);
-    });
-
-    it('should be a no-op at the first index', () => {
-      component.orderedColumns.set([
-        { value: 'name', label: 'Name' },
-        { value: 'size', label: 'Size' },
-      ]);
-      component.moveToTop(0);
-      const ids = component.orderedColumns().map((c) => c.value);
-      expect(ids).toEqual(['name', 'size']);
-    });
-
-    it('should be a no-op for an out-of-range index', async () => {
-      component.orderedColumns.set([
-        { value: 'name', label: 'Name' },
-        { value: 'size', label: 'Size' },
-      ]);
-      component.moveToTop(5);
-      const ids = component.orderedColumns().map((c) => c.value);
-      expect(ids).toEqual(['name', 'size']);
-      await flush();
-      expect(saved).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('moveToBottom', () => {
-    it('should move the item to the end', () => {
-      component.orderedColumns.set([
-        { value: 'name', label: 'Name' },
-        { value: 'size', label: 'Size' },
-        { value: 'progress', label: 'Progress' },
-      ]);
-      component.moveToBottom(0);
-      const ids = component.orderedColumns().map((c) => c.value);
-      expect(ids).toEqual(['size', 'progress', 'name']);
-    });
-
-    it('should be a no-op at the last index', () => {
-      component.orderedColumns.set([
-        { value: 'name', label: 'Name' },
-        { value: 'size', label: 'Size' },
-      ]);
-      component.moveToBottom(1);
-      const ids = component.orderedColumns().map((c) => c.value);
-      expect(ids).toEqual(['name', 'size']);
-    });
-  });
-
-  describe('restore columns', () => {
-    const button = () =>
-      fixture.nativeElement.querySelector('[data-testid="restore-columns"]') as HTMLButtonElement;
-
-    beforeEach(() => {
-      component.orderedColumns.set([
-        { value: 'size', label: 'Size' },
-        { value: 'name', label: 'Name' },
-      ]);
-      component.torrentListGridForm.controls.columns.setValue(['size', 'name']);
-    });
-
-    it('sits in the Columns card and, once confirmed, restores the default columns', async () => {
-      button().click();
-      await flush();
-
-      expect(confirm).toHaveBeenCalledWith(
-        'pages.settings.tab.torrent-list-grid.restore-columns.confirm-title',
-        'pages.settings.tab.torrent-list-grid.restore-columns.confirm-message',
-        'pages.settings.tab.torrent-list-grid.restore-columns.label',
-      );
-      expect(component.orderedColumns().map((c) => c.value)).toEqual(
-        DEFAULT_TORRENT_LIST_GRID_SETTINGS.columnState,
-      );
-      expect(component.torrentListGridForm.controls.columns.value).toEqual(
-        DEFAULT_TORRENT_LIST_GRID_SETTINGS.columnState,
-      );
-    });
-
-    it('leaves the other options as they are', async () => {
-      component.torrentListGridForm.patchValue({ pagination: true, compactRows: true });
-
-      button().click();
-      await flush();
-
-      expect(component.torrentListGridForm.getRawValue()).toMatchObject({
-        pagination: true,
-        compactRows: true,
-      });
-    });
-
-    it('changes nothing when not confirmed', async () => {
-      confirm.mockResolvedValue(false);
-
-      button().click();
-      await flush();
-
-      expect(component.orderedColumns().map((c) => c.value)).toEqual(['size', 'name']);
-    });
-
-    it('saves the change', async () => {
-      saved.mockReset();
-      button().click();
-      await flush();
-      await flush();
-      expect(saved).toHaveBeenCalled();
-    });
-  });
-
-  describe('remove', () => {
-    it('should drop the column id from the columns form control', () => {
-      component.torrentListGridForm.patchValue({ columns: ['name', 'size', 'progress'] });
-      component.remove('size');
-      expect(component.torrentListGridForm.get('columns')?.value).toEqual(['name', 'progress']);
-    });
-
-    it('should remove the column from orderedColumns via the existing picker sync', () => {
-      component.torrentListGridForm.patchValue({ columns: ['name', 'size'] });
-      component.remove('size');
-      const ids = component.orderedColumns().map((c) => c.value);
-      expect(ids).toEqual(['name']);
-    });
-
-    it('saves after removing a column', async () => {
-      component.torrentListGridForm.patchValue({ columns: ['name', 'size'] });
-      component.remove('size');
-      await flush();
-      expect(saved).toHaveBeenCalled();
-    });
+    expect(saved).toHaveBeenCalledWith(
+      expect.objectContaining({
+        animateColumns: false,
+        columnState: DEFAULT_SETTINGS.columnState,
+      }),
+    );
   });
 });

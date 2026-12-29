@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { Subject, of } from 'rxjs';
 import { GRID_DARK_THEME, GRID_LIGHT_THEME } from '../../../app.const';
+import { BackService } from '../../../services/back.service';
 import { CommandBusService } from '../../../services/command-bus.service';
 import { ContextMenuService } from '../../../services/context-menu.service';
 import { DateFormatService } from '../../../services/date-format.service';
@@ -38,7 +39,10 @@ describe('Grid', () => {
   let dateFormatServiceMock: {
     resolved: ReturnType<typeof signal<{ pattern: string; locale: string }>>;
   };
-  let gridStateServiceMock: { restore: ReturnType<typeof vi.fn>; save: ReturnType<typeof vi.fn> };
+  let gridStateServiceMock: Record<
+    'restore' | 'save' | 'columnState' | 'isOwn',
+    ReturnType<typeof vi.fn>
+  >;
   let gridPinServiceMock: {
     init: ReturnType<typeof vi.fn>;
     applyPinnedState: ReturnType<typeof vi.fn>;
@@ -55,7 +59,7 @@ describe('Grid', () => {
     toggleByHash: ReturnType<typeof vi.fn>;
     clear: ReturnType<typeof vi.fn>;
   };
-  let contextMenuServiceMock: { open: ReturnType<typeof vi.fn> };
+  let contextMenuServiceMock: Record<'open' | 'openAt', ReturnType<typeof vi.fn>>;
   let settings$: Subject<unknown>;
   let listStateMock: {
     syncFromGrid: ReturnType<typeof vi.fn>;
@@ -80,6 +84,8 @@ describe('Grid', () => {
     gridStateServiceMock = {
       restore: vi.fn().mockResolvedValue(undefined),
       save: vi.fn().mockResolvedValue(undefined),
+      columnState: vi.fn((api) => api.getColumnState()),
+      isOwn: vi.fn().mockReturnValue(false),
     };
 
     gridPinServiceMock = {
@@ -95,7 +101,7 @@ describe('Grid', () => {
       toggleByHash: vi.fn(),
       clear: vi.fn(),
     };
-    contextMenuServiceMock = { open: vi.fn() };
+    contextMenuServiceMock = { open: vi.fn(), openAt: vi.fn() };
     gridContextMenuServiceMock = {
       buildTorrentMenu: vi.fn().mockResolvedValue([]),
       buildHeaderMenu: vi.fn().mockReturnValue([]),
@@ -140,7 +146,10 @@ describe('Grid', () => {
         },
         { provide: ElectronService, useValue: { openPath: vi.fn() } },
         { provide: TorrentListStateService, useValue: listStateMock },
-        { provide: PlatformService, useValue: { isTouch, isPhone: signal(false) } },
+        {
+          provide: PlatformService,
+          useValue: { isTouch, isPhone: signal(false), formFactor: signal('desktop') },
+        },
         {
           provide: QbPollingService,
           useValue: { pause: vi.fn().mockReturnValue(Symbol()), resume: vi.fn() },
@@ -150,6 +159,7 @@ describe('Grid', () => {
           useValue: {
             instant: vi.fn().mockReturnValue(''),
             currentLang: 'en',
+            translate: vi.fn(() => signal('')),
             onLangChange: new Subject(),
           },
         },
@@ -189,6 +199,30 @@ describe('Grid', () => {
     expect(component).toBeTruthy();
   });
 
+  it('opens the column panel and closes it with the back button', () => {
+    const panel = () => fixture.nativeElement.querySelector('app-column-panel');
+    expect(panel()).toBeNull();
+
+    const api = {
+      getDisplayNameForColumn: vi.fn(),
+      getAllDisplayedColumns: () => [],
+      getColumns: () => [],
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      isDestroyed: () => false,
+    };
+    (component as any).api = api;
+    const event = { api, column: { getId: () => 'name' } };
+    (component.gridOptions.onColumnHeaderContextMenu as any)(event);
+    gridContextMenuServiceMock.buildHeaderMenu.mock.calls[0][1]();
+    fixture.detectChanges();
+    expect(panel()).not.toBeNull();
+
+    TestBed.inject(BackService).back();
+    fixture.detectChanges();
+    expect(panel()).toBeNull();
+  });
+
   describe('touch: tap and long press, as the phone cards', () => {
     const commandBus = () =>
       TestBed.inject(CommandBusService) as unknown as { emit: ReturnType<typeof vi.fn> };
@@ -221,6 +255,22 @@ describe('Grid', () => {
       const menu = longPressRow('h1');
       expect(selectionStoreMock.setByHashes).toHaveBeenCalledWith(['h1']);
       expect(menu).not.toHaveBeenCalled();
+    });
+
+    it('a long press on a header opens its menu', () => {
+      isTouch.set(true);
+      fixture.detectChanges();
+      const column = {};
+      (component as any).api = { getColumn: vi.fn().mockReturnValue(column) };
+      const header = document.createElement('div');
+      header.className = 'ag-header-cell';
+      header.setAttribute('col-id', 'size');
+
+      component.onLongPress({ target: header, clientX: 5, clientY: 6 } as unknown as MouseEvent);
+
+      expect((component as any).api.getColumn).toHaveBeenCalledWith('size');
+      expect(contextMenuServiceMock.openAt).toHaveBeenCalledWith(5, 6, { items: [] });
+      expect(selectionStoreMock.setByHashes).not.toHaveBeenCalled();
     });
 
     it('a long press in selection mode toggles the row', () => {
@@ -435,6 +485,28 @@ describe('Grid', () => {
       const params = (component.currentTheme() as any)._getModeParams()['$default'];
       expect(params.spacing).toBe(4);
       expect(params.rowHeight).toBe(32);
+    });
+
+    it('does not take back the columns it saved itself', () => {
+      const applyColumnState = vi.spyOn((component as any).api, 'applyColumnState');
+      gridStateServiceMock.isOwn.mockReturnValue(true);
+      (component as any).applyGridSettings({ columnState: [{ colId: 'name' }] });
+      expect(applyColumnState).not.toHaveBeenCalled();
+
+      gridStateServiceMock.isOwn.mockReturnValue(false);
+      (component as any).applyGridSettings({ columnState: [{ colId: 'name' }] });
+      expect(applyColumnState).toHaveBeenCalled();
+    });
+
+    it('animates the columns only when the setting is on', () => {
+      const setGridOption = vi.spyOn((component as any).api, 'setGridOption');
+      (component as any).applyGridSettings({ animateColumns: true });
+      expect(setGridOption).toHaveBeenCalledWith('animateColumnResizing', true);
+      expect(setGridOption).toHaveBeenCalledWith('suppressColumnMoveAnimation', false);
+
+      (component as any).applyGridSettings({ animateColumns: false });
+      expect(setGridOption).toHaveBeenCalledWith('animateColumnResizing', false);
+      expect(setGridOption).toHaveBeenCalledWith('suppressColumnMoveAnimation', true);
     });
 
     it('currentTheme should return the base theme when compactRows is disabled', () => {

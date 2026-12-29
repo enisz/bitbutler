@@ -1,0 +1,116 @@
+<aside class="bb-column-panel" [attr.aria-label]="'pages.main.grid.column-panel.title' | translate">
+  <div class="bb-column-panel__header">
+    <h2 class="bb-column-panel__title">{{ 'pages.main.grid.column-panel.title' | translate }}</h2>
+    <button
+      type="button"
+      class="bb-column-panel__close"
+      data-testid="close"
+      [attr.aria-label]="'general.button.close' | translate"
+      (click)="closed.emit()"
+    >
+      <fa-icon [icon]="icons.faXmark"></fa-icon>
+    </button>
+  </div>
+
+  <input
+    #search
+    type="text"
+    class="form-control bb-column-panel__search"
+    [placeholder]="'pages.main.grid.column-panel.search' | translate"
+    [attr.aria-label]="'pages.main.grid.column-panel.search' | translate"
+    (input)="this.search.set(search.value)"
+  />
+
+  <div class="bb-column-panel__lists">
+    @if (shownVisible().length > 0) {
+      <h3 class="bb-column-panel__group">
+        {{ 'pages.main.grid.column-panel.visible' | translate }} ({{ visibleCount() }})
+      </h3>
+      <div cdkDropList data-testid="visible" (cdkDropListDropped)="drop($event)">
+        @for (column of shownVisible(); track column.id) {
+          <!-- While searching the list is not whole, so there is no order to change. -->
+          <div class="bb-column" cdkDrag cdkDragLockAxis="y" [cdkDragDisabled]="searching()">
+            @if (!searching()) {
+              <span class="bb-column__handle" cdkDragHandle aria-hidden="true">
+                <fa-icon [icon]="icons.faGripVertical"></fa-icon>
+              </span>
+            }
+            <label class="bb-column__label bb-ctl-hover">
+              <span class="bb-ctl">
+                <input
+                  type="checkbox"
+                  class="bb-ctl-input"
+                  checked
+                  [attr.data-id]="column.id"
+                  [disabled]="column.locked"
+                  aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+                  (change)="toggle(column.id, false)"
+                  (keydown.alt.arrowup)="move($event, column.id, -1)"
+                  (keydown.alt.arrowdown)="move($event, column.id, 1)"
+                />
+                <span class="bb-ctl-box"></span>
+              </span>
+              <span class="bb-column__name" [bbTooltip]="column.label" singleLine overflowOnly>{{
+                column.label
+              }}</span>
+            </label>
+            @if (column.pinned) {
+              <fa-icon
+                class="bb-column__pin"
+                [icon]="icons.faThumbTack"
+                [title]="'pages.main.grid.column-panel.pinned' | translate"
+              ></fa-icon>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    @if (shownHidden().length > 0) {
+      <h3 class="bb-column-panel__group">
+        {{ 'pages.main.grid.column-panel.hidden' | translate }}
+      </h3>
+      <div data-testid="hidden">
+        @for (column of shownHidden(); track column.id) {
+          <div class="bb-column">
+            <label class="bb-column__label bb-ctl-hover">
+              <span class="bb-ctl">
+                <input
+                  type="checkbox"
+                  class="bb-ctl-input"
+                  [attr.data-id]="column.id"
+                  (change)="toggle(column.id, true)"
+                />
+                <span class="bb-ctl-box"></span>
+              </span>
+              <span class="bb-column__name" [bbTooltip]="column.label" singleLine overflowOnly>{{
+                column.label
+              }}</span>
+            </label>
+          </div>
+        }
+      </div>
+    }
+
+    @if (shownVisible().length + shownHidden().length === 0) {
+      <p class="bb-column-panel__empty" data-testid="empty">
+        {{ 'pages.main.grid.column-panel.no-match' | translate }}
+      </p>
+    }
+  </div>
+
+  <div class="bb-column-panel__footer">
+    <button
+      type="button"
+      class="btn btn-panel-action w-100 btn-split"
+      data-testid="restore"
+      (click)="restore()"
+    >
+      <bb-btn-content
+        [icon]="icons.faRotateLeft"
+        [text]="'pages.main.grid.column-panel.default' | translate"
+        position="end"
+      ></bb-btn-content>
+    </button>
+  </div>
+</aside>
