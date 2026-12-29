@@ -1,0 +1,307 @@
+<!-- ngbAutofocus: the dialog opens with the header focused. Tab and Escape work from there. -->
+<div class="modal-header bb-modal-header" ngbAutofocus tabindex="-1">
+  <div class="bb-modal-header__text">
+    @if (single(); as torrent) {
+      <h5
+        class="modal-title bb-title-clamp"
+        [bbTooltip]="torrent.name"
+        overflowOnly
+        singleLine
+        placement="bottom"
+      >
+        {{ torrent.name }}
+      </h5>
+      <div class="small text-body-secondary mt-1">
+        {{ 'components.modals.torrent-properties.title' | translate }}
+      </div>
+    } @else {
+      <h5 class="modal-title bb-title-clamp">
+        {{ 'components.modals.torrent-properties.title' | translate }}
+      </h5>
+      <div class="small text-body-secondary mt-1">
+        {{ 'general.label.torrent-selected' | translate: { count: torrents().length } }}
+      </div>
+    }
+
+    <ul class="nav nav-tabs bb-modal-tabs bb-modal-tabs--scroll">
+      @for (tab of tabs(); track tab) {
+        <li class="nav-item">
+          <button
+            type="button"
+            class="nav-link"
+            [class.active]="activeTab() === tab"
+            [attr.data-testid]="'tab-' + tab"
+            (click)="selectTab(tab)"
+          >
+            {{ 'components.modals.torrent-properties.tab.' + tab | translate }}
+          </button>
+        </li>
+      }
+    </ul>
+  </div>
+
+  <button
+    type="button"
+    class="btn-close"
+    [attr.aria-label]="'general.button.close' | translate"
+    (click)="activeModal.dismiss()"
+  ></button>
+</div>
+
+<div class="modal-body bb-props">
+  @switch (activeTab()) {
+    @case ('general') {
+      @let sum = summary();
+      <div class="bb-props__numbers">
+        @if (complete()) {
+          <div class="bb-props__card" data-testid="size">
+            <span class="bb-props__sub">{{
+              'components.modals.torrent-properties.size' | translate
+            }}</span>
+            <strong>{{ sum.size | fileSize }}</strong>
+            <span class="bb-props__sub">{{
+              'components.modals.torrent-properties.complete' | translate
+            }}</span>
+          </div>
+        } @else {
+          <div class="bb-props__card" data-testid="on-disk">
+            <span class="bb-props__sub">{{
+              'components.modals.torrent-properties.on-disk' | translate
+            }}</span>
+            <strong>{{ sum.onDisk | fileSize }}</strong>
+            @if (sum.sharedSaving > 0) {
+              <span class="bb-props__sub">{{
+                'components.modals.torrent-properties.shared-once' | translate
+              }}</span>
+            }
+          </div>
+          <div class="bb-props__card" data-testid="size">
+            <span class="bb-props__sub">{{
+              'components.modals.torrent-properties.total-size' | translate
+            }}</span>
+            <strong>{{ sum.size | fileSize }}</strong>
+          </div>
+        }
+        <div class="bb-props__card" data-testid="ratio">
+          <span class="bb-props__sub">{{
+            'components.modals.torrent-properties.ratio' | translate
+          }}</span>
+          <strong>{{ ratio() }}</strong>
+          <span class="bb-props__sub">{{
+            'components.modals.torrent-properties.up-down'
+              | translate: { up: (sum.uploaded | fileSize), down: (sum.downloaded | fileSize) }
+          }}</span>
+        </div>
+      </div>
+
+      @if (about(); as about) {
+        <dl class="bb-props__card bb-props__rows">
+          <div>
+            <dt>{{ 'components.modals.torrent-properties.state' | translate }}</dt>
+            <dd>
+              <span class="bb-props__dot" [style.background-color]="about.color"></span
+              >{{ 'pages.main.cards.state.' + about.kind | translate }}
+            </dd>
+          </div>
+          @for (row of about.rows; track row.id) {
+            <div>
+              <dt>{{ 'components.modals.torrent-properties.' + row.id | translate }}</dt>
+              <dd>{{ row.value || '-' }}</dd>
+            </div>
+          }
+          @if (about.shared > 0) {
+            <div data-testid="shared">
+              <dt>{{ 'components.modals.torrent-properties.shared-files' | translate }}</dt>
+              <dd>
+                {{
+                  'components.modals.torrent-properties.shared-with'
+                    | translate: { count: about.shared }
+                }}
+              </dd>
+            </div>
+          }
+        </dl>
+      } @else {
+        <div class="bb-props__card">
+          <h6 class="bb-props__heading">
+            {{ 'components.modals.torrent-properties.states' | translate }}
+          </h6>
+          <div class="bb-props__states" aria-hidden="true">
+            @for (state of states(); track state.kind) {
+              <span [style.flex-grow]="state.count" [style.background-color]="state.color"></span>
+            }
+          </div>
+          <ul class="bb-props__legend" data-testid="states">
+            @for (state of states(); track state.kind) {
+              <li>
+                <span class="bb-props__dot" [style.background-color]="state.color"></span
+                >{{ 'pages.main.cards.state.' + state.kind | translate }}
+                <strong>{{ state.count }}</strong>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+
+      <dl class="bb-props__card bb-props__rows">
+        @if (sum.remaining > 0) {
+          <div data-testid="remaining">
+            <dt>{{ 'components.modals.torrent-properties.remaining' | translate }}</dt>
+            <dd>{{ sum.remaining | fileSize }}</dd>
+          </div>
+        }
+        @if (about(); as about) {
+          @if (about.wholeSize) {
+            <div data-testid="whole-size">
+              <dt>{{ 'components.modals.torrent-properties.whole-size' | translate }}</dt>
+              <dd>{{ about.wholeSize | fileSize }}</dd>
+            </div>
+          }
+          <div>
+            <dt>{{ 'components.modals.torrent-properties.added' | translate }}</dt>
+            <dd>{{ sum.oldest ? (sum.oldest | localTimestamp) : '-' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'components.modals.torrent-properties.completed' | translate }}</dt>
+            <dd>{{ about.completed ? (about.completed | localTimestamp) : '-' }}</dd>
+          </div>
+          @if (about.seedingTime) {
+            <div>
+              <dt>{{ 'components.modals.torrent-properties.seeding-time' | translate }}</dt>
+              <dd>{{ about.seedingTime | humanizeDuration: 'long' : 2 }}</dd>
+            </div>
+          }
+        } @else {
+          @if (sum.sharedSaving > 0) {
+            <div data-testid="shared-saving">
+              <dt>{{ 'components.modals.torrent-properties.shared-saving' | translate }}</dt>
+              <dd>{{ sum.sharedSaving | fileSize }}</dd>
+            </div>
+          }
+          <div>
+            <dt>{{ 'components.modals.torrent-properties.oldest' | translate }}</dt>
+            <dd>{{ sum.oldest ? (sum.oldest | localTimestamp) : '-' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'components.modals.torrent-properties.newest' | translate }}</dt>
+            <dd>{{ sum.newest ? (sum.newest | localTimestamp) : '-' }}</dd>
+          </div>
+        }
+        <div>
+          <dt>{{ 'components.modals.torrent-properties.last-activity' | translate }}</dt>
+          <dd>{{ sum.lastActivity ? (sum.lastActivity * 1000 | timeago) : '-' }}</dd>
+        </div>
+      </dl>
+    }
+
+    @case ('distribution') {
+      <div
+        class="bb-segments"
+        role="group"
+        [attr.aria-label]="'pages.main.overview.space.by' | translate"
+      >
+        @for (item of fields; track item) {
+          <button
+            type="button"
+            [attr.data-testid]="'field-' + item"
+            [attr.aria-pressed]="field() === item"
+            (click)="field.set(item)"
+          >
+            {{ 'pages.main.overview.space.' + item | translate }}
+          </button>
+        }
+      </div>
+      <div class="bb-props__card">
+        <app-bb-bar-list [rows]="spaceRows()"></app-bb-bar-list>
+      </div>
+      <p class="bb-props__sub mb-0">
+        {{
+          'components.modals.torrent-properties.space-total'
+            | translate: { size: (summary().onDisk | fileSize) }
+        }}
+        @if (field() === 'tracker' || field() === 'tag') {
+          {{ 'components.modals.torrent-properties.space-repeated.' + field() | translate }}
+        }
+      </p>
+    }
+
+    @case ('files') {
+      @if (fileTypes.status() === 'loading') {
+        <div class="bb-props__card" role="status" data-testid="progress">
+          <div class="bb-props__progress-text">
+            {{
+              'components.modals.torrent-properties.loading'
+                | translate: { done: fileTypes.done(), total: fileTypes.total() }
+            }}
+          </div>
+          <div class="progress bb-props__progress">
+            <div class="progress-bar" [style.width.%]="fileTypes.percent()"></div>
+          </div>
+        </div>
+      } @else if (fileTypes.status() === 'error') {
+        <div class="bb-props__card bb-props__error" role="alert" data-testid="error">
+          <div>
+            <strong>{{ 'components.modals.torrent-properties.error' | translate }}</strong>
+            <div class="bb-props__sub">
+              {{ fileTypes.error() }}
+            </div>
+          </div>
+          <button type="button" class="btn btn-sm btn-secondary" (click)="fileTypes.retry()">
+            {{ 'general.button.retry' | translate }}
+          </button>
+        </div>
+      }
+
+      <div
+        class="bb-segments"
+        role="group"
+        [attr.aria-label]="'components.modals.torrent-properties.measure.label' | translate"
+      >
+        @for (item of measures; track item) {
+          <button
+            type="button"
+            [attr.data-testid]="'measure-' + item"
+            [attr.aria-pressed]="measure() === item"
+            (click)="measure.set(item)"
+          >
+            {{ 'components.modals.torrent-properties.measure.' + item | translate }}
+          </button>
+        }
+      </div>
+      <div class="bb-props__card">
+        @if (fileTypes.status() === 'ready' && fileCount() === 0) {
+          <p class="bb-props__sub mb-0" data-testid="no-files">
+            {{ 'components.modals.torrent-properties.no-files' | translate }}
+          </p>
+        } @else {
+          <app-bb-pie
+            [rows]="fileRows()"
+            [total]="fileTotal()"
+            [caption]="
+              'components.modals.torrent-properties.measure.caption-' + measure() | translate
+            "
+          />
+        }
+      </div>
+      @if (!single()) {
+        <p class="bb-props__sub mb-0">
+          {{ 'components.modals.torrent-properties.files-note' | translate }}
+        </p>
+      }
+    }
+  }
+</div>
+
+<div class="modal-footer">
+  <button
+    type="button"
+    class="btn btn-sm btn-outline-secondary btn-split"
+    (click)="activeModal.close()"
+  >
+    <bb-btn-content
+      [icon]="icons.faXmark"
+      [text]="'general.button.close' | translate"
+      position="end"
+    ></bb-btn-content>
+  </button>
+</div>

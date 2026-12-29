@@ -73,17 +73,17 @@ function toGroups(
 
 /**
  * The tablet's selection bar, wide enough for more than the phone's four buttons: Start, Stop,
- * force resume, one button with a menu per context menu submenu, then Delete.
+ * force resume, one button with a menu per context menu submenu, properties, then Delete.
  */
 export function toTabletActions(
   menu: ContextMenuEntry[],
   run: (item: ContextMenuItem) => void,
   base: { start: BbAction; stop: BbAction; delete: BbAction },
 ): BbAction[] {
-  const forceResume = menu.find(
-    (entry): entry is ContextMenuItem =>
-      entry.kind === 'item' && entry.id === 'control.forceResume',
-  );
+  const single = (id: string): BbAction[] =>
+    menu
+      .filter((entry): entry is ContextMenuItem => entry.kind === 'item' && entry.id === id)
+      .map((entry) => toAction(entry, run));
   const groups = TABLET_GROUP_IDS.flatMap((id) => {
     const submenu = menu.find(
       (entry): entry is ContextMenuSubmenu => entry.kind === 'submenu' && entry.id === id,
@@ -97,8 +97,9 @@ export function toTabletActions(
   return [
     base.start,
     base.stop,
-    ...(forceResume ? [toAction(forceResume, run)] : []),
+    ...single('control.forceResume'),
     ...groups,
+    ...single('torrent.properties'),
     base.delete,
   ];
 }

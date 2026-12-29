@@ -359,6 +359,16 @@ describe('GridContextMenuService', () => {
         expect(commandBusService.emit).toHaveBeenCalledWith({ type: 'TORRENT_PAUSE' });
       });
 
+      it('torrent.properties action emits UI_OPEN_TORRENT_PROPERTIES with the selected hashes', async () => {
+        const data = makeData();
+        const entries = await service.buildTorrentMenu(data);
+        (findItem(entries, 'torrent.properties')!.action as () => void)();
+        expect(commandBusService.emit).toHaveBeenCalledWith({
+          type: 'UI_OPEN_TORRENT_PROPERTIES',
+          hashes: data.selected.map((torrent) => torrent.hash),
+        });
+      });
+
       it('torrent.details action emits UI_OPEN_TORRENT_DETAILS with the torrent hash', async () => {
         const entries = await service.buildTorrentMenu(makeData());
         (findItem(entries, 'torrent.details')!.action as () => void)();

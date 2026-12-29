@@ -21,6 +21,7 @@ const menu: ContextMenuEntry[] = [
   item('control.forceResume'),
   { kind: 'divider' },
   item('torrent.details'),
+  item('torrent.properties'),
   submenu('files', [
     item('files.setSavePath', { icon: faFolder }),
     item('files.exportFile', { disabled: true, tooltip: 'why' }),
@@ -41,7 +42,7 @@ describe('toTabletActions', () => {
   };
   const actions = () => toTabletActions(menu, run, base);
 
-  it('lists Start, Stop, force resume, the submenus as groups, then Delete', () => {
+  it('lists Start, Stop, force resume, the submenus as groups, properties, then Delete', () => {
     expect(actions().map((a) => a.id)).toEqual([
       'start',
       'stop',
@@ -50,6 +51,7 @@ describe('toTabletActions', () => {
       'queue',
       'maintenance',
       'copy',
+      'torrent.properties',
       'delete',
     ]);
   });

@@ -14,6 +14,7 @@ export type UiCommand =
   | { type: 'UI_OPEN_LOGS_FOLDER' }
   | { type: 'UI_PICK_CONFIGURATION_IMPORT' }
   | { type: 'UI_OPEN_TORRENT_DETAILS'; hash: string }
+  | { type: 'UI_OPEN_TORRENT_PROPERTIES'; hashes: string[] }
   | {
       type: 'UI_ADD_TORRENT';
       /** File when left out. */

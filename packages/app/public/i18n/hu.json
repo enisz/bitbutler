@@ -604,6 +604,63 @@
           "content": "Tartalom"
         }
       },
+      "torrent-properties": {
+        "title": "Tulajdonságok",
+        "tab": {
+          "general": "Általános",
+          "distribution": "Megoszlás",
+          "files": "Fájlok"
+        },
+        "size": "Méret",
+        "complete": "minden letöltve",
+        "on-disk": "Valódi helyfoglalás",
+        "shared-once": "a közös fájlok egyszer számítanak",
+        "total-size": "Teljes méret",
+        "ratio": "Arány",
+        "up-down": "{{up}} fel, {{down}} le",
+        "state": "Állapot",
+        "states": "Állapotok",
+        "category": "Kategória",
+        "tags": "Címkék",
+        "tracker": "Tracker",
+        "folder": "Mappa",
+        "shared-files": "Közös fájlok",
+        "shared-with": "{{count}} másik torrenttel",
+        "shared-saving": "Megtakarítás a közös fájlokon",
+        "whole-size": "A ki nem választott fájlokkal",
+        "remaining": "Hátralévő letöltés",
+        "added": "Hozzáadva",
+        "completed": "Befejezve",
+        "oldest": "Legrégebbi hozzáadás",
+        "newest": "Legújabb hozzáadás",
+        "last-activity": "Utolsó aktivitás",
+        "seeding-time": "Seedelési idő",
+        "torrents": "{{count}} torrent",
+        "space-total": "Összesen {{size}} a lemezen. A közös fájlok egyszer számítanak.",
+        "space-repeated": {
+          "tracker": "A több trackerre is feltöltött fájlok mindegyiknél számítanak.",
+          "tag": "A több címkés torrentek mindegyik címkénél számítanak."
+        },
+        "loading": "Fájlok beolvasása: {{done}} / {{total}} torrent",
+        "error": "Nem sikerült minden torrent fájljait beolvasni",
+        "no-files": "Még nincsenek megjeleníthető fájlok.",
+        "files-note": "A közös fájlok egyszer számítanak, a még le nem töltött részek is benne vannak.",
+        "measure": {
+          "label": "Megjelenítés",
+          "size": "Méret",
+          "count": "Darab",
+          "caption-size": "összesen",
+          "caption-count": "fájl"
+        },
+        "file-type": {
+          "video": "Videó",
+          "audio": "Hang",
+          "image": "Kép",
+          "document": "Dokumentum",
+          "archive": "Tömörített",
+          "other": "Egyéb"
+        }
+      },
       "share-limit": {
         "title": "Megosztási korlát",
         "global": "Globális megosztási korlát",
@@ -1098,6 +1155,7 @@
             "export-torrent-file": "Exportálás .torrent fájlba",
             "export-torrent-files": "Exportálás .torrent fájlokba",
             "torrent-details": "Torrent részletei",
+            "torrent-properties": "Tulajdonságok",
             "start": "Indítás",
             "stop": "Leállítás",
             "force-resume": "Kényszerített folytatás",
@@ -1398,7 +1456,8 @@
         "none": {
           "category": "Nincs kategória",
           "tracker": "Nincs tracker",
-          "folder": "Nincs mappa"
+          "folder": "Nincs mappa",
+          "tag": "Nincs címke"
         },
         "attention": {
           "title": "Figyelmet igényel"
@@ -1430,7 +1489,8 @@
           "folder": "Mappa",
           "sub": "Összesen {{size}}.",
           "sub-shared": "A több torrentben szereplő fájlok egyszer számítanak.",
-          "sub-tracker": "A több trackerre feltöltött fájlok mindegyiknél számítanak."
+          "sub-tracker": "A több trackerre feltöltött fájlok mindegyiknél számítanak.",
+          "tag": "Címke"
         },
         "balance": {
           "title": "Trackerek mérlege",

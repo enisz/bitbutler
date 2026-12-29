@@ -206,6 +206,21 @@ export class UiCommandHandlerService {
           break;
         }
 
+        case 'UI_OPEN_TORRENT_PROPERTIES': {
+          if (command.hashes.length === 0) return;
+          const { TorrentProperties } =
+            await import('../modals/torrent-properties/torrent-properties');
+          if (this.isModalOpen(TorrentProperties)) break;
+
+          const propertiesModalRef = this.modalLauncher.open(TorrentProperties, {
+            kind: 'form',
+            scrollable: true,
+          });
+          setModalInput(propertiesModalRef, 'hashes', command.hashes);
+          propertiesModalRef.result.catch(() => {});
+          break;
+        }
+
         case 'UI_ADD_TORRENT': {
           const { AddTorrent } = await import('../modals/add-torrent/add-torrent');
           if (this.isModalOpen(AddTorrent)) break;

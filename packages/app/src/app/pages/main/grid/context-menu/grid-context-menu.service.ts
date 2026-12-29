@@ -10,6 +10,7 @@ import {
   faArrowsLeftRight,
   faArrowsUpToLine,
   faBullhorn,
+  faChartPie,
   faCheck,
   faCode,
   faCopy,
@@ -121,8 +122,15 @@ export class GridContextMenuService {
                   hash: data.row.hash,
                 }),
             },
-            { kind: 'divider' as const },
           ]),
+      {
+        kind: 'item',
+        id: 'torrent.properties',
+        label: 'pages.main.grid.context-menu.item.torrent-properties',
+        icon: faChartPie,
+        action: () => this.commandBusService.emit({ type: 'UI_OPEN_TORRENT_PROPERTIES', hashes }),
+      },
+      { kind: 'divider' },
 
       {
         kind: 'submenu',

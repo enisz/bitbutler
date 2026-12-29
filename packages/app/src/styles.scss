@@ -49,6 +49,26 @@
   --bb-chrome: color-mix(in srgb, var(--bs-body-bg) 50%, var(--bs-card-bg));
 }
 
+// Categories of a chart, told apart also with a colour vision deficiency as neighbours in this
+// order. Some have little contrast in the light themes, so a chart also lists its values.
+[data-bs-theme='light'] {
+  --bb-chart-1: #257de0;
+  --bb-chart-2: #f47230;
+  --bb-chart-3: #00b894;
+  --bb-chart-4: #f2a600;
+  --bb-chart-5: #ee7fac;
+  --bb-chart-other: #8a8a8a;
+}
+
+[data-bs-theme='dark'] {
+  --bb-chart-1: #338ced;
+  --bb-chart-2: #e76624;
+  --bb-chart-3: #00a888;
+  --bb-chart-4: #d28e05;
+  --bb-chart-5: #e24d8b;
+  --bb-chart-other: #929292;
+}
+
 // A clicked grid row keeps the browser focus while the keyboard moves the selection away from
 // it, which makes ag-grid draw its focus ring on the stale row. The selected row is the
 // focus indicator, so rows get no ring - inputs, menus and the pager keep theirs.
@@ -1285,6 +1305,39 @@ ngb-typeahead-window .dropdown-item:focus {
     &:focus-visible {
       color: var(--bs-body-color);
       isolation: auto;
+    }
+  }
+}
+
+// A choice between a few ways to look at the same data, one row of joined buttons.
+.bb-segments {
+  display: flex;
+  margin-bottom: 0.75rem;
+  border: 1px solid var(--bb-control-border);
+  border-radius: var(--bb-control-radius, 10px);
+  overflow: hidden;
+
+  button {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 34px;
+    border: 0;
+    background: transparent;
+    color: var(--bb-control-placeholder);
+    font-size: 0.8125rem;
+    font-weight: 600;
+
+    &:hover {
+      background-color: var(--bb-hover-list-item-bg);
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+
+    &[aria-pressed='true'] {
+      background-color: var(--bb-active-list-item-bg);
+      color: var(--bs-body-color);
     }
   }
 }

@@ -43,7 +43,23 @@
   font-variant-numeric: tabular-nums;
 }
 
+// Room for the notes: the label, the bar and the value keep their places.
+.bb-bar--notes {
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) 5rem 7.5rem;
+}
+
+.bb-bar__note {
+  color: var(--bb-control-placeholder);
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
 @container (max-width: 420px) {
+  .bb-bar__note {
+    display: none;
+  }
+
   .bb-bar {
     grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr) 4.6rem;
     gap: 8px;

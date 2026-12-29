@@ -689,6 +689,14 @@ describe('UiCommandHandlerService', () => {
     expect(mockModalService.open).toHaveBeenCalled();
   });
 
+  it('opens the properties of the given torrents, and nothing without any', async () => {
+    commands$.next({ type: 'UI_OPEN_TORRENT_PROPERTIES', hashes: [] });
+    await flushPromises();
+    expect(mockModalService.open).not.toHaveBeenCalled();
+    commands$.next({ type: 'UI_OPEN_TORRENT_PROPERTIES', hashes: ['a', 'b'] });
+    await vi.waitFor(() => expect(mockModalService.open).toHaveBeenCalled());
+  });
+
   it('UI_IMPORT_TORRENTS and UI_EXPORT_TORRENTS do nothing without torrentArchive', async () => {
     missingCapabilities.add('torrentArchive');
     commands$.next({ type: 'UI_EXPORT_TORRENTS' });

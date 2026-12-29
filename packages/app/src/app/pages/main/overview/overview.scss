@@ -87,38 +87,6 @@
   font-size: 0.75rem;
 }
 
-.bb-segments {
-  display: flex;
-  margin-bottom: 0.75rem;
-  border: 1px solid var(--bb-control-border);
-  border-radius: var(--bb-control-radius, 10px);
-  overflow: hidden;
-
-  button {
-    flex: 1 1 0;
-    min-width: 0;
-    min-height: 34px;
-    border: 0;
-    background: transparent;
-    color: var(--bb-control-placeholder);
-    font-size: 0.8125rem;
-    font-weight: 600;
-
-    &:hover {
-      background-color: var(--bb-hover-list-item-bg);
-    }
-
-    &:focus-visible {
-      outline-offset: -2px;
-    }
-
-    &[aria-pressed='true'] {
-      background-color: var(--bb-active-list-item-bg);
-      color: var(--bs-body-color);
-    }
-  }
-}
-
 .bb-link {
   padding: 4px 0;
   border: 0;
