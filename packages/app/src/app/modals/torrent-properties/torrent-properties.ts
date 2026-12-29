@@ -117,7 +117,8 @@ export class TorrentProperties implements OnInit {
   });
   protected readonly complete = computed(() => {
     const { onDisk, size } = this.summary();
-    return onDisk === size;
+    // The size of a torrent is not known before its metadata: 0 of 0 is not complete.
+    return onDisk === size && this.torrents().every((t) => t.progress >= 1);
   });
   protected readonly states = computed(() =>
     stateGroups(this.torrents()).map((group) => ({ ...group, color: STATE_COLORS[group.kind] })),

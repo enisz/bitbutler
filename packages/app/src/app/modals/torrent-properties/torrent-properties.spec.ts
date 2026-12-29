@@ -14,6 +14,7 @@ const torrent = (hash: string, patch: Partial<Torrent> = {}): Torrent =>
     hash,
     name: `name ${hash}`,
     state: 'stalledUP',
+    progress: 1,
     size: 1024,
     total_size: 1024,
     completed: 1024,
@@ -96,6 +97,12 @@ describe('TorrentProperties', () => {
     expect(text('size')).toContain('1 KB');
     expect(text('remaining')).toContain('512 B');
     expect(text('whole-size')).toContain('4 KB');
+  });
+
+  it('does not call a torrent without metadata complete', () => {
+    show([torrent('a', { state: 'metaDL', progress: 0, size: -1, total_size: -1, completed: 0 })]);
+    expect(text('on-disk')).toContain('0 B');
+    expect(text('size')).toContain('0 B');
   });
 
   it('adds up several torrents', () => {
