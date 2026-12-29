@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { faChartSimple, faList } from '@fortawesome/free-solid-svg-icons';
+import { faChartSimple, faTableList } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BbTooltip } from '../../../directives/bb-tooltip';
 import { MainView } from '../../../models/main-view.model';
@@ -26,8 +26,8 @@ export class ViewNav {
 
   protected readonly problemCount = inject(TorrentStatsService).problemCount;
 
-  protected readonly items: { view: MainView; label: string; icon: typeof faList }[] = [
-    { view: 'torrent-list', label: 'pages.main.view-nav.torrents', icon: faList },
+  protected readonly items: { view: MainView; label: string; icon: typeof faTableList }[] = [
+    { view: 'torrent-list', label: 'pages.main.view-nav.torrents', icon: faTableList },
     { view: 'overview', label: 'pages.main.view-nav.overview', icon: faChartSimple },
   ];
 

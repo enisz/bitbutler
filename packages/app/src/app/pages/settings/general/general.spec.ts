@@ -38,6 +38,7 @@ describe('General', () => {
   });
 
   it('offers both views to start with, the list being the default', () => {
+    fixture.detectChanges();
     const radios = [
       ...fixture.nativeElement.querySelectorAll('[aria-labelledby="start-view-label"] input'),
     ];

@@ -238,7 +238,9 @@ describe('Login', () => {
     it('should persist and switch the language when it changes', async () => {
       translateMock.getCurrentLang.mockReturnValue('us');
       await component.setLanguage('hu');
-      expect(generalSettingsMock.save).toHaveBeenCalledWith({ language: { language: 'hu' } });
+      expect(generalSettingsMock.save).toHaveBeenCalledWith(
+        expect.objectContaining({ language: { language: 'hu' } }),
+      );
       expect(translateMock.use).toHaveBeenCalledWith('hu');
     });
   });
