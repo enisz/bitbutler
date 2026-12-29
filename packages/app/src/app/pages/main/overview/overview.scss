@@ -123,12 +123,13 @@
   padding: 4px 0;
   border: 0;
   background: transparent;
-  color: var(--bb-accent);
+  color: var(--bs-body-color);
   font-size: 0.8125rem;
   font-weight: 600;
+  text-decoration: underline;
 
   &:hover {
-    text-decoration: underline;
+    color: var(--bb-accent);
   }
 }
 
