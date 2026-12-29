@@ -134,6 +134,7 @@ describe('TorrentDetailsDataService', () => {
   let torrentsMap: ReturnType<typeof signal<Map<string, Torrent>>>;
   let qbTorrentsProperties: ReturnType<typeof vi.fn>;
   let qbTorrentsTrackers: ReturnType<typeof vi.fn>;
+  let qbTorrentsWebseeds: ReturnType<typeof vi.fn>;
   let qbTorrentsFiles: ReturnType<typeof vi.fn>;
   let qbTorrentsInfo: ReturnType<typeof vi.fn>;
   let qbLogMain: ReturnType<typeof vi.fn>;
@@ -148,6 +149,7 @@ describe('TorrentDetailsDataService', () => {
     torrentsMap = signal(new Map());
     qbTorrentsProperties = vi.fn().mockResolvedValue(makeProperties());
     qbTorrentsTrackers = vi.fn().mockResolvedValue([]);
+    qbTorrentsWebseeds = vi.fn().mockResolvedValue({ seeds: [], editable: true });
     qbTorrentsFiles = vi.fn().mockResolvedValue([]);
     qbTorrentsInfo = vi.fn().mockResolvedValue(null);
     isPaused$ = new BehaviorSubject<boolean>(false);
@@ -168,6 +170,7 @@ describe('TorrentDetailsDataService', () => {
             torrents: {
               properties: qbTorrentsProperties,
               trackers: qbTorrentsTrackers,
+              webseeds: qbTorrentsWebseeds,
               files: qbTorrentsFiles,
               info: qbTorrentsInfo,
             },
@@ -248,6 +251,61 @@ describe('TorrentDetailsDataService', () => {
   describe('stopAll', () => {
     it('does not throw when called with no active subscriptions', () => {
       expect(() => service.stopAll()).not.toThrow();
+    });
+  });
+
+  describe('HTTP sources', () => {
+    const seeds = [{ url: 'http://a.example/' }];
+
+    beforeEach(() => service.init('abc123', {}));
+
+    it('are read when the tab opens, not before', async () => {
+      await vi.advanceTimersByTimeAsync(0);
+      expect(qbTorrentsWebseeds).not.toHaveBeenCalled();
+
+      qbTorrentsWebseeds.mockResolvedValue({ seeds, editable: true });
+      service.selectTab('http-sources');
+      await vi.advanceTimersByTimeAsync(0);
+      expect(service.webSeeds()).toEqual(seeds);
+      expect(service.webSeedsEditable()).toBe(true);
+      expect(service.webSeedsStatus()).toBe('ready');
+    });
+
+    it('keep an error until a retry works', async () => {
+      qbTorrentsWebseeds.mockRejectedValueOnce(new Error('no answer'));
+      await service.fetchWebSeeds();
+      expect(service.webSeedsStatus()).toBe('error');
+      expect(service.webSeedsError()).toBe('no answer');
+
+      const retry = service.fetchWebSeeds();
+      expect(service.webSeedsStatus()).toBe('loading');
+      await retry;
+      expect(service.webSeedsStatus()).toBe('ready');
+    });
+
+    it('are read at once after a change and again a second later', async () => {
+      service.webSeedsChanged();
+      expect(qbTorrentsWebseeds).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(qbTorrentsWebseeds).toHaveBeenCalledTimes(2);
+    });
+
+    it('are not read again once the window closed', async () => {
+      service.webSeedsChanged();
+      service.stopAll();
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(qbTorrentsWebseeds).toHaveBeenCalledTimes(1);
+    });
+
+    it('ignore an older answer that comes late', async () => {
+      let answerFirst!: (value: unknown) => void;
+      qbTorrentsWebseeds.mockReturnValueOnce(new Promise((resolve) => (answerFirst = resolve)));
+      const first = service.fetchWebSeeds();
+      qbTorrentsWebseeds.mockResolvedValueOnce({ seeds, editable: true });
+      await service.fetchWebSeeds();
+      answerFirst({ seeds: [], editable: true });
+      await first;
+      expect(service.webSeeds()).toEqual(seeds);
     });
   });
 

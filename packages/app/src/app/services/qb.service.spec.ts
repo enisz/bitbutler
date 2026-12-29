@@ -21,6 +21,10 @@ const BRIDGE_NAME: Record<string, string> = {
 
 // Trailing QbService-only parameters (renderer options) that are not forwarded to the bridge.
 const SERVICE_ONLY_PARAMS: Record<string, number> = {
+  'torrents.webseeds': 1,
+  'torrents.addWebSeeds': 1,
+  'torrents.editWebSeed': 1,
+  'torrents.removeWebSeeds': 1,
   'torrents.files': 1,
 };
 

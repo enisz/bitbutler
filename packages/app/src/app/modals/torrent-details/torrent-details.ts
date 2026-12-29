@@ -118,6 +118,11 @@ export class TorrentDetails implements OnInit {
       loadComponent: () => import('./peers/peers').then((m) => m.Peers),
     },
     {
+      id: 'http-sources',
+      labelKey: 'components.modals.torrent-details.tab.http-sources',
+      loadComponent: () => import('./http-sources/http-sources').then((m) => m.HttpSources),
+    },
+    {
       id: 'content',
       labelKey: 'components.modals.torrent-details.tab.content',
       loadComponent: () => import('./content/content').then((m) => m.Content),

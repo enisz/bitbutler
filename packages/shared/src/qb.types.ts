@@ -9,6 +9,7 @@ import type {
   QbTorrentPeersResponse,
   QbTorrentProperties,
   QbTorrentTracker,
+  QbWebSeedList,
   Torrent,
 } from './models/qb.model.js';
 
@@ -91,6 +92,10 @@ export interface BitButlerQbAPI {
     properties(serverId: string, hash: string): R<QbTorrentProperties>;
     info(serverId: string, hash: string): R<Torrent | null>;
     trackers(serverId: string, hash: string): R<QbTorrentTracker[]>;
+    webseeds(serverId: string, hash: string): R<QbWebSeedList>;
+    addWebSeeds(serverId: string, hash: string, urls: string[]): R<void>;
+    editWebSeed(serverId: string, hash: string, from: string, to: string): R<void>;
+    removeWebSeeds(serverId: string, hash: string, urls: string[]): R<void>;
     files(serverId: string, hash: string): R<QbTorrentContent[]>;
     setLocation(serverId: string, hashes: string[], location: string): R<void>;
     rename(serverId: string, hash: string, name: string): R<void>;
@@ -171,6 +176,10 @@ const QB_METHOD_MAP: Record<QbMethodName, true> = {
   'torrents.properties': true,
   'torrents.info': true,
   'torrents.trackers': true,
+  'torrents.webseeds': true,
+  'torrents.addWebSeeds': true,
+  'torrents.editWebSeed': true,
+  'torrents.removeWebSeeds': true,
   'torrents.files': true,
   'torrents.setLocation': true,
   'torrents.rename': true,

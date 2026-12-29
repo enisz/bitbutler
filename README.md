@@ -66,7 +66,7 @@ I built BitButler to fill that gap: to give qBittorrent-nox users a fast, native
 - **Overview:** See what needs attention, what takes the space and what has been idle for a long time.
 - **Properties:** Select any number of torrents to see what they add up to: space, ratio, states, trackers, folders and file types.
 - **Multiple Servers:** Save several qBittorrent-nox servers and switch between them.
-- **Full Torrent Control:** Pick files and priorities when adding a torrent, manage tags, categories, share limits and transfer limits, and inspect trackers and peers.
+- **Full Torrent Control:** Pick files and priorities when adding a torrent, manage tags, categories, share limits and transfer limits, inspect trackers and peers, and manage HTTP sources.
 - **Server Settings:** Change qBittorrent's bandwidth, queue, seeding and storage preferences from the app.
 - **Export & Import:** Move torrents between servers, or back up and restore the app configuration.
 - **Make It Yours:** A range of color themes with light and dark modes, and a configurable torrent grid and status bar.

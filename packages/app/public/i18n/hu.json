@@ -601,7 +601,26 @@
           "general": "Általános",
           "trackers": "Trackerek",
           "peers": "Peerek",
+          "http-sources": "HTTP források",
           "content": "Tartalom"
+        },
+        "http-sources": {
+          "loading": "HTTP források betöltése...",
+          "empty": "Ehhez a torrenthez nem tartozik HTTP forrás. Ha a fájlok egy webszerveren is elérhetők, add meg a címét, és onnan is letölthetők.",
+          "empty-read-only": "Ehhez a torrenthez nem tartozik HTTP forrás.",
+          "heading": "HTTP források ({{ count }})",
+          "read-only": "A módosításukhoz qBittorrent 5.1 vagy újabb kell a szerveren.",
+          "error": "Nem sikerült betölteni a HTTP forrásokat",
+          "copy": "Cím másolása",
+          "address": "Cím",
+          "remove": "Eltávolítás",
+          "remove-confirm": {
+            "title": "HTTP forrás eltávolítása",
+            "message": "Biztosan eltávolítod ezt: \"{{ url }}\"?"
+          },
+          "toast": {
+            "remove-failed-title": "A HTTP forrás eltávolítása sikertelen"
+          }
         }
       },
       "torrent-properties": {
@@ -1000,6 +1019,20 @@
         "title-file": "Fájl átnevezése",
         "title-folder": "Mappa átnevezése",
         "name": "Név"
+      },
+      "http-sources-editor": {
+        "title": "HTTP források hozzáadása",
+        "title-edit": "HTTP forrás szerkesztése",
+        "addresses": "Címek, soronként egy",
+        "address": "Cím",
+        "error": {
+          "line": "A(z) {{ line }}. sor nem érvényes cím. Http, https vagy ftp címet adj meg.",
+          "invalid": "Nem érvényes cím. Http, https vagy ftp címet adj meg."
+        },
+        "toast": {
+          "add-failed-title": "A HTTP források hozzáadása sikertelen",
+          "update-failed-title": "A HTTP forrás módosítása sikertelen"
+        }
       }
     },
     "transfer-limit": {

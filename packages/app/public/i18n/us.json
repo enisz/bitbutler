@@ -601,7 +601,26 @@
           "general": "General",
           "trackers": "Trackers",
           "peers": "Peers",
+          "http-sources": "HTTP Sources",
           "content": "Content"
+        },
+        "http-sources": {
+          "loading": "Loading the HTTP sources...",
+          "empty": "This torrent has no HTTP sources. If a web server has the same files, add its address to download from there too.",
+          "empty-read-only": "This torrent has no HTTP sources.",
+          "heading": "HTTP sources ({{ count }})",
+          "read-only": "Changing them needs qBittorrent 5.1 or newer on the server.",
+          "error": "Failed to load the HTTP sources",
+          "copy": "Copy Address",
+          "address": "Address",
+          "remove": "Remove",
+          "remove-confirm": {
+            "title": "Remove HTTP Source",
+            "message": "Are you sure you want to remove \"{{ url }}\"?"
+          },
+          "toast": {
+            "remove-failed-title": "Failed to Remove HTTP Source"
+          }
         }
       },
       "torrent-properties": {
@@ -1000,6 +1019,20 @@
         "title-file": "Rename File",
         "title-folder": "Rename Folder",
         "name": "Name"
+      },
+      "http-sources-editor": {
+        "title": "Add HTTP Sources",
+        "title-edit": "Edit HTTP Source",
+        "addresses": "Addresses, one per line",
+        "address": "Address",
+        "error": {
+          "line": "Line {{ line }} is not a valid address. Enter an http, https or ftp address.",
+          "invalid": "Not a valid address. Enter an http, https or ftp address."
+        },
+        "toast": {
+          "add-failed-title": "Failed to Add HTTP Sources",
+          "update-failed-title": "Failed to Update HTTP Source"
+        }
       }
     },
     "transfer-limit": {

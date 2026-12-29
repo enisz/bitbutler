@@ -27,6 +27,10 @@ describe('TorrentDetails', () => {
     torrent: ReturnType<typeof signal<any>>;
     trackers: ReturnType<typeof signal<any[]>>;
     trackersLoading: ReturnType<typeof signal<boolean>>;
+    webSeeds: ReturnType<typeof signal<any[]>>;
+    webSeedsEditable: ReturnType<typeof signal<boolean>>;
+    webSeedsStatus: ReturnType<typeof signal<any>>;
+    webSeedsError: ReturnType<typeof signal<string>>;
     peers: ReturnType<typeof signal<any[]>>;
     peersLoading: ReturnType<typeof signal<boolean>>;
     content: ReturnType<typeof signal<any[]>>;
@@ -57,6 +61,10 @@ describe('TorrentDetails', () => {
       torrent: signal<any>(null),
       trackers: signal<any[]>([]),
       trackersLoading: signal(false),
+      webSeeds: signal<any[]>([]),
+      webSeedsEditable: signal(false),
+      webSeedsStatus: signal<any>('loading'),
+      webSeedsError: signal(''),
       peers: signal<any[]>([]),
       peersLoading: signal(false),
       content: signal<any[]>([]),
@@ -124,8 +132,8 @@ describe('TorrentDetails', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should have 4 tabs defined', () => {
-    expect(component.tabs).toHaveLength(4);
+  it('should have 5 tabs defined', () => {
+    expect(component.tabs).toHaveLength(5);
   });
 
   it('takes the tab labels from the language files', () => {
@@ -133,6 +141,7 @@ describe('TorrentDetails', () => {
       'components.modals.torrent-details.tab.general',
       'components.modals.torrent-details.tab.trackers',
       'components.modals.torrent-details.tab.peers',
+      'components.modals.torrent-details.tab.http-sources',
       'components.modals.torrent-details.tab.content',
     ]);
   });

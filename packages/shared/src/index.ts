@@ -52,6 +52,8 @@ export type {
   QbTorrentPeersResponse,
   QbTorrentProperties,
   QbTorrentTracker,
+  QbWebSeed,
+  QbWebSeedList,
   Torrent,
   TorrentState,
 } from './models/qb.model.js';

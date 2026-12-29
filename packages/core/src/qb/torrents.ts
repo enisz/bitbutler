@@ -2,6 +2,7 @@ import { qbCall } from './client.js';
 import { QbBridgeError } from './errors.js';
 import { cleanHashes } from './hashes.js';
 import { getWebapiVersion } from './server-info.js';
+import { isWebapiAtLeast } from './webapi-version.js';
 
 // qBittorrent 5.0 (WebAPI 2.11) renamed torrents/pause|resume to torrents/stop|start and dropped the
 // old names. The thresholds are not documented, so the version only picks which pair to try first.
@@ -19,16 +20,6 @@ export function clearTorrentRunCache(serverId: string): void {
 /** Test helper: forgets the endpoint pair for every server. */
 export function resetTorrentRunCache(): void {
   runApiCache.clear();
-}
-
-function usesStartStop(webapiVersion: string | null): boolean {
-  if (!webapiVersion) return false;
-  const parts = webapiVersion.split('.').map((n) => Number.parseInt(n, 10) || 0);
-  for (let i = 0; i < START_STOP_MIN_WEBAPI.length; i++) {
-    const diff = (parts[i] ?? 0) - START_STOP_MIN_WEBAPI[i];
-    if (diff !== 0) return diff > 0;
-  }
-  return true;
 }
 
 async function post<T = void>(
@@ -75,7 +66,9 @@ async function run(
 
   const first: RunApi =
     runApiCache.get(serverId) ??
-    (usesStartStop(getWebapiVersion(serverId)) ? 'START_STOP' : 'PAUSE_RESUME');
+    (isWebapiAtLeast(getWebapiVersion(serverId), START_STOP_MIN_WEBAPI)
+      ? 'START_STOP'
+      : 'PAUSE_RESUME');
   const second: RunApi = first === 'START_STOP' ? 'PAUSE_RESUME' : 'START_STOP';
 
   const endpointFor = (api: RunApi): string => {

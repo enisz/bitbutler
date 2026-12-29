@@ -5,6 +5,8 @@ import type {
   QbSetAppPreferences,
   QbTorrentProperties,
   QbTorrentTracker,
+  QbWebSeed,
+  QbWebSeedList,
 } from '@bitbutler/shared';
 
 export { QbLogMessageType, QbTrackerStatus } from '@bitbutler/shared';
@@ -15,4 +17,6 @@ export type {
   QbSetAppPreferences,
   QbTorrentProperties,
   QbTorrentTracker,
+  QbWebSeed,
+  QbWebSeedList,
 };

@@ -1,0 +1,121 @@
+@if (status() === 'loading') {
+  <div class="bb-list-message" data-testid="http-sources-loading">
+    {{ 'components.modals.torrent-details.http-sources.loading' | translate }}
+  </div>
+} @else {
+  @if (status() === 'error') {
+    <div class="bb-http-source" role="alert" data-testid="http-sources-error">
+      <div class="bb-http-source__text">
+        <div class="bb-http-source__host">
+          {{ 'components.modals.torrent-details.http-sources.error' | translate }}
+        </div>
+        <div class="bb-http-source__url">{{ dataService.webSeedsError() }}</div>
+      </div>
+      <button
+        type="button"
+        class="btn btn-sm btn-secondary"
+        data-testid="http-sources-retry"
+        (click)="dataService.fetchWebSeeds()"
+      >
+        {{ 'general.button.retry' | translate }}
+      </button>
+    </div>
+  } @else if (sources().length === 0) {
+    <div class="bb-list-message" data-testid="http-sources-empty">
+      <p>
+        {{
+          (editable()
+            ? 'components.modals.torrent-details.http-sources.empty'
+            : 'components.modals.torrent-details.http-sources.empty-read-only'
+          ) | translate
+        }}
+      </p>
+      @if (editable()) {
+        <ng-container [ngTemplateOutlet]="addButton" />
+      }
+    </div>
+  }
+
+  @if (sources().length > 0) {
+    <div class="bb-http-sources__head">
+      <h4 class="bb-list-heading" data-testid="http-sources-heading">
+        {{
+          'components.modals.torrent-details.http-sources.heading'
+            | translate: { count: sources().length }
+        }}
+      </h4>
+      @if (editable()) {
+        <ng-container [ngTemplateOutlet]="addButton" />
+      }
+    </div>
+    @for (source of sources(); track source.url) {
+      <div
+        class="bb-http-source"
+        data-testid="http-source"
+        (contextmenu)="openMenu(source.url, $event)"
+      >
+        <div class="bb-http-source__text">
+          <div class="bb-http-source__host">{{ source.host }}</div>
+          <div class="bb-http-source__url">{{ source.url }}</div>
+        </div>
+        <div class="bb-http-source__actions">
+          <button
+            type="button"
+            class="btn btn-sm bb-http-source__action"
+            data-testid="http-source-copy"
+            [attr.aria-label]="'components.modals.torrent-details.http-sources.copy' | translate"
+            [title]="'components.modals.torrent-details.http-sources.copy' | translate"
+            (click)="copy(source.url)"
+          >
+            <fa-icon [icon]="icons.faCopy" />
+          </button>
+          @if (editable()) {
+            <button
+              type="button"
+              class="btn btn-sm bb-http-source__action"
+              data-testid="http-source-edit"
+              [attr.aria-label]="'general.button.edit' | translate"
+              [title]="'general.button.edit' | translate"
+              (click)="openEditor(source.url)"
+            >
+              <fa-icon [icon]="icons.faPen" />
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm bb-http-source__action bb-http-source__action--danger"
+              data-testid="http-source-remove"
+              [attr.aria-label]="
+                'components.modals.torrent-details.http-sources.remove' | translate
+              "
+              [title]="'components.modals.torrent-details.http-sources.remove' | translate"
+              (click)="remove(source.url)"
+            >
+              <fa-icon [icon]="icons.faTrashCan" />
+            </button>
+          }
+        </div>
+      </div>
+    }
+  }
+
+  @if (status() === 'ready' && !editable()) {
+    <div class="bb-http-sources__note" data-testid="http-sources-read-only">
+      {{ 'components.modals.torrent-details.http-sources.read-only' | translate }}
+    </div>
+  }
+}
+
+<ng-template #addButton>
+  <button
+    type="button"
+    class="btn btn-sm btn-primary btn-split"
+    data-testid="http-sources-add"
+    (click)="openEditor()"
+  >
+    <bb-btn-content
+      [icon]="icons.faPlus"
+      [text]="'general.button.add' | translate"
+      position="end"
+    ></bb-btn-content>
+  </button>
+</ng-template>
