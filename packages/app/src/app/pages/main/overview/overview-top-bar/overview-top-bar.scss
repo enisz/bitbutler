@@ -1,0 +1,50 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--bb-header-height);
+  box-sizing: border-box;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--bs-border-color);
+  background-color: var(--bs-body-bg);
+}
+
+:host(.bb-overview-bar--drawer) {
+  padding: 0 8px;
+}
+
+.bb-overview-bar__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.bb-overview-bar__title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.bb-overview-bar__sub {
+  display: block;
+  overflow: hidden;
+  color: var(--bb-control-placeholder);
+  font-size: 0.78rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bb-icon-btn {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--bs-body-color);
+
+  &:hover,
+  &:active {
+    background-color: var(--bb-control-hover-bg);
+  }
+}

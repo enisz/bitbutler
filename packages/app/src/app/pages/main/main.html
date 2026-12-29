@@ -66,14 +66,30 @@
       }
     </div>
 
+    <app-view-nav
+      class="flex-shrink-0"
+      [active]="mainView()"
+      [collapsed]="sidebarCollapsed()"
+      (picked)="closeDrawer()"
+    ></app-view-nav>
+
     <div class="flex-grow-1 min-h-0 overflow-auto">
-      <app-status [collapsed]="sidebarCollapsed()"></app-status>
+      <app-status
+        [collapsed]="sidebarCollapsed()"
+        (filterChange)="onOverview() && showList()"
+      ></app-status>
     </div>
   </aside>
 
   <main class="d-flex flex-column flex-grow-1 min-w-0 min-h-0">
     <div class="flex-shrink-0">
-      @if (selectionMode()) {
+      @if (onOverview()) {
+        <app-overview-top-bar
+          [class.bb-overview-bar--drawer]="isDrawer()"
+          [menuButton]="isDrawer()"
+          (menu)="drawerOpen.set(true)"
+        ></app-overview-top-bar>
+      } @else if (selectionMode()) {
         <app-selection-header></app-selection-header>
       } @else if (isPhone()) {
         <app-phone-top-bar (menu)="drawerOpen.set(true)"></app-phone-top-bar>
@@ -95,15 +111,22 @@
     </div>
 
     <div class="bb-list flex-grow-1 min-h-0 d-flex flex-column">
-      @if (view() === 'grid') {
-        <app-grid class="h-100 w-100"></app-grid>
-      } @else {
-        @if (!isPhone() && !selectionMode()) {
-          <app-card-sort></app-card-sort>
+      @if (onOverview()) {
+        @defer (on immediate) {
+          <app-overview class="flex-grow-1 min-h-0 overflow-auto"></app-overview>
         }
-        <app-torrent-card-list class="flex-grow-1 min-h-0"></app-torrent-card-list>
+      } @else {
+        <app-special-filter-bar class="flex-shrink-0"></app-special-filter-bar>
+        @if (view() === 'grid') {
+          <app-grid class="flex-grow-1 min-h-0 w-100"></app-grid>
+        } @else {
+          @if (!isPhone() && !selectionMode()) {
+            <app-card-sort></app-card-sort>
+          }
+          <app-torrent-card-list class="flex-grow-1 min-h-0"></app-torrent-card-list>
+        }
       }
-      @if (isPhone() && !selectionMode()) {
+      @if (isPhone() && !selectionMode() && !onOverview()) {
         <button
           type="button"
           class="bb-fab"

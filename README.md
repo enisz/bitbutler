@@ -64,6 +64,7 @@ I built BitButler to fill that gap: to give qBittorrent-nox users a fast, native
 - **Always Ready:** As a standalone app, it’s always just an `Alt+Tab` away.
 - **Safe & Private:** Your server credentials and data stay on your machine. BitButler talks directly to your server and keeps things secure.
 - **Multi-language Support:** Use the app in your native tongue (currently supporting English and Hungarian).
+- **Overview:** See what needs attention, what takes the space and what has been idle for a long time.
 - **Multiple Servers:** Save several qBittorrent-nox servers and switch between them.
 - **Full Torrent Control:** Pick files and priorities when adding a torrent, manage tags, categories, share limits and transfer limits, and inspect trackers and peers.
 - **Server Settings:** Change qBittorrent's bandwidth, queue, seeding and storage preferences from the app.

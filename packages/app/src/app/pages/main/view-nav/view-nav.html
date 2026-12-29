@@ -1,0 +1,35 @@
+<nav
+  class="bb-view-nav"
+  [class.bb-view-nav--collapsed]="collapsed()"
+  [attr.aria-label]="'pages.main.view-nav.label' | translate"
+>
+  @for (item of items; track item.view) {
+    @let label = item.label | translate;
+    <button
+      type="button"
+      class="bb-view-nav__item"
+      [class.active]="active() === item.view"
+      [attr.aria-current]="active() === item.view ? 'page' : null"
+      [attr.data-testid]="'view-' + item.view"
+      [attr.aria-label]="collapsed() ? label : null"
+      [bbTooltip]="label"
+      [disableTooltip]="!collapsed()"
+      placement="end"
+      container="body"
+      (click)="select(item.view)"
+    >
+      <fa-icon [icon]="item.icon" [fixedWidth]="true"></fa-icon>
+      @if (!collapsed()) {
+        <span class="bb-view-nav__label">{{ label }}</span>
+      }
+      @if (item.view === 'overview' && problemCount() > 0) {
+        <span class="bb-view-nav__badge" data-testid="overview-badge">
+          {{ problemCount() }}
+          <span class="visually-hidden">{{
+            'pages.main.view-nav.problems' | translate: { count: problemCount() }
+          }}</span>
+        </span>
+      }
+    </button>
+  }
+</nav>

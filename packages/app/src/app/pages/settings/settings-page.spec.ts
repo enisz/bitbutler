@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, NavigationEnd, Router, convertToParamMap } from '@angular/router';
 import { Subject } from 'rxjs';
 import { CommandBusService } from '../../services/command-bus.service';
+import { MainViewService } from '../../services/main-view.service';
 import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { QbSettingsStateService } from '../qb-settings/qb-settings-state.service';
@@ -103,7 +104,7 @@ describe('SettingsPage', () => {
     expect(navigate).toHaveBeenCalledWith(['/pages/settings'], { replaceUrl: true });
   });
 
-  it('closing a pane goes to the menu and back goes to the torrent list', () => {
+  it('closing a pane goes to the menu and back goes to the view that was open', () => {
     const page = createPage('general');
 
     page.onClosePane();
@@ -111,6 +112,10 @@ describe('SettingsPage', () => {
 
     page.onBack();
     expect(navigate).toHaveBeenCalledWith(['/pages/torrent-list']);
+
+    TestBed.inject(MainViewService).last.set('overview');
+    page.onBack();
+    expect(navigate).toHaveBeenLastCalledWith(['/pages/overview']);
   });
 
   it('emits the command of an action', () => {

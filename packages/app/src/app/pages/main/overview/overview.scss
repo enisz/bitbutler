@@ -1,0 +1,273 @@
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.bb-overview-message {
+  padding: 3rem 1rem;
+  color: var(--bb-control-placeholder);
+  text-align: center;
+}
+
+.bb-overview {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 20px;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.bb-overview__full {
+  grid-column: span 12;
+}
+
+.bb-overview__wide {
+  grid-column: span 7;
+}
+
+.bb-overview__side {
+  grid-column: span 5;
+}
+
+.bb-overview__sub {
+  margin: 0 0 0.75rem;
+  color: var(--bb-control-placeholder);
+  font-size: 0.8125rem;
+}
+
+.bb-alerts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.bb-alert {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--bs-body-color);
+  text-align: left;
+
+  &:not(:disabled):hover {
+    background-color: var(--bb-hover-list-item-bg);
+  }
+}
+
+.bb-alert__icon {
+  flex: 0 0 auto;
+  font-size: 1.5rem;
+}
+
+.bb-alert__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.bb-alert__title {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.bb-alert__sub {
+  display: block;
+  color: var(--bb-control-placeholder);
+  font-size: 0.8rem;
+}
+
+.bb-alert__more {
+  flex: 0 0 auto;
+  color: var(--bb-control-placeholder);
+  font-size: 0.75rem;
+}
+
+.bb-segments {
+  display: flex;
+  margin-bottom: 0.75rem;
+  border: 1px solid var(--bb-control-border);
+  border-radius: var(--bb-control-radius, 10px);
+  overflow: hidden;
+
+  button {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 34px;
+    border: 0;
+    background: transparent;
+    color: var(--bb-control-placeholder);
+    font-size: 0.8125rem;
+    font-weight: 600;
+
+    &:hover {
+      background-color: var(--bb-hover-list-item-bg);
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+
+    &[aria-pressed='true'] {
+      background-color: var(--bb-active-list-item-bg);
+      color: var(--bs-body-color);
+    }
+  }
+}
+
+.bb-link {
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--bb-accent);
+  font-size: 0.8125rem;
+  font-weight: 600;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.bb-table {
+  width: 100%;
+  font-size: 0.875rem;
+
+  th {
+    padding-bottom: 6px;
+    color: var(--bb-control-placeholder);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  th,
+  td {
+    white-space: nowrap;
+
+    &:not(:first-child) {
+      padding-left: 14px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  td {
+    height: 38px;
+    border-top: 1px solid var(--bs-border-color);
+  }
+}
+
+// The name takes what the numbers leave, and gives way first.
+.bb-table__name {
+  width: 100%;
+  max-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  button {
+    display: block;
+    max-width: 100%;
+    padding: 6px 0;
+    overflow: hidden;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &:hover {
+      color: var(--bb-accent);
+    }
+  }
+}
+
+.bb-table__low {
+  color: var(--bs-danger);
+  font-weight: 650;
+}
+
+.bb-months {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bb-month {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.bb-month__plot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 170px;
+  padding-top: 20px;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.bb-month__bar {
+  position: relative;
+  width: min(24px, 76%);
+  border-radius: 4px 4px 0 0;
+  background-color: var(--bb-accent);
+
+  .bb-month:hover & {
+    filter: brightness(1.12);
+  }
+}
+
+.bb-month__top {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bb-month__label {
+  display: block;
+  padding-top: 6px;
+  overflow: hidden;
+  color: var(--bb-control-placeholder);
+  font-size: 0.7rem;
+  text-align: center;
+  white-space: nowrap;
+}
+
+@container (max-width: 900px) {
+  .bb-overview {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .bb-overview__wide,
+  .bb-overview__side {
+    grid-column: span 12;
+  }
+}
+
+@container (max-width: 600px) {
+  .bb-alerts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .bb-alert {
+    padding: 10px 0;
+  }
+
+  .bb-table__extra {
+    display: none;
+  }
+
+  .bb-month:nth-child(odd) .bb-month__label {
+    visibility: hidden;
+  }
+}

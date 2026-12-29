@@ -251,10 +251,11 @@ describe('rebuildMenu', () => {
 
       expect(items.map((i) => [i.label, i.checked])).toEqual([
         ['electron.menu.view-torrent-list', false],
+        ['electron.menu.view-overview', false],
         ['electron.menu.view-settings', true],
       ]);
-      expect(items[1].accelerator).toBe('CmdOrCtrl+,');
-      (items[1].click as () => void)();
+      expect(items[2].accelerator).toBe('CmdOrCtrl+,');
+      (items[2].click as () => void)();
       expect(mainWindow.webContents.send).toHaveBeenCalledWith(
         'menu:clicked',
         expect.objectContaining({ action: 'view.select', viewId: 'settings' }),

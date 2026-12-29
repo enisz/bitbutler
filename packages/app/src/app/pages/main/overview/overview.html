@@ -1,0 +1,214 @@
+@if (!ready()) {
+  <div class="bb-overview-message" data-testid="overview-loading">
+    {{ 'pages.main.cards.loading' | translate }}
+  </div>
+} @else if (empty()) {
+  <div class="bb-overview-message" data-testid="overview-empty">
+    {{ 'pages.main.cards.empty' | translate }}
+  </div>
+} @else {
+  <div class="bb-overview">
+    <app-bb-section-card
+      class="bb-overview__full"
+      [title]="'pages.main.overview.attention.title' | translate"
+    >
+      <div class="bb-alerts">
+        @for (alert of alerts(); track alert.id) {
+          <button
+            type="button"
+            class="bb-alert"
+            [attr.data-testid]="'alert-' + alert.id"
+            [disabled]="!alert.filter"
+            (click)="show(alert.filter)"
+          >
+            <fa-icon
+              class="bb-alert__icon"
+              [style.color]="'var(--bs-' + alert.level + ')'"
+              [icon]="alert.icon"
+            ></fa-icon>
+            <span class="bb-alert__text">
+              <span class="bb-alert__title">{{ alert.title }}</span>
+              <span class="bb-alert__sub">{{ alert.sub }}</span>
+            </span>
+            @if (alert.filter) {
+              <fa-icon class="bb-alert__more" [icon]="icons.faChevronRight"></fa-icon>
+            }
+          </button>
+        }
+      </div>
+    </app-bb-section-card>
+
+    <app-bb-section-card
+      class="bb-overview__wide"
+      [title]="'pages.main.overview.space.title' | translate"
+    >
+      <div
+        class="bb-segments"
+        role="group"
+        [attr.aria-label]="'pages.main.overview.space.by' | translate"
+      >
+        @for (field of spaceFields; track field) {
+          <button
+            type="button"
+            [attr.data-testid]="'space-' + field"
+            [attr.aria-pressed]="spaceField() === field"
+            (click)="spaceField.set(field)"
+          >
+            {{ 'pages.main.overview.space.' + field | translate }}
+          </button>
+        }
+      </div>
+      <p class="bb-overview__sub">
+        {{ 'pages.main.overview.space.sub' | translate: { size: (spaceTotal() | fileSize) } }}
+        {{
+          (spaceField() === 'tracker'
+            ? 'pages.main.overview.space.sub-tracker'
+            : 'pages.main.overview.space.sub-shared'
+          ) | translate
+        }}
+      </p>
+      <app-bb-bar-list
+        data-testid="space-rows"
+        [rows]="spaceRows()"
+        (picked)="showSpace($event)"
+      ></app-bb-bar-list>
+    </app-bb-section-card>
+
+    <app-bb-section-card
+      class="bb-overview__side"
+      [title]="'pages.main.overview.balance.title' | translate"
+    >
+      <p class="bb-overview__sub">{{ 'pages.main.overview.balance.sub' | translate }}</p>
+      <table class="bb-table" data-testid="balance-rows">
+        <thead>
+          <tr>
+            <th scope="col">{{ 'pages.main.overview.space.tracker' | translate }}</th>
+            <th scope="col">{{ 'pages.main.overview.balance.up' | translate }}</th>
+            <th scope="col">{{ 'pages.main.overview.balance.down' | translate }}</th>
+            <th scope="col">{{ 'pages.main.overview.ratio' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of trackers(); track row.tracker) {
+            @let label = trackerLabel(row.tracker);
+            <tr>
+              <td class="bb-table__name">
+                @if (row.tracker === others) {
+                  {{ label }}
+                } @else {
+                  <button
+                    type="button"
+                    [bbTooltip]="label"
+                    singleLine
+                    overflowOnly
+                    container="body"
+                    (click)="show({ tracker: row.tracker })"
+                  >
+                    {{ label }}
+                  </button>
+                }
+              </td>
+              <td>{{ row.uploaded | fileSize }}</td>
+              <td>{{ row.downloaded | fileSize }}</td>
+              <td [class.bb-table__low]="row.ratio !== null && row.ratio < 1">
+                @if (row.ratio !== null && row.ratio < 1) {
+                  <fa-icon [icon]="icons.faCaretDown"></fa-icon>
+                }
+                {{ formatRatio(row.ratio) }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </app-bb-section-card>
+
+    <app-bb-section-card
+      class="bb-overview__wide"
+      [title]="'pages.main.overview.idle.title' | translate"
+    >
+      <!-- A block of its own: only a single element reaches the header of the card. -->
+      @if (idleCount() > 0) {
+        <button
+          bbCardAction
+          type="button"
+          class="bb-link"
+          data-testid="idle-all"
+          (click)="show({ special: 'idle' })"
+        >
+          {{ 'pages.main.overview.idle.all' | translate: { count: idleCount() } }}
+        </button>
+      }
+      @if (idleCount() > 0) {
+        <p class="bb-overview__sub">
+          {{ 'pages.main.overview.idle.sub' | translate: { size: (idleSpace() | fileSize) } }}
+        </p>
+        <table class="bb-table" data-testid="idle-rows">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'pages.main.overview.idle.name' | translate }}</th>
+              <th scope="col">{{ 'pages.main.overview.idle.size' | translate }}</th>
+              <th scope="col">{{ 'pages.main.overview.idle.last' | translate }}</th>
+              <th scope="col" class="bb-table__extra">
+                {{ 'pages.main.overview.ratio' | translate }}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of idleRows(); track row.hash) {
+              <tr>
+                <td class="bb-table__name">
+                  <button
+                    type="button"
+                    [bbTooltip]="row.name"
+                    singleLine
+                    overflowOnly
+                    container="body"
+                    (click)="openDetails(row.hash)"
+                  >
+                    {{ row.name }}
+                  </button>
+                </td>
+                <td>{{ row.size | fileSize }}</td>
+                <td>{{ row.lastActivity * 1000 | timeago }}</td>
+                <td class="bb-table__extra">{{ formatRatio(row.ratio) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="bb-overview__sub" data-testid="idle-none">
+          {{ 'pages.main.overview.idle.none' | translate }}
+        </p>
+      }
+    </app-bb-section-card>
+
+    <app-bb-section-card
+      class="bb-overview__side"
+      [title]="'pages.main.overview.added.title' | translate"
+    >
+      <p class="bb-overview__sub">
+        {{ 'pages.main.overview.added.sub' | translate: { size: (addedTotal() | fileSize) } }}
+      </p>
+      <ul class="bb-months" data-testid="months">
+        @for (month of months(); track month.key) {
+          <li
+            class="bb-month"
+            [bbTooltip]="month.tooltip"
+            placement="top"
+            container="body"
+            [attr.aria-label]="month.tooltip"
+          >
+            <span class="bb-month__plot" aria-hidden="true">
+              <span class="bb-month__bar" [style.height.%]="month.height">
+                @if (month.top) {
+                  <span class="bb-month__top">{{ month.top }}</span>
+                }
+              </span>
+            </span>
+            <span class="bb-month__label" aria-hidden="true">{{ month.label }}</span>
+          </li>
+        }
+      </ul>
+    </app-bb-section-card>
+  </div>
+}
