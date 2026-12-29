@@ -2,7 +2,9 @@ import { VERSION } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { ElectronService } from '../../services/electron.service';
+import { PlatformService } from '../../services/platform.service';
 import { About } from './about';
+import { AboutContent } from './about-content';
 
 describe('About', () => {
   let component: About;
@@ -44,6 +46,21 @@ describe('About', () => {
     expect(values).toContain(`v${VERSION.full}`);
     expect(values).toHaveLength(5);
     for (const value of values) expect(value).toMatch(/^v\d+\.\d+\.\d+/);
+  });
+
+  it.each([
+    ['desktop', ['Angular', 'Electron', 'SQLite', 'ag-Grid', 'TypeScript']],
+    ['mobile', ['Angular', 'Capacitor', 'ag-Grid', 'TypeScript']],
+  ])('lists what the %s app is built with', (platform, names) => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ElectronService, useValue: mockElectronService },
+        { provide: PlatformService, useValue: { platform } },
+      ],
+    });
+    const content = TestBed.createComponent(AboutContent).componentInstance;
+    expect(content.techStack.map((item) => item.name)).toEqual(names);
   });
 
   it('opens the release page from the version', () => {

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { version as angularVersion } from '@angular/core/package.json';
+import { version as capacitorVersion } from '@capacitor/core/package.json';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -10,6 +11,7 @@ import { version as typescriptVersion } from 'typescript/package.json';
 import { version as electronVersion } from 'electron/package.json';
 import { LocalTimestampPipe } from '../../pipes/local-timestamp-pipe';
 import { ElectronService } from '../../services/electron.service';
+import { PlatformService } from '../../services/platform.service';
 import { BbLogo } from '../bb-logo/bb-logo';
 import { BbSectionCard } from '../bb-section-card/bb-section-card';
 
@@ -50,11 +52,15 @@ export class AboutContent {
   public readonly version = this.electronService.getBitButlerVersion();
   public readonly releaseDate = this.electronService.getBitButlerReleaseDate();
 
-  /** The installed versions, put in by the build. */
+  /** The installed versions, put in by the build. The Android app has neither Electron nor SQLite. */
   public readonly techStack: TechStackItem[] = [
     { name: 'Angular', purposeKey: 'angular', version: `v${angularVersion}` },
-    { name: 'Electron', purposeKey: 'electron', version: `v${electronVersion}` },
-    { name: 'SQLite', purposeKey: 'sqlite', version: `v${sqliteVersion}` },
+    ...(inject(PlatformService).platform === 'mobile'
+      ? [{ name: 'Capacitor', purposeKey: 'capacitor', version: `v${capacitorVersion}` }]
+      : [
+          { name: 'Electron', purposeKey: 'electron', version: `v${electronVersion}` },
+          { name: 'SQLite', purposeKey: 'sqlite', version: `v${sqliteVersion}` },
+        ]),
     { name: 'ag-Grid', purposeKey: 'ag-grid', version: `v${agGridVersion}` },
     { name: 'TypeScript', purposeKey: 'typescript', version: `v${typescriptVersion}` },
   ];

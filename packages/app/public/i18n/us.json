@@ -41,6 +41,7 @@
       "stack": {
         "angular": "Frontend Framework",
         "electron": "Desktop Shell",
+        "capacitor": "Mobile Shell",
         "sqlite": "Local Database",
         "ag-grid": "Data Management",
         "typescript": "Logic & Types"
