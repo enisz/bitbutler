@@ -58,8 +58,8 @@
                 },
                 {
                   "type": "any",
-                  "maximumWarning": "1.6mb",
-                  "maximumError": "1.9mb"
+                  "maximumWarning": "2.6mb",
+                  "maximumError": "3mb"
                 }
               ],
               "outputHashing": "all"

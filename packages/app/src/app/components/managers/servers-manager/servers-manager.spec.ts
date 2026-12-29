@@ -137,9 +137,11 @@ describe('ServersManager', () => {
     importButton.click();
     expect(pickAndImport).toHaveBeenCalledWith(true);
     newButton.click();
-    await flush();
+    // The editor is loaded on the first click.
+    await vi.waitFor(() =>
+      expect(emit).toHaveBeenCalledWith({ type: 'SERVER_ADDED', id: 'new-id' }),
+    );
     expect(open).toHaveBeenCalled();
-    expect(emit).toHaveBeenCalledWith({ type: 'SERVER_ADDED', id: 'new-id' });
   });
 
   it('Connect on a card emits UI_SERVER_SWITCH without selecting the card', () => {
