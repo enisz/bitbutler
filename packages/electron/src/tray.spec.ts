@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mockBuildFromTemplate = vi.hoisted(() =>
   vi.fn((template: MenuItemConstructorOptions[]) => template),
 );
+const trayIcons = vi.hoisted(() => [] as string[]);
 const mockSetContextMenu = vi.hoisted(() => vi.fn());
 const mockGetActiveServerId = vi.hoisted(() => vi.fn<() => string | null>(() => 'srv'));
 const qb = vi.hoisted(() => ({
@@ -30,6 +31,9 @@ const osSettings = vi.hoisted(() => ({ enabled: true, onlyWhenMinimized: false, 
 vi.mock('electron', () => ({
   Menu: { buildFromTemplate: mockBuildFromTemplate },
   Tray: class {
+    constructor(icon: string) {
+      trayIcons.push(icon);
+    }
     setToolTip = vi.fn();
     setContextMenu = mockSetContextMenu;
     on = vi.fn();
@@ -100,6 +104,11 @@ describe('tray menu', () => {
     const list = await items();
     await click(list, 'electron.tray.toggle-alt-speed');
     expect(qb.toggleSpeedLimitsMode).not.toHaveBeenCalled();
+  });
+
+  it('has the icon without the version, which could not be read in this size', async () => {
+    await items();
+    expect(trayIcons.at(-1)).toMatch(/bitbutler-small\.png$/);
   });
 
   describe('limit items', () => {
