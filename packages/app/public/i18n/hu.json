@@ -1245,7 +1245,7 @@
             "already-pinned-right": "Ez az oszlop már jobbra van rögzítve.",
             "column-not-pinned": "Ez az oszlop nincs rögzítve.",
             "export-unavailable": "A /api/v2/torrents/export végpont nem elérhető ezen a szerveren.",
-            "last-column": "Az utolsó látható oszlop nem rejthető el."
+            "always-visible": "Ez az oszlop mindig látható."
           },
           "toast": {
             "export-failed-title": "Exportálás sikertelen",

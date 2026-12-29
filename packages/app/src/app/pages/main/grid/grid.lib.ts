@@ -105,6 +105,8 @@ export function getGridColDefs(
       minWidth: 50,
       width: 590,
       tooltipField: 'name',
+      // Without it nothing tells which torrent a row is.
+      lockVisible: true,
       cellRendererSelector: highlightSelector,
       filter: TextColumnFilter,
     },
@@ -1256,14 +1258,7 @@ export function getGridOptions(
     },
     onColumnMoved: opts.queueSave,
     onColumnPinned: opts.queueSave,
-    onColumnVisible: (e) => {
-      // A column dragged out of the grid is hidden, and without the last one there is no header.
-      const [last] = e.columns ?? [];
-      if (last && e.api.getAllDisplayedColumns().length === 0) {
-        e.api.setColumnsVisible([last], true);
-      }
-      opts.queueSave();
-    },
+    onColumnVisible: opts.queueSave,
     onSortChanged: (e) => {
       opts.queueSave();
       if (opts.getIsRestoringGridState()) return;

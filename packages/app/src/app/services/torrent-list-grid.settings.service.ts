@@ -37,14 +37,7 @@ export class TorrentListGridSettingsService extends BaseSettingsService<TorrentL
   protected override normalize(settings: TorrentListGridSettings): TorrentListGridSettings {
     const normalized = { ...settings };
 
-    // Without a visible column there is no header, and so no menu to bring one back with.
-    const state = normalized.columnState;
-    if (Array.isArray(state) && state.length > 0) {
-      const shown = (state as (string | ColumnState)[]).some(
-        (c) => typeof c === 'string' || !c.hide,
-      );
-      if (!shown) normalized.columnState = this.DEFAULT_SETTINGS.columnState;
-    }
+    normalized.columnState = this.withName(normalized.columnState);
 
     if (this.isColumnStateStrings(normalized.columnState)) {
       const allDefs = getGridColDefs(
@@ -86,6 +79,21 @@ export class TorrentListGridSettingsService extends BaseSettingsService<TorrentL
     }
 
     return normalized;
+  }
+
+  /** The name is always visible; one hidden by an older version comes back as the first column. */
+  private withName(
+    state: TorrentListGridSettings['columnState'],
+  ): TorrentListGridSettings['columnState'] {
+    if (!Array.isArray(state) || state.length === 0) return state;
+    if (this.isColumnStateStrings(state)) {
+      return state.includes('name') ? state : ['name', ...state];
+    }
+
+    const columns = state as ColumnState[];
+    const name = columns.find((column) => column.colId === 'name');
+    if (!name?.hide) return state;
+    return [{ ...name, hide: false }, ...columns.filter((column) => column !== name)];
   }
 
   private isColumnStateStrings(state: TorrentListGridSettings['columnState']): state is string[] {

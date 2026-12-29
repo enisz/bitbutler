@@ -223,19 +223,6 @@ describe('Grid', () => {
     expect(panel()).toBeNull();
   });
 
-  it('brings back the last column when it is dragged out of the grid', () => {
-    const column = {};
-    const api = { getAllDisplayedColumns: () => [] as unknown[], setColumnsVisible: vi.fn() };
-    const hide = () => (component.gridOptions.onColumnVisible as any)({ api, columns: [column] });
-    hide();
-    expect(api.setColumnsVisible).toHaveBeenCalledWith([column], true);
-
-    api.setColumnsVisible.mockClear();
-    api.getAllDisplayedColumns = () => [{}];
-    hide();
-    expect(api.setColumnsVisible).not.toHaveBeenCalled();
-  });
-
   describe('touch: tap and long press, as the phone cards', () => {
     const commandBus = () =>
       TestBed.inject(CommandBusService) as unknown as { emit: ReturnType<typeof vi.fn> };

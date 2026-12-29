@@ -959,34 +959,30 @@ describe('GridContextMenuService', () => {
     });
 
     describe('with a column panel', () => {
-      const buildWithPanel = (visible: boolean[]) => {
-        const column = makeColumn();
-        const open = vi.fn();
-        const api = makeApi(column, {
-          getColumns: vi.fn().mockReturnValue(
-            visible.map((isVisible, index) => ({
-              getColDef: () => ({ colId: `c${index}`, headerName: `C${index}` }),
-              isVisible: () => isVisible,
-            })),
-          ),
+      const buildWithPanel = (lockVisible: boolean) => {
+        const column = makeColumn({
+          getColDef: vi.fn().mockReturnValue({ colId: 'name', headerName: 'Name', lockVisible }),
         });
+        const open = vi.fn();
+        const api = makeApi(column);
         return { entries: service.buildHeaderMenu({ api, column } as any, open), api, open };
       };
 
       it('opens the panel in place of the list of columns', () => {
-        const { entries, open } = buildWithPanel([true, true]);
+        const { entries, open } = buildWithPanel(false);
         expect(findItem(entries, 'all.hide')).toBeUndefined();
-        expect(findItem(entries, 'toggle.c0')).toBeUndefined();
+        expect(findItem(entries, 'toggle.name')).toBeUndefined();
         (findItem(entries, 'columns.choose')!.action as () => void)();
         expect(open).toHaveBeenCalled();
       });
 
-      it('hides the column, unless it is the last visible one', () => {
-        const { entries, api } = buildWithPanel([true, true]);
+      it('hides the column, unless it is always visible', () => {
+        const { entries, api } = buildWithPanel(false);
+        expect(findItem(entries, 'hide.name')?.disabled).toBe(false);
         (findItem(entries, 'hide.name')!.action as () => void)();
         expect(api.setColumnsVisible).toHaveBeenCalledWith(['name'], false);
 
-        expect(findItem(buildWithPanel([true, false]).entries, 'hide.name')?.disabled).toBe(true);
+        expect(findItem(buildWithPanel(true).entries, 'hide.name')?.disabled).toBe(true);
       });
     });
 

@@ -725,7 +725,7 @@ export class GridContextMenuService {
     ];
 
     if (openColumnPanel) {
-      const isLast = columns.filter(({ visible }) => visible).length <= 1;
+      const locked = !!column.getColDef().lockVisible;
       return [
         ...items,
         {
@@ -733,8 +733,8 @@ export class GridContextMenuService {
           id: `hide.${payload.colId}`,
           label: 'pages.main.grid.context-menu.item.hide-column',
           icon: faEyeSlash,
-          disabled: isLast,
-          tooltip: isLast ? 'pages.main.grid.context-menu.tooltip.last-column' : undefined,
+          disabled: locked,
+          tooltip: locked ? 'pages.main.grid.context-menu.tooltip.always-visible' : undefined,
           action: () => api.setColumnsVisible([payload.colId], false),
         },
         {

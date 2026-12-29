@@ -38,7 +38,7 @@ describe('ColumnPanel', () => {
     confirm.mockReset().mockResolvedValue(true);
     api = createGrid<Torrent>(document.createElement('div'), {
       columnDefs: [
-        { colId: 'name', field: 'name', headerName: 'Name', width: 321 },
+        { colId: 'name', field: 'name', headerName: 'Name', width: 321, lockVisible: true },
         { colId: 'size', field: 'size', headerName: 'Size' },
         { colId: 'ratio', field: 'ratio', headerName: 'Ratio' },
         { colId: 'tracker', field: 'tracker', headerName: 'Tracker', hide: true },
@@ -79,14 +79,12 @@ describe('ColumnPanel', () => {
     expect(shownInGrid()).toEqual(['name', 'ratio', 'eta']);
   });
 
-  it('does not let the last visible column be hidden', () => {
-    box('size').click();
-    fixture.detectChanges();
-    box('ratio').click();
-    fixture.detectChanges();
-
-    expect(names('visible')).toEqual(['Name']);
+  it('does not let a locked column be hidden, but it can be moved', () => {
     expect(box('name').disabled).toBe(true);
+    expect(box('size').disabled).toBe(false);
+
+    drop(0, 1);
+    expect(shownInGrid()).toEqual(['size', 'name', 'ratio']);
   });
 
   it('moves a dropped column and leaves the widths alone', () => {

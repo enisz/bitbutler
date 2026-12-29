@@ -42,7 +42,7 @@
                   class="bb-ctl-input"
                   checked
                   [attr.data-id]="column.id"
-                  [disabled]="visibleCount() === 1"
+                  [disabled]="column.locked"
                   aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
                   (change)="toggle(column.id, false)"
                   (keydown.alt.arrowup)="move($event, column.id, -1)"

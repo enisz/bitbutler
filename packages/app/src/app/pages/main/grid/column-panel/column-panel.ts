@@ -28,6 +28,8 @@ interface PanelColumn {
   id: string;
   label: string;
   pinned: boolean;
+  /** Always visible. */
+  locked: boolean;
 }
 
 /** Chooses and orders the columns of the torrent list. The grid saves its columns by itself. */
@@ -84,7 +86,7 @@ export class ColumnPanel implements OnInit {
   protected toggle(id: string, show: boolean): void {
     const list = show ? this.shownHidden() : this.shownVisible();
     const index = list.findIndex((column) => column.id === id);
-    const neighbour = list[index + 1] ?? list[index - 1];
+    const neighbour = [list[index + 1], list[index - 1]].find((column) => column && !column.locked);
 
     this.api().setColumnsVisible([id], show);
     this.readColumns();
@@ -158,6 +160,7 @@ export class ColumnPanel implements OnInit {
       id: column.getColId(),
       label: column.getColDef().headerName ?? column.getColId(),
       pinned: column.isPinned(),
+      locked: !!column.getColDef().lockVisible,
     });
     // In the order of the screen, where the pinned ones are at the edges.
     this.visible.set(this.api().getAllDisplayedColumns().map(toItem));
