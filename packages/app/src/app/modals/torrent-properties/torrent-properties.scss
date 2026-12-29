@@ -1,0 +1,139 @@
+// The header holds the focus when the dialog opens; nothing to show for it.
+.bb-modal-header:focus {
+  outline: none;
+}
+
+.bb-props {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  // The tabs differ in height: the dialog keeps its size between them on a computer.
+  min-height: min(470px, 60dvh);
+  container-type: inline-size;
+
+  > * {
+    flex: none;
+  }
+}
+
+.bb-props__card {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 12px;
+  background-color: var(--bs-card-bg);
+}
+
+.bb-props__numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  > * {
+    flex: 1 1 150px;
+    min-width: 0;
+  }
+
+  strong {
+    display: block;
+    font-size: 1.4rem;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.bb-props__sub {
+  color: var(--bb-control-placeholder);
+  font-size: 0.8125rem;
+}
+
+.bb-props__heading {
+  margin-bottom: 12px;
+  font-weight: 650;
+}
+
+.bb-props__rows {
+  > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 9px 0;
+
+    &:first-child {
+      padding-top: 0;
+    }
+
+    &:last-child {
+      padding-bottom: 0;
+    }
+
+    & + div {
+      border-top: 1px solid var(--bs-border-color);
+    }
+  }
+
+  dt {
+    flex: none;
+    max-width: 50%;
+    color: var(--bb-control-placeholder);
+    font-weight: 400;
+  }
+
+  dd {
+    min-width: 0;
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+}
+
+.bb-props__dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 3px;
+}
+
+.bb-props__states {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+
+  span {
+    flex: 1 1 0;
+    min-width: 3px;
+    border-radius: 3px;
+  }
+}
+
+.bb-props__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bb-props__progress-text {
+  margin-bottom: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bb-props__progress {
+  height: 8px;
+}
+
+.bb-props__error {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+
+.bb-segments {
+  margin-bottom: 0;
+}

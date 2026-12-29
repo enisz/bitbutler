@@ -231,3 +231,18 @@ describe('torrent stats', () => {
     });
   });
 });
+
+describe('space by tag', () => {
+  it('counts a torrent for each of its tags, and one without tags apart', () => {
+    const groups = groupBySharedFiles([
+      torrent({ tags: 'a, b' }),
+      torrent({ tags: 'b', size: 10, completed: 10 }),
+      torrent({ tags: '', size: 1, completed: 1 }),
+    ]);
+    expect(spaceBy(groups, 'tag')).toEqual([
+      { key: 'b', size: 110, count: 2 },
+      { key: 'a', size: 100, count: 1 },
+      { key: '', size: 1, count: 1 },
+    ]);
+  });
+});

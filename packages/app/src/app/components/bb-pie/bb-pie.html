@@ -1,0 +1,38 @@
+<div class="bb-pie">
+  <svg class="bb-pie__ring" viewBox="0 0 200 200" aria-hidden="true">
+    <circle class="bb-pie__track" cx="100" cy="100" r="82" />
+    @for (slice of slices(); track slice.key) {
+      <circle
+        class="bb-pie__slice"
+        [class.bb-pie__slice--dim]="hovered() !== null && hovered() !== slice.key"
+        cx="100"
+        cy="100"
+        r="82"
+        pathLength="100"
+        [style.stroke]="slice.color"
+        [attr.stroke-dasharray]="slice.dash"
+        [attr.stroke-dashoffset]="slice.offset"
+        (mouseenter)="hovered.set(slice.key)"
+        (mouseleave)="hovered.set(null)"
+      />
+    }
+    <text class="bb-pie__total" x="100" y="102">{{ total() }}</text>
+    <text class="bb-pie__caption" x="100" y="122">{{ caption() }}</text>
+  </svg>
+
+  <ul class="bb-pie__list">
+    @for (slice of slices(); track slice.key) {
+      <li
+        class="bb-pie__row"
+        [class.bb-pie__row--on]="hovered() === slice.key"
+        (mouseenter)="hovered.set(slice.key)"
+        (mouseleave)="hovered.set(null)"
+      >
+        <fa-icon class="bb-pie__icon" [icon]="slice.icon" [style.color]="slice.color" />
+        <span class="bb-pie__label">{{ slice.label }}</span>
+        <span class="bb-pie__value">{{ slice.text }}</span>
+        <span class="bb-pie__percent">{{ slice.percent }}</span>
+      </li>
+    }
+  </ul>
+</div>

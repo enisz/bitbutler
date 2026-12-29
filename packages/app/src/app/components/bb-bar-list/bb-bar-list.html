@@ -2,6 +2,7 @@
   <button
     type="button"
     class="bb-bar"
+    [class.bb-bar--notes]="hasNotes()"
     [disabled]="!row.clickable"
     [bbTooltip]="row.tooltip ?? ''"
     [disableTooltip]="!row.tooltip"
@@ -14,5 +15,8 @@
       <span class="bb-bar__fill" [style.width.%]="width(row)"></span>
     </span>
     <span class="bb-bar__value">{{ row.text }}</span>
+    @if (hasNotes()) {
+      <span class="bb-bar__note">{{ row.note }}</span>
+    }
   </button>
 }

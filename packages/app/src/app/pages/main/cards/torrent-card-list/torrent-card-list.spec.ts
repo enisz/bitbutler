@@ -15,7 +15,7 @@ import { SelectionStoreService } from '../../../../services/selection-store.serv
 import { TorrentListGridSettingsService } from '../../../../services/torrent-list-grid.settings.service';
 import { TorrentStoreService } from '../../../../services/torrent-store.service';
 import { GridContextMenuService } from '../../grid/context-menu/grid-context-menu.service';
-import { CARD_ITEM_SIZE, TorrentCardList, etaLabel, stateKind } from './torrent-card-list';
+import { CARD_ITEM_SIZE, TorrentCardList, etaLabel } from './torrent-card-list';
 
 function makeTorrent(hash: string, patch: Partial<Torrent> = {}): Torrent {
   return {
@@ -379,23 +379,6 @@ describe('TorrentCardList', () => {
     it('formats a known ETA in seconds', () => {
       expect(etaLabel(makeTorrent('a1', { eta: 90 }))).not.toBe('');
       expect(etaLabel(makeTorrent('a1', { eta: 90 }))).not.toBe('∞');
-    });
-  });
-
-  describe('stateKind', () => {
-    it('groups qBittorrent states into a short label kind', () => {
-      expect(stateKind('downloading')).toBe('downloading');
-      expect(stateKind('forcedDL')).toBe('downloading');
-      expect(stateKind('uploading')).toBe('seeding');
-      expect(stateKind('stalledUP')).toBe('seeding');
-      expect(stateKind('pausedDL')).toBe('stopped');
-      expect(stateKind('stoppedUP')).toBe('stopped');
-      expect(stateKind('stalledDL')).toBe('stalled');
-      expect(stateKind('queuedDL')).toBe('queued');
-      expect(stateKind('checkingUP')).toBe('checking');
-      expect(stateKind('error')).toBe('error');
-      expect(stateKind('missingFiles')).toBe('error');
-      expect(stateKind('metaDL')).toBe('other');
     });
   });
 

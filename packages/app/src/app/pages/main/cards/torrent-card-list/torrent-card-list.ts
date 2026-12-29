@@ -30,6 +30,7 @@ import { SelectionStoreService } from '../../../../services/selection-store.serv
 import { TorrentListGridSettingsService } from '../../../../services/torrent-list-grid.settings.service';
 import { TorrentListStateService } from '../../../../services/torrent-list-state.service';
 import { TorrentStoreService } from '../../../../services/torrent-store.service';
+import { StateKind, stateKind } from '../../../../utils/state-kind';
 import { GridContextMenuService } from '../../grid/context-menu/grid-context-menu.service';
 import { GridKeyboardNavService } from '../../grid/grid-keyboard-nav.service';
 import { withoutGridOnly } from '../card-more.utils';
@@ -38,47 +39,6 @@ export const CARD_ITEM_SIZE = 96;
 
 /** qBittorrent reports this ETA when it cannot estimate one. */
 const ETA_INFINITE = 8640000;
-
-export type StateKind =
-  | 'downloading'
-  | 'seeding'
-  | 'stopped'
-  | 'stalled'
-  | 'queued'
-  | 'checking'
-  | 'error'
-  | 'other';
-
-export function stateKind(state: string): StateKind {
-  switch (state) {
-    case 'downloading':
-    case 'forcedDL':
-      return 'downloading';
-    case 'uploading':
-    case 'forcedUP':
-    case 'stalledUP':
-      return 'seeding';
-    case 'pausedDL':
-    case 'pausedUP':
-    case 'stoppedDL':
-    case 'stoppedUP':
-      return 'stopped';
-    case 'stalledDL':
-      return 'stalled';
-    case 'queuedDL':
-    case 'queuedUP':
-      return 'queued';
-    case 'checkingDL':
-    case 'checkingUP':
-    case 'checkingResumeData':
-      return 'checking';
-    case 'error':
-    case 'missingFiles':
-      return 'error';
-    default:
-      return 'other';
-  }
-}
 
 export function etaLabel(torrent: Pick<Torrent, 'eta'>): string {
   const eta = torrent.eta ?? 0;

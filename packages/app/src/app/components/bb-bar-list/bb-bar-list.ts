@@ -7,6 +7,8 @@ export interface BarRow {
   value: number;
   /** The value as shown at the end of the row. */
   text: string;
+  /** After the value, left out in a narrow place. */
+  note?: string;
   tooltip?: string;
   /** Whether the row can be picked. */
   clickable?: boolean;
@@ -25,6 +27,8 @@ export class BbBarList {
   public readonly picked = output<string>();
 
   private readonly max = computed(() => Math.max(0, ...this.rows().map((row) => row.value)));
+
+  protected readonly hasNotes = computed(() => this.rows().some((row) => row.note));
 
   protected width(row: BarRow): number {
     return this.max() > 0 ? (row.value / this.max()) * 100 : 0;

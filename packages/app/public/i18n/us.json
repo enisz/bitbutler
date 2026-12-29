@@ -604,6 +604,63 @@
           "content": "Content"
         }
       },
+      "torrent-properties": {
+        "title": "Properties",
+        "tab": {
+          "general": "General",
+          "distribution": "Distribution",
+          "files": "Files"
+        },
+        "size": "Size",
+        "complete": "everything is downloaded",
+        "on-disk": "Space on disk",
+        "shared-once": "shared files count once",
+        "total-size": "Total size",
+        "ratio": "Ratio",
+        "up-down": "{{up}} up, {{down}} down",
+        "state": "State",
+        "states": "States",
+        "category": "Category",
+        "tags": "Tags",
+        "tracker": "Tracker",
+        "folder": "Folder",
+        "shared-files": "Shared files",
+        "shared-with": "with {{count}} other torrent(s)",
+        "shared-saving": "Saved by shared files",
+        "whole-size": "With the files not selected",
+        "remaining": "Left to download",
+        "added": "Added",
+        "completed": "Completed",
+        "oldest": "Oldest added",
+        "newest": "Newest added",
+        "last-activity": "Last activity",
+        "seeding-time": "Seeding time",
+        "torrents": "{{count}} torrent(s)",
+        "space-total": "{{size}} on the disk in total. Shared files count once.",
+        "space-repeated": {
+          "tracker": "Files uploaded to several trackers count for each of them.",
+          "tag": "A torrent with several tags counts for each of them."
+        },
+        "loading": "Reading the files: {{done}} / {{total}} torrents",
+        "error": "Could not read the files of every torrent",
+        "no-files": "There are no files to show yet.",
+        "files-note": "Files shared by several torrents count once. Parts that are still to be downloaded are included.",
+        "measure": {
+          "label": "Show by",
+          "size": "Size",
+          "count": "Number",
+          "caption-size": "in total",
+          "caption-count": "files"
+        },
+        "file-type": {
+          "video": "Video",
+          "audio": "Audio",
+          "image": "Images",
+          "document": "Documents",
+          "archive": "Archives",
+          "other": "Other"
+        }
+      },
       "share-limit": {
         "title": "Share Limit",
         "global": "Global Share Limit",
@@ -1098,6 +1155,7 @@
             "export-torrent-file": "Export .torrent",
             "export-torrent-files": "Export .torrent Files",
             "torrent-details": "Torrent details",
+            "torrent-properties": "Properties",
             "start": "Start",
             "stop": "Stop",
             "force-resume": "Force Resume",
@@ -1398,7 +1456,8 @@
         "none": {
           "category": "No category",
           "tracker": "No tracker",
-          "folder": "No folder"
+          "folder": "No folder",
+          "tag": "No tag"
         },
         "attention": {
           "title": "Needs attention"
@@ -1430,7 +1489,8 @@
           "folder": "Folder",
           "sub": "{{size}} in total.",
           "sub-shared": "Files shared by several torrents count once.",
-          "sub-tracker": "Files uploaded to several trackers count for each of them."
+          "sub-tracker": "Files uploaded to several trackers count for each of them.",
+          "tag": "Tag"
         },
         "balance": {
           "title": "Tracker balance",
