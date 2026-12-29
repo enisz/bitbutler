@@ -24,8 +24,7 @@ export type QbErrorCode =
   | 'FAILED';
 
 export type IpcResult<T> =
-  | { ok: true; data: T }
-  | { ok: false; code: QbErrorCode; message: string };
+  { ok: true; data: T } | { ok: false; code: QbErrorCode; message: string };
 
 type R<T> = Promise<IpcResult<T>>;
 

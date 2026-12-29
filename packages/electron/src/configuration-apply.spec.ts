@@ -66,15 +66,13 @@ function addSetting(id: string, value: unknown): void {
 
 function setting(id: string): unknown {
   const row = conn.prepare('SELECT json FROM settings WHERE id = ?').get(id) as
-    | { json: string }
-    | undefined;
+    { json: string } | undefined;
   return row ? JSON.parse(row.json) : undefined;
 }
 
 function server(id: string): Record<string, unknown> | undefined {
   return conn.prepare('SELECT * FROM servers WHERE id = ?').get(id) as
-    | Record<string, unknown>
-    | undefined;
+    Record<string, unknown> | undefined;
 }
 
 function fileServer(id: string, extra: Partial<BbcServer> = {}): BbcServer {

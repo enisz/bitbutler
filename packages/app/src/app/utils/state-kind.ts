@@ -1,13 +1,6 @@
 /** The states of qBittorrent in a few groups, named by `pages.main.cards.state`. */
 export type StateKind =
-  | 'downloading'
-  | 'seeding'
-  | 'stopped'
-  | 'stalled'
-  | 'queued'
-  | 'checking'
-  | 'error'
-  | 'other';
+  'downloading' | 'seeding' | 'stopped' | 'stalled' | 'queued' | 'checking' | 'error' | 'other';
 
 export function stateKind(state: string): StateKind {
   switch (state) {

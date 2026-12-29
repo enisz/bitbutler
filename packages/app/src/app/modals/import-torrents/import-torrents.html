@@ -457,8 +457,10 @@
               @for (problem of importProblems(); track $index) {
                 <li data-testid="import-problem">
                   <span class="fw-semibold">{{ problem.label }}</span> -
-                  <span class="text-warning">{{ problem.message }}</span
-                  >&ngsp;<span class="text-body-secondary">({{ problem.count }})</span>
+                  <span class="text-warning">{{ problem.message }}</span>&ngsp;<span
+                    class="text-body-secondary"
+                    >({{ problem.count }})</span
+                  >
                 </li>
               }
             </ul>
