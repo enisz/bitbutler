@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { FaIconComponent, IconDefinition } from '@fortawesome/angular-fontawesome';
 
 export interface PieRow {
   key: string;
@@ -8,6 +9,8 @@ export interface PieRow {
   text: string;
   /** A CSS colour. */
   color: string;
+  /** Marks the row in the list, in the colour of the slice. */
+  icon: IconDefinition;
 }
 
 /** Between two slices, in percent of the circle. */
@@ -17,6 +20,7 @@ const SMALLEST = 0.3;
 /** Shares of a whole: a ring with the total in the middle and a list of the amounts beside it. */
 @Component({
   selector: 'app-bb-pie',
+  imports: [FaIconComponent],
   templateUrl: './bb-pie.html',
   styleUrl: './bb-pie.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

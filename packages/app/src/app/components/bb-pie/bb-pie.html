@@ -28,7 +28,7 @@
         (mouseenter)="hovered.set(slice.key)"
         (mouseleave)="hovered.set(null)"
       >
-        <span class="bb-pie__dot" [style.background-color]="slice.color"></span>
+        <fa-icon class="bb-pie__icon" [icon]="slice.icon" [style.color]="slice.color" />
         <span class="bb-pie__label">{{ slice.label }}</span>
         <span class="bb-pie__value">{{ slice.text }}</span>
         <span class="bb-pie__percent">{{ slice.percent }}</span>

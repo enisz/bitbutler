@@ -147,6 +147,9 @@ describe('TorrentProperties', () => {
     expect(files.mock.calls.map((call) => call[1])).toEqual(['b', 'c']);
     expect(get('progress')).toBeNull();
     expect(fixture.nativeElement.querySelector('.bb-pie__total').textContent).toContain('2 KB');
+    expect(fixture.nativeElement.querySelector('.bb-pie__icon svg').dataset.icon).toBe(
+      'file-video',
+    );
 
     await open('measure-count');
     expect(fixture.nativeElement.querySelector('.bb-pie__total').textContent.trim()).toBe('2');

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { faFile, faFileVideo } from '@fortawesome/free-solid-svg-icons';
 import { BbPie } from './bb-pie';
 
 describe('BbPie', () => {
@@ -17,6 +18,7 @@ describe('BbPie', () => {
         value,
         text: `${value} B`,
         color: 'red',
+        icon: i === 0 ? faFileVideo : faFile,
       })),
     );
     fixture.componentRef.setInput('total', 'sum');
@@ -37,6 +39,15 @@ describe('BbPie', () => {
     expect(texts('.bb-pie__label')).toEqual(['L0', 'L2', 'L3']);
     expect(texts('.bb-pie__percent')).toEqual(['50%', '30%', '20%']);
     expect(texts('.bb-pie__total')).toEqual(['sum']);
+  });
+
+  it('marks each row with its icon in the colour of its slice', () => {
+    show([50, 50]);
+    expect(all('.bb-pie__icon svg').map((e) => e.getAttribute('data-icon'))).toEqual([
+      'file-video',
+      'file',
+    ]);
+    expect((all('.bb-pie__icon')[0] as HTMLElement).style.color).toBe('red');
   });
 
   it('draws a full circle for a single one', () => {

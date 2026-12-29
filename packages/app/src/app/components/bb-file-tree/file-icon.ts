@@ -56,7 +56,7 @@ const MIME_ICON_MAP: Record<string, IconDefinition> = {
   'text/css': faFileCode,
 };
 
-const TYPE_ICON_MAP: Record<FileType, IconDefinition> = {
+export const TYPE_ICON_MAP: Record<FileType, IconDefinition> = {
   video: faFileVideo,
   audio: faFileAudio,
   image: faFileImage,

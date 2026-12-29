@@ -13,6 +13,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { TimeagoPipe } from 'ngx-timeago';
 import { BarRow, BbBarList } from '../../components/bb-bar-list/bb-bar-list';
 import { BbBtnContent } from '../../components/bb-btn-content/bb-btn-content';
+import { TYPE_ICON_MAP } from '../../components/bb-file-tree/file-icon';
 import { BbPie, PieRow } from '../../components/bb-pie/bb-pie';
 import { BbTooltip } from '../../directives/bb-tooltip';
 import { DEFAULT_LOCALE, LANGUAGE_LOCALE_MAP } from '../../models/general-settings.model';
@@ -195,6 +196,7 @@ export class TorrentProperties implements OnInit {
         value,
         text: measure === 'size' ? formatBytes(value) : value.toLocaleString(this.locale),
         color: TYPE_COLORS[type],
+        icon: TYPE_ICON_MAP[type],
       };
     });
   });
