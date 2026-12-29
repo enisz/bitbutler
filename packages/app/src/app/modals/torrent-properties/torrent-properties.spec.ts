@@ -1,7 +1,6 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { TranslateModule } from '@ngx-translate/core';
 import { provideTimeago } from 'ngx-timeago';
 import { Torrent } from '../../models/torrent.model';
 import { QbService } from '../../services/qb.service';
@@ -58,7 +57,7 @@ describe('TorrentProperties', () => {
   beforeEach(() => {
     files.mockReset().mockResolvedValue([{ name: 'a.mkv', size: 1024, priority: 1 }]);
     TestBed.configureTestingModule({
-      imports: [TorrentProperties, TranslateModule.forRoot()],
+      imports: [TorrentProperties],
       providers: [
         NgbActiveModal,
         provideTimeago(),

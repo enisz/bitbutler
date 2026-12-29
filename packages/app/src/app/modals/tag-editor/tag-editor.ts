@@ -2,7 +2,7 @@ import { Component, inject, input } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { faPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { BbBtnContent } from '../../components/bb-btn-content/bb-btn-content';
 import { CommandBusService } from '../../services/command-bus.service';
 import { QbService } from '../../services/qb.service';
@@ -12,7 +12,7 @@ import { ToastService } from '../../services/toast.service';
 @Component({
   selector: 'app-tag-editor',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslateModule, BbBtnContent],
+  imports: [ReactiveFormsModule, TranslatePipe, BbBtnContent],
   templateUrl: './tag-editor.html',
 })
 export class TagEditor {

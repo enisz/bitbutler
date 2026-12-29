@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { faLanguage } from '@fortawesome/free-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
 import { BbQuickSetting } from './bb-quick-setting';
 
 @Component({
@@ -37,7 +36,7 @@ describe('BbQuickSetting', () => {
   const items = () => Array.from(document.querySelectorAll<HTMLButtonElement>('.dropdown-item'));
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [HostComponent, TranslateModule.forRoot()] });
+    TestBed.configureTestingModule({ imports: [HostComponent] });
     fixture = TestBed.createComponent(HostComponent);
     fixture.detectChanges();
     (fixture.nativeElement.querySelector('.bb-quick-setting') as HTMLButtonElement).click();

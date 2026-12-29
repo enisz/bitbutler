@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
 import { FilterService } from '../../../services/filter.service';
 import { SpecialFilterBar } from './special-filter-bar';
 
@@ -8,7 +7,7 @@ describe('SpecialFilterBar', () => {
   const q = (id: string) => fixture.nativeElement.querySelector(`[data-testid="${id}"]`);
 
   it('names the filter and takes it off', () => {
-    TestBed.configureTestingModule({ imports: [SpecialFilterBar, TranslateModule.forRoot()] });
+    TestBed.configureTestingModule({ imports: [SpecialFilterBar] });
     fixture = TestBed.createComponent(SpecialFilterBar);
     const filters = TestBed.inject(FilterService);
     fixture.detectChanges();

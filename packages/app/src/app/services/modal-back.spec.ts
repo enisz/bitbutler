@@ -1,7 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { TranslateModule } from '@ngx-translate/core';
 import { BackService } from './back.service';
 import { ModalLauncherService } from './modal-launcher.service';
 
@@ -21,7 +20,6 @@ describe('back button and dialogs', () => {
   const count = () => document.querySelectorAll('ngb-modal-window').length;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()] });
     back = TestBed.inject(BackService);
     launcher = TestBed.inject(ModalLauncherService);
   });

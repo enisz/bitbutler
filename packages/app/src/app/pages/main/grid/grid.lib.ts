@@ -1142,7 +1142,7 @@ export function getGridOptions(
   return {
     ...GRID_SHARED_OPTIONS,
     getLocaleText: ({ key, defaultValue }) => {
-      const pack = translateService.currentLang === 'hu' ? AG_GRID_LOCALE_HU : AG_GRID_LOCALE_EN;
+      const pack = translateService.currentLang() === 'hu' ? AG_GRID_LOCALE_HU : AG_GRID_LOCALE_EN;
       return (pack as Record<string, string>)[key] ?? defaultValue;
     },
     pagination: true,
@@ -1166,7 +1166,7 @@ export function getGridOptions(
       mode: 'multiRow',
       checkboxes: false,
       headerCheckbox: false,
-      enableClickSelection: !opts.isTouch,
+      enableClickSelection: opts.isTouch ? false : 'enableSelection',
       // Ctrl+A: only the rows that the filters show.
       selectAll: 'filtered',
     },

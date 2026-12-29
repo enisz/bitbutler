@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { TranslateModule } from '@ngx-translate/core';
 import { footerOrder } from '../../test-utils/footer-order';
 import { RenameFile } from './rename-file';
 
@@ -19,7 +18,7 @@ describe('RenameFile', () => {
   beforeEach(() => {
     modal = { close: vi.fn(), dismiss: vi.fn() };
     TestBed.configureTestingModule({
-      imports: [RenameFile, TranslateModule.forRoot()],
+      imports: [RenameFile],
       providers: [{ provide: NgbActiveModal, useValue: modal }],
     });
     fixture = TestBed.createComponent(RenameFile);

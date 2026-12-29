@@ -283,7 +283,9 @@ describe('Grid', () => {
     });
 
     it('a tap does not select through the grid on touch, a click does with a mouse', () => {
-      expect(component.gridOptions.rowSelection).toMatchObject({ enableClickSelection: true });
+      expect(component.gridOptions.rowSelection).toMatchObject({
+        enableClickSelection: 'enableSelection',
+      });
       isTouch.set(true);
       const touchGrid = TestBed.createComponent(Grid).componentInstance;
       expect(touchGrid.gridOptions.rowSelection).toMatchObject({ enableClickSelection: false });

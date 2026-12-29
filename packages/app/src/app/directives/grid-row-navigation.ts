@@ -60,6 +60,18 @@ export class GridRowNavigationDirective {
         }
       });
 
+    // Before and after the grid handles the click, so a row that this click selects is kept.
+    let toDeselect: IRowNode | null = null;
+    fromEvent<MouseEvent>(this.elementRef.nativeElement, 'click', { capture: true })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((event) => (toDeselect = this.ctrlClickedSelectedRow(event)));
+    fromEvent<MouseEvent>(this.elementRef.nativeElement, 'click')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        toDeselect?.setSelected(false, false, 'rowClicked');
+        toDeselect = null;
+      });
+
     fromEvent<KeyboardEvent>(document, 'keydown')
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((event) => this.onKeyDown(event));
@@ -111,6 +123,26 @@ export class GridRowNavigationDirective {
       this.anchorIndex = last;
       this.leadIndex = last;
     });
+  }
+
+  /**
+   * The selected row that a Ctrl click should deselect. ag-grid can only do that together with
+   * deselecting the only selected row on a plain click, so the grids use `'enableSelection'`.
+   */
+  private ctrlClickedSelectedRow(event: MouseEvent): IRowNode | null {
+    const selection = this.api?.getGridOption('rowSelection');
+    if (
+      !(event.ctrlKey || event.metaKey) ||
+      event.shiftKey ||
+      typeof selection !== 'object' ||
+      selection.enableClickSelection !== 'enableSelection' ||
+      !(event.target instanceof Element)
+    ) {
+      return null;
+    }
+    const index = event.target.closest('.ag-row')?.getAttribute('row-index');
+    const node = index ? this.api?.getDisplayedRowAtIndex(Number(index)) : undefined;
+    return node?.isSelected() ? node : null;
   }
 
   private hasClickSelection(api: GridApi): boolean {

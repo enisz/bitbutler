@@ -75,6 +75,11 @@
   --bb-chart-other: #929292;
 }
 
+// The grid's own space before this button leaves no room for the longer column names.
+.ag-header-cell .ag-header-cell-filter-button {
+  margin-inline: 0;
+}
+
 // A clicked grid row keeps the browser focus while the keyboard moves the selection away from
 // it, which makes ag-grid draw its focus ring on the stale row. The selected row is the
 // focus indicator, so rows get no ring - inputs, menus and the pager keep theirs.

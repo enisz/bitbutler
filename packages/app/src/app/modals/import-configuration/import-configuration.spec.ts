@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BbcMetadata } from '@bitbutler/shared';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { TranslateLoader, TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateLoader, TranslateService, provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { ConfigurationService } from '../../services/configuration.service';
 import { ConfirmService } from '../../services/confirm.service';
@@ -63,9 +63,9 @@ describe('ImportConfiguration', () => {
     importFile = vi.spyOn((window as any).bitbutler.config, 'importFile');
 
     await TestBed.configureTestingModule({
-      imports: [
-        ImportConfiguration,
-        TranslateModule.forRoot({
+      imports: [ImportConfiguration],
+      providers: [
+        provideTranslateService({
           loader: {
             provide: TranslateLoader,
             useValue: {
@@ -83,8 +83,6 @@ describe('ImportConfiguration', () => {
             },
           },
         }),
-      ],
-      providers: [
         { provide: NgbActiveModal, useValue: activeModal },
         { provide: ToastService, useValue: toast },
         { provide: ConfigurationService, useValue: { finishImport } },

@@ -2,7 +2,6 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { TranslateModule } from '@ngx-translate/core';
 import { ExportService } from '../../services/export.service';
 import { FilterService } from '../../services/filter.service';
 import { SelectionStoreService } from '../../services/selection-store.service';
@@ -34,7 +33,7 @@ describe('ExportTorrents', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [ExportTorrents, TranslateModule.forRoot()],
+      imports: [ExportTorrents],
       providers: [
         { provide: NgbActiveModal, useValue: { dismiss: vi.fn() } },
         {

@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
 import { BehaviorSubject } from 'rxjs';
 import {
   DEFAULT_TORRENT_LIST_GRID_SETTINGS,
@@ -74,7 +73,6 @@ describe('TorrentCardList', () => {
       view: 'cards',
     });
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
       providers: [
         {
           provide: TorrentListGridSettingsService,

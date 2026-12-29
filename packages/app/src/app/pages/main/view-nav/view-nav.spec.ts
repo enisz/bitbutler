@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
 import { CommandBusService } from '../../../services/command-bus.service';
 import { TorrentStatsService } from '../../../services/torrent-stats.service';
 import { ViewNav } from './view-nav';
@@ -15,7 +14,7 @@ describe('ViewNav', () => {
     problemCount.set(0);
     emit.mockReset();
     TestBed.configureTestingModule({
-      imports: [ViewNav, TranslateModule.forRoot()],
+      imports: [ViewNav],
       providers: [
         { provide: TorrentStatsService, useValue: { problemCount } },
         { provide: CommandBusService, useValue: { emit } },

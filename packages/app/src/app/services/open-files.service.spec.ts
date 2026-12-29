@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import type { TorrentDraft } from '@bitbutler/shared';
-import { TranslateModule } from '@ngx-translate/core';
 import { OpenFilesService, PendingAddTorrent } from './open-files.service';
 import { PlatformService } from './platform.service';
 import { ToastService } from './toast.service';
@@ -16,7 +15,6 @@ describe('OpenFilesService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
       providers: [OpenFilesService],
     });
     service = TestBed.inject(OpenFilesService);

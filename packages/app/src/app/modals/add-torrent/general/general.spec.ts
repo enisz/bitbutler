@@ -275,7 +275,9 @@ describe('AddTorrentGeneral', () => {
 
         const root: HTMLElement = fixture.nativeElement;
         expect(root.querySelector('bb-popover, .form-text, .bb-option__sub')).toBeNull();
-        expect(root.querySelector('[aria-describedby]')).toBeNull();
+        // The page size list of the grid has a description of its own.
+        const described = [...root.querySelectorAll('[aria-describedby]')];
+        expect(described.filter((e) => !e.closest('ag-grid-angular'))).toEqual([]);
       },
     );
 

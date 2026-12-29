@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
 import { QbPollingService } from '../../../services/qb-polling.service';
 import { ServerStateStoreService } from '../../../services/server-state-store.service';
 import { PhoneStatusBar } from './phone-status-bar';
@@ -16,7 +15,7 @@ describe('PhoneStatusBar', () => {
     state.set({ dl_info_speed: 2048, up_info_speed: 1024, free_space_on_disk: 4096 });
     linkState.set('connected');
     TestBed.configureTestingModule({
-      imports: [PhoneStatusBar, TranslateModule.forRoot()],
+      imports: [PhoneStatusBar],
       providers: [
         { provide: ServerStateStoreService, useValue: { state } },
         { provide: QbPollingService, useValue: { linkState } },

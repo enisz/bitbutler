@@ -9,6 +9,7 @@ interface FakeNode {
   selectable: boolean;
   rowHeight: number;
   selected: boolean;
+  isSelected: () => boolean;
   setSelected: ReturnType<typeof vi.fn>;
 }
 
@@ -33,6 +34,7 @@ describe('GridRowNavigationDirective', () => {
         selectable: selectable(rowIndex),
         rowHeight: 32,
         selected: false,
+        isSelected: () => node.selected,
         setSelected: vi.fn((value: boolean, clear?: boolean) => {
           if (clear) nodes.forEach((n) => (n.selected = false));
           node.selected = value;
@@ -659,6 +661,53 @@ describe('GridRowNavigationDirective', () => {
       click(13, true);
 
       expect(selectedIndexes()).toEqual([10]);
+    });
+
+    describe('when only selecting is left to the grid', () => {
+      /** A real click on a row; the grid handles it below the element of the directive. */
+      const clickRow = (rowIndex: number, init: MouseEventInit, gridSelects = false) => {
+        const row = document.createElement('div');
+        row.className = 'ag-row';
+        row.setAttribute('row-index', String(rowIndex));
+        const cell = row.appendChild(document.createElement('div'));
+        if (gridSelects) row.addEventListener('click', () => (nodes[rowIndex].selected = true));
+        element.appendChild(row);
+        cell.dispatchEvent(new MouseEvent('click', { bubbles: true, ...init }));
+        row.remove();
+      };
+
+      beforeEach(() => {
+        rowSelection = { mode: 'multiRow', enableClickSelection: 'enableSelection' };
+        select(3, 4);
+      });
+
+      it.each([{ ctrlKey: true }, { metaKey: true }])('deselects a selected row on %o', (init) => {
+        clickRow(4, init);
+
+        expect(selectedIndexes()).toEqual([3]);
+      });
+
+      it('keeps a row that the same Ctrl click selected', () => {
+        clickRow(6, { ctrlKey: true }, true);
+
+        expect(selectedIndexes()).toEqual([3, 4, 6]);
+      });
+
+      it('keeps the only selected row on a plain click', () => {
+        select(4);
+
+        clickRow(4, {});
+
+        expect(selectedIndexes()).toEqual([4]);
+      });
+
+      it('leaves the click to the grid when the grid deselects too', () => {
+        rowSelection = { mode: 'multiRow', enableClickSelection: true };
+
+        clickRow(4, { ctrlKey: true });
+
+        expect(selectedIndexes()).toEqual([3, 4]);
+      });
     });
 
     describe('clicking a row that cannot be selected', () => {

@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
 import { TorrentListStateService } from '../../../services/torrent-list-state.service';
 import { CardSort } from './card-sort';
 
@@ -11,7 +10,7 @@ describe('CardSort', () => {
   beforeEach(() => {
     setSort.mockReset();
     TestBed.configureTestingModule({
-      imports: [CardSort, TranslateModule.forRoot()],
+      imports: [CardSort],
       providers: [
         {
           provide: TorrentListStateService,
