@@ -4,7 +4,8 @@
   gap: 8px;
   height: var(--bb-header-height);
   box-sizing: border-box;
-  padding: 0 18px;
+  // In line with the cards below, which keep to a centered column.
+  padding: 0 max(20px, calc((100% - 1460px) / 2));
   border-bottom: 1px solid var(--bs-border-color);
   background-color: var(--bs-body-bg);
 }
@@ -13,23 +14,15 @@
   padding: 0 8px;
 }
 
-.bb-overview-bar__text {
+// The same title as on the settings pages.
+.bb-overview-bar__title {
   flex: 1 1 auto;
   min-width: 0;
-  line-height: 1.25;
-}
-
-.bb-overview-bar__title {
   margin: 0;
-  font-size: 1.05rem;
-  font-weight: 650;
-}
-
-.bb-overview-bar__sub {
-  display: block;
   overflow: hidden;
-  color: var(--bb-control-placeholder);
-  font-size: 0.78rem;
+  font-size: 1.2rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

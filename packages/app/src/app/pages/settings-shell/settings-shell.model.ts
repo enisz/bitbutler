@@ -7,7 +7,8 @@ export interface SettingsPaneDef {
   kind: 'pane';
   id: string;
   labelKey: string;
-  descriptionKey: string;
+  /** A line on top of the pane; left out when the pane needs no introduction. */
+  descriptionKey?: string;
   icon: IconDefinition;
   /** Hidden when the platform cannot do this. */
   requires?: Capability;

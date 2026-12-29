@@ -1391,7 +1391,6 @@
       },
       "overview": {
         "title": "Áttekintés",
-        "torrents": "{{count}} torrent",
         "ratio": "Arány",
         "others": "Egyéb ({{count}})",
         "amount-tooltip": "{{label}}: {{size}}, {{count}} torrent",
@@ -1781,8 +1780,7 @@
           }
         },
         "about": {
-          "title": "Névjegy",
-          "description": "Verzió, kiadási adatok és a projekt hivatkozásai."
+          "title": "Névjegy"
         },
         "servers": {
           "title": "Szerverek",

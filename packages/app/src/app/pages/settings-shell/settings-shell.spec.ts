@@ -131,6 +131,15 @@ describe('SettingsShell', () => {
     expect(query('.bb-settings__pane-back')).toBeNull();
   });
 
+  it('shows the description of a pane only when it has one', async () => {
+    await create();
+    expect(query('.bb-settings__pane-description')!.textContent).toContain('one.description');
+
+    const pane = { ...config.groups[0].entries[0], descriptionKey: undefined };
+    await create({ config: { ...config, groups: [{ ...config.groups[0], entries: [pane] }] } });
+    expect(query('.bb-settings__pane-description')).toBeNull();
+  });
+
   it('wide without a selected pane shows the first one', async () => {
     await create({ activePaneId: null });
     await resize(1200);

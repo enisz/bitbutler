@@ -1391,7 +1391,6 @@
       },
       "overview": {
         "title": "Overview",
-        "torrents": "{{count}} torrent(s)",
         "ratio": "Ratio",
         "others": "Others ({{count}})",
         "amount-tooltip": "{{label}}: {{size}}, {{count}} torrent(s)",
@@ -1781,8 +1780,7 @@
           }
         },
         "about": {
-          "title": "About",
-          "description": "Version, release details and project links."
+          "title": "About"
         },
         "servers": {
           "title": "Servers",

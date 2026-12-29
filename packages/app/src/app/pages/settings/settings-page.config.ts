@@ -224,7 +224,6 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             kind: 'pane',
             id: 'about',
             labelKey: 'pages.settings.tab.about.title',
-            descriptionKey: 'pages.settings.tab.about.description',
             icon: faCircleInfo,
             loadComponent: () => import('./about-pane/about-pane').then((m) => m.AboutPane),
           },

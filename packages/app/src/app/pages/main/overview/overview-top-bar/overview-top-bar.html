@@ -9,13 +9,7 @@
     <fa-icon [icon]="icons.faBars"></fa-icon>
   </button>
 }
-<div class="bb-overview-bar__text">
-  <h1 class="bb-overview-bar__title">{{ 'pages.main.overview.title' | translate }}</h1>
-  <span class="bb-overview-bar__sub">
-    {{ server()?.name }} ·
-    {{ 'pages.main.overview.torrents' | translate: { count: torrentCount() } }}
-  </span>
-</div>
+<h1 class="bb-overview-bar__title">{{ 'pages.main.overview.title' | translate }}</h1>
 <button
   type="button"
   class="bb-icon-btn"

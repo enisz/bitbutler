@@ -1,8 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { version as angularVersion } from '@angular/core/package.json';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
+import { version as agGridVersion } from 'ag-grid-angular/package.json';
+import { version as sqliteVersion } from 'better-sqlite3/package.json';
 import { TimeagoPipe } from 'ngx-timeago';
+import { version as typescriptVersion } from 'typescript/package.json';
+import { version as electronVersion } from 'electron/package.json';
 import { LocalTimestampPipe } from '../../pipes/local-timestamp-pipe';
 import { ElectronService } from '../../services/electron.service';
 import { BbLogo } from '../bb-logo/bb-logo';
@@ -45,12 +50,13 @@ export class AboutContent {
   public readonly version = this.electronService.getBitButlerVersion();
   public readonly releaseDate = this.electronService.getBitButlerReleaseDate();
 
+  /** The installed versions, put in by the build. */
   public readonly techStack: TechStackItem[] = [
-    { name: 'Angular', purposeKey: 'angular', version: 'v22.1.3' },
-    { name: 'Electron', purposeKey: 'electron', version: 'v43.4.1' },
-    { name: 'SQLite', purposeKey: 'sqlite', version: 'v13.0.3' },
-    { name: 'ag-Grid', purposeKey: 'ag-grid', version: 'v36.1.0' },
-    { name: 'TypeScript', purposeKey: 'typescript', version: 'v6.0.3' },
+    { name: 'Angular', purposeKey: 'angular', version: `v${angularVersion}` },
+    { name: 'Electron', purposeKey: 'electron', version: `v${electronVersion}` },
+    { name: 'SQLite', purposeKey: 'sqlite', version: `v${sqliteVersion}` },
+    { name: 'ag-Grid', purposeKey: 'ag-grid', version: `v${agGridVersion}` },
+    { name: 'TypeScript', purposeKey: 'typescript', version: `v${typescriptVersion}` },
   ];
 
   public readonly links: AboutLink[] = [

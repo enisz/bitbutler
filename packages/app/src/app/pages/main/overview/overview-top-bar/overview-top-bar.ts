@@ -3,8 +3,6 @@ import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faBars, faGear } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { CommandBusService } from '../../../../services/command-bus.service';
-import { ServerStoreService } from '../../../../services/server-store.service';
-import { TorrentStoreService } from '../../../../services/torrent-store.service';
 
 @Component({
   selector: 'app-overview-top-bar',
@@ -20,8 +18,6 @@ export class OverviewTopBar {
   public readonly menuButton = input(false);
   public readonly menu = output<void>();
 
-  protected readonly server = inject(ServerStoreService).currentServer;
-  protected readonly torrentCount = inject(TorrentStoreService).totalCount;
   protected readonly icons = { faBars, faGear };
 
   protected openSettings(): void {

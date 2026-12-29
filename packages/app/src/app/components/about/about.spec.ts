@@ -1,3 +1,4 @@
+import { VERSION } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { ElectronService } from '../../services/electron.service';
@@ -34,6 +35,15 @@ describe('About', () => {
     expect(fixture.nativeElement.querySelector('.bb-about__version').textContent).toContain(
       'v1.2.3',
     );
+  });
+
+  it('shows the installed versions of the tech stack', () => {
+    const values = [...fixture.nativeElement.querySelectorAll('.bb-row__value-sub')].map(
+      (e: HTMLElement) => e.textContent!.trim(),
+    );
+    expect(values).toContain(`v${VERSION.full}`);
+    expect(values).toHaveLength(5);
+    for (const value of values) expect(value).toMatch(/^v\d+\.\d+\.\d+/);
   });
 
   it('opens the release page from the version', () => {
