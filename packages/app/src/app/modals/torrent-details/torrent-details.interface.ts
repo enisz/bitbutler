@@ -1,6 +1,6 @@
 import { Type } from '@angular/core';
 
-export type TorrentDetailTabId = 'general' | 'trackers' | 'peers' | 'content';
+export type TorrentDetailTabId = 'general' | 'trackers' | 'peers' | 'http-sources' | 'content';
 
 export interface Tab {
   id: TorrentDetailTabId;

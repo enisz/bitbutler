@@ -18,6 +18,7 @@ import {
   QbLogMessageType,
   QbTorrentProperties,
   QbTorrentTracker,
+  QbWebSeed,
 } from '../../models/qbittorrent.model';
 import {
   QbTorrentContent,
@@ -32,6 +33,9 @@ import { ServerSettingsService } from '../../services/server-settings.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
 import { TorrentDetailTabId } from './torrent-details.interface';
+
+/** How long after a change the HTTP sources are read again: the server applies it after its answer. */
+const WEB_SEEDS_SETTLE_MS = 1000;
 
 export interface MergedTorrent {
   data: Torrent;
@@ -58,6 +62,12 @@ export class TorrentDetailsDataService {
   public readonly properties = signal<QbTorrentProperties | null>(null);
   public readonly trackers = signal<QbTorrentTracker[]>([]);
   public readonly trackersLoading = signal(true);
+  public readonly webSeeds = signal<QbWebSeed[]>([]);
+  public readonly webSeedsEditable = signal(false);
+  public readonly webSeedsStatus = signal<'loading' | 'ready' | 'error'>('loading');
+  public readonly webSeedsError = signal('');
+  private webSeedsRequest = 0;
+  private webSeedsTimer?: ReturnType<typeof setTimeout>;
   public readonly peers = signal<QbTorrentPeer[]>([]);
   public readonly peersLoading = signal(true);
   public readonly content = signal<TorrentFileEntry[]>([]);
@@ -103,6 +113,15 @@ export class TorrentDetailsDataService {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
+
+    this.activeTabId$
+      .pipe(
+        switchMap((id) => (id === 'http-sources' ? from(this.fetchWebSeeds()) : EMPTY)),
+        takeUntil(this.destroyed$),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
+    this.destroyRef.onDestroy(() => clearTimeout(this.webSeedsTimer));
 
     this.activeTabId$
       .pipe(
@@ -248,6 +267,36 @@ export class TorrentDetailsDataService {
     }
   }
 
+  public async fetchWebSeeds(): Promise<void> {
+    const serverId = this.serverStoreService.currentServerId();
+    const hash = this.hashSignal();
+    if (!serverId || !hash) return;
+
+    // The list stays while it is read again; only the first time and after an error is it loading.
+    if (this.webSeedsStatus() === 'error') this.webSeedsStatus.set('loading');
+    const request = ++this.webSeedsRequest;
+    try {
+      const { seeds, editable } = await this.qbService.torrents.webseeds(serverId, hash, {
+        suppressErrors: true,
+      });
+      if (request !== this.webSeedsRequest) return;
+      this.webSeeds.set(seeds);
+      this.webSeedsEditable.set(editable);
+      this.webSeedsStatus.set('ready');
+    } catch (e: unknown) {
+      if (request !== this.webSeedsRequest) return;
+      this.webSeedsError.set(e instanceof Error ? e.message : String(e));
+      this.webSeedsStatus.set('error');
+    }
+  }
+
+  /** Reads the HTTP sources after a change, now and once more when the server has applied it. */
+  public webSeedsChanged(): void {
+    clearTimeout(this.webSeedsTimer);
+    void this.fetchWebSeeds();
+    this.webSeedsTimer = setTimeout(() => void this.fetchWebSeeds(), WEB_SEEDS_SETTLE_MS);
+  }
+
   public init(hash: string, context: TorrentDetailsContext): void {
     this.hashSignal.set(hash);
     this.contextSignal.set(context);
@@ -282,6 +331,7 @@ export class TorrentDetailsDataService {
   }
 
   public stopAll(): void {
+    clearTimeout(this.webSeedsTimer);
     this.destroyed$.next();
     this.localTorrentData.set(null);
   }

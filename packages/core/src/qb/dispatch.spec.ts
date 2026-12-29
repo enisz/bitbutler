@@ -40,6 +40,7 @@ const mocks = vi.hoisted(() => {
       'setUploadLimit',
       'setDownloadPath',
     ]),
+    webSeeds: fns(['webseeds', 'addWebSeeds', 'editWebSeed', 'removeWebSeeds']),
     labels: fns([
       'tags',
       'createTags',
@@ -71,6 +72,7 @@ vi.mock('./session.js', () => mocks.auth);
 vi.mock('./poller.js', () => mocks.poller);
 vi.mock('./torrents.js', () => mocks.torrents);
 vi.mock('./torrent-details.js', () => mocks.details);
+vi.mock('./web-seeds.js', () => mocks.webSeeds);
 vi.mock('./labels.js', () => mocks.labels);
 vi.mock('./transfer.js', () => mocks.transfer);
 vi.mock('./app.js', () => mocks.app);
@@ -195,6 +197,10 @@ describe('dispatchQbCall', () => {
     'torrents.properties': ['details', 'properties'],
     'torrents.info': ['details', 'info'],
     'torrents.trackers': ['details', 'trackers'],
+    'torrents.webseeds': ['webSeeds', 'webseeds'],
+    'torrents.addWebSeeds': ['webSeeds', 'addWebSeeds'],
+    'torrents.editWebSeed': ['webSeeds', 'editWebSeed'],
+    'torrents.removeWebSeeds': ['webSeeds', 'removeWebSeeds'],
     'torrents.files': ['details', 'files'],
     'torrents.setLocation': ['details', 'setLocation'],
     'torrents.rename': ['details', 'rename'],

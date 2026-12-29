@@ -6,6 +6,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { ToastOverlay } from '../components/toast-overlay/toast-overlay';
 import { NotificationCategory, categoryForToastType } from '../models/notification.model';
 import { Toast, ToastAction, ToastType } from '../models/toast.model';
+import { escapeHtml } from '../utils/escape-html';
 import { NotificationPolicyService } from './notification-policy.service';
 import { NotificationService } from './notification.service';
 import { FormFactor, PlatformService } from './platform.service';
@@ -227,11 +228,7 @@ export class ToastService {
       notifyOs?: boolean;
     } = {},
   ): string {
-    const html = message
-      .replaceAll('&', '&amp;')
-      .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;')
-      .replaceAll('\n', '<br>');
+    const html = escapeHtml(message).replaceAll('\n', '<br>');
     return this.showHtml(html, opts);
   }
 

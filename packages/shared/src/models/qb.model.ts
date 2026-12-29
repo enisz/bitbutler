@@ -225,6 +225,17 @@ export interface QbTorrentTracker {
   msg: string;
 }
 
+/** An HTTP source: a web server that has the files of the torrent. */
+export interface QbWebSeed {
+  url: string;
+}
+
+export interface QbWebSeedList {
+  seeds: QbWebSeed[];
+  /** Whether the server can add, edit and remove them (qBittorrent 5.1 or newer). */
+  editable: boolean;
+}
+
 export interface QbAppPreferences {
   add_to_top_of_queue: boolean;
   add_trackers: string;

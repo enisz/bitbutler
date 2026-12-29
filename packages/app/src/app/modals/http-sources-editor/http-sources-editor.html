@@ -1,0 +1,99 @@
+<div class="modal-header">
+  <h5 class="modal-title">
+    {{
+      (isEditMode()
+        ? 'components.modals.http-sources-editor.title-edit'
+        : 'components.modals.http-sources-editor.title'
+      ) | translate
+    }}
+  </h5>
+  <button
+    type="button"
+    class="btn-close"
+    [attr.aria-label]="'general.button.close' | translate"
+    [disabled]="saving()"
+    (click)="activeModal.dismiss()"
+  ></button>
+</div>
+<div class="modal-body">
+  <form (submit)="$event.preventDefault(); save()">
+    <div class="form-floating">
+      @if (isEditMode()) {
+        <input
+          type="text"
+          inputmode="url"
+          autocapitalize="off"
+          spellcheck="false"
+          class="form-control"
+          id="http-source"
+          placeholder="https://"
+          aria-describedby="http-source-error"
+          [class.is-invalid]="errorLine()"
+          [formControl]="control"
+          autofocus
+        />
+        <label for="http-source">{{
+          'components.modals.http-sources-editor.address' | translate
+        }}</label>
+      } @else {
+        <textarea
+          class="form-control"
+          id="http-source"
+          style="height: 160px"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="https://"
+          aria-describedby="http-source-error"
+          [class.is-invalid]="errorLine()"
+          [formControl]="control"
+          autofocus
+        ></textarea>
+        <label for="http-source">{{
+          'components.modals.http-sources-editor.addresses' | translate
+        }}</label>
+      }
+      <div
+        class="invalid-feedback"
+        id="http-source-error"
+        role="alert"
+        data-testid="http-source-error"
+      >
+        @if (errorLine(); as line) {
+          {{
+            (isEditMode()
+              ? 'components.modals.http-sources-editor.error.invalid'
+              : 'components.modals.http-sources-editor.error.line'
+            ) | translate: { line }
+          }}
+        }
+      </div>
+    </div>
+  </form>
+</div>
+<div class="modal-footer">
+  <button
+    type="button"
+    class="btn btn-sm btn-outline-secondary btn-split"
+    [disabled]="saving()"
+    (click)="activeModal.dismiss()"
+  >
+    <bb-btn-content
+      [icon]="icons.faXmark"
+      [text]="'general.button.cancel' | translate"
+      position="end"
+    ></bb-btn-content>
+  </button>
+  <button
+    type="button"
+    class="btn btn-primary btn-sm btn-split"
+    data-testid="http-source-save"
+    [disabled]="!canSave()"
+    (click)="save()"
+  >
+    <bb-btn-content
+      [icon]="isEditMode() ? icons.faFloppyDisk : icons.faPlus"
+      [text]="(isEditMode() ? 'general.button.save' : 'general.button.add') | translate"
+      position="end"
+    ></bb-btn-content>
+  </button>
+</div>

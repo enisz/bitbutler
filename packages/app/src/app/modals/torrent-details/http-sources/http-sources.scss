@@ -1,0 +1,76 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bb-list-message {
+  max-width: 480px;
+  margin-inline: auto;
+  padding: 24px 12px;
+  text-align: center;
+  color: var(--bb-control-placeholder);
+}
+
+.bb-http-sources__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bb-list-heading {
+  margin: 4px 2px;
+  font-size: 0.65625rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bb-control-placeholder);
+}
+
+.bb-http-source {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background-color: var(--bb-chrome);
+  border: 1px solid var(--bs-border-color);
+}
+
+.bb-http-source__text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.bb-http-source__host {
+  font-weight: 600;
+}
+
+.bb-http-source__url,
+.bb-http-sources__note {
+  font-size: 0.78rem;
+  color: var(--bb-control-placeholder);
+}
+
+.bb-http-source__actions {
+  display: flex;
+  flex: none;
+}
+
+.bb-http-source__action {
+  min-width: 36px;
+  min-height: 36px;
+  color: var(--bb-control-placeholder);
+
+  &:hover,
+  &:focus-visible {
+    color: var(--bs-body-color);
+  }
+}
+
+.bb-http-source__action--danger:hover,
+.bb-http-source__action--danger:focus-visible {
+  color: var(--bs-danger);
+}

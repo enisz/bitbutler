@@ -7,6 +7,7 @@ import { hasCookieFor, loginServer, logoutServer } from './session.js';
 import * as details from './torrent-details.js';
 import * as torrents from './torrents.js';
 import * as transfer from './transfer.js';
+import * as webSeeds from './web-seeds.js';
 
 /** A bridge method with `IpcResult` stripped: what its handler resolves to. */
 type Unwrap<F> = F extends (...args: infer A) => Promise<IpcResult<infer T>>
@@ -52,6 +53,10 @@ export const qbHandlers: QbHandlers = {
   'torrents.properties': details.properties,
   'torrents.info': details.info,
   'torrents.trackers': details.trackers,
+  'torrents.webseeds': webSeeds.webseeds,
+  'torrents.addWebSeeds': webSeeds.addWebSeeds,
+  'torrents.editWebSeed': webSeeds.editWebSeed,
+  'torrents.removeWebSeeds': webSeeds.removeWebSeeds,
   'torrents.files': details.files,
   'torrents.setLocation': details.setLocation,
   'torrents.rename': details.rename,
