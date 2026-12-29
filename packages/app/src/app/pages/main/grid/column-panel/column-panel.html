@@ -102,11 +102,15 @@
   <div class="bb-column-panel__footer">
     <button
       type="button"
-      class="btn btn-sm btn-outline-secondary"
+      class="btn btn-panel-action w-100 btn-split"
       data-testid="restore"
       (click)="restore()"
     >
-      {{ 'pages.main.grid.column-panel.default' | translate }}
+      <bb-btn-content
+        [icon]="icons.faRotateLeft"
+        [text]="'pages.main.grid.column-panel.default' | translate"
+        position="end"
+      ></bb-btn-content>
     </button>
   </div>
 </aside>

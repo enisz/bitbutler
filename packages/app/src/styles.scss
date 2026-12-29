@@ -180,6 +180,31 @@
   }
 }
 
+// The wide button at the bottom of a side panel.
+.btn-panel-action {
+  background-color: var(--bb-accent);
+  color: var(--bb-primary-ink);
+  border: none;
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 0.4rem 0.75rem;
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--bb-accent) 85%, #fff 15%);
+    color: var(--bb-primary-ink);
+  }
+
+  &:active {
+    background-color: color-mix(in srgb, var(--bb-accent) 75%, #000 25%);
+  }
+
+  // The divider of .btn-split, for an icon at the end.
+  .btn-text + .btn-icon {
+    box-shadow: inset 1px 0 0 color-mix(in srgb, currentColor 20%, transparent);
+  }
+}
+
 // Login CTA: large button matching the control radius. With .btn-split the icon becomes a chip inset in it.
 .btn-pill-cta {
   --bs-btn-padding-y: 0.75rem;

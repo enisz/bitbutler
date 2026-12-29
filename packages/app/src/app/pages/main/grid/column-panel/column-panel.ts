@@ -15,9 +15,15 @@ import {
   viewChild,
 } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faGripVertical, faThumbTack, faXmark } from '@fortawesome/free-solid-svg-icons';
+import {
+  faGripVertical,
+  faRotateLeft,
+  faThumbTack,
+  faXmark,
+} from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import type { Column, GridApi } from 'ag-grid-community';
+import { BbBtnContent } from '../../../../components/bb-btn-content/bb-btn-content';
 import { BbTooltip } from '../../../../directives/bb-tooltip';
 import { DEFAULT_TORRENT_LIST_GRID_SETTINGS } from '../../../../models/torrent-list-grid.model';
 import { Torrent } from '../../../../models/torrent.model';
@@ -35,7 +41,7 @@ interface PanelColumn {
 /** Chooses and orders the columns of the torrent list. The grid saves its columns by itself. */
 @Component({
   selector: 'app-column-panel',
-  imports: [BbTooltip, DragDropModule, FaIconComponent, TranslatePipe],
+  imports: [BbBtnContent, BbTooltip, DragDropModule, FaIconComponent, TranslatePipe],
   templateUrl: './column-panel.html',
   styleUrl: './column-panel.scss',
   host: { '(keydown.escape)': 'closed.emit()' },
@@ -51,7 +57,7 @@ export class ColumnPanel implements OnInit {
   private readonly injector = inject(Injector);
   private readonly searchInput = viewChild.required<ElementRef<HTMLInputElement>>('search');
 
-  protected readonly icons = { faGripVertical, faThumbTack, faXmark };
+  protected readonly icons = { faGripVertical, faRotateLeft, faThumbTack, faXmark };
 
   protected readonly search = signal('');
   private readonly visible = signal<PanelColumn[]>([]);
