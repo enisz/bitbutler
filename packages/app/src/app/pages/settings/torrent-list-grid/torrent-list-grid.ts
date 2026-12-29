@@ -53,7 +53,6 @@ import { SettingsTabComponent } from '../settings.interface';
     TranslatePipe,
   ],
   templateUrl: './torrent-list-grid.html',
-  styleUrl: './torrent-list-grid.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TorrentListGrid implements SettingsTabComponent {

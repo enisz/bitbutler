@@ -395,6 +395,11 @@ ngb-modal-window {
   letter-spacing: 0.08em;
 }
 
+// A column too narrow for its name; the tooltip and screen readers still have it.
+.bb-header-no-text .ag-header-cell-text {
+  opacity: 0;
+}
+
 .bb-ag-light .ag-row-hover,
 .bb-ag-dark .ag-row-hover {
   background-color: var(--bb-grid-row-hover-bg) !important;
@@ -1753,6 +1758,14 @@ $bb-options-grid-breakpoint: 991.98px;
   @media (max-width: $bb-options-grid-breakpoint) {
     grid-template-columns: 1fr;
     gap: 0;
+  }
+
+  // The last row has no divider under its left half either. Next to a full-width row the count
+  // does not tell which half an option is in.
+  @media (min-width: 992px) {
+    &:not(:has(> .bb-option--wide)) > .bb-option:nth-last-child(2):nth-child(odd) {
+      border-bottom: none;
+    }
   }
 }
 

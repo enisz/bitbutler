@@ -90,6 +90,7 @@ export function getGridColDefs(
       field: 'state',
       headerName: translateService.instant('pages.main.grid.grid-lib.col-def.status_dot'),
       headerTooltip: translateService.instant('pages.main.grid.grid-lib.col-def.status_dot'),
+      headerClass: 'bb-header-no-text',
       minWidth: 40,
       width: 44,
       resizable: false,

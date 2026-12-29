@@ -23,7 +23,6 @@ import { SettingsTabComponent } from '../settings.interface';
     TranslatePipe,
   ],
   templateUrl: './startup.html',
-  styleUrl: './startup.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Startup implements SettingsTabComponent {
