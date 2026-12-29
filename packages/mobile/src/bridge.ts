@@ -87,7 +87,7 @@ export async function buildBridge(plugins: MobilePlugins): Promise<BitButlerAPI>
     systemConfirmsCopy: confirmsCopy(info),
 
     electron: {
-      isDev: async () => false,
+      isDev: async () => !!info?.developer,
       openExternalUrl: (url) => openWebLink(plugins.browser, url),
       showOpenDialog: unavailable,
       openPath: unavailable,

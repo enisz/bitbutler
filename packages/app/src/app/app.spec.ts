@@ -12,6 +12,7 @@ import { CommandBusService } from './services/command-bus.service';
 import { ConfigurationService } from './services/configuration.service';
 import { DuplicateTorrentNoticeService } from './services/duplicate-torrent-notice.service';
 import { OpenFilesService, PendingAddTorrent } from './services/open-files.service';
+import { PlatformService } from './services/platform.service';
 import { ToastService } from './services/toast.service';
 import { TorrentFinishedEvent, TorrentStoreService } from './services/torrent-store.service';
 import { UiCommandHandlerService } from './services/ui-command-handler.service';
@@ -63,6 +64,34 @@ describe('App', () => {
   it('should create the app', () => {
     const fixture = TestBed.createComponent(App);
     expect(fixture.componentInstance).toBeTruthy();
+  });
+
+  describe('developer bar', () => {
+    const show = async (isDev: boolean, appPlatform: 'desktop' | 'mobile') => {
+      vi.spyOn(window.bitbutler.electron, 'isDev').mockResolvedValue(isDev);
+      Object.defineProperty(TestBed.inject(PlatformService), 'platform', { value: appPlatform });
+      const fixture = TestBed.createComponent(App);
+      await fixture.whenStable();
+      return fixture.nativeElement.querySelector('.bb-dev-bar') as HTMLElement | null;
+    };
+    const makesRoom = () => document.documentElement.classList.contains('bb-dev');
+
+    afterEach(() => document.documentElement.classList.remove('bb-dev'));
+
+    it('is not in the released app', async () => {
+      expect(await show(false, 'desktop')).toBeNull();
+      expect(makesRoom()).toBe(false);
+    });
+
+    it('says what it is on the desktop, and the pages make room for it', async () => {
+      expect((await show(true, 'desktop'))?.textContent?.trim()).toBe('DEVELOPER');
+      expect(makesRoom()).toBe(true);
+    });
+
+    it('is only a color behind the status bar of Android', async () => {
+      expect((await show(true, 'mobile'))?.textContent?.trim()).toBe('');
+      expect(makesRoom()).toBe(true);
+    });
   });
 
   it('should show the finished toast with the finished category', () => {

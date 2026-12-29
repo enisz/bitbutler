@@ -161,7 +161,7 @@
   height: 100vh;
   height: 100dvh;
   // On a phone the page reaches behind the system bars; the footer takes care of the bottom one.
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  padding: var(--bb-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
 
   footer {
     padding-bottom: env(safe-area-inset-bottom);
@@ -176,7 +176,7 @@
   left: 0;
   z-index: 1045;
   width: min(86vw, 320px);
-  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) env(safe-area-inset-left);
+  padding: var(--bb-inset-top) 0 env(safe-area-inset-bottom) env(safe-area-inset-left);
   transform: translateX(-100%);
   visibility: hidden;
   transition:
