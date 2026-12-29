@@ -39,7 +39,6 @@ Newer releases may work too, but they have not been tested.
 
 - [The Story Behind BitButler](#the-story-behind-bitbutler)
 - [Why use BitButler?](#why-use-bitbutler)
-- [Tech Stack](#tech-stack)
 - [Localization](#localization)
   - [Help the Butler Learn!](#help-the-butler-learn)
 - [Quick Start](#quick-start)
@@ -71,16 +70,6 @@ I built BitButler to fill that gap: to give qBittorrent-nox users a fast, native
 - **Export & Import:** Move torrents between servers, or back up and restore the app configuration.
 - **Make It Yours:** A range of color themes with light and dark modes, and a configurable torrent grid and status bar.
 - **Desktop Integration:** Open `.torrent` files directly, use the tray icon and get notifications. Some builds can also update themselves.
-
-## Tech Stack
-
-| Tool               | Purpose                 | Badge                                                                                                                        |
-| :----------------- | :---------------------- | :--------------------------------------------------------------------------------------------------------------------------- |
-| **Angular**        | Frontend Framework      | ![Angular](https://img.shields.io/badge/Angular-v22.1.3-DD0031?style=flat-square&logo=angular&logoColor=white)               |
-| **Electron**       | Desktop Shell           | ![Electron](https://img.shields.io/badge/Electron-v43.4.1-47848F?style=flat-square&logo=electron&logoColor=white)            |
-| **better-sqlite3** | Local Database (SQLite) | ![better-sqlite3](https://img.shields.io/badge/better--sqlite3-v13.0.3-003B57?style=flat-square&logo=sqlite&logoColor=white) |
-| **ag-Grid**        | Data Management         | ![ag-Grid](https://img.shields.io/badge/ag--Grid-v36.1.0-2185d0?style=flat-square&logo=google-sheets&logoColor=white)        |
-| **TypeScript**     | Logic & Types           | ![TypeScript](https://img.shields.io/badge/TypeScript-v6.0.3-3178C6?style=flat-square&logo=typescript&logoColor=white)       |
 
 ## Localization
 
