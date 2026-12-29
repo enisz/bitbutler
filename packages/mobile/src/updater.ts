@@ -27,8 +27,8 @@ export interface MobileUpdater {
 
 export function createUpdater(plugin: AppUpdatePlugin, info: SystemInfo | null): MobileUpdater {
   const events = createEventHub<UpdaterEvent>('updater');
-  // A debug build is an app of its own, and the APK of a release would not update it.
-  const canUpdate = !!info && !info.debug;
+  // A developer build is an app of its own, and the APK of a release would not update it.
+  const canUpdate = !!info && !info.developer;
 
   const listening = Promise.all([
     plugin.addListener('progress', ({ transferred, total }) => {
@@ -74,7 +74,7 @@ export function createUpdater(plugin: AppUpdatePlugin, info: SystemInfo | null):
       getCapability: async () =>
         canUpdate
           ? { mode: 'self', installKind: 'apk' }
-          : { mode: 'none', installKind: info?.debug ? 'development' : 'unknown' },
+          : { mode: 'none', installKind: info?.developer ? 'development' : 'unknown' },
       updateNow,
       cancelDownload: () => plugin.cancel(),
       onEvent: events.subscribe,

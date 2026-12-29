@@ -3,7 +3,7 @@ export interface SystemInfo {
   sdk: number;
   /** The version of BitButler. */
   version: string;
-  debug: boolean;
+  developer: boolean;
 }
 
 /** Implemented in `SystemInfoPlugin.java`. */

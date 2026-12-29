@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { confirmsCopy, readSystemInfo } from './system-info.js';
 
-const info = { sdk: 37, version: '2.0.6', debug: false };
+const info = { sdk: 37, version: '2.0.6', developer: false };
 
 describe('system info', () => {
   it('does not keep the app from starting when it cannot be read', async () => {

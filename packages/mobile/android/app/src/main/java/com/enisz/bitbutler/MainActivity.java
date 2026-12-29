@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
+import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -26,6 +27,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(SystemInfoPlugin.class);
         registerPlugin(AppUpdatePlugin.class);
         super.onCreate(savedInstanceState);
+        // Lets Chrome on a computer inspect the page (chrome://inspect).
+        if (BuildConfig.DEVELOPER) WebView.setWebContentsDebuggingEnabled(true);
         EdgeToEdge.enable(this);
         keepClearOfButtons();
 

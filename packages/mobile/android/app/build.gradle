@@ -10,6 +10,17 @@ def (major, minor, patch) = appVersion.tokenize('.-').take(3)*.toInteger()
 
 def releaseKeystore = System.getenv('ANDROID_KEYSTORE_FILE')
 
+// The released app is made by the release workflow, which has the key. An APK without it could not
+// be installed anyway.
+gradle.taskGraph.whenReady { graph ->
+    def releasePackage = graph.allTasks.any {
+        it.project == project && it.name in ['packageRelease', 'packageReleaseBundle']
+    }
+    if (releasePackage && !releaseKeystore) {
+        throw new GradleException('The release build needs the release key. Build BitButler Developer with assembleDeveloper instead.')
+    }
+}
+
 android {
     namespace = "com.enisz.bitbutler"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -28,7 +39,7 @@ android {
         buildConfig = true
     }
     signingConfigs {
-        // In the repository on purpose, so that a new debug build installs over the previous one.
+        // In the repository on purpose, so that a new developer build installs over the previous one.
         // It protects nothing and must never sign a release.
         debug {
             storeFile file('debug.keystore')
@@ -36,7 +47,7 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
-        // Only the release workflow has the key. Without it the release build stays unsigned.
+        // Only the release workflow has the key.
         if (releaseKeystore) {
             release {
                 storeFile file(releaseKeystore)
@@ -47,20 +58,28 @@ android {
         }
     }
     buildTypes {
-        debug {
-            applicationIdSuffix '.debug'
-            signingConfig signingConfigs.debug
-        }
         release {
+            buildConfigField 'boolean', 'DEVELOPER', 'false'
             if (releaseKeystore) signingConfig signingConfigs.release
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+        // BitButler Developer: the same build as the release, as an app of its own beside it. The
+        // suffix is from its old name, BitButler Debug, so that it installs over that.
+        developer {
+            initWith release
+            matchingFallbacks = ['release']
+            applicationIdSuffix '.debug'
+            signingConfig signingConfigs.debug
+            buildConfigField 'boolean', 'DEVELOPER', 'true'
+        }
     }
 }
 
-// Named like the other files of a release: bitbutler-2.0.6.apk, or bitbutler-debug-2.0.6.apk.
+// Named like the other files of a release: bitbutler-2.0.6.apk, or bitbutler-developer-2.0.6.apk.
 androidComponents {
+    // BitButler Developer takes its place.
+    beforeVariants(selector().withBuildType('debug')) { it.enable = false }
     onVariants(selector().all()) { variant ->
         def type = variant.buildType == 'release' ? '' : "${variant.buildType}-"
         variant.outputs.each { it.outputFileName.set("bitbutler-${type}${appVersion}.apk") }

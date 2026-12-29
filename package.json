@@ -41,6 +41,7 @@
     "dist": "npm run build:ui && electron-builder",
     "dist:win": "npm run build:ui && electron-builder --win",
     "dist:linux": "npm run build:ui && electron-builder --linux",
+    "dist:android": "node scripts/android-apk.mjs",
     "format": "prettier --write .",
     "lint": "eslint \"packages/app/src/**/*.{ts,html}\" \"packages/electron/src/**/*.ts\" \"packages/shared/src/**/*.ts\" \"packages/core/src/**/*.ts\" \"packages/mobile/src/**/*.ts\"",
     "lint:fix": "npm run lint -- --fix",

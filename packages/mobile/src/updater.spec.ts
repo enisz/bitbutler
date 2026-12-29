@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFakeAppUpdate } from './testing/fake-app-update.js';
 import { createUpdater } from './updater.js';
 
-const INFO = { sdk: 37, version: '2.0.6', debug: false };
+const INFO = { sdk: 37, version: '2.0.6', developer: false };
 const APK = {
   name: 'bitbutler-2.0.7.apk',
   size: 1000,
@@ -95,9 +95,12 @@ describe('createUpdater', () => {
     expect(other.plugin.install).not.toHaveBeenCalled();
   });
 
-  it('leaves a debug build, and one that does not know itself, alone', async () => {
-    const debug = setup({ ...INFO, debug: true }).updater;
-    expect(await debug.api.getCapability()).toEqual({ mode: 'none', installKind: 'development' });
+  it('leaves a developer build, and one that does not know itself, alone', async () => {
+    const developer = setup({ ...INFO, developer: true }).updater;
+    expect(await developer.api.getCapability()).toEqual({
+      mode: 'none',
+      installKind: 'development',
+    });
     const unknown = setup(null).updater;
     expect(await unknown.api.getCapability()).toEqual({ mode: 'none', installKind: 'unknown' });
     expect((await unknown.checkForUpdate()).error).toBe('The version of the app is unknown.');

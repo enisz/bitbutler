@@ -147,7 +147,12 @@ npm run dist:win
 # Linux (Builds AppImage, DEB, RPM, Snap, and Tarball)
 npm run dist:linux
 
+# Android (Builds the APK of BitButler Developer, needs Docker)
+npm run dist:android
+
 ```
+
+The Android build runs in a Docker container, so you need neither Java nor the Android SDK. The first run downloads what it needs, about 2 GB on the disk. "BitButler Developer" is a separate app beside the released one, and it does not update itself.
 
 ## Community & Support
 
