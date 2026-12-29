@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import pkg from '../../../../package.json';
 import { FAMILY_ACCENT_COLORS } from '../../services/theme.service';
 import { BbLogo } from './bb-logo';
+import { majorOf } from './version-number';
 
 describe('BbLogo', () => {
   let component: BbLogo;
@@ -53,6 +55,39 @@ describe('BbLogo', () => {
     const svg = (fixture.nativeElement as HTMLElement).querySelector('svg');
     expect(svg?.getAttribute('width')).toBe('48');
     expect(svg?.getAttribute('height')).toBe('48');
+  });
+
+  describe('the major version', () => {
+    const number = () => fixture.nativeElement.querySelector('.bb-logo__version');
+    const show = (size: number, major: number | null) => {
+      fixture.componentRef.setInput('size', size);
+      fixture.componentRef.setInput('major', major);
+      fixture.detectChanges();
+    };
+
+    it('is the one of the app', () => {
+      expect(component.major()).toBe(majorOf(pkg.version));
+      expect(number()).not.toBeNull();
+    });
+
+    it('changes with the version', () => {
+      show(190, 3);
+      const three = number().getAttribute('d');
+      show(190, 4);
+      expect(number().getAttribute('d')).not.toBe(three);
+    });
+
+    it('is left out where it could not be read', () => {
+      show(40, 3);
+      expect(number()).not.toBeNull();
+      show(20, 3);
+      expect(number()).toBeNull();
+    });
+
+    it('is left out without a version', () => {
+      show(190, null);
+      expect(number()).toBeNull();
+    });
   });
 
   it('should leave color unset by default so it inherits the active theme accent', () => {

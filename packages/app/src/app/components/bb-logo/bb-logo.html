@@ -412,4 +412,23 @@
       transform="translate(431,320)"
     />
   </g>
+  @if (version(); as number) {
+    <ellipse
+      [attr.cx]="plateCenter"
+      cy="294"
+      [attr.rx]="number.shadow"
+      ry="13"
+      fill="#000"
+      opacity="0.22"
+    />
+    <path
+      class="bb-logo__version"
+      [attr.d]="number.d"
+      [attr.fill]="numberFill"
+      [attr.stroke]="numberOutline"
+      [attr.stroke-width]="number.strokeWidth"
+      stroke-linejoin="round"
+      paint-order="stroke"
+    />
+  }
 </svg>
