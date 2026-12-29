@@ -90,12 +90,7 @@ const SHARE_LIMIT_ACTIONS: readonly string[] = [
 
 /** `partial`: added, but some of its settings did not come back. */
 export type ImportRowStatus =
-  | 'pending'
-  | 'duplicate'
-  | 'imported'
-  | 'partial'
-  | 'failed'
-  | 'skipped';
+  'pending' | 'duplicate' | 'imported' | 'partial' | 'failed' | 'skipped';
 type ImportGridRow = BbeTorrentEntry & { importState: ImportRowStatus };
 
 @Component({

@@ -13,8 +13,7 @@ import type { WindowState } from './models/window.model.js';
 import type { BitButlerQbAPI, QbPollEvent } from './qb.types.js';
 
 export type SelectedTorrentInput =
-  | { name: string; path: string }
-  | { name: string; bytes: number[] };
+  { name: string; path: string } | { name: string; bytes: number[] };
 
 export type BitButlerQbTorrentsAddPayload = {
   id: string;

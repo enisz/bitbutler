@@ -74,8 +74,8 @@ export class SavePathSelect implements ControlValueAccessor {
   public readonly icons = { faXmark };
 
   protected readonly helpId = `save-path-select-help-${nextId++}`;
-  protected readonly inputAttrs = computed(
-    (): Record<string, string> => (this.help() ? { 'aria-describedby': this.helpId } : {}),
+  protected readonly inputAttrs = computed((): Record<string, string> =>
+    this.help() ? { 'aria-describedby': this.helpId } : {},
   );
 
   private readonly generalSettings = toSignal(this.generalSettingsService.asObservable(), {

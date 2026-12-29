@@ -10,14 +10,7 @@ import {
 import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 
 export type BbTooltipVariant =
-  | 'primary'
-  | 'secondary'
-  | 'success'
-  | 'danger'
-  | 'warning'
-  | 'info'
-  | 'light'
-  | 'dark';
+  'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info' | 'light' | 'dark';
 
 /**
  * The app's tooltip: `NgbTooltip` plus the app's styling options. The tooltip is rendered

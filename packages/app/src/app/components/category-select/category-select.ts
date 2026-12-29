@@ -53,8 +53,8 @@ export class CategorySelect implements ControlValueAccessor {
   protected readonly helpId = `category-select-help-${nextId++}`;
   /** The line under the field that says what a category changes. */
   readonly help = input(true);
-  protected readonly inputAttrs = computed(
-    (): Record<string, string> => (this.help() ? { 'aria-describedby': this.helpId } : {}),
+  protected readonly inputAttrs = computed((): Record<string, string> =>
+    this.help() ? { 'aria-describedby': this.helpId } : {},
   );
 
   /** Created here (Set category) and not yet in the polling's list. */

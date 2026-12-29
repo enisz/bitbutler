@@ -9,15 +9,7 @@ export type StringFilterOperator =
   | 'notBlank';
 
 export type NumberFilterOperator =
-  | 'equals'
-  | 'notEqual'
-  | 'gt'
-  | 'gte'
-  | 'lt'
-  | 'lte'
-  | 'between'
-  | 'blank'
-  | 'notBlank';
+  'equals' | 'notEqual' | 'gt' | 'gte' | 'lt' | 'lte' | 'between' | 'blank' | 'notBlank';
 
 export const STRING_FILTER_OPERATORS: StringFilterOperator[] = [
   'contains',

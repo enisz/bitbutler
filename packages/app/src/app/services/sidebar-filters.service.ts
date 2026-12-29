@@ -6,14 +6,7 @@ import { FilterService, SpecialFilter } from './filter.service';
 import { SidebarSettingsService } from './sidebar-settings.service';
 
 export type StatusKey =
-  | 'all'
-  | 'downloading'
-  | 'completed'
-  | 'active'
-  | 'inactive'
-  | 'stopped'
-  | 'checking'
-  | 'errored';
+  'all' | 'downloading' | 'completed' | 'active' | 'inactive' | 'stopped' | 'checking' | 'errored';
 
 export const STATUS_GROUPS: Record<StatusKey, TorrentState[]> = {
   all: [],

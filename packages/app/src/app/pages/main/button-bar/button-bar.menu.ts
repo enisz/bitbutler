@@ -2,13 +2,7 @@ import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { AddTorrentEntry } from '../add-torrent-entries';
 
 export type ToolbarVariant =
-  | 'default'
-  | 'primary'
-  | 'secondary'
-  | 'success'
-  | 'info'
-  | 'warning'
-  | 'danger';
+  'default' | 'primary' | 'secondary' | 'success' | 'info' | 'warning' | 'danger';
 
 export type ToolbarEntry = ToolbarAction | ToolbarDivider;
 

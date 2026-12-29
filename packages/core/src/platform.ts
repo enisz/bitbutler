@@ -1,12 +1,10 @@
 import type { QbPollEvent, QbServerState, TorrentAddJob } from '@bitbutler/shared';
 
 export type MultipartPart =
-  | { name: string; value: string }
-  | { name: string; filename: string; data: Uint8Array };
+  { name: string; value: string } | { name: string; filename: string; data: Uint8Array };
 
 export type HttpBody =
-  | { kind: 'form'; fields: Record<string, string> }
-  | { kind: 'multipart'; parts: MultipartPart[] };
+  { kind: 'form'; fields: Record<string, string> } | { kind: 'multipart'; parts: MultipartPart[] };
 
 export interface HttpRequest {
   url: string;

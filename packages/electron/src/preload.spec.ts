@@ -77,6 +77,8 @@ describe('preload qb bridge', () => {
 
 describe('preload appPlatform', () => {
   it('exposes appPlatform from the main process synchronously', async () => {
+    // The call happens while the module loads, and the import above has loaded it already.
+    vi.resetModules();
     await import('./preload.js');
     const api = exposed.get('bitbutler') as { appPlatform: string };
     expect(api.appPlatform).toBe('mobile');
