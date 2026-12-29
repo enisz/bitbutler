@@ -60,6 +60,19 @@ describe('TorrentListGridSettingsService', () => {
     }
   });
 
+  it('shows the default columns when every column is stored as hidden', async () => {
+    mockSettingsService.get.mockResolvedValue({
+      ...DEFAULT_TORRENT_LIST_GRID_SETTINGS,
+      columnState: [
+        { colId: 'name', hide: true },
+        { colId: 'size', hide: true },
+      ],
+    });
+    const { columnState } = await service.load();
+    const shown = (columnState as { colId: string; hide: boolean }[]).filter((c) => !c.hide);
+    expect(shown.map((c) => c.colId)).toEqual(DEFAULT_TORRENT_LIST_GRID_SETTINGS.columnState);
+  });
+
   it('should keep null columnState as null', async () => {
     mockSettingsService.get.mockResolvedValue({
       ...DEFAULT_TORRENT_LIST_GRID_SETTINGS,

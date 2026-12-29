@@ -30,7 +30,7 @@ describe('GridStateService', () => {
     mockApi = {
       applyColumnState: vi.fn(),
       setFilterModel: vi.fn(),
-      getColumnState: vi.fn().mockReturnValue([]),
+      getColumnState: vi.fn().mockImplementation(() => []),
       getFilterModel: vi.fn().mockReturnValue({}),
       resetColumnState: vi.fn(),
       setGridOption: vi.fn(),
@@ -82,6 +82,13 @@ describe('GridStateService', () => {
         pinnedBottomHashes: ['hash2'],
       }),
     );
+  });
+
+  it('knows the column states it read from the grid', () => {
+    const state = service.columnState(mockApi);
+    expect(service.isOwn(state)).toBe(true);
+    expect(service.isOwn([...state])).toBe(false);
+    expect(service.isOwn(null)).toBe(false);
   });
 
   it('should reset column state and filter model on resetToDefaults()', async () => {

@@ -1218,6 +1218,7 @@
             "move-down": "Mozgatás lejjebb",
             "move-to-bottom": "Mozgatás legalulra",
             "hide-column": "Oszlop elrejtése",
+            "choose-columns": "Oszlopok...",
             "show-all": "Összes megjelenítése",
             "hide-all": "Összes elrejtése",
             "pin-to-top": "Rögzítés felülre",
@@ -1243,7 +1244,8 @@
             "already-pinned-left": "Ez az oszlop már balra van rögzítve.",
             "already-pinned-right": "Ez az oszlop már jobbra van rögzítve.",
             "column-not-pinned": "Ez az oszlop nincs rögzítve.",
-            "export-unavailable": "A /api/v2/torrents/export végpont nem elérhető ezen a szerveren."
+            "export-unavailable": "A /api/v2/torrents/export végpont nem elérhető ezen a szerveren.",
+            "last-column": "Az utolsó látható oszlop nem rejthető el."
           },
           "toast": {
             "export-failed-title": "Exportálás sikertelen",
@@ -1367,6 +1369,18 @@
               }
             }
           }
+        },
+        "column-panel": {
+          "title": "Oszlopok",
+          "search": "Oszlop keresése",
+          "visible": "Látható",
+          "hidden": "Rejtett",
+          "pinned": "Rögzített",
+          "no-match": "Nincs a keresésnek megfelelő oszlop.",
+          "default": "Alapértelmezett",
+          "restore-title": "Oszlopok visszaállítása",
+          "restore-message": "Visszaállítod az alapértelmezett oszlopokat és sorrendjüket? A változás azonnal mentésre kerül.",
+          "restore": "Oszlopok visszaállítása"
         }
       },
       "server-state": {
@@ -1802,6 +1816,7 @@
           "description": "Alkalmazásszintű torrent táblázat beállítások.",
           "torrent-list-grid-form": {
             "animate-rows": "Sorok animálása",
+            "animate-columns": "Oszlopok animálása",
             "pagination": "Oldalszámozás",
             "compact-rows": "Kompakt sorok",
             "pause-on-modal": "Szüneteltetés modál esetén",
@@ -1820,26 +1835,18 @@
                 "inline-edit": "A cella szerkesztése közvetlenül a táblázatban",
                 "nothing": "A dupla kattintásnak nincs hatása"
               }
-            },
-            "column-actions": {
-              "move-to-top": "Ugrás a lista tetejére",
-              "move-up": "Mozgatás feljebb",
-              "move-down": "Mozgatás lejjebb",
-              "move-to-bottom": "Ugrás a lista aljára",
-              "remove": "Eltávolítás"
             }
           },
           "label": {
             "grid-options": "Táblázat beállításai",
-            "columns": "Oszlopok",
-            "order": "Sorrend",
-            "column-pool": "Oszlopkészlet",
-            "visible-columns": "Látható oszlopok",
             "view": "Lista nézete"
           },
           "popover": {
             "animate-rows": {
               "sub": "Lágy átmenetet ad a torrent lista sorainak változásához"
+            },
+            "animate-columns": {
+              "sub": "Lágy átmenetet ad az oszlopok szélességének és sorrendjének változásához"
             },
             "pagination": {
               "sub": "Oldalakra bontja a torrent listát egy hosszú lista helyett"
@@ -1850,10 +1857,6 @@
             "pause-on-modal": {
               "sub": "Szünetelteti a háttérlekérdezést, amíg egy modál nyitva van"
             }
-          },
-          "other": {
-            "no-columns-selected": "Nincs oszlop kiválasztva.",
-            "search-columns": "Oszlopok keresése és kijelölése..."
           },
           "view": {
             "grid": "Táblázat",
@@ -1866,11 +1869,6 @@
             "sub": "A kártyák sorrendje. Megmarad a következő indításig is, és a rács is ezt követi.",
             "ascending": "Növekvő",
             "descending": "Csökkenő"
-          },
-          "restore-columns": {
-            "label": "Oszlopok visszaállítása",
-            "confirm-title": "Oszlopok visszaállítása",
-            "confirm-message": "Visszaállítod az alapértelmezett oszlopokat és sorrendjüket? A változás azonnal mentésre kerül."
           }
         },
         "about": {

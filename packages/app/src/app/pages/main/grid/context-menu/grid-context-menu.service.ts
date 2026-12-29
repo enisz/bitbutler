@@ -572,7 +572,14 @@ export class GridContextMenuService {
     ];
   }
 
-  public buildHeaderMenu<TData>(event: ColumnHeaderContextMenuEvent<TData>): ContextMenuEntry[] {
+  /**
+   * With `openColumnPanel` the columns are chosen in that panel, otherwise from a submenu, which is
+   * enough for a grid with few of them.
+   */
+  public buildHeaderMenu<TData>(
+    event: Pick<ColumnHeaderContextMenuEvent<TData>, 'api' | 'column'>,
+    openColumnPanel?: () => void,
+  ): ContextMenuEntry[] {
     const api = event.api;
     const column = event.column as Column;
 
@@ -715,6 +722,33 @@ export class GridContextMenuService {
         ],
       },
       { kind: 'divider' },
+    ];
+
+    if (openColumnPanel) {
+      const isLast = columns.filter(({ visible }) => visible).length <= 1;
+      return [
+        ...items,
+        {
+          kind: 'item',
+          id: `hide.${payload.colId}`,
+          label: 'pages.main.grid.context-menu.item.hide-column',
+          icon: faEyeSlash,
+          disabled: isLast,
+          tooltip: isLast ? 'pages.main.grid.context-menu.tooltip.last-column' : undefined,
+          action: () => api.setColumnsVisible([payload.colId], false),
+        },
+        {
+          kind: 'item',
+          id: 'columns.choose',
+          label: 'pages.main.grid.context-menu.item.choose-columns',
+          icon: faTableColumns,
+          action: openColumnPanel,
+        },
+      ];
+    }
+
+    return [
+      ...items,
       {
         kind: 'submenu',
         id: `columns.${payload.colId}`,
@@ -765,7 +799,5 @@ export class GridContextMenuService {
         ],
       },
     ];
-
-    return items;
   }
 }

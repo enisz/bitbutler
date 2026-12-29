@@ -1,3 +1,7 @@
+:host {
+  display: flex;
+}
+
 :host ::ng-deep .ag-root-wrapper {
   border-radius: 0 !important;
 }

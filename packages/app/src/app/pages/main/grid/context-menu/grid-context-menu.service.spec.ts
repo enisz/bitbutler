@@ -958,6 +958,38 @@ describe('GridContextMenuService', () => {
       expect((header as any).label).toBe('Name');
     });
 
+    describe('with a column panel', () => {
+      const buildWithPanel = (visible: boolean[]) => {
+        const column = makeColumn();
+        const open = vi.fn();
+        const api = makeApi(column, {
+          getColumns: vi.fn().mockReturnValue(
+            visible.map((isVisible, index) => ({
+              getColDef: () => ({ colId: `c${index}`, headerName: `C${index}` }),
+              isVisible: () => isVisible,
+            })),
+          ),
+        });
+        return { entries: service.buildHeaderMenu({ api, column } as any, open), api, open };
+      };
+
+      it('opens the panel in place of the list of columns', () => {
+        const { entries, open } = buildWithPanel([true, true]);
+        expect(findItem(entries, 'all.hide')).toBeUndefined();
+        expect(findItem(entries, 'toggle.c0')).toBeUndefined();
+        (findItem(entries, 'columns.choose')!.action as () => void)();
+        expect(open).toHaveBeenCalled();
+      });
+
+      it('hides the column, unless it is the last visible one', () => {
+        const { entries, api } = buildWithPanel([true, true]);
+        (findItem(entries, 'hide.name')!.action as () => void)();
+        expect(api.setColumnsVisible).toHaveBeenCalledWith(['name'], false);
+
+        expect(findItem(buildWithPanel([true, false]).entries, 'hide.name')?.disabled).toBe(true);
+      });
+    });
+
     describe('sort items', () => {
       it('sort ascending is disabled with a tooltip when already sorted ascending', () => {
         const { entries } = build({ getSort: vi.fn().mockReturnValue('asc') });

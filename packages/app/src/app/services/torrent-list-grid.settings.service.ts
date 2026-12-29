@@ -37,6 +37,15 @@ export class TorrentListGridSettingsService extends BaseSettingsService<TorrentL
   protected override normalize(settings: TorrentListGridSettings): TorrentListGridSettings {
     const normalized = { ...settings };
 
+    // Without a visible column there is no header, and so no menu to bring one back with.
+    const state = normalized.columnState;
+    if (Array.isArray(state) && state.length > 0) {
+      const shown = (state as (string | ColumnState)[]).some(
+        (c) => typeof c === 'string' || !c.hide,
+      );
+      if (!shown) normalized.columnState = this.DEFAULT_SETTINGS.columnState;
+    }
+
     if (this.isColumnStateStrings(normalized.columnState)) {
       const allDefs = getGridColDefs(
         this.uiFormatService,

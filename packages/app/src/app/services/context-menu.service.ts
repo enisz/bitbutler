@@ -64,7 +64,8 @@ export class ContextMenuService implements OnDestroy {
       .pipe(takeUntilDestroyed())
       .subscribe((event: MouseEvent) => {
         if (this.overlayRef?.hasAttached()) {
-          this.close();
+          // On touch this belongs to the long press that has just opened the menu.
+          if ((event as PointerEvent).pointerType !== 'touch') this.close();
           event.preventDefault();
           event.stopPropagation();
         } else {

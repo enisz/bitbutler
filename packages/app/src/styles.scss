@@ -1992,3 +1992,25 @@ body {
     display: contents;
   }
 }
+
+// The part of a text that the search found. A light background needs more of the color.
+.bb-highlight {
+  --bb-highlight-bg: color-mix(in srgb, var(--bb-accent) 40%, transparent);
+
+  padding: 0;
+  border-radius: 3px;
+  color: inherit;
+  background-color: var(--bb-highlight-bg);
+  box-shadow: 0 0 0 1px var(--bb-highlight-bg);
+
+  [data-bs-theme='light'] & {
+    --bb-highlight-bg: color-mix(in srgb, var(--bb-accent) 65%, transparent);
+  }
+}
+
+// A cell of the torrent list that shows the search; it is cut off like the grid's own cells.
+.bb-highlight-cell {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
