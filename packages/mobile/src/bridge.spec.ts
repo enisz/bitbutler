@@ -215,6 +215,12 @@ describe('buildBridge', () => {
     expect(log).toHaveBeenCalledTimes(3);
   });
 
+  it.each([true, false])('knows whether it is the developer build: %s', async (developer) => {
+    const plugins = createFakePlugins();
+    plugins.system.getInfo.mockResolvedValue({ sdk: 37, version: '2.0.6', developer });
+    expect(await (await buildBridge(plugins)).electron.isDev()).toBe(developer);
+  });
+
   it('answers what a phone does not have', async () => {
     const { bridge, plugins } = await setup();
     expect(bridge.appPlatform).toBe('mobile' satisfies BitButlerAPI['appPlatform']);

@@ -16,7 +16,7 @@ public class SystemInfoPlugin extends Plugin {
         JSObject info = new JSObject();
         info.put("sdk", Build.VERSION.SDK_INT);
         info.put("version", BuildConfig.VERSION_NAME);
-        info.put("debug", BuildConfig.DEBUG);
+        info.put("developer", BuildConfig.DEVELOPER);
         call.resolve(info);
     }
 }

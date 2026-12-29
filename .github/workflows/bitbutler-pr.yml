@@ -185,7 +185,7 @@ jobs:
       - run: npx electron-builder --win nsis --publish never
 
   package-android:
-    name: Android Debug APK
+    name: Android Developer APK
     runs-on: ubuntu-latest
     needs: [build]
     steps:
@@ -201,14 +201,14 @@ jobs:
           name: mobile-frontend
           path: dist/mobile
       - run: npm run sync --workspace=packages/mobile
-      - name: Build the debug APK
+      - name: Build the developer APK
         working-directory: packages/mobile/android
-        run: ./gradlew assembleDebug --console=plain
-      # Installs next to the released app, as "BitButler Debug".
-      - name: Upload the debug APK
+        run: ./gradlew assembleDeveloper --console=plain
+      # Installs next to the released app, as "BitButler Developer".
+      - name: Upload the developer APK
         uses: actions/upload-artifact@v7
         with:
-          path: packages/mobile/android/app/build/outputs/apk/debug/bitbutler-debug-*.apk
+          path: packages/mobile/android/app/build/outputs/apk/developer/bitbutler-developer-*.apk
           archive: false
           if-no-files-found: error
           retention-days: 7

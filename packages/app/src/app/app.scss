@@ -1,43 +1,17 @@
-.cr {
-  width: 120px;
-  padding-top: 20px;
-  padding-bottom: 5px;
-  position: absolute;
-  text-align: center;
-  color: #f0f0f0;
-  font-weight: bold;
-
-  z-index: 99999;
-  pointer-events: none;
-}
-
-.cr-sticky {
+// Shows that this is not the released app. It covers nothing: the pages start below
+// `--bb-inset-top`, which `.bb-dev` raises in styles.scss.
+.bb-dev-bar {
   position: fixed;
-}
-
-.cr-top {
-  top: -7px;
-}
-.cr-bottom {
-  bottom: 25px;
-}
-.cr-left {
-  left: -42px;
-}
-.cr-right {
-  right: -50px;
-}
-
-.cr-top.cr-left,
-.cr-bottom.cr-right {
-  transform: rotate(-45deg);
-}
-
-.cr-top.cr-right,
-.cr-bottom.cr-left {
-  transform: rotate(45deg);
-}
-
-.cr-blue {
+  inset: 0 0 auto;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--bb-inset-top);
   background-color: #39d;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  pointer-events: none;
 }

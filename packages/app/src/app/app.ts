@@ -18,6 +18,7 @@ import { ElectronService } from './services/electron.service';
 import { GeneralSettingsService } from './services/general-settings.service';
 import { MenuBarCommandHandlerService } from './services/menu-bar-command-handler.service';
 import { OpenFilesService, PendingAddTorrent } from './services/open-files.service';
+import { PlatformService } from './services/platform.service';
 import { ServerCommandHandlerService } from './services/server-command-handler.service';
 import { TagCommandHandlerService } from './services/tag-command-handler.service';
 import { ToastService } from './services/toast.service';
@@ -63,6 +64,10 @@ export class App {
   private readonly router = inject(Router);
 
   public readonly isDev = toSignal(from(this.electronService.isDev()), { initialValue: false });
+  protected readonly isDesktop = inject(PlatformService).platform === 'desktop';
+  private readonly _devBarEffect = effect(() => {
+    document.documentElement.classList.toggle('bb-dev', this.isDev());
+  });
   private updateCheckedOnStartup = false;
 
   // Drafts that have already been checked against the torrent store and routed to the Add
