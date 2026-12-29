@@ -22,11 +22,12 @@ import type { LimitKind } from './qb/global-limits.js';
 let tray: Tray | null = null;
 let mainWindowRef: Electron.BrowserWindow | null = null;
 
+/** Without the major version on it. Drawn by `scripts/logo.mjs`. */
 function getTrayIconPath(): string {
   if (app.isPackaged) {
-    return path.join(process.resourcesPath, 'bitbutler.png');
+    return path.join(process.resourcesPath, 'bitbutler-small.png');
   }
-  return path.join(app.getAppPath(), 'packages', 'app', 'public', 'bitbutler.png');
+  return path.join(app.getAppPath(), 'packages', 'app', 'public', 'bitbutler-small.png');
 }
 
 function showMainWindow({ maximize = true } = {}): void {

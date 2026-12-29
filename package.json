@@ -52,6 +52,8 @@
     "test:coverage:core": "npm run test --workspace=packages/core -- --coverage",
     "test:coverage:mobile": "npm run test --workspace=packages/mobile -- --coverage",
     "test:coverage": "npm run test:coverage:app && npm run test:coverage:electron && npm run test:coverage:core && npm run test:coverage:mobile",
+    "logo": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/logo.mjs",
+    "test:logo": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test scripts/logo.test.mjs",
     "test:hooks": "node --test \".claude/hooks/**/*.test.mjs\""
   },
   "lint-staged": {
@@ -101,6 +103,10 @@
       {
         "from": "packages/app/public/bitbutler.png",
         "to": "bitbutler.png"
+      },
+      {
+        "from": "packages/app/public/bitbutler-small.png",
+        "to": "bitbutler-small.png"
       },
       {
         "from": "packages/app/public/i18n",
@@ -266,6 +272,7 @@
     "@angular/compiler-cli": "^22.3.4",
     "@angular/localize": "^22.3.4",
     "@eslint/js": "^10.0.1",
+    "@resvg/resvg-js": "^2.6.2",
     "@trivago/prettier-plugin-sort-imports": "^6.0.2",
     "@types/adm-zip": "^0.6.0",
     "@types/archiver": "^8.0.0",

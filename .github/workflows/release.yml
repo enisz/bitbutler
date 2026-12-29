@@ -60,6 +60,8 @@ jobs:
           name: coverage-core
           path: packages/core/coverage
           retention-days: 7
+      - name: Logo tests
+        run: npm run test:logo
       - name: Mobile unit tests
         run: npm run test:coverage:mobile
       - name: Upload coverage report (Mobile)
@@ -97,6 +99,15 @@ jobs:
           echo "version=$PLAIN_VERSION" >> $GITHUB_OUTPUT
           echo "raw_version=$NEW_VERSION" >> $GITHUB_OUTPUT
 
+      - run: npm install -g npm@11
+      - run: npm ci --ignore-scripts
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+
+      # The logo shows the major version. The other versions leave the files as they are.
+      - name: Draw the version on the logos
+        run: npm run logo
+
       - name: Upload versioned package files
         uses: actions/upload-artifact@v7
         with:
@@ -106,6 +117,12 @@ jobs:
           path: |
             package.json
             packages/app/package.json
+            readme/logo-*.svg
+            packages/app/public/bitbutler.png
+            packages/app/public/bitbutler-small.png
+            packages/app/public/bitbutler.ico
+            packages/mobile/android/app/src/main/res/mipmap-*/ic_launcher_foreground.png
+            build/installerSidebar.bmp
           retention-days: 1
 
   build-app:
@@ -285,7 +302,13 @@ jobs:
         id: commit
         run: |
           RAW="${{ needs.bump-version.outputs.raw_version }}"
-          git add package.json packages/app/package.json
+          git add package.json packages/app/package.json \
+            readme/logo-*.svg \
+            packages/app/public/bitbutler.png \
+            packages/app/public/bitbutler-small.png \
+            packages/app/public/bitbutler.ico \
+            packages/mobile/android/app/src/main/res/mipmap-*/ic_launcher_foreground.png \
+            build/installerSidebar.bmp
           git commit -m "Release $RAW"
           git tag "$RAW"
           echo "sha=$(git rev-parse HEAD)" >> $GITHUB_OUTPUT
