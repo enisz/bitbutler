@@ -1268,6 +1268,7 @@ export function getGridOptions(
       return (
         f.states.size > 0 ||
         !!f.search.trim() ||
+        !!f.special ||
         f.trackers.size > 0 ||
         f.savePaths.size > 0 ||
         f.categories.size > 0 ||
