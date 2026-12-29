@@ -22,7 +22,7 @@ import type {
   QbTorrentContent,
 } from '@bitbutler/shared';
 import AdmZip from 'adm-zip';
-import archiver from 'archiver';
+import { type Archiver, ZipArchive } from 'archiver';
 import { app, dialog, ipcMain } from 'electron';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -206,7 +206,7 @@ async function runExport(event: Electron.IpcMainEvent, payload: ExportStartPaylo
 
     tmpPath = path.join(os.tmpdir(), `bbe-${Date.now()}.zip`);
     const output = fs.createWriteStream(tmpPath);
-    const archive = archiver('zip', { zlib: { level: 9 } });
+    const archive = new ZipArchive({ zlib: { level: 9 } });
     archive.pipe(output);
 
     const outputClosed = new Promise<void>((resolve, reject) => {
@@ -339,7 +339,7 @@ export async function buildExportEntry(
   serverId: string,
   hash: string,
   isFullMode: boolean,
-  archive: archiver.Archiver,
+  archive: Archiver,
 ): Promise<BbeTorrentEntry> {
   try {
     const [info, filesRes] = await Promise.all([
