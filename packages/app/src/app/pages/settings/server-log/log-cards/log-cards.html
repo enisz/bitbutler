@@ -1,0 +1,26 @@
+@for (entry of shown(); track entry.id) {
+  @let card = describe()(entry);
+  <div
+    class="bb-log-card bb-log-card--{{ card.level }}"
+    data-testid="log-card"
+    role="button"
+    tabindex="0"
+    (click)="onClick(card.text)"
+    (keydown.enter)="copyText.emit(card.text)"
+  >
+    <fa-icon class="bb-log-card__icon" [icon]="card.icon" />
+    <div class="bb-log-card__body">
+      <div class="bb-log-card__times">
+        <span>{{ entry.timestamp | localTimestamp }}</span>
+        <span>{{ entry.timestamp * 1000 | timeago }}</span>
+      </div>
+      <div class="bb-log-card__message" [class.fw-semibold]="card.strong">{{ card.text }}</div>
+      <div class="bb-log-card__level">
+        {{ card.labelKey | translate }}
+        @if (card.detail) {
+          · {{ card.detail }}
+        }
+      </div>
+    </div>
+  </div>
+}

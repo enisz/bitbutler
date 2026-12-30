@@ -105,8 +105,12 @@ export class QbService {
     ): Promise<QbLogEntry[]> =>
       this.call(serverId, () => this.qb.log.main(serverId, options), callOptions),
 
-    peers: (serverId: string, options?: { last_known_id?: number }): Promise<QbLogPeerEntry[]> =>
-      this.call(serverId, () => this.qb.log.peers(serverId, options)),
+    peers: (
+      serverId: string,
+      options?: { last_known_id?: number },
+      callOptions: CallOptions = {},
+    ): Promise<QbLogPeerEntry[]> =>
+      this.call(serverId, () => this.qb.log.peers(serverId, options), callOptions),
   };
 
   // Controls the poll loops that run in the main process; no retry, toast or logout here - the

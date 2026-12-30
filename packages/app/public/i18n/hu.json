@@ -1902,7 +1902,24 @@
         },
         "server-log": {
           "title": "Szervernapló",
-          "description": "A csatlakoztatott qBittorrent szerver naplója. Egy bejegyzésre kattintva a szövege a vágólapra kerül.",
+          "description": "A csatlakoztatott qBittorrent szerver naplója. Egy bejegyzésre kattintva a szövege, a peereknél az IP-címe a vágólapra kerül.",
+          "tab": {
+            "general": "Általános",
+            "peers": "Peerek"
+          },
+          "peers": {
+            "search": "Keresés IP-cím vagy ok szerint",
+            "event": {
+              "blocked": "Blokkolva",
+              "banned": "Kitiltva"
+            },
+            "col": {
+              "ip": "IP",
+              "event": "Esemény",
+              "reason": "Ok"
+            },
+            "empty": "A peer napló üres. Csak azok a peerek kerülnek ide, amelyeket a qBittorrent blokkolt vagy kitiltott."
+          },
           "search": "Keresés a naplóban",
           "level": {
             "normal": "Normál",

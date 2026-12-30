@@ -55,7 +55,7 @@ describe('ServerLogGrid', () => {
     TestBed.overrideComponent(ServerLogGrid, { set: { template: '', imports: [] } });
     fixture = TestBed.createComponent(ServerLogGrid);
     grid = fixture.componentInstance;
-    grid.copyMessage.subscribe(copied);
+    grid.copyText.subscribe(copied);
     fixture.componentRef.setInput('entries', [ENTRY]);
     fixture.detectChanges();
   });

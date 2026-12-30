@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { QbLogEntry } from '../../../models/qbittorrent.model';
 import { QbService } from '../../../services/qb.service';
-import { LOG_POLL_MS, ServerLogDataService } from './server-log-data.service';
+import { LOG_POLL_MS } from './log-data.service';
+import { ServerLogDataService } from './server-log-data.service';
 
 describe('ServerLogDataService', () => {
   // A stand-in for qBittorrent: it answers with what is newer than last_known_id, oldest first.

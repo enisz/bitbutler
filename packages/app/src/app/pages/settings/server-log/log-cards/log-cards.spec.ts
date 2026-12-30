@@ -3,10 +3,11 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { provideTimeago } from 'ngx-timeago';
 import { QbLogEntry, QbLogMessageType } from '../../../../models/qbittorrent.model';
 import { DateFormatService } from '../../../../services/date-format.service';
-import { CARD_STEP, ServerLogCards } from './server-log-cards';
+import { logLevel } from '../server-log.model';
+import { CARD_STEP, LogCard, LogCards } from './log-cards';
 
-describe('ServerLogCards', () => {
-  let fixture: ComponentFixture<ServerLogCards>;
+describe('LogCards', () => {
+  let fixture: ComponentFixture<LogCards<QbLogEntry>>;
   const copied = vi.fn();
   const now = Math.floor(Date.now() / 1000);
   const entry = (id: number, type = QbLogMessageType.Normal): QbLogEntry => ({
@@ -20,15 +21,19 @@ describe('ServerLogCards', () => {
   beforeEach(() => {
     copied.mockReset();
     TestBed.configureTestingModule({
-      imports: [ServerLogCards],
+      imports: [LogCards],
       providers: [
         provideTranslateService(),
         provideTimeago(),
         { provide: DateFormatService, useValue: { format: (value: number) => `date ${value}` } },
       ],
     });
-    fixture = TestBed.createComponent(ServerLogCards);
-    fixture.componentInstance.copyMessage.subscribe(copied);
+    fixture = TestBed.createComponent<LogCards<QbLogEntry>>(LogCards);
+    fixture.componentRef.setInput('describe', ({ message, type }: QbLogEntry): LogCard => {
+      const { id, icon, labelKey } = logLevel(type);
+      return { text: message, level: id, icon, labelKey, detail: 'the detail' };
+    });
+    fixture.componentInstance.copyText.subscribe(copied);
   });
 
   afterEach(() => vi.restoreAllMocks());
@@ -45,6 +50,7 @@ describe('ServerLogCards', () => {
     expect(card.textContent).toContain('20 minutes ago');
     expect(card.textContent).toContain('message 1');
     expect(card.textContent).toContain('level.critical');
+    expect(card.textContent).toContain('the detail');
     expect(card.classList).toContain('bb-log-card--critical');
   });
 
