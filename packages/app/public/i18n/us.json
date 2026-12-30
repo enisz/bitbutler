@@ -1888,7 +1888,24 @@
         },
         "server-log": {
           "title": "Server Log",
-          "description": "What the connected qBittorrent server has logged. Click an entry to copy its message.",
+          "description": "What the connected qBittorrent server has logged. Click an entry to copy its message, or the IP address of a peer.",
+          "tab": {
+            "general": "General",
+            "peers": "Peers"
+          },
+          "peers": {
+            "search": "Search by IP address or reason",
+            "event": {
+              "blocked": "Blocked",
+              "banned": "Banned"
+            },
+            "col": {
+              "ip": "IP",
+              "event": "Event",
+              "reason": "Reason"
+            },
+            "empty": "The peer log is empty. It only lists the peers that qBittorrent blocked or banned."
+          },
           "search": "Search the log",
           "level": {
             "normal": "Normal",
