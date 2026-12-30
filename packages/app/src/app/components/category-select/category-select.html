@@ -11,7 +11,26 @@
           [openOnEnter]="false"
           [inputAttrs]="inputAttrs()"
           #ngselect
-        ></ng-select>
+        >
+          <ng-template ng-label-tmp let-name="item">
+            @if (labelColors.any()) {
+              <span
+                class="bb-label-dot"
+                [attr.data-label-color]="labelColors.of('category', name)"
+              ></span>
+            }
+            <span class="ng-value-label">{{ name }}</span>
+          </ng-template>
+          <ng-template ng-option-tmp let-name="item">
+            @if (labelColors.any()) {
+              <span
+                class="bb-label-dot"
+                [attr.data-label-color]="labelColors.of('category', name)"
+              ></span>
+            }
+            <span class="ng-option-label">{{ name }}</span>
+          </ng-template>
+        </ng-select>
         <label>{{ 'components.category-select.label' | translate }}</label>
       </div>
       @if (help()) {

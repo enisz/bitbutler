@@ -4,6 +4,7 @@
 @use './styles/toolbar-button';
 @use './styles/form-controls';
 @use './styles/popover';
+@use './styles/labels';
 @use './styles/themes/theme-utils' as bb;
 
 @use 'flag-icons/sass/flag-icons' with (
@@ -589,9 +590,11 @@ ngb-modal-window {
         align-items: center !important;
 
         .ng-value {
-          background-color: var(--bb-ng-active-bg) !important;
-          color: var(--bb-ng-text) !important;
-          border: 1px solid var(--bb-ng-border) !important;
+          // A tag with a color (`_labels.scss`) sets the `--bb-label` ones.
+          --bb-ng-value-border: var(--bb-label-border, var(--bb-ng-border));
+          background-color: var(--bb-label-bg, var(--bb-ng-active-bg)) !important;
+          color: var(--bb-label-text, var(--bb-ng-text)) !important;
+          border: 1px solid var(--bb-ng-value-border) !important;
           border-radius: 6px !important;
           display: inline-flex !important;
           align-items: center !important;
@@ -602,7 +605,7 @@ ngb-modal-window {
 
           .ng-value-icon {
             padding: 2px 6px !important;
-            border-right: 1px solid var(--bb-ng-border) !important;
+            border-right: 1px solid var(--bb-ng-value-border) !important;
             display: flex;
             align-items: center;
 

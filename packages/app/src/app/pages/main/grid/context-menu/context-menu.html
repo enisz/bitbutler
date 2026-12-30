@@ -8,6 +8,12 @@
     @if (entry.kind === 'divider') {
       <div class="bb-sep"></div>
     }
+    @if (entry.kind === 'colors') {
+      <app-label-color-picker
+        [selected]="entry.selected"
+        (picked)="entry.pick($event); closeAll()"
+      />
+    }
     @if (entry.kind === 'item') {
       <button
         type="button"

@@ -13,7 +13,31 @@
           [formControl]="selectControl"
           [openOnEnter]="false"
           #ngselect
-        ></ng-select>
+        >
+          <ng-template ng-label-tmp let-name="item" let-clear="clear">
+            <span
+              class="ng-value-icon left"
+              role="button"
+              tabindex="0"
+              [attr.aria-label]="'components.tag-select.remove' | translate: { name }"
+              (click)="clear(name)"
+              (keydown.enter)="$event.stopPropagation(); clear(name)"
+              >×</span
+            >
+            <span class="ng-value-label" [attr.data-label-color]="labelColors.of('tag', name)">{{
+              name
+            }}</span>
+          </ng-template>
+          <ng-template ng-option-tmp let-name="item">
+            @if (labelColors.any()) {
+              <span
+                class="bb-label-dot"
+                [attr.data-label-color]="labelColors.of('tag', name)"
+              ></span>
+            }
+            <span class="ng-option-label">{{ name }}</span>
+          </ng-template>
+        </ng-select>
         <label>{{ 'components.tag-select.label' | translate }}</label>
       </div>
     </div>

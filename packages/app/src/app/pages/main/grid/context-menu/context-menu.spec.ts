@@ -51,6 +51,27 @@ describe('ContextMenu', () => {
     expect(component.items).toBe(items);
   });
 
+  it('passes on a picked color and closes', async () => {
+    const pick = vi.fn();
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [ContextMenu, OverlayModule],
+      providers: [
+        { provide: OverlayRef, useValue: overlayRefMock },
+        {
+          provide: CONTEXT_MENU_CONFIG,
+          useValue: { items: [{ kind: 'colors', selected: 'red', pick }] },
+        },
+      ],
+    });
+    const colorFixture = TestBed.createComponent(ContextMenu);
+    colorFixture.detectChanges();
+    const root = colorFixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('[data-testid="color-blue"]')!.click();
+    expect(pick).toHaveBeenCalledWith('blue');
+    expect(overlayRefMock.dispose).toHaveBeenCalled();
+  });
+
   describe('trailing dividers', () => {
     async function createWithItems(configItems: ContextMenuEntry[]): Promise<ContextMenu> {
       TestBed.resetTestingModule();

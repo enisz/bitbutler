@@ -228,18 +228,6 @@
   gap: 6px;
 }
 
-.bb-tag {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 9px;
-  border-radius: 999px;
-  border: 1px solid var(--bb-control-border);
-  background-color: var(--bb-control-bg);
-  color: var(--bs-body-color);
-  font-size: 0.8125rem;
-  font-weight: 500;
-}
-
 // A row or cell with a value copies it on click or tap, and an editable row (even an empty one)
 // edits on a double click or a long press, so they read as pressable.
 .bb-row--pressable,

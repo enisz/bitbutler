@@ -10,7 +10,10 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { usageKey } from '../../../components/managers/usage';
 import { BbTooltip } from '../../../directives/bb-tooltip';
 import { formatBytes, formatBytesPerSec } from '../../../pipes/format-bytes';
+import { LabelColorsService } from '../../../services/label-colors.service';
 import { PlatformService } from '../../../services/platform.service';
+import { TorrentListStateService } from '../../../services/torrent-list-state.service';
+import { splitTags } from '../../../utils/split-tags';
 import type { TorrentGroup } from '../../../utils/torrent-groups';
 
 /** The heading of a group in the torrent list; opens and closes it. */
@@ -30,9 +33,15 @@ import type { TorrentGroup } from '../../../utils/torrent-groups';
         [icon]="group().closed ? icons.faChevronRight : icons.faChevronDown"
         [fixedWidth]="true"
       ></fa-icon>
-      <span class="bb-group__name" [bbTooltip]="group().label" overflowOnly>{{
-        group().label
-      }}</span>
+      <span class="bb-group__name" [bbTooltip]="group().label" overflowOnly>
+        @if (chips(); as chips) {
+          @for (chip of chips; track chip.name) {
+            <span class="bb-label-chip" [attr.data-label-color]="chip.color">{{ chip.name }}</span>
+          }
+        } @else {
+          {{ group().label }}
+        }
+      </span>
       <span class="bb-group__meta"
         >{{ isPhone() ? count() : (usageKey(count()) | translate: { count: count() }) }} -
         {{ size() }}</span
@@ -59,6 +68,21 @@ import type { TorrentGroup } from '../../../utils/torrent-groups';
 export class TorrentGroupHeader {
   readonly group = input.required<TorrentGroup<unknown>>();
   readonly toggled = output<void>();
+
+  private readonly labelColors = inject(LabelColorsService);
+  private readonly by = inject(TorrentListStateService).group;
+
+  /** The category or the tags, when one of them has a color. */
+  protected readonly chips = computed(() => {
+    const by = this.by();
+    if (by !== 'category' && by !== 'tag') return null;
+    const { key } = this.group();
+    const chips = (by === 'tag' ? splitTags(key) : [key]).map((name) => ({
+      name,
+      color: this.labelColors.of(by, name),
+    }));
+    return chips.some(({ color }) => color) ? chips : null;
+  });
 
   protected readonly isPhone = inject(PlatformService).isPhone;
   protected readonly icons = { faArrowDown, faArrowUp, faChevronDown, faChevronRight };

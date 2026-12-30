@@ -35,6 +35,38 @@ describe('FilterGroupComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('menu of an item', () => {
+    const items = () =>
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.list-group-item');
+    const rightClick = (el: HTMLElement) => {
+      const event = new MouseEvent('contextmenu', { cancelable: true });
+      el.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+
+    it('opens by right click where there is one, but not for all', () => {
+      const menu = vi.fn();
+      component.itemMenu.subscribe(menu);
+      expect(rightClick(items()[1])).toBe(false);
+      fixture.componentRef.setInput('hasMenu', true);
+      fixture.detectChanges();
+      expect(rightClick(items()[0])).toBe(false);
+      expect(rightClick(items()[1])).toBe(true);
+      expect(menu).toHaveBeenCalledOnce();
+      expect(menu.mock.calls[0][0].key).toBe('downloading');
+    });
+  });
+
+  it('colors the icon', () => {
+    fixture.componentRef.setInput('items', [
+      { ...sampleItems[0], icon: component.icons.faXmark, color: 'red' },
+    ]);
+    fixture.detectChanges();
+    const icon = fixture.nativeElement.querySelector('.list-group-item fa-icon') as HTMLElement;
+    expect(icon.getAttribute('data-label-color')).toBe('red');
+    expect(icon.classList).not.toContain('opacity-75');
+  });
+
   describe('items input', () => {
     it('should reflect items set via signal input', () => {
       fixture.componentRef.setInput('items', sampleItems);

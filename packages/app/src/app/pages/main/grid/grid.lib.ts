@@ -48,6 +48,7 @@ import { SelectionStoreService } from '../../../services/selection-store.service
 import { TorrentStoreService } from '../../../services/torrent-store.service';
 import { UiFormatService } from '../../../services/ui-format.service';
 import { sharedGridOptions } from '../../../utils/shared-grid-options';
+import { splitTags } from '../../../utils/split-tags';
 import { GridContextMenuService } from './context-menu/grid-context-menu.service';
 import { openHeaderMenu } from './context-menu/open-header-menu';
 import { isGroupRow } from './grid-groups.service';
@@ -60,6 +61,7 @@ import {
   TorrentGridContext,
   highlightSelector,
 } from './renderers/highlight-cell-renderer/highlight-cell-renderer';
+import { labelSelector } from './renderers/label-cell-renderer/label-cell-renderer';
 import { noteSelector } from './renderers/note-cell-renderer/note-cell-renderer';
 import { ProgressCellRenderer } from './renderers/progress-cell-renderer/progress-cell-renderer';
 import { StatusDotCellRenderer } from './renderers/status-dot-cell-renderer/status-dot-cell-renderer';
@@ -447,6 +449,18 @@ export function getGridColDefs(
       field: 'category',
       headerName: translateService.instant('pages.main.grid.grid-lib.col-def.category'),
       width: 180,
+      cellRendererSelector: labelSelector('category'),
+      filter: SetColumnFilter,
+      filterParams: {
+        getItems: () => torrentStoreService.categoriesWithCounts(),
+      } satisfies Partial<SetColumnFilterParams>,
+      hide: true,
+    },
+    {
+      colId: 'category_raw',
+      field: 'category',
+      headerName: translateService.instant('pages.main.grid.grid-lib.col-def.category_raw'),
+      width: 180,
       filter: SetColumnFilter,
       filterParams: {
         getItems: () => torrentStoreService.categoriesWithCounts(),
@@ -458,14 +472,23 @@ export function getGridColDefs(
       field: 'tags',
       headerName: translateService.instant('pages.main.grid.grid-lib.col-def.tags'),
       width: 180,
+      cellRendererSelector: labelSelector('tag'),
       filter: SetColumnFilter,
       filterParams: {
         getItems: () => torrentStoreService.tagsWithCounts(),
-        getValues: (v) =>
-          String(v ?? '')
-            .split(',')
-            .map((s) => s.trim())
-            .filter(Boolean),
+        getValues: (v) => splitTags(String(v ?? '')),
+      } satisfies Partial<SetColumnFilterParams>,
+      hide: true,
+    },
+    {
+      colId: 'tags_raw',
+      field: 'tags',
+      headerName: translateService.instant('pages.main.grid.grid-lib.col-def.tags_raw'),
+      width: 180,
+      filter: SetColumnFilter,
+      filterParams: {
+        getItems: () => torrentStoreService.tagsWithCounts(),
+        getValues: (v) => splitTags(String(v ?? '')),
       } satisfies Partial<SetColumnFilterParams>,
       hide: true,
     },

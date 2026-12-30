@@ -63,6 +63,8 @@
         [showFilter]="true"
         [action]="categoriesAction()"
         [initialOpen]="filterGroupsOpen().categories"
+        [hasMenu]="true"
+        (itemMenu)="openMenu('category', $event)"
         (itemSelected)="setCategoryGroup($event)"
         (openChanged)="setGroupOpen('categories', $event)"
       ></app-filter-group>
@@ -76,6 +78,8 @@
         [showFilter]="true"
         [action]="tagsAction()"
         [initialOpen]="filterGroupsOpen().tags"
+        [hasMenu]="true"
+        (itemMenu)="openMenu('tag', $event)"
         (itemSelected)="setTagGroup($event)"
         (openChanged)="setGroupOpen('tags', $event)"
       ></app-filter-group>
@@ -105,3 +109,9 @@
     }
   }
 </div>
+
+<app-bb-menu-sheet
+  [(open)]="sheetOpen"
+  [title]="menuLabel()?.name ?? ''"
+  [entries]="sheetEntries()"
+/>

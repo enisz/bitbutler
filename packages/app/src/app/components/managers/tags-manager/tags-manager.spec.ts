@@ -149,7 +149,7 @@ describe('TagsManager', () => {
   it('offers removing from torrents and deleting in the menu, as a tag has nothing to edit', async () => {
     await create();
 
-    expect(entryIds(['linux'])).toEqual(['remove-from-torrents', 'delete']);
+    expect(entryIds(['linux'])).toEqual(['colors', 'remove-from-torrents', 'delete']);
   });
 
   it('shows Delete with the count next to New on a desktop selection', async () => {
@@ -206,6 +206,6 @@ describe('TagsManager', () => {
     fixture.detectChanges();
     testId('manager-row-menu')[1].click();
     expect(manager.sheetOpen()).toBe(true);
-    expect(manager.sheetEntries().length).toBe(2);
+    expect(manager.sheetEntries().length).toBe(3);
   });
 });

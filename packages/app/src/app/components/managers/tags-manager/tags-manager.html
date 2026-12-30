@@ -38,7 +38,15 @@
 
   <ng-template let-tag let-narrow="narrow" let-selecting="selecting">
     <span class="bb-manager-text" [class.bb-manager-text--narrow]="narrow">
-      <span class="bb-manager-name">{{ tag.name }}</span>
+      <span class="bb-manager-name">
+        @if (labelColors.any()) {
+          <span
+            class="bb-label-dot"
+            [attr.data-label-color]="labelColors.of('tag', tag.name)"
+          ></span>
+        }
+        {{ tag.name }}
+      </span>
       <span class="bb-manager-sub">{{
         usageKey(tag.usageCount) | translate: { count: tag.usageCount }
       }}</span>

@@ -71,6 +71,10 @@
           [class.active]="activeKeys().has(item.key)"
           [ngClass]="item.variant ? 'bb-variant-' + item.variant : null"
           (click)="onItemSelected(item.key)"
+          bbLongPress
+          [bbLongPressEnabled]="hasMenu() && isTouch()"
+          (bbLongPress)="itemMenu.emit({ key: item.key, event: $event })"
+          (contextmenu)="onContextMenu(item.key, $event)"
           [bbTooltip]="item.label"
           singleLine
           overflowOnly
@@ -88,7 +92,11 @@
                 }
               </span>
             } @else {
-              <fa-icon [icon]="item.icon" class="opacity-75"></fa-icon>
+              <fa-icon
+                [icon]="item.icon"
+                [class.opacity-75]="!item.color"
+                [attr.data-label-color]="item.color"
+              ></fa-icon>
             }
           }
           <span #itemLabel class="bb-status-label flex-grow-1 text-truncate">{{ item.label }}</span>

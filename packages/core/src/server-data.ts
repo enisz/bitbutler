@@ -2,7 +2,11 @@
  * What the user wrote themselves for one server, in a settings row named `<Service>.<serverId>`.
  * It goes away with its server, and importing a configuration does not overwrite it.
  */
-const SERVER_DATA_SERVICES = ['TorrentNotesService', 'SavedFiltersService'] as const;
+const SERVER_DATA_SERVICES = [
+  'TorrentNotesService',
+  'SavedFiltersService',
+  'LabelColorsService',
+] as const;
 
 export function serverDataIds(serverId: string): string[] {
   return SERVER_DATA_SERVICES.map((service) => `${service}.${serverId}`);
@@ -25,14 +29,19 @@ function updatedAt(entry: unknown): number {
   return isPlainObject(entry) && typeof entry['updatedAt'] === 'number' ? entry['updatedAt'] : 0;
 }
 
-/** Of the notes that both sides have, the newer one. */
-function mergeNotes(local: Record<string, unknown>, imported: Record<string, unknown>): unknown {
-  const notes = new Map(Object.entries(isPlainObject(local['notes']) ? local['notes'] : {}));
-  const incoming = isPlainObject(imported['notes']) ? imported['notes'] : {};
-  for (const [hash, note] of Object.entries(incoming)) {
-    if (!notes.has(hash) || updatedAt(note) > updatedAt(notes.get(hash))) notes.set(hash, note);
+/** Of the entries of `field` that both sides have, the newer one. */
+function mergeEntries(
+  field: string,
+  localRow: Record<string, unknown>,
+  importedRow: Record<string, unknown>,
+): unknown {
+  const [local, imported] = [localRow[field], importedRow[field]];
+  const entries = new Map(Object.entries(isPlainObject(local) ? local : {}));
+  for (const [key, entry] of Object.entries(isPlainObject(imported) ? imported : {})) {
+    const known = entries.get(key);
+    if (known === undefined || updatedAt(entry) > updatedAt(known)) entries.set(key, entry);
   }
-  return { notes: Object.fromEntries(notes) };
+  return { [field]: Object.fromEntries(entries) };
 }
 
 /** Of the filters that both sides have, the newer one; the order stays, new ones go to the end. */
@@ -56,7 +65,9 @@ export function mergeServerData(
   imported: unknown,
 ): unknown {
   if (!isPlainObject(imported)) return imported;
-  if (service === 'TorrentNotesService') return mergeNotes(parseLocal(localJson), imported);
-  if (service === 'SavedFiltersService') return mergeFilters(parseLocal(localJson), imported);
+  const local = parseLocal(localJson);
+  if (service === 'TorrentNotesService') return mergeEntries('notes', local, imported);
+  if (service === 'LabelColorsService') return mergeEntries('colors', local, imported);
+  if (service === 'SavedFiltersService') return mergeFilters(local, imported);
   return imported;
 }

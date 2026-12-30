@@ -3,9 +3,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { DEFAULT_SIDEBAR_SETTINGS, SidebarSettings } from '../../../models/sidebar-settings.model';
 import { CommandBusService } from '../../../services/command-bus.service';
+import { ContextMenuService } from '../../../services/context-menu.service';
 import { FilterService, GRID_FILTER_INITIAL } from '../../../services/filter.service';
 import { SidebarSettingsService } from '../../../services/sidebar-settings.service';
 import { TorrentStoreService } from '../../../services/torrent-store.service';
+import { ContextMenuEntry } from '../grid/context-menu/context-menu.types';
 import { Status } from './status';
 
 const flushMicrotasks = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
@@ -494,6 +496,36 @@ describe('Status', () => {
       for (const item of component.statusItems()) {
         expect(item.variant).toBeUndefined();
       }
+    });
+  });
+
+  describe('the menu of a tag or category', () => {
+    const event = { clientX: 12, clientY: 34 } as MouseEvent;
+    const ids = (entries: ContextMenuEntry[]) =>
+      entries.map((e) => (e.kind === 'item' ? e.id : e.kind));
+
+    it('opens at the pointer with a mouse', () => {
+      const openAt = vi
+        .spyOn(TestBed.inject(ContextMenuService), 'openAt')
+        .mockReturnValue(undefined as never);
+
+      component['openMenu']('tag', { key: '4K', event });
+
+      expect(openAt).toHaveBeenCalledWith(12, 34, expect.anything());
+      expect(ids(openAt.mock.calls[0][2].items)).toEqual(['colors']);
+      expect(component['sheetOpen']()).toBe(false);
+    });
+
+    it('opens the sheet with the name on touch', () => {
+      const openAt = vi.spyOn(TestBed.inject(ContextMenuService), 'openAt');
+      Object.defineProperty(component, 'isTouch', { value: () => true });
+
+      component['openMenu']('category', { key: 'Films', event });
+
+      expect(openAt).not.toHaveBeenCalled();
+      expect(component['sheetOpen']()).toBe(true);
+      expect(component['menuLabel']()).toEqual({ kind: 'category', name: 'Films' });
+      expect(ids(component['sheetEntries']())).toEqual(['colors']);
     });
   });
 });

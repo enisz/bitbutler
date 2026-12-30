@@ -94,8 +94,8 @@ describe('CategoriesManager', () => {
   });
 
   it('offers Edit only for one category, and removing only when one is in use', () => {
-    expect(entryIds(['iso'])).toEqual(['edit', 'remove-from-torrents', 'delete']);
-    expect(entryIds(['iso', 'video'])).toEqual(['remove-from-torrents', 'delete']);
+    expect(entryIds(['iso'])).toEqual(['colors', 'edit', 'remove-from-torrents', 'delete']);
+    expect(entryIds(['iso', 'video'])).toEqual(['colors', 'remove-from-torrents', 'delete']);
     const remove = entry(['video'], 'remove-from-torrents');
     expect(remove?.kind === 'item' && remove.disabled).toBe(true);
   });

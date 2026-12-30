@@ -1064,7 +1064,8 @@
       "unit-minutes": "min"
     },
     "tag-select": {
-      "label": "Tags"
+      "label": "Tags",
+      "remove": "Remove {{ name }}"
     },
     "save-path-select": {
       "label": "Save Path",
@@ -1187,6 +1188,25 @@
       "toast": {
         "save-failed": "Failed to Save Filter",
         "delete-failed": "Failed to Delete Filter"
+      }
+    },
+    "label-color": {
+      "title": "Color",
+      "remove": "Remove Color",
+      "save-failed-title": "Failed to Save the Color",
+      "color": {
+        "red": "Red",
+        "orange": "Orange",
+        "amber": "Yellow",
+        "lime": "Lime",
+        "green": "Green",
+        "teal": "Teal",
+        "cyan": "Sky Blue",
+        "blue": "Blue",
+        "indigo": "Indigo",
+        "purple": "Purple",
+        "pink": "Pink",
+        "gray": "Gray"
       }
     }
   },
@@ -1358,7 +1378,9 @@
             "added_on": "Added On",
             "state": "State",
             "category": "Category",
+            "category_raw": "Category (raw)",
             "tags": "Tags",
+            "tags_raw": "Tags (raw)",
             "tracker": "Tracker",
             "trackers_count": "Trackers",
             "eta": "ETA",
@@ -2094,12 +2116,12 @@
         },
         "server-data": {
           "title": "Data on the Server",
-          "description": "Where your notes and saved filters for the connected server are stored.",
-          "card": "Notes and Saved Filters",
+          "description": "Where your notes, saved filters and colors for the connected server are stored.",
+          "card": "Notes, Saved Filters and Colors",
           "switch": "Store on the server",
           "switch-sub": "They will be the same on all of your devices.",
           "readable": "They are stored without encryption: anyone who can sign in to this qBittorrent can read them.",
-          "local": "On this device now - notes: {{ notes }}, saved filters: {{ filters }}.",
+          "local": "On this device now - notes: {{ notes }}, saved filters: {{ filters }}, colors: {{ colors }}.",
           "problem": {
             "unsupported": "This needs qBittorrent 5.2 or later on the server.",
             "unsupported-version": "This needs qBittorrent 5.2 or later, and this server runs {{ version }}.",
@@ -2111,15 +2133,16 @@
             "used": "of {{ limit }} used",
             "notes": "Notes",
             "filters": "Saved filters",
+            "colors": "Colors of tags and categories",
             "other": "Other programs",
             "other-sub": "such as qBittorrent's web interface",
             "free": "Free",
             "count": "{{ count }}",
-            "low": "Little space is left. When it is full, new notes and filters cannot be saved."
+            "low": "Little space is left. When it is full, new notes, filters and colors cannot be saved."
           },
           "confirm": {
             "title": "Stop Storing on the Server",
-            "message": "The notes and the saved filters will be deleted from the server. Every device keeps what it last saw, but they will no longer follow each other.<br /><br />This applies to all of your devices.",
+            "message": "The notes, the saved filters and the colors will be deleted from the server. Every device keeps what it last saw, but they will no longer follow each other.<br /><br />This applies to all of your devices.",
             "button": "Turn Off"
           },
           "toast": {
@@ -2473,8 +2496,8 @@
     },
     "client-data": {
       "full": "The space of the server for this data is full (1 MB). The \"Data on the Server\" page of the settings shows what takes it.",
-      "merged-title": "Notes and Filters from the Server",
-      "merged-message": "Merged with those on this device.",
+      "merged-title": "Data from the Server",
+      "merged-message": "The notes, filters and colors are merged with those on this device.",
       "merge-failed-title": "Failed to Merge with the Server"
     }
   },

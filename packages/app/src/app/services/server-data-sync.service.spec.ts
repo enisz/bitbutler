@@ -6,6 +6,7 @@ import { QbError } from '../models/qb-error.model';
 import { SavedFilterContent } from '../models/saved-filter.model';
 import { CLIENT_DATA_LIMIT, clientDataSize } from './client-data.service';
 import { FilterService } from './filter.service';
+import { LabelColorsService } from './label-colors.service';
 import { QbService } from './qb.service';
 import { SavedFiltersService } from './saved-filters.service';
 import { ServerDataSyncService } from './server-data-sync.service';
@@ -77,6 +78,7 @@ async function device(rows: Rows) {
     sync,
     notes: TestBed.inject(TorrentNotesService),
     filters: TestBed.inject(SavedFiltersService),
+    colors: TestBed.inject(LabelColorsService),
   };
 }
 
@@ -121,6 +123,20 @@ describe('ServerDataSyncService', () => {
     expect(usage.notes).toBeGreaterThan(0);
     expect(usage.filters).toBeGreaterThan(0);
     expect(toast.info).not.toHaveBeenCalled();
+  });
+
+  it('keeps the colors on the server, one entry each', async () => {
+    const a = await device({});
+    await a.colors.set('tag', ['4K', 'HDR'], 'amber');
+    await a.sync.enable();
+    expect(server['bitbutler_color_tag_4K']).toMatchObject({ color: 'amber' });
+    expect(a.sync.state()!.usage!.colors).toBeGreaterThan(0);
+
+    const b = await device({});
+    expect(b.colors.of('tag', 'HDR')).toBe('amber');
+    await b.colors.set('tag', ['4K'], null);
+    expect(server).not.toHaveProperty('bitbutler_color_tag_4K');
+    expect(server).toHaveProperty('bitbutler_color_tag_HDR');
   });
 
   it('merges another device once and tells so', async () => {

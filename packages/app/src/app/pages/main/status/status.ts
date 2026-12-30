@@ -1,5 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import {
@@ -23,19 +31,30 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { BbBtnContent } from '../../../components/bb-btn-content/bb-btn-content';
+import { BbMenuSheet } from '../../../components/bb-menu-sheet/bb-menu-sheet';
 import { BbTooltip } from '../../../directives/bb-tooltip';
+import { LabelKind } from '../../../models/label-color.model';
 import {
   DEFAULT_SIDEBAR_SETTINGS,
   SidebarFilterGroupsOpen,
 } from '../../../models/sidebar-settings.model';
 import { TorrentState } from '../../../models/torrent.model';
 import { CommandBusService } from '../../../services/command-bus.service';
+import { ContextMenuService } from '../../../services/context-menu.service';
 import { FilterService, hasExternalFilter } from '../../../services/filter.service';
+import { LabelColorMenuService } from '../../../services/label-color-menu.service';
+import { LabelColorsService } from '../../../services/label-colors.service';
+import { PlatformService } from '../../../services/platform.service';
 import { SidebarFiltersService } from '../../../services/sidebar-filters.service';
 import { SidebarSettingsService } from '../../../services/sidebar-settings.service';
 import { TorrentStoreService } from '../../../services/torrent-store.service';
 import { getTrackers, normalizeTracker } from '../tracker.utils';
-import { FilterGroupAction, FilterGroupComponent, FilterItem } from './filter-group/filter-group';
+import {
+  FilterGroupAction,
+  FilterGroupComponent,
+  FilterItem,
+  FilterItemMenu,
+} from './filter-group/filter-group';
 
 type CountItem = { key: string; label: string; count: number };
 
@@ -49,6 +68,7 @@ type CountItem = { key: string; label: string; count: number };
     TranslatePipe,
     BbBtnContent,
     BbTooltip,
+    BbMenuSheet,
   ],
   templateUrl: './status.html',
   styleUrl: './status.scss',
@@ -61,6 +81,10 @@ export class Status {
   private readonly translateService = inject(TranslateService);
   private readonly sidebarSettingsService = inject(SidebarSettingsService);
   private readonly sidebarFilters = inject(SidebarFiltersService);
+  private readonly labelColors = inject(LabelColorsService);
+  private readonly labelColorMenu = inject(LabelColorMenuService);
+  private readonly contextMenu = inject(ContextMenuService);
+  private readonly isTouch = inject(PlatformService).isTouch;
   private readonly filtersSig = this.filterService.external;
   private readonly languageChanged = toSignal(this.translateService.onLangChange);
 
@@ -287,11 +311,19 @@ export class Status {
   });
 
   readonly categoriesWithCounts = computed<FilterItem[]>(() =>
-    this.store.categoriesWithCounts().map((item) => ({ ...item, icon: this.icon.faFolderTree })),
+    this.store.categoriesWithCounts().map((item) => ({
+      ...item,
+      icon: this.icon.faFolderTree,
+      color: this.labelColors.of('category', item.key),
+    })),
   );
 
   readonly tagsWithCounts = computed<FilterItem[]>(() =>
-    this.store.tagsWithCounts().map((item) => ({ ...item, icon: this.icon.faTags })),
+    this.store.tagsWithCounts().map((item) => ({
+      ...item,
+      icon: this.icon.faTags,
+      color: this.labelColors.of('tag', item.key),
+    })),
   );
 
   readonly activeCategoryKeys = computed<ReadonlySet<string>>(() => this.filtersSig().categories);
@@ -306,6 +338,25 @@ export class Status {
   public setTagGroup(key: string): void {
     this.sidebarFilters.toggleTag(key);
     this.filterChange.emit();
+  }
+
+  /** The tag or category whose menu the touch sheet shows. */
+  protected readonly menuLabel = signal<{ kind: LabelKind; name: string } | null>(null);
+  protected readonly sheetOpen = signal(false);
+  protected readonly sheetEntries = computed(() => {
+    const label = this.menuLabel();
+    return label ? this.labelColorMenu.entries(label.kind, [label.name]) : [];
+  });
+
+  protected openMenu(kind: LabelKind, { key, event }: FilterItemMenu): void {
+    if (this.isTouch()) {
+      this.menuLabel.set({ kind, name: key });
+      this.sheetOpen.set(true);
+      return;
+    }
+    this.contextMenu.openAt(event.clientX, event.clientY, {
+      items: this.labelColorMenu.entries(kind, [key]),
+    });
   }
 
   public clearAll(): void {
