@@ -9,8 +9,16 @@
     </div>
   }
 } @else {
-  @for (peer of peers(); track trackById($index, peer)) {
-    <div class="bb-peer-card" data-testid="peer-card">
+  @for (peer of peers(); track key(peer)) {
+    <div
+      class="bb-peer-card"
+      data-testid="peer-card"
+      role="button"
+      tabindex="0"
+      (click)="onClick(peer)"
+      (keydown.enter)="peerOpen.emit(peer)"
+      (keydown.space)="$event.preventDefault(); peerOpen.emit(peer)"
+    >
       <div class="bb-peer-card__header">
         @if (peer.country_code) {
           <span
@@ -21,39 +29,6 @@
           ></span>
         }
         <div class="bb-peer-card__addr">{{ address(peer) }}</div>
-        @if (activeFlags(peer).length > 0) {
-          <!-- On tap, not hover: the cards are what phones show. -->
-          <button
-            type="button"
-            class="bb-peer-card__info"
-            data-testid="peer-flags"
-            [attr.aria-label]="
-              'components.modals.torrent-details.peers.flags-tooltip.title' | translate
-            "
-            [ngbPopover]="flagsTip"
-            [popoverTitle]="
-              'components.modals.torrent-details.peers.flags-tooltip.title' | translate
-            "
-            triggers="click"
-            autoClose="outside"
-            container="body"
-            placement="bottom-end"
-            popoverClass="bb-popover"
-          >
-            <fa-icon [icon]="faCircleInfo" />
-          </button>
-          <ng-template #flagsTip>
-            <div class="bb-flags-tip" data-testid="peer-flags-tip">
-              @for (flag of activeFlags(peer); track flag.flag) {
-                <div class="bb-flags-tip__entry">
-                  <span class="bb-flags-tip__flag">{{ flag.flag }}</span>
-                  <span class="bb-flags-tip__name">{{ flag.label | translate }}</span>
-                  <div class="bb-flags-tip__desc">{{ flag.description | translate }}</div>
-                </div>
-              }
-            </div>
-          </ng-template>
-        }
       </div>
       <div class="bb-peer-card__meta">{{ meta(peer) }}</div>
       <div class="bb-peer-card__speeds">

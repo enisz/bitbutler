@@ -4,7 +4,8 @@ import { TranslateService } from '@ngx-translate/core';
 import { ITooltipAngularComp } from 'ag-grid-angular';
 import { ITooltipParams } from 'ag-grid-community';
 import { QbTorrentPeer } from '../../../../models/torrent.model';
-import { PEER_FLAG_DEFINITIONS, PeerFlagDefinition } from './flags-tooltip.const';
+import { activePeerFlags } from '../peer.util';
+import { PeerFlagDefinition } from './flags-tooltip.const';
 
 @Component({
   selector: 'app-flags-tooltip',
@@ -23,9 +24,7 @@ export class FlagsTooltipComponent implements ITooltipAngularComp {
     this.title = this.translateService.instant(
       'components.modals.torrent-details.peers.flags-tooltip.title',
     );
-    const raw = params.data?.flags ?? '';
-    const active = new Set(raw.split(' ').filter(Boolean));
-    this.activeFlags = PEER_FLAG_DEFINITIONS.filter((d) => active.has(d.flag)).map((d) => ({
+    this.activeFlags = activePeerFlags(params.data).map((d) => ({
       ...d,
       label: this.translateService.instant(d.label),
       description: this.translateService.instant(d.description),

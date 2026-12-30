@@ -4,8 +4,8 @@ import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { TimeagoPipe } from 'ngx-timeago';
 import { LocalTimestampPipe } from '../../../../pipes/local-timestamp-pipe';
+import { isSelectingText } from '../../../../utils/selection';
 import { LogItem } from '../log-data.service';
-import { isSelectingText } from '../server-log.model';
 
 /** The cards differ in height, which rules out a virtual list: they are added in steps instead. */
 export const CARD_STEP = 100;

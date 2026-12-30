@@ -124,6 +124,8 @@ export interface QbTorrentPeer {
   ip: string;
   port: number;
   client: string;
+  /** The client by its peer ID. Older servers do not send it. */
+  peer_id_client?: string;
 
   dl_speed: number;
   up_speed: number;

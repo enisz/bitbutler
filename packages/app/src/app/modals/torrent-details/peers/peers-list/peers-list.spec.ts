@@ -75,26 +75,27 @@ describe('PeersList', () => {
     expect(card.querySelector('.bb-peer-card__progress')!.textContent).toContain('96%');
   });
 
-  it('explains the known flags behind an info button', () => {
-    const fixture = create([peer({ flags: 'D U ?' })]);
-    const info = cards(fixture)[0].querySelector('[data-testid="peer-flags"]') as HTMLElement;
-    info.click();
-    fixture.detectChanges();
-    const entries = document.querySelectorAll(
-      '[data-testid="peer-flags-tip"] .bb-flags-tip__entry',
-    );
-    expect([...entries].map((e) => e.querySelector('.bb-flags-tip__flag')?.textContent)).toEqual([
-      'D',
-      'U',
-    ]);
-    expect(cards(fixture)[0].textContent).not.toContain('D U ?');
+  it('opens a peer by click, Enter and Space', () => {
+    const fixture = create([peer(), peer({ ip: '10.0.0.2' })]);
+    const opened: string[] = [];
+    fixture.componentInstance.peerOpen.subscribe(({ ip }) => opened.push(ip));
+    const [first, second] = cards(fixture);
+    second.click();
+    first.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    first.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
+    expect(opened).toEqual(['10.0.0.2', '10.0.0.1', '10.0.0.1']);
   });
 
-  it('has no info button without a known flag', () => {
-    const fixture = create([peer({ flags: '' }), peer({ ip: '10.0.0.9', flags: '?' })]);
-    for (const card of cards(fixture)) {
-      expect(card.querySelector('[data-testid="peer-flags"]')).toBeNull();
-    }
+  it('does not open a peer while a text is selected', () => {
+    const fixture = create([peer()]);
+    const open = vi.fn();
+    fixture.componentInstance.peerOpen.subscribe(open);
+    const selection = vi
+      .spyOn(window, 'getSelection')
+      .mockReturnValue({ toString: () => '10.0' } as Selection);
+    cards(fixture)[0].click();
+    selection.mockRestore();
+    expect(open).not.toHaveBeenCalled();
   });
 
   it('shows the country flag before the address when a country code is present', () => {
