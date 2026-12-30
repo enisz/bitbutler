@@ -1,136 +1,22 @@
-import { Injectable, OnDestroy, inject, signal } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { QbLogEntry } from '../../../models/qbittorrent.model';
 import { QbService } from '../../../services/qb.service';
-import { toSeconds } from './server-log.model';
+import { LogDataService } from './log-data.service';
 
-export const LOG_POLL_MS = 5000;
-/** What qBittorrent itself keeps. */
-export const LOG_MAX_ENTRIES = 20000;
-
-export type ServerLogStatus = 'loading' | 'ready' | 'error';
-
-/** Loads the log of one server and follows it while started. */
+/** The general log of qBittorrent. */
 @Injectable()
-export class ServerLogDataService implements OnDestroy {
-  private readonly qbService = inject(QbService);
+export class ServerLogDataService extends LogDataService<QbLogEntry> {
+  private readonly log = inject(QbService).log;
 
-  private readonly _entries = signal<QbLogEntry[]>([]);
-  private readonly _status = signal<ServerLogStatus>('loading');
-  /** Newest first. */
-  public readonly entries = this._entries.asReadonly();
-  public readonly status = this._status.asReadonly();
-  private readonly _refreshing = signal(false);
-  public readonly refreshing = this._refreshing.asReadonly();
-
-  private serverId: string | null = null;
-  private timer: ReturnType<typeof setTimeout> | null = null;
-  // Each start and stop makes the answers still on their way stale.
-  private run = 0;
-
-  public start(serverId: string): void {
-    this.stop();
-    if (serverId !== this.serverId) {
-      this.serverId = serverId;
-      this._entries.set([]);
-      this._status.set('loading');
-    }
-    void this.poll(serverId, this.run);
-  }
-
-  public stop(): void {
-    this.run++;
-    if (this.timer) clearTimeout(this.timer);
-    this.timer = null;
-  }
-
-  public retry(): void {
-    if (!this.serverId) return;
-    this._status.set('loading');
-    this.start(this.serverId);
-  }
-
-  /** Loads the whole log again on request: unlike the polling, a failure is reported in a toast. */
-  public async refresh(): Promise<void> {
-    const serverId = this.serverId;
-    if (!serverId || this._refreshing()) return;
-    this.stop();
-    const run = this.run;
-    this._refreshing.set(true);
-    try {
-      const all = await this.load(serverId, undefined, false);
-      if (run === this.run) {
-        this._entries.set(all);
-        this._status.set('ready');
-      }
-    } catch (error: unknown) {
-      console.warn(ServerLogDataService.name, 'refresh', 'Failed to load the server log', error);
-    } finally {
-      this._refreshing.set(false);
-      if (run === this.run) this.schedule(serverId, run);
-    }
-  }
-
-  public ngOnDestroy(): void {
-    this.stop();
-  }
-
-  private async poll(serverId: string, run: number): Promise<void> {
-    try {
-      if (!document.hidden || this._status() !== 'ready') await this.fetch(serverId, run);
-      if (run === this.run) this._status.set('ready');
-    } catch (error: unknown) {
-      if (run !== this.run) return;
-      console.warn(ServerLogDataService.name, 'poll', 'Failed to load the server log', error);
-      // What is on screen stays there; only a list that never loaded turns into an error.
-      if (this._entries().length === 0) this._status.set('error');
-    }
-    if (run === this.run) this.schedule(serverId, run);
-  }
-
-  private schedule(serverId: string, run: number): void {
-    this.timer = setTimeout(() => void this.poll(serverId, run), LOG_POLL_MS);
-  }
-
-  // Asks for the newest known entry again: if it is not in the answer, qBittorrent was restarted
-  // and counts from zero, so the whole log is loaded anew.
-  private async fetch(serverId: string, run: number): Promise<void> {
-    const newest = this._entries()[0];
-    const chunk = await this.load(serverId, newest ? newest.id - 1 : undefined);
-    if (run !== this.run) return;
-
-    if (!newest) {
-      if (chunk.length > 0) this._entries.set(chunk);
-      return;
-    }
-    const known = chunk.some(
-      (entry) =>
-        entry.id === newest.id &&
-        entry.timestamp === newest.timestamp &&
-        entry.message === newest.message,
-    );
-    if (known) {
-      const added = chunk.filter((entry) => entry.id > newest.id);
-      if (added.length > 0) {
-        this._entries.update((entries) => [...added, ...entries].slice(0, LOG_MAX_ENTRIES));
-      }
-      return;
-    }
-    const all = await this.load(serverId);
-    if (run === this.run) this._entries.set(all);
-  }
-
-  private async load(
+  protected request(
     serverId: string,
-    lastKnownId?: number,
-    suppressErrors = true,
+    options: { last_known_id: number } | undefined,
+    callOptions: { suppressErrors: boolean },
   ): Promise<QbLogEntry[]> {
-    const entries = await this.qbService.log.main(
-      serverId,
-      lastKnownId === undefined ? undefined : { last_known_id: lastKnownId },
-      { suppressErrors },
-    );
-    return entries
-      .map((entry) => ({ ...entry, timestamp: toSeconds(entry.timestamp) }))
-      .sort((a, b) => b.id - a.id);
+    return this.log.main(serverId, options, callOptions);
+  }
+
+  protected contentOf(entry: QbLogEntry): string {
+    return entry.message;
   }
 }

@@ -1,0 +1,68 @@
+<div class="bb-log-toolbar">
+  <input
+    type="search"
+    class="form-control form-control-sm bb-log-search"
+    data-testid="log-search"
+    [placeholder]="'pages.settings.tab.server-log.search' | translate"
+    [attr.aria-label]="'pages.settings.tab.server-log.search' | translate"
+    [value]="searchText()"
+    (input)="searchText.set($any($event.target).value)"
+  />
+  <div class="bb-log-levels">
+    @for (level of levels; track level.id) {
+      <button
+        type="button"
+        class="bb-log-level bb-log-level--{{ level.id }}"
+        [class.bb-log-level--on]="activeLevels().has(level.type)"
+        [attr.data-testid]="'log-level-' + level.id"
+        [attr.aria-pressed]="activeLevels().has(level.type)"
+        (click)="toggleLevel(level.type)"
+      >
+        {{ level.labelKey | translate }}
+      </button>
+    }
+  </div>
+  <button
+    type="button"
+    class="btn btn-sm btn-outline-secondary btn-split"
+    data-testid="log-refresh"
+    [disabled]="refreshing() || status() === 'loading'"
+    (click)="refresh()"
+  >
+    <bb-btn-content
+      [icon]="icons.faArrowsRotate"
+      [text]="'general.button.refresh' | translate"
+      [spin]="refreshing()"
+    ></bb-btn-content>
+  </button>
+</div>
+
+@if (status() === 'loading') {
+  <app-bb-spinner></app-bb-spinner>
+} @else if (status() === 'error') {
+  <div class="bb-log-message" data-testid="log-error">
+    <p>{{ 'pages.settings.tab.server-log.load-failed' | translate }}</p>
+    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="retry()">
+      {{ 'general.button.retry' | translate }}
+    </button>
+  </div>
+} @else if (total() === 0 || (isPhone() && visible().length === 0)) {
+  <div class="bb-log-message" data-testid="log-empty">
+    {{
+      (total() === 0
+        ? 'pages.settings.tab.server-log.empty'
+        : 'pages.settings.tab.server-log.no-matches'
+      ) | translate
+    }}
+  </div>
+} @else if (isPhone()) {
+  <app-log-cards
+    class="bb-log-list"
+    [entries]="visible()"
+    [describe]="describe"
+    (copyText)="copy($event)"
+  />
+} @else {
+  <!-- Stays there without a match, as the filters of its columns would be lost with it. -->
+  <app-server-log-grid class="bb-log-list" [entries]="visible()" (copyText)="copy($event)" />
+}
