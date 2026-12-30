@@ -4,7 +4,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { TimeagoPipe } from 'ngx-timeago';
 import { QbLogEntry } from '../../../../models/qbittorrent.model';
 import { LocalTimestampPipe } from '../../../../pipes/local-timestamp-pipe';
-import { isSelectingText, logLevel } from '../server-log.model';
+import { isSelectingText } from '../../../../utils/selection';
+import { logLevel } from '../server-log.model';
 
 /** The cards differ in height, which rules out a virtual list: they are added in steps instead. */
 export const CARD_STEP = 100;

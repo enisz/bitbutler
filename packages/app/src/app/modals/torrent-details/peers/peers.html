@@ -1,5 +1,5 @@
 @if (asCards()) {
-  <app-peers-list [peers]="peers" [loading]="loading" />
+  <app-peers-list [peers]="peers" [loading]="loading" (peerOpen)="openDetails($event)" />
 } @else {
   <ag-grid-angular
     class="w-100"

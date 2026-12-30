@@ -8,6 +8,7 @@ import { QbTorrentPeer } from '../../../models/torrent.model';
 import { ContextMenuEntry } from '../../../pages/main/grid/context-menu/context-menu.types';
 import { GridContextMenuService } from '../../../pages/main/grid/context-menu/grid-context-menu.service';
 import { ContextMenuService } from '../../../services/context-menu.service';
+import { ModalLauncherService } from '../../../services/modal-launcher.service';
 import { PeersGridSettingsService } from '../../../services/peers-grid.settings.service';
 import { ThemeService } from '../../../services/theme.service';
 import { TorrentListStateService } from '../../../services/torrent-list-state.service';
@@ -33,6 +34,7 @@ describe('Peers', () => {
   let component: Peers;
   let fixture: ComponentFixture<Peers>;
   let mockSettingsService: { load: ReturnType<typeof vi.fn>; save: ReturnType<typeof vi.fn> };
+  let mockModalLauncher: { open: ReturnType<typeof vi.fn> };
   let mockContextMenuService: { open: ReturnType<typeof vi.fn> };
   let mockGridContextMenuService: {
     buildHeaderMenu: ReturnType<typeof vi.fn>;
@@ -61,6 +63,7 @@ describe('Peers', () => {
       load: vi.fn().mockResolvedValue({ columnState: [] }),
       save: vi.fn().mockResolvedValue(undefined),
     };
+    mockModalLauncher = { open: vi.fn() };
     mockContextMenuService = { open: vi.fn() };
     mockGridContextMenuService = {
       buildHeaderMenu: vi.fn().mockReturnValue([]),
@@ -77,6 +80,7 @@ describe('Peers', () => {
         { provide: TorrentListStateService, useValue: { view } },
         { provide: ThemeService, useValue: { effectiveMode: signal('light') } },
         { provide: PeersGridSettingsService, useValue: mockSettingsService },
+        { provide: ModalLauncherService, useValue: mockModalLauncher },
         { provide: ContextMenuService, useValue: mockContextMenuService },
         { provide: GridContextMenuService, useValue: mockGridContextMenuService },
       ],
@@ -330,6 +334,48 @@ describe('Peers', () => {
         JSON.stringify(event.data, null, 2),
         'pages.main.grid.context-menu.field.row-as-json',
       );
+    });
+  });
+
+  describe('peer details', () => {
+    const row = { ip: '10.0.0.1', port: 6881 } as QbTorrentPeer;
+    let setInput: ReturnType<typeof vi.fn>;
+    let close: () => void;
+
+    beforeEach(() => {
+      setInput = vi.fn();
+      mockModalLauncher.open.mockImplementation(() => ({
+        _contentRef: { componentRef: { setInput } },
+        result: new Promise<void>((resolve) => (close = resolve)),
+      }));
+    });
+
+    it('opens on a double click with the peer and the live list', async () => {
+      component.gridOptions.onRowDoubleClicked?.({ data: row } as any);
+      await vi.waitFor(() => expect(mockModalLauncher.open).toHaveBeenCalledTimes(1));
+      expect(setInput).toHaveBeenCalledWith('peer', row);
+      expect(setInput).toHaveBeenCalledWith(
+        'peers',
+        TestBed.inject(TorrentDetailsDataService).peers,
+      );
+    });
+
+    it('is the first entry of the row menu', async () => {
+      component.gridOptions.onCellContextMenu?.({ data: row, colDef: {} } as any);
+      const { items } = mockContextMenuService.open.mock.calls[0][0];
+      expect(items[0].id).toBe('peer.details');
+      items[0].action();
+      await vi.waitFor(() => expect(mockModalLauncher.open).toHaveBeenCalledTimes(1));
+    });
+
+    it('opens one window for two fast clicks, and again once it was closed', async () => {
+      const first = component.openDetails(row);
+      await component.openDetails(row);
+      await vi.waitFor(() => expect(mockModalLauncher.open).toHaveBeenCalledTimes(1));
+      close();
+      await first;
+      void component.openDetails(row);
+      await vi.waitFor(() => expect(mockModalLauncher.open).toHaveBeenCalledTimes(2));
     });
   });
 
