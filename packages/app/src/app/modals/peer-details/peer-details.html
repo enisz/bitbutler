@@ -1,0 +1,138 @@
+<!-- ngbAutofocus: the dialog opens with the header focused. Tab and Escape work from there. -->
+<div class="modal-header" ngbAutofocus tabindex="-1">
+  <div class="bb-peer__heading">
+    <h5 class="modal-title" data-testid="peer-address">
+      @if (shown()?.country_code; as code) {
+        <span class="fi fi-{{ code.toLowerCase() }} bb-peer__flag" aria-hidden="true"></span>
+      }
+      {{ address() }}
+    </h5>
+    <div class="small text-body-secondary mt-1">
+      {{ 'components.modals.peer-details.title' | translate }}
+    </div>
+  </div>
+  <button
+    type="button"
+    class="btn-close"
+    [attr.aria-label]="'general.button.close' | translate"
+    (click)="activeModal.dismiss()"
+  ></button>
+</div>
+
+<div class="modal-body bb-peer">
+  <section class="bb-peer__hero">
+    <div class="bb-peer__top">
+      @if (progress(); as done) {
+        <span class="bb-peer__percent" data-testid="peer-progress">{{ done.text }}</span>
+      }
+      <span
+        class="bb-peer__state"
+        [class]="connected() ? 'text-success' : 'text-danger'"
+        role="status"
+        data-testid="peer-state"
+      >
+        {{
+          'components.modals.peer-details.' + (connected() ? 'connected' : 'disconnected')
+            | translate
+        }}
+      </span>
+    </div>
+    @if (progress(); as done) {
+      <div class="bb-peer__bar"><i [style.width.%]="done.width"></i></div>
+    }
+    @if (!connected()) {
+      <div class="bb-peer__caption" data-testid="peer-last-values">
+        {{ 'components.modals.peer-details.last-values' | translate }}
+      </div>
+    }
+    @if (speeds().length > 0) {
+      <div class="bb-peer__speeds">
+        @for (item of speeds(); track item.id) {
+          <div class="bb-peer__speed" [attr.data-testid]="'peer-' + item.id">
+            <span class="bb-peer__speed-label bb-peer__speed-label--{{ item.id }}">
+              <fa-icon [icon]="item.icon" />
+              {{ 'components.modals.peer-details.' + item.id | translate }}
+            </span>
+            <span class="bb-peer__speed-value">{{ item.speed }}</span>
+            @if (item.amount !== null) {
+              <span class="bb-peer__speed-sub">{{
+                'components.modals.peer-details.' + item.id + '-sub'
+                  | translate: { amount: item.amount }
+              }}</span>
+            }
+          </div>
+        }
+      </div>
+    }
+  </section>
+
+  @if (rows().length > 0) {
+    <app-bb-section-card [title]="'components.modals.peer-details.peer' | translate">
+      <dl class="bb-peer__rows">
+        @for (item of rows(); track item.id) {
+          <div [attr.data-testid]="'peer-' + item.id">
+            <dt>{{ item.labelKey | translate }}</dt>
+            <dd>{{ item.value }}</dd>
+          </div>
+        }
+      </dl>
+    </app-bb-section-card>
+  }
+
+  @if (flags().length > 0) {
+    <app-bb-section-card
+      data-testid="peer-flags"
+      [title]="'components.modals.torrent-details.peers.col-def.flags' | translate"
+    >
+      <ul class="bb-peer__list">
+        @for (flag of flags(); track flag.flag) {
+          <li>
+            <span class="bb-peer__letter">{{ flag.flag }}</span>
+            <div>
+              <div class="bb-peer__name">{{ flag.label | translate }}</div>
+              <div class="bb-peer__sub">{{ flag.description | translate }}</div>
+            </div>
+          </li>
+        }
+      </ul>
+    </app-bb-section-card>
+  }
+
+  @if (files().length > 0) {
+    <app-bb-section-card
+      data-testid="peer-files"
+      [title]="'components.modals.torrent-details.peers.col-def.files' | translate"
+    >
+      <ul class="bb-peer__list">
+        @for (file of files(); track $index) {
+          <li class="bb-peer__file">{{ file }}</li>
+        }
+      </ul>
+    </app-bb-section-card>
+  }
+</div>
+
+<div class="modal-footer">
+  <button
+    type="button"
+    class="btn btn-sm btn-outline-secondary btn-split"
+    data-testid="peer-copy"
+    (click)="copyAddress()"
+  >
+    <bb-btn-content
+      [icon]="icons.faCopy"
+      [text]="'components.modals.peer-details.copy-address' | translate"
+    ></bb-btn-content>
+  </button>
+  <button
+    type="button"
+    class="btn btn-sm btn-outline-secondary btn-split"
+    (click)="activeModal.close()"
+  >
+    <bb-btn-content
+      [icon]="icons.faXmark"
+      [text]="'general.button.close' | translate"
+      position="end"
+    ></bb-btn-content>
+  </button>
+</div>

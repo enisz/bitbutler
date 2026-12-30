@@ -487,7 +487,7 @@
             "connection": "Kapcsolat",
             "flags": "Zászlók",
             "client": "Kliens",
-            "progress": "Állapot",
+            "progress": "Haladás",
             "progress_percentage": "Haladás (%)",
             "progress_raw": "Haladás (nyers)",
             "dl_speed": "Letöltés sebesség",
@@ -622,6 +622,20 @@
             "remove-failed-title": "A HTTP forrás eltávolítása sikertelen"
           }
         }
+      },
+      "peer-details": {
+        "title": "Peer részletei",
+        "address": "Cím",
+        "copy-address": "Cím másolása",
+        "peer-id-client": "Peer ID kliens",
+        "peer": "Peer",
+        "connected": "Kapcsolódva",
+        "disconnected": "Lecsatlakozott",
+        "last-values": "Ezek az utolsó ismert értékek.",
+        "download": "Letöltés",
+        "upload": "Feltöltés",
+        "download-sub": "{{ amount }} letöltve",
+        "upload-sub": "{{ amount }} feltöltve"
       },
       "torrent-properties": {
         "title": "Tulajdonságok",

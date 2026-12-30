@@ -9,7 +9,7 @@ import {
   inject,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { faCode, faCopy } from '@fortawesome/free-solid-svg-icons';
+import { faCircleInfo, faCode, faCopy } from '@fortawesome/free-solid-svg-icons';
 import { TranslateService } from '@ngx-translate/core';
 import { AgGridAngular } from 'ag-grid-angular';
 import {
@@ -45,13 +45,16 @@ import { NoRowOverlay } from '../../../pages/main/grid/overlays/no-row-overlay/n
 import { ProgressCellRenderer } from '../../../pages/main/grid/renderers/progress-cell-renderer/progress-cell-renderer';
 import { FilesizePipe } from '../../../pipes/filesize-pipe';
 import { ContextMenuService } from '../../../services/context-menu.service';
+import { ModalLauncherService } from '../../../services/modal-launcher.service';
 import { PeersGridSettingsService } from '../../../services/peers-grid.settings.service';
 import { ThemeService } from '../../../services/theme.service';
 import { TorrentListStateService } from '../../../services/torrent-list-state.service';
+import { setModalInput } from '../../../utils/modal-input';
 import { TorrentDetailsDataService } from '../torrent-details-data.service';
 import { TorrentDetailTabComponent } from '../torrent-details.interface';
 import { FlagCellRenderer } from './flag-cell-renderer/flag-cell-renderer';
 import { FlagsTooltipComponent } from './flags-tooltip/flags-tooltip';
+import { peerKey } from './peer.util';
 import { PeersList } from './peers-list/peers-list';
 
 const tooltipFormattedValue: TooltipValueGetterFunc<QbTorrentPeer, number> = (params) =>
@@ -74,6 +77,7 @@ export class Peers implements TorrentDetailTabComponent, OnInit {
   private readonly contextMenuService = inject(ContextMenuService);
   private readonly gridContextMenuService = inject(GridContextMenuService);
   private readonly peersGridSettingsService = inject(PeersGridSettingsService);
+  private readonly modalLauncher = inject(ModalLauncherService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly view = inject(TorrentListStateService).view;
 
@@ -83,6 +87,7 @@ export class Peers implements TorrentDetailTabComponent, OnInit {
   private readonly saveState$ = new Subject<void>();
   private gridApi: GridApi | null = null;
   private isRestoringState = false;
+  private detailsOpen = false;
 
   private readonly countryItems = computed(() =>
     buildValueCounts(this.dataService.peers(), (p) => p.country),
@@ -121,6 +126,25 @@ export class Peers implements TorrentDetailTabComponent, OnInit {
     void this.restoreColumnState();
   }
 
+  /** Opens the window of one peer; a second click while it opens is ignored. */
+  public async openDetails(peer: QbTorrentPeer): Promise<void> {
+    if (this.detailsOpen) return;
+    this.detailsOpen = true;
+    try {
+      const { PeerDetails } = await import('../../peer-details/peer-details');
+      const ref = this.modalLauncher.open(PeerDetails, {
+        kind: 'form',
+        size: 'md',
+        scrollable: true,
+      });
+      setModalInput(ref, 'peer', peer);
+      setModalInput(ref, 'peers', this.dataService.peers);
+      await ref.result.catch(() => undefined);
+    } finally {
+      this.detailsOpen = false;
+    }
+  }
+
   private async restoreColumnState(): Promise<void> {
     if (!this.gridApi) return;
     this.isRestoringState = true;
@@ -146,7 +170,20 @@ export class Peers implements TorrentDetailTabComponent, OnInit {
 
   private buildRowMenu(e: CellContextMenuEvent<QbTorrentPeer>): ContextMenuEntry[] {
     const row = e.data;
+    const details: ContextMenuEntry[] = row
+      ? [
+          {
+            kind: 'item',
+            id: 'peer.details',
+            label: 'components.modals.peer-details.title',
+            icon: faCircleInfo,
+            action: () => void this.openDetails(row),
+          },
+          { kind: 'divider' },
+        ]
+      : [];
     return [
+      ...details,
       {
         kind: 'item',
         id: 'copy.cellValue',
@@ -176,7 +213,7 @@ export class Peers implements TorrentDetailTabComponent, OnInit {
     return {
       ...GRID_SHARED_OPTIONS,
       tooltipShowMode: 'standard',
-      getRowId: (params: GetRowIdParams<QbTorrentPeer>) => `${params.data.ip}:${params.data.port}`,
+      getRowId: (params: GetRowIdParams<QbTorrentPeer>) => peerKey(params.data),
       overlayComponentSelector: (params: IOverlayParams<QbTorrentPeer>) => {
         switch (params.overlayType) {
           case 'loading':
@@ -213,6 +250,9 @@ export class Peers implements TorrentDetailTabComponent, OnInit {
       onColumnPinned: () => this.queueSave(),
       onColumnVisible: () => this.queueSave(),
       onSortChanged: () => this.queueSave(),
+      onRowDoubleClicked: ({ data }) => {
+        if (data) void this.openDetails(data);
+      },
       onCellContextMenu: (e: CellContextMenuEvent<QbTorrentPeer>) => {
         this.contextMenuService.open({ items: this.buildRowMenu(e) });
       },

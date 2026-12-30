@@ -623,6 +623,20 @@
           }
         }
       },
+      "peer-details": {
+        "title": "Peer Details",
+        "address": "Address",
+        "copy-address": "Copy Address",
+        "peer-id-client": "Peer ID client",
+        "peer": "Peer",
+        "connected": "Connected",
+        "disconnected": "Disconnected",
+        "last-values": "These are the last known values.",
+        "download": "Download",
+        "upload": "Upload",
+        "download-sub": "{{ amount }} downloaded",
+        "upload-sub": "{{ amount }} uploaded"
+      },
       "torrent-properties": {
         "title": "Properties",
         "tab": {

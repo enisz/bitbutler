@@ -16,6 +16,7 @@
   border-radius: 10px;
   background-color: var(--bb-chrome);
   border: 1px solid var(--bs-border-color);
+  cursor: pointer;
 }
 
 .bb-peer-card__header {
@@ -36,15 +37,6 @@
   min-width: 0;
   overflow-wrap: anywhere;
   font-weight: 600;
-}
-
-.bb-peer-card__info {
-  flex: none;
-  padding: 2px 4px;
-  border: 0;
-  background: none;
-  color: var(--bb-control-placeholder);
-  line-height: 1;
 }
 
 .bb-peer-card__meta {
@@ -95,26 +87,4 @@
   margin-top: 4px;
   font-size: 0.75rem;
   color: var(--bb-control-placeholder);
-}
-
-.bb-flags-tip {
-  text-align: left;
-}
-
-.bb-flags-tip__entry + .bb-flags-tip__entry {
-  margin-top: 6px;
-}
-
-.bb-flags-tip__flag {
-  margin-right: 6px;
-  font-weight: 700;
-}
-
-.bb-flags-tip__name {
-  font-weight: 600;
-}
-
-.bb-flags-tip__desc {
-  font-size: 0.85em;
-  opacity: 0.85;
 }
