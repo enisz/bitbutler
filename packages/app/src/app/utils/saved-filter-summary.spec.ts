@@ -11,6 +11,7 @@ const content = (patch: Partial<SavedFilterContent>): SavedFilterContent => ({
   special: null,
   added: null,
   sort: { key: 'added_on', desc: true },
+  group: null,
   ...patch,
 });
 const translate = { instant: ((key: string) => key.split('.').slice(-2).join('.')) as never };
@@ -44,6 +45,10 @@ describe('summarizeFilter', () => {
       ['special', 'special.idle'],
       ['added', 'added.7d'],
     ]);
+  });
+
+  it('names the grouping last', () => {
+    expect(summary({ group: 'tag' }).at(-1)).toEqual(['group', 'group.tag']);
   });
 
   it.each([

@@ -7,6 +7,7 @@ import { PlatformService } from '../../../services/platform.service';
 import { SavedFilterActionsService } from '../../../services/saved-filter-actions.service';
 import { SavedFiltersService } from '../../../services/saved-filters.service';
 import { SidebarFiltersService } from '../../../services/sidebar-filters.service';
+import { TorrentListStateService } from '../../../services/torrent-list-state.service';
 import { TorrentStoreService } from '../../../services/torrent-store.service';
 import { ContextMenuEntry } from '../grid/context-menu/context-menu.types';
 import { SavedFilterBar } from './saved-filter-bar';
@@ -28,6 +29,8 @@ describe('SavedFilterBar', () => {
   };
   const actions = { saveCurrent: vi.fn(), update: vi.fn(), rename: vi.fn(), remove: vi.fn() };
   const setAdded = vi.fn();
+  const group = signal<string | null>(null);
+  const setGroup = vi.fn();
   const openAt = vi.fn();
   const all = (id: string) =>
     [...fixture.nativeElement.querySelectorAll(`[data-testid="${id}"]`)] as HTMLButtonElement[];
@@ -37,6 +40,7 @@ describe('SavedFilterBar', () => {
     isPhone.set(false);
     isTouch.set(false);
     external.set({});
+    group.set(null);
     saved.filters.set([films]);
     saved.activeId.set(null);
     saved.allActive.set(true);
@@ -48,6 +52,7 @@ describe('SavedFilterBar', () => {
         { provide: SavedFiltersService, useValue: saved },
         { provide: SavedFilterActionsService, useValue: actions },
         { provide: SidebarFiltersService, useValue: { setAdded } },
+        { provide: TorrentListStateService, useValue: { group, setGroup } },
         { provide: TorrentStoreService, useValue: { totalCount: signal(30) } },
         { provide: ContextMenuService, useValue: { openAt } },
       ],
@@ -100,14 +105,29 @@ describe('SavedFilterBar', () => {
     external.set({ added: '7d' });
     await fixture.whenStable();
     expect(all('added-filter')[0].textContent).toContain('pages.main.added.7d');
-    const options = [
-      ...fixture.nativeElement.querySelectorAll('.dropdown-item'),
-    ] as HTMLButtonElement[];
+    const options = [...fixture.nativeElement.querySelectorAll('.dropdown-item')].slice(
+      0,
+      4,
+    ) as HTMLButtonElement[];
     expect(options.map((o) => o.classList.contains('active'))).toEqual([false, false, true, false]);
     options[1].click();
     expect(setAdded).toHaveBeenLastCalledWith('today');
     options[0].click();
     expect(setAdded).toHaveBeenLastCalledWith(null);
+  });
+
+  it('sets the grouping', async () => {
+    group.set('tracker');
+    await fixture.whenStable();
+    expect(all('list-group')[0].textContent).toContain('pages.main.group.tracker');
+    const options = [...fixture.nativeElement.querySelectorAll('.dropdown-item')].slice(
+      4,
+    ) as HTMLButtonElement[];
+    expect(options).toHaveLength(5);
+    options[1].click();
+    expect(setGroup).toHaveBeenLastCalledWith('category');
+    options[0].click();
+    expect(setGroup).toHaveBeenLastCalledWith(null);
   });
 
   const rightClick = () => {

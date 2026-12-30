@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { SavedFilterContent, SavedFilters } from '../models/saved-filter.model';
 import { SavedSort } from '../models/saved-filter.model';
+import type { ListGroup } from '../models/torrent-list-grid.model';
 import { FilterService } from './filter.service';
 import { SavedFiltersService } from './saved-filters.service';
 import { ServerStoreService } from './server-store.service';
@@ -23,7 +24,12 @@ describe('SavedFiltersService', () => {
   const currentServerId = signal<string | null>('s1');
   const shownSort = signal<SavedSort>({ key: 'added_on', desc: true });
   const view = signal<'grid' | 'cards'>('grid');
-  const applySort = vi.fn(async (sort: SavedSort) => shownSort.set(sort));
+  const group = signal<ListGroup | null>(null);
+  const setGroup = vi.fn(async (by: ListGroup | null) => group.set(by));
+  const applySortAndGroup = vi.fn(async (sort: SavedSort, by: ListGroup | null) => {
+    shownSort.set(sort);
+    group.set(by);
+  });
 
   const stored = () => (rows[ROW] as SavedFilters).filters;
   const saveCurrent = (name: string) => service.save(name, service.current());
@@ -34,7 +40,8 @@ describe('SavedFiltersService', () => {
     currentServerId.set('s1');
     shownSort.set({ key: 'added_on', desc: true });
     view.set('grid');
-    applySort.mockClear();
+    group.set(null);
+    setGroup.mockClear();
     TestBed.configureTestingModule({
       providers: [
         {
@@ -50,7 +57,10 @@ describe('SavedFiltersService', () => {
           useValue: { asObservable: () => of(undefined), save: vi.fn() },
         },
         { provide: TorrentNotesService, useValue: { notes: signal(new Map()) } },
-        { provide: TorrentListStateService, useValue: { shownSort, view, applySort } },
+        {
+          provide: TorrentListStateService,
+          useValue: { shownSort, view, group, setGroup, applySortAndGroup },
+        },
       ],
     });
     TestBed.inject(TorrentStoreService).applyMaindata({
@@ -76,6 +86,16 @@ describe('SavedFiltersService', () => {
     expect(service.allActive()).toBe(false);
   });
 
+  it('saves a grouping alone too, and tells it from the ungrouped one', async () => {
+    group.set('category');
+    expect(service.canSave()).toBe(true);
+    expect(service.allActive()).toBe(false);
+    await saveCurrent('Grouped');
+    expect(service.activeId()).toBe(service.filters()[0].id);
+    group.set('tag');
+    expect(service.activeId()).toBeNull();
+  });
+
   it('brings back everything it saved', async () => {
     sidebar.toggleStatus('errored');
     sidebar.toggleCategory('Films');
@@ -83,6 +103,7 @@ describe('SavedFiltersService', () => {
     sidebar.setAdded('30d');
     filters.setSearch('alp');
     shownSort.set({ key: 'eta', desc: false });
+    group.set('tag');
     const content = service.current();
     await saveCurrent(' Failed films ');
     expect(stored()).toEqual([
@@ -90,13 +111,14 @@ describe('SavedFiltersService', () => {
     ]);
 
     service.applyAll();
+    expect(group()).toBeNull();
     shownSort.set({ key: 'name', desc: false });
     filters.setColumnModel({ size: {} });
     expect(service.activeId()).toBeNull();
 
     service.apply(service.filters()[0].id);
     expect(service.current()).toEqual(content);
-    expect(applySort).toHaveBeenCalledWith({ key: 'eta', desc: false });
+    expect(applySortAndGroup).toHaveBeenCalledWith({ key: 'eta', desc: false }, 'tag');
     expect(filters.columns()).toEqual({});
     expect(service.activeId()).toBe(service.filters()[0].id);
   });
@@ -184,7 +206,7 @@ describe('SavedFiltersService', () => {
       filters: [
         null,
         { id: 'x' },
-        { id: 'y', name: 'Old', content: { statusKeys: ['errored', 'nope'] } },
+        { id: 'y', name: 'Old', content: { statusKeys: ['errored', 'nope'], group: 'x' } },
       ],
     };
     currentServerId.set('s2');
@@ -194,6 +216,7 @@ describe('SavedFiltersService', () => {
     const content: SavedFilterContent = service.filters()[0].content;
     expect(content.statusKeys).toEqual(['errored']);
     expect(content.categories).toEqual([]);
+    expect(content.group).toBeNull();
     expect(content.sort).toEqual({ key: 'added_on', desc: true });
   });
 });

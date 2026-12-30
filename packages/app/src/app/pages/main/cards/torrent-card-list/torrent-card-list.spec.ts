@@ -79,6 +79,12 @@ describe('TorrentCardList', () => {
           useValue: {
             asObservable: () => settings$.asObservable(),
             load: () => Promise.resolve(settings$.value),
+            update: async (
+              mutate: (s: TorrentListGridSettings) => TorrentListGridSettings | null,
+            ) => {
+              const next = mutate(settings$.value);
+              if (next) settings$.next(next);
+            },
           },
         },
         { provide: PlatformService, useValue: { isTouch, isPhone: signal(false) } },
@@ -90,6 +96,67 @@ describe('TorrentCardList', () => {
     selection = TestBed.inject(SelectionStoreService);
     commandBus = TestBed.inject(CommandBusService);
     filter = TestBed.inject(FilterService);
+  });
+
+  describe('grouped', () => {
+    const setup = () => {
+      load([
+        makeTorrent('a1', { category: 'Beta' }),
+        makeTorrent('a2', { category: 'Alpha' }),
+        makeTorrent('a3', { category: 'Beta' }),
+        makeTorrent('a4', { category: 'Alpha' }),
+      ]);
+      setSettings({ listGroup: 'category' });
+      return create();
+    };
+    const lines = (list: TorrentCardList) =>
+      list.rows().map((row) => row.group?.label ?? row.torrent!.hash);
+    const key = (code: string, init: KeyboardEventInit = {}) =>
+      new KeyboardEvent('keydown', { code, ...init });
+
+    it('shows the headings among the cards', () => {
+      expect(lines(setup().componentInstance)).toEqual(['Alpha', 'a4', 'a2', 'Beta', 'a3', 'a1']);
+    });
+
+    it('closing a group deselects its torrents, and select all leaves them out', () => {
+      const fixture = setup();
+      const list = fixture.componentInstance;
+      selection.setByHashes(['a4', 'a1']);
+      list.toggleGroup('Alpha');
+      fixture.detectChanges();
+      expect(lines(list)).toEqual(['Alpha', 'Beta', 'a3', 'a1']);
+      expect(selection.selectedHashes()).toEqual(['a1']);
+      list.selectAll();
+      expect(selection.selectedHashes().sort()).toEqual(['a1', 'a3']);
+    });
+
+    it('arrows and ranges step over the headings', () => {
+      Element.prototype.scrollTo = vi.fn();
+      const list = setup().componentInstance;
+      list.onClick(get('a2'), click());
+      list.onKeyDown(key('ArrowDown'));
+      expect(selection.selectedHashes()).toEqual(['a3']);
+      list.onKeyDown(key('ArrowUp', { shiftKey: true }));
+      expect(selection.selectedHashes().sort()).toEqual(['a2', 'a3']);
+    });
+
+    it('opens the closed group of a torrent to show it, but not past a filter', async () => {
+      const fixture = setup();
+      const list = fixture.componentInstance;
+      list.toggleGroup('Alpha');
+      fixture.detectChanges();
+      filter.setSearch('a1');
+      commandBus.emit({ type: 'UI_SCROLL_TO_TORRENT', hash: 'a2' });
+      await fixture.whenStable();
+      expect(selection.selectedHashes()).toEqual([]);
+      filter.setSearch('');
+      commandBus.emit({ type: 'UI_SCROLL_TO_TORRENT', hash: 'a2' });
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(selection.selectedHashes()).toEqual(['a2']);
+      });
+      expect(lines(list)).toEqual(['Alpha', 'a4', 'a2', 'Beta', 'a3', 'a1']);
+    });
   });
 
   describe('with a mouse', () => {

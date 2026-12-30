@@ -1158,7 +1158,8 @@
         "folder": "Mentési útvonal",
         "special": "Szűrő",
         "added": "Hozzáadva",
-        "sort": "Rendezés"
+        "sort": "Rendezés",
+        "group": "Csoportosítás"
       },
       "special": {
         "stuck": "elakadt letöltések",
@@ -1635,6 +1636,15 @@
         "today": "ma",
         "7d": "utolsó 7 nap",
         "30d": "utolsó 30 nap"
+      },
+      "group": {
+        "label": "Csoport",
+        "title": "Csoportosítás",
+        "none": "nincs",
+        "category": "kategória",
+        "tracker": "tracker",
+        "state": "állapot",
+        "tag": "címke"
       }
     },
     "settings": {

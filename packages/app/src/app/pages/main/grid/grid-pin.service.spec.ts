@@ -5,6 +5,7 @@ import { CommandBusService } from '../../../services/command-bus.service';
 import { GridStateService } from '../../../services/grid-state.service';
 import { SelectionStoreService } from '../../../services/selection-store.service';
 import { TorrentStoreService } from '../../../services/torrent-store.service';
+import { GridGroupsService } from './grid-groups.service';
 import { GridPinService } from './grid-pin.service';
 
 const makeTorrent = (hash: string, overrides: Record<string, unknown> = {}) =>
@@ -34,6 +35,7 @@ describe('GridPinService', () => {
     TestBed.configureTestingModule({
       providers: [
         GridPinService,
+        { provide: GridGroupsService, useValue: { by: () => null, headings: () => [] } },
         {
           provide: TorrentStoreService,
           useValue: { torrentsArray, delta$: delta$.asObservable() },

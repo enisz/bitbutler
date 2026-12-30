@@ -65,6 +65,7 @@ Angular (renderer) ──→ window.bitbutler.* ──→ packages/electron/src/
 - The back button of Android goes to `BackService` (`window.onBack`): whatever opens something that back should close registers it with `push()` or `closeWhile()`; dialogs opened through `ModalLauncherService` do it by themselves. With nothing open the app goes to the background, where the poller rests (`setSuspended()` in `packages/core/src/qb/poller.ts`).
 - `packages/electron/src/db.ts` holds a **better-sqlite3** database: `servers` table (passwords encrypted with Electron `safeStorage`) and `settings` table (JSON blobs).
 - What the user writes for one server (notes of torrents, saved filters) is a settings row named `<Service>.<serverId>`, listed in `packages/core/src/server-data.ts`: it is deleted with the server, and importing a configuration merges it instead of overwriting it. `TorrentNotesService` holds the notes by torrent hash. `SavedFiltersService` holds the saved filters shown as chips above the list; both extend `ServerDataService`.
+- The torrent list can be grouped (`utils/torrent-groups.ts`, state in `TorrentListStateService`). AG Grid Community has no row grouping: `GridGroupsService` adds the headings as rows with the id `group:<key>`, and `postSortRows` puts them in front of their torrents and leaves out the closed ones, so whatever reads grid rows has to skip them (`isGroupRow()`). The cards render `rows` with `MixedSizeScrollStrategy`.
 
 ### Shared types (`@bitbutler/shared`)
 

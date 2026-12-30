@@ -97,4 +97,17 @@
       <span class="bb-capital">{{ 'pages.main.added.' + (option ?? 'any') | translate }}</span>
     </button>
   }
+  <div class="bb-top__section">{{ 'pages.main.group.title' | translate }}</div>
+  @for (option of groupOptions; track option) {
+    <button
+      type="button"
+      class="dropdown-item bb-top__sort"
+      [class.bb-top__sort--active]="option === group()"
+      [attr.data-testid]="'group-' + (option ?? 'none')"
+      [attr.aria-current]="option === group() ? 'true' : null"
+      (click)="selectGroup(option)"
+    >
+      <span class="bb-capital">{{ 'pages.main.group.' + (option ?? 'none') | translate }}</span>
+    </button>
+  }
 </app-bb-bottom-sheet>

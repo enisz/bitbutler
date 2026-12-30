@@ -22,7 +22,12 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BbBottomSheet } from '../../../components/bb-bottom-sheet/bb-bottom-sheet';
-import { CARD_SORT_KEYS, CardSortKey } from '../../../models/torrent-list-grid.model';
+import {
+  CARD_SORT_KEYS,
+  CardSortKey,
+  LIST_GROUPS,
+  ListGroup,
+} from '../../../models/torrent-list-grid.model';
 import { BackService } from '../../../services/back.service';
 import { CommandBusService } from '../../../services/command-bus.service';
 import { ADDED_FILTERS, AddedFilter, FilterService } from '../../../services/filter.service';
@@ -59,6 +64,8 @@ export class PhoneTopBar {
   protected readonly keys = CARD_SORT_KEYS;
   protected readonly sort = this.listState.sort;
   protected readonly sortOpen = signal(false);
+  protected readonly groupOptions = [null, ...LIST_GROUPS];
+  protected readonly group = this.listState.group;
   protected readonly addedOptions = [null, ...ADDED_FILTERS];
   protected readonly added = computed(() => this.filterService.external().added ?? null);
 
@@ -104,6 +111,11 @@ export class PhoneTopBar {
 
   protected selectAdded(added: AddedFilter | null): void {
     this.sidebarFilters.setAdded(added);
+    this.sortOpen.set(false);
+  }
+
+  protected selectGroup(group: ListGroup | null): void {
+    void this.listState.setGroup(group);
     this.sortOpen.set(false);
   }
 

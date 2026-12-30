@@ -86,6 +86,9 @@ export class GridRowNavigationDirective {
     api.addEventListener('rowClicked', (event) => {
       const mouseEvent = event.event as MouseEvent | null | undefined;
 
+      // The heading of a group: opening or closing it leaves the selection alone.
+      if (this.isFullWidth(api, event.node)) return;
+
       // A row that cannot be selected (e.g. the active server) takes no part in the selection. A
       // plain click on it still replaces the selection like on any other row, so the rows that
       // are left selected are not deleted by a later key press without the user noticing.
@@ -143,6 +146,11 @@ export class GridRowNavigationDirective {
     const index = event.target.closest('.ag-row')?.getAttribute('row-index');
     const node = index ? this.api?.getDisplayedRowAtIndex(Number(index)) : undefined;
     return node?.isSelected() ? node : null;
+  }
+
+  private isFullWidth(api: GridApi, rowNode: IRowNode): boolean {
+    const test = api.getGridOption('isFullWidthRow');
+    return test?.({ api, context: undefined, rowNode }) ?? false;
   }
 
   private hasClickSelection(api: GridApi): boolean {
@@ -229,6 +237,12 @@ export class GridRowNavigationDirective {
     // Nothing selected: like in a file list, the first key press selects the first row (or the
     // last one when moving backwards) instead of doing nothing.
     const startFromEdge = selectedNodes.length === 0;
+    // The only selected row may have moved since: go on from where it is now.
+    const only = selectedNodes.length === 1 ? selectedNodes[0].rowIndex : null;
+    if (only != null && this.leadIndex != null && this.leadIndex === this.anchorIndex) {
+      this.anchorIndex = only;
+      this.leadIndex = only;
+    }
     const leadIndex = startFromEdge
       ? null
       : (this.leadIndex ?? selectedNodes[selectedNodes.length - 1].rowIndex);

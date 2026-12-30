@@ -32,7 +32,7 @@ import { BackService } from '../../../services/back.service';
 import { CommandBusService } from '../../../services/command-bus.service';
 import { ContextMenuService } from '../../../services/context-menu.service';
 import { DateFormatService } from '../../../services/date-format.service';
-import { FilterService } from '../../../services/filter.service';
+import { FilterService, matchesExternalFilters } from '../../../services/filter.service';
 import { GridStateService } from '../../../services/grid-state.service';
 import { GridViewStoreService } from '../../../services/grid-view-store.service';
 import { PlatformService } from '../../../services/platform.service';
@@ -47,6 +47,7 @@ import { UiFormatService } from '../../../services/ui-format.service';
 import { ColumnPanel } from './column-panel/column-panel';
 import { getFormattedCellValue } from './context-menu/cell-value-formatter.util';
 import { GridContextMenuService } from './context-menu/grid-context-menu.service';
+import { GridGroupsService, isGroupRow } from './grid-groups.service';
 import { GridInlineEditService } from './grid-inline-edit.service';
 import { GridKeyboardNavService } from './grid-keyboard-nav.service';
 import { GridPinService } from './grid-pin.service';
@@ -61,6 +62,7 @@ import { getGridColDefs, getGridOptions } from './grid.lib';
     GridContextMenuService,
     GridKeyboardNavService,
     GridPinService,
+    GridGroupsService,
     GridInlineEditService,
   ],
   templateUrl: './grid.html',
@@ -88,6 +90,7 @@ export class Grid implements AfterViewInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly keyboardNavService = inject(GridKeyboardNavService);
   private readonly gridPinService = inject(GridPinService);
+  private readonly gridGroups = inject(GridGroupsService);
   private readonly qbPollingService = inject(QbPollingService);
   private readonly gridInlineEditService = inject(GridInlineEditService);
   private readonly torrentStoreService = inject(TorrentStoreService);
@@ -156,6 +159,7 @@ export class Grid implements AfterViewInit {
         updateInViewCount: this.updateInViewCount,
         deselectHiddenRows: this.deselectHiddenRows,
         getLatestFilters: () => this.filterService.external(),
+        postSortRows: this.gridGroups.postSortRows,
         hasNote: (hash) => this.torrentNotes.notes().has(hash),
         getIsApplyingFilterFromService: () => this.isApplyingFilterFromService,
         setIsApplyingFilterFromService: (v) => (this.isApplyingFilterFromService = v),
@@ -165,6 +169,7 @@ export class Grid implements AfterViewInit {
         isTouch: this.isTouch(),
         onApiReady: (api) => {
           this.keyboardNavService.init(api);
+          this.gridGroups.init(api);
           this.gridPinService.init(api);
           this.api = api;
         },
@@ -242,9 +247,17 @@ export class Grid implements AfterViewInit {
         ),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(({ hash }) => {
+      .subscribe(async ({ hash }) => {
         // A torrent a filter hides stays hidden: the filters are the user's, not ours to clear.
         const rowNode = this.api?.getRowNode(hash);
+        const { data } = rowNode ?? {};
+        if (
+          data &&
+          this.gridGroups.isClosed(data) &&
+          matchesExternalFilters(data, this.filterService.external())
+        ) {
+          await this.gridGroups.reveal(data);
+        }
         if (rowNode?.rowIndex != null) {
           this.selectionStore.setByHashes([hash]);
           this.api!.ensureIndexVisible(rowNode.rowIndex, 'middle');
@@ -288,7 +301,8 @@ export class Grid implements AfterViewInit {
 
   ngAfterViewInit(): void {
     this.saveGridState$.pipe(throttleTime(500, undefined, { trailing: true })).subscribe(() => {
-      if (!this.api) return;
+      // The last one can come after the grid is gone.
+      if (!this.api || this.api.isDestroyed()) return;
       void this.gridStateService.save(
         this.api,
         this.gridPinService.getPinnedTopHashes(),
@@ -323,7 +337,9 @@ export class Grid implements AfterViewInit {
   };
 
   private updateInViewCount = () =>
-    this.gridViewStoreService.filteredCount.set(this.api?.getDisplayedRowCount() ?? 0);
+    this.gridViewStoreService.filteredCount.set(
+      this.gridGroups.count() ?? this.api?.getDisplayedRowCount() ?? 0,
+    );
 
   private onExternalFilterChange = async () => {
     if (!this.api) return;
@@ -352,7 +368,7 @@ export class Grid implements AfterViewInit {
    * mouse click is the grid's own (select, Ctrl and Shift).
    */
   private handleRowClick = (event: RowClickedEvent<Torrent>) => {
-    if (!this.isTouch() || !event.data) return;
+    if (!this.isTouch() || !event.data || isGroupRow(event.data)) return;
     if (this.torrentListStateService.selectionMode()) {
       this.selectionStore.toggleByHash(event.data.hash);
     } else {
@@ -378,7 +394,7 @@ export class Grid implements AfterViewInit {
       return;
     }
 
-    const row = target?.closest('.ag-row');
+    const row = target?.closest('.ag-row:not(.ag-full-width-row)');
     const hash = row?.getAttribute('row-id');
     if (!hash) return;
     if (this.torrentListStateService.selectionMode()) this.selectionStore.toggleByHash(hash);
@@ -387,7 +403,7 @@ export class Grid implements AfterViewInit {
 
   private handleCellRightClick = async (event: CellContextMenuEvent<Torrent>) => {
     // A touch browser raises this on a long press, which already starts selection mode.
-    if (!event.data || this.isTouch()) return;
+    if (!event.data || this.isTouch() || isGroupRow(event.data)) return;
 
     const currentSelection = this.selectionStore.selected();
 
@@ -410,7 +426,7 @@ export class Grid implements AfterViewInit {
 
   private handleRowDoubleClick = async (event: RowDoubleClickedEvent<Torrent>) => {
     // Touch has no double tap: a tap opens the details.
-    if (!event.data || this.isTouch()) return;
+    if (!event.data || this.isTouch() || isGroupRow(event.data)) return;
     const settings = await firstValueFrom(this.torrentListGridSettingsService.asObservable());
     const action = settings?.rowDoubleClickAction ?? 'DETAILS';
     if (action === 'INLINE_EDIT') return;

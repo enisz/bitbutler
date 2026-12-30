@@ -19,6 +19,7 @@ describe('SavedFilterEditor', () => {
     special: null,
     added: null,
     sort: { key: 'name', desc: false },
+    group: null,
   } satisfies SavedFilterContent;
   const current = signal<SavedFilterContent>(content);
   const saved = {

@@ -73,6 +73,33 @@
           }
         </div>
       </div>
+      <div ngbDropdown [popperOptions]="fitToViewport" placement="bottom-end">
+        <button
+          type="button"
+          class="btn btn-sm bb-filter-drop"
+          data-testid="list-group"
+          ngbDropdownToggle
+        >
+          <fa-icon [icon]="icons.faLayerGroup"></fa-icon>
+          <span class="bb-filter-drop__label">{{ 'pages.main.group.label' | translate }}:</span>
+          <b>{{ 'pages.main.group.' + (group() ?? 'none') | translate }}</b>
+        </button>
+        <div ngbDropdownMenu class="bb-toolbar-dropdown">
+          @for (option of groupOptions; track option) {
+            <button
+              type="button"
+              class="dropdown-item"
+              [class.active]="option === group()"
+              [attr.aria-current]="option === group() ? 'true' : null"
+              (click)="listState.setGroup(option)"
+            >
+              <span class="bb-capital">{{
+                'pages.main.group.' + (option ?? 'none') | translate
+              }}</span>
+            </button>
+          }
+        </div>
+      </div>
     }
   </div>
 }

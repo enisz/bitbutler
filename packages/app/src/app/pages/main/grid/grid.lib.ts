@@ -10,6 +10,7 @@ import {
   GridOptions,
   GridReadyEvent,
   IOverlayParams,
+  PostSortRowsParams,
   RowClassParams,
   RowClickedEvent,
   RowDoubleClickedEvent,
@@ -48,10 +49,12 @@ import { UiFormatService } from '../../../services/ui-format.service';
 import { sharedGridOptions } from '../../../utils/shared-grid-options';
 import { GridContextMenuService } from './context-menu/grid-context-menu.service';
 import { openHeaderMenu } from './context-menu/open-header-menu';
+import { isGroupRow } from './grid-groups.service';
 import { LoadingOverlay } from './overlays/loading-overlay/loading-overlay';
 import { NoRowOverlay } from './overlays/no-row-overlay/no-row-overlay';
 import { CodeCellRenderer } from './renderers/code-cell-renderer/code-cell-renderer';
 import { CompactProgressCellRenderer } from './renderers/compact-progress-cell-renderer/compact-progress-cell-renderer';
+import { GroupRowRenderer } from './renderers/group-row-renderer/group-row-renderer';
 import { TorrentGridContext } from './renderers/highlight-cell-renderer/highlight-cell-renderer';
 import { nameSelector } from './renderers/name-cell-renderer/name-cell-renderer';
 import { ProgressCellRenderer } from './renderers/progress-cell-renderer/progress-cell-renderer';
@@ -884,6 +887,8 @@ export function getGridOptions(
     deselectHiddenRows: () => void;
     getLatestFilters: () => typeof GRID_FILTER_INITIAL.external;
     hasNote: (hash: string) => boolean;
+    /** Puts the headings of the groups among the rows. */
+    postSortRows: (params: PostSortRowsParams<Torrent>) => void;
     getIsApplyingFilterFromService: () => boolean;
     setIsApplyingFilterFromService: (v: boolean) => void;
     handleCellRightClick: (e: CellContextMenuEvent<Torrent>) => void;
@@ -913,6 +918,10 @@ export function getGridOptions(
     } satisfies TorrentGridContext,
     columnDefs: getGridColDefs(uiFormatService, translateService, torrentStoreService),
     getRowId: (params: GetRowIdParams<Torrent>) => params.data.hash,
+    isFullWidthRow: ({ rowNode }) => isGroupRow(rowNode.data),
+    fullWidthCellRenderer: GroupRowRenderer,
+    alwaysPassFilter: (node) => isGroupRow(node.data),
+    postSortRows: opts.postSortRows,
     rowClassRules: {
       [GRID_ROW_MUTED_CLASS]: (params: RowClassParams<Torrent>): boolean =>
         params.data?.state === 'pausedDL' ||
@@ -930,6 +939,7 @@ export function getGridOptions(
       enableClickSelection: opts.isTouch ? false : 'enableSelection',
       // Ctrl+A: only the rows that the filters show.
       selectAll: 'filtered',
+      isRowSelectable: (node) => !isGroupRow(node.data),
     },
     overlayComponentSelector: (params: IOverlayParams<Torrent>) => {
       switch (params.overlayType) {

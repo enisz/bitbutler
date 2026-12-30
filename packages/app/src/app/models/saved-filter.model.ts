@@ -1,4 +1,5 @@
 import type { AddedFilter, SpecialFilter } from '../services/filter.service';
+import type { ListGroup } from './torrent-list-grid.model';
 
 export const FILTER_NAME_MAX_LENGTH = 60;
 
@@ -19,6 +20,7 @@ export interface SavedFilterContent {
   special: SpecialFilter | null;
   added: AddedFilter | null;
   sort: SavedSort;
+  group: ListGroup | null;
 }
 
 export interface SavedFilter {
