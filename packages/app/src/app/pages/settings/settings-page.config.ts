@@ -5,6 +5,7 @@ import {
   faBoxArchive,
   faCircleInfo,
   faFileLines,
+  faFilter,
   faFolderOpen,
   faFolderTree,
   faGauge,
@@ -191,6 +192,18 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             loadComponent: () =>
               import('../../components/managers/categories-manager/categories-manager').then(
                 (m) => m.CategoriesManager,
+              ),
+          },
+          {
+            kind: 'pane',
+            id: 'saved-filters',
+            fillHeight: 'always',
+            labelKey: 'components.saved-filter.title',
+            descriptionKey: 'components.saved-filter.description',
+            icon: faFilter,
+            loadComponent: () =>
+              import('../../components/managers/saved-filters-manager/saved-filters-manager').then(
+                (m) => m.SavedFiltersManager,
               ),
           },
           {

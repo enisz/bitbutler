@@ -1,3 +1,5 @@
+import type { AddedFilter } from '../services/filter.service';
+
 export interface SidebarFilterGroupsOpen {
   status: boolean;
   trackers: boolean;
@@ -12,6 +14,8 @@ export interface SidebarActiveFilters {
   savePaths: string[];
   categories: string[];
   tags: string[];
+  /** Not stored by older versions. */
+  added?: AddedFilter | null;
 }
 
 export interface SidebarSettings {

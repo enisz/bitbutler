@@ -1138,6 +1138,55 @@
     },
     "note-icon": {
       "label": "Has a note"
+    },
+    "saved-filter": {
+      "title": "Saved filters",
+      "description": "The connected server's saved filters, in the order they are shown above the list. Drag them to change it.",
+      "empty": "Filter the torrent list, then save the filters with the \"Save\" button above it.",
+      "all": "All",
+      "save-title": "Save Filter",
+      "rename-title": "Rename Filter",
+      "name": "Filter name",
+      "name-taken": "There is already a filter with this name.",
+      "what": "What is saved",
+      "label": {
+        "search": "Search",
+        "status": "Status",
+        "category": "Category",
+        "tag": "Tag",
+        "tracker": "Tracker",
+        "folder": "Save path",
+        "special": "Filter",
+        "added": "Added",
+        "sort": "Sort"
+      },
+      "special": {
+        "stuck": "stuck downloads",
+        "idle": "not moved for long"
+      },
+      "direction": {
+        "newest": "newest first",
+        "oldest": "oldest first",
+        "a-z": "A-Z",
+        "z-a": "Z-A",
+        "desc": "descending",
+        "asc": "ascending"
+      },
+      "menu": {
+        "update": "Update to the current filters",
+        "rename": "Rename...",
+        "manage": "Manage filters"
+      },
+      "delete": {
+        "title": "Delete Filter",
+        "title-many": "Delete Filters",
+        "message": "Do you want to delete the filter \"{{name}}\"? The torrents stay.",
+        "message-many": "Do you want to delete {{count}} filters? The torrents stay."
+      },
+      "toast": {
+        "save-failed": "Failed to Save Filter",
+        "delete-failed": "Failed to Delete Filter"
+      }
     }
   },
   "pages": {
@@ -1579,6 +1628,13 @@
           "title": "New torrents per month",
           "sub": "{{size}} in the last 12 months. Deleted torrents are not included."
         }
+      },
+      "added": {
+        "label": "Added",
+        "any": "any time",
+        "today": "today",
+        "7d": "last 7 days",
+        "30d": "last 30 days"
       }
     },
     "settings": {

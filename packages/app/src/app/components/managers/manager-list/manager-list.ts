@@ -1,3 +1,4 @@
+import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -13,6 +14,8 @@ import {
   output,
   untracked,
 } from '@angular/core';
+import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import { faGripVertical } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LongPressDirective } from '../../../directives/long-press';
 import { PlatformService } from '../../../services/platform.service';
@@ -27,7 +30,7 @@ const NARROW_BELOW = 600;
  */
 @Component({
   selector: 'app-bb-manager-list',
-  imports: [NgTemplateOutlet, TranslatePipe, LongPressDirective],
+  imports: [DragDropModule, FontAwesomeModule, NgTemplateOutlet, TranslatePipe, LongPressDirective],
   templateUrl: './manager-list.html',
   styleUrl: './manager-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,6 +45,11 @@ export class ManagerList<T> {
   public readonly edit = output<T>();
   public readonly contextMenu = output<{ items: T[]; event: MouseEvent }>();
   public readonly deleteKey = output<void>();
+
+  /** The rows of the `list` layout get a grip to drag them by. */
+  public readonly reorderable = input(false);
+  public readonly reorder = output<{ item: T; to: number }>();
+  protected readonly gripIcon = faGripVertical;
 
   /** `list`: rows in one frame; `cards`: a grid of cards. Both take the height they need. */
   public readonly layout = input<'list' | 'cards'>('list');
@@ -64,6 +72,11 @@ export class ManagerList<T> {
     const text = this.filterText().trim();
     return text ? this.items().filter((item) => this.filterFn()(item, text)) : this.items();
   });
+
+  /** Not in a searched list, whose places are not those of the whole one. */
+  protected readonly canReorder = computed(
+    () => this.reorderable() && !this.selecting() && this.visible().length === this.items().length,
+  );
 
   private readonly selectedKeys = computed(
     () => new Set(this.selected().map((item) => this.trackBy()(item))),
@@ -125,6 +138,11 @@ export class ManagerList<T> {
       this.anchor = this.trackBy()(item);
     }
     this.contextMenu.emit({ items: this.selected(), event });
+  }
+
+  protected onDrop(event: CdkDragDrop<unknown>): void {
+    if (event.previousIndex === event.currentIndex) return;
+    this.reorder.emit({ item: this.items()[event.previousIndex], to: event.currentIndex });
   }
 
   protected isTouchDevice(): boolean {

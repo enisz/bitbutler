@@ -53,6 +53,17 @@ describe('SidebarFiltersService', () => {
     expect(save.mock.lastCall![0].activeFilters.statusKeys).toEqual(['errored']);
   });
 
+  it('keeps the date filter between runs, unless it is unknown', () => {
+    service.setAdded('7d');
+    const { activeFilters } = save.mock.lastCall![0];
+    expect(activeFilters.added).toBe('7d');
+    service.clearAll();
+    service.restore(activeFilters);
+    expect(filters.external().added).toBe('7d');
+    service.restore({ ...activeFilters, added: 'last-year' as never });
+    expect(filters.external().added).toBeNull();
+  });
+
   it('clearing everything clears the special filter too', () => {
     service.showOnly({ special: 'stuck' });
     service.clearAll();

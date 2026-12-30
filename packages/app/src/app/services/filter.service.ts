@@ -2,12 +2,17 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import type { FilterModel } from 'ag-grid-community';
 import { Torrent, TorrentState } from '../models/torrent.model';
 import { getTrackers, normalizeTracker } from '../pages/main/tracker.utils';
+import { MinuteClockService } from './minute-clock.service';
 import { TorrentNotesService } from './torrent-notes.service';
 import { TorrentStatsService } from './torrent-stats.service';
 import { TorrentStoreService } from './torrent-store.service';
 
 /** Filters without a place in the sidebar; the overview sets them. */
 export type SpecialFilter = 'stuck' | 'idle';
+
+/** When a torrent was added: since midnight, or in the last days counted from now. */
+export const ADDED_FILTERS = ['today', '7d', '30d'] as const;
+export type AddedFilter = (typeof ADDED_FILTERS)[number];
 
 export type GridExternalFilterParams = {
   search: string;
@@ -17,10 +22,13 @@ export type GridExternalFilterParams = {
   categories: Set<string>;
   tags: Set<string>;
   special?: SpecialFilter | null;
+  added?: AddedFilter | null;
   /** The torrents `special` lets through. */
   specialHashes?: ReadonlySet<string> | null;
   /** The torrents whose note contains `search`. */
   noteHashes?: ReadonlySet<string> | null;
+  /** The time `added` starts at, in seconds. */
+  addedSince?: number | null;
 };
 
 export type GridFilterState = {
@@ -57,6 +65,8 @@ function shallowEqualExternal(a: GridExternalFilterParams, b: GridExternalFilter
     shallowEqualSets(a.categories, b.categories) &&
     shallowEqualSets(a.tags, b.tags) &&
     (a.special ?? null) === (b.special ?? null) &&
+    (a.added ?? null) === (b.added ?? null) &&
+    (a.addedSince ?? null) === (b.addedSince ?? null) &&
     shallowEqualSets(a.specialHashes ?? NO_HASHES, b.specialHashes ?? NO_HASHES) &&
     shallowEqualSets(a.noteHashes ?? NO_HASHES, b.noteHashes ?? NO_HASHES)
   );
@@ -66,9 +76,31 @@ function shallowEqualFilterModel(a: FilterModel, b: FilterModel): boolean {
   return JSON.stringify(a ?? {}) === JSON.stringify(b ?? {});
 }
 
+/** Whether anything is filtered at all, column filters aside. */
+export function hasExternalFilter(f: GridExternalFilterParams): boolean {
+  return (
+    f.search.trim() !== '' ||
+    !!f.special ||
+    !!f.added ||
+    f.states.size > 0 ||
+    f.trackers.size > 0 ||
+    f.savePaths.size > 0 ||
+    f.categories.size > 0 ||
+    f.tags.size > 0
+  );
+}
+
+/** The start of an `AddedFilter`, in seconds as qBittorrent counts. */
+export function addedSince(added: AddedFilter, nowMs: number): number {
+  if (added === 'today') return new Date(nowMs).setHours(0, 0, 0, 0) / 1000;
+  return nowMs / 1000 - (added === '7d' ? 7 : 30) * 24 * 60 * 60;
+}
+
 /** Whether a torrent passes the sidebar and search filters; the grid and the cards share it. */
 export function matchesExternalFilters(t: Torrent, f: GridExternalFilterParams): boolean {
   if (f.specialHashes && !f.specialHashes.has(t.hash)) return false;
+
+  if (f.addedSince != null && !(t.added_on >= f.addedSince)) return false;
 
   if (f.states.size > 0 && !f.states.has(t.state)) return false;
 
@@ -98,6 +130,7 @@ export class FilterService {
   private readonly torrentStore = inject(TorrentStoreService);
   private readonly stats = inject(TorrentStatsService);
   private readonly notes = inject(TorrentNotesService);
+  private readonly clock = inject(MinuteClockService);
 
   private readonly _external = signal<GridExternalFilterParams>(GRID_FILTER_INITIAL.external, {
     equal: shallowEqualExternal,
@@ -108,53 +141,54 @@ export class FilterService {
 
   // Whether a torrent is idle depends on the others with the same files, so the matching ones are
   // looked up once per change and not for each row.
-  private readonly specialHashes = computed<ReadonlySet<string> | null>(() => {
-    switch (this._external().special) {
-      case 'stuck':
-        return new Set(this.stats.stuck().map((t) => t.hash));
-      case 'idle':
-        return new Set(this.stats.idle().flatMap((group) => group.map((t) => t.hash)));
-      default:
-        return null;
-    }
-  });
-
-  private readonly noteHashes = computed<ReadonlySet<string> | null>(() => {
-    const query = this._external().search.toLowerCase();
-    if (!query) return null;
-    const matching = [...this.notes.notes()].filter(([, { text }]) =>
-      text.toLowerCase().includes(query),
-    );
-    return matching.length > 0 ? new Set(matching.map(([hash]) => hash)) : null;
-  });
-
-  readonly external = computed<GridExternalFilterParams>(
-    () => {
-      const params = this._external();
-      const specialHashes = this.specialHashes();
-      const noteHashes = this.noteHashes();
-      return specialHashes || noteHashes ? { ...params, specialHashes, noteHashes } : params;
-    },
-    { equal: shallowEqualExternal },
+  private readonly stuckHashes = computed<ReadonlySet<string>>(
+    () => new Set(this.stats.stuck().map((t) => t.hash)),
   );
+  private readonly idleHashes = computed<ReadonlySet<string>>(
+    () => new Set(this.stats.idle().flatMap((group) => group.map((t) => t.hash))),
+  );
+
+  readonly external = computed(() => this.resolve(this._external()), {
+    equal: shallowEqualExternal,
+  });
   readonly columns = this._columns.asReadonly();
 
   readonly filtered = computed<Torrent[]>(() => {
     const params = this.external();
     const all = this.torrentStore.torrentsArray();
-    if (
-      !params.search &&
-      !params.special &&
-      params.states.size === 0 &&
-      params.trackers.size === 0 &&
-      params.savePaths.size === 0 &&
-      params.categories.size === 0 &&
-      params.tags.size === 0
-    ) {
-      return all;
-    }
+    if (!hasExternalFilter(params)) return all;
     return all.filter((t) => matchesExternalFilters(t, params));
   });
+
+  /** The number of torrents these filters would show. */
+  public count(params: GridExternalFilterParams): number {
+    const resolved = this.resolve(params);
+    let count = 0;
+    for (const torrent of this.torrentStore.torrentsArray()) {
+      if (matchesExternalFilters(torrent, resolved)) count++;
+    }
+    return count;
+  }
+
+  /** Adds what the filters mean right now. */
+  private resolve(params: GridExternalFilterParams): GridExternalFilterParams {
+    const { special, added } = params;
+    return {
+      ...params,
+      specialHashes:
+        special === 'stuck' ? this.stuckHashes() : special === 'idle' ? this.idleHashes() : null,
+      noteHashes: this.notesWith(params.search.trim().toLowerCase()),
+      addedSince: added ? addedSince(added, this.clock.now()) : null,
+    };
+  }
+
+  private notesWith(query: string): ReadonlySet<string> | null {
+    if (!query) return null;
+    const matching = [...this.notes.notes()].filter(([, { text }]) =>
+      text.toLowerCase().includes(query),
+    );
+    return matching.length > 0 ? new Set(matching.map(([hash]) => hash)) : null;
+  }
 
   public get snapshot(): GridFilterState {
     return { external: this.external(), columns: this._columns() };
@@ -221,6 +255,10 @@ export class FilterService {
     this._external.update((prev) => ({ ...prev, special }));
   }
 
+  public setAdded(added: AddedFilter | null): void {
+    this._external.update((prev) => ({ ...prev, added }));
+  }
+
   public setColumnModel(model: FilterModel): void {
     this._columns.set(model ?? {});
   }
@@ -249,6 +287,7 @@ export class FilterService {
       categories: new Set<string>(),
       tags: new Set<string>(),
       special: null,
+      added: null,
     });
     this._columns.set({});
   }

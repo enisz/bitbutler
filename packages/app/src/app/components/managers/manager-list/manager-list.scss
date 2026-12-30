@@ -38,6 +38,31 @@
   }
 }
 
+.bb-manager-grip {
+  flex: none;
+  // A comfortable target for a finger too.
+  margin: -6px 0 -6px -12px;
+  padding: 14px 8px 14px 14px;
+  color: var(--bb-control-placeholder);
+  cursor: grab;
+  touch-action: none;
+}
+
+.bb-manager-item.cdk-drag-preview {
+  border: 1px solid var(--bb-accent);
+  border-radius: var(--bs-border-radius);
+  background-color: var(--bb-chrome);
+}
+
+.bb-manager-item.cdk-drag-placeholder {
+  opacity: 0.3;
+}
+
+.bb-manager-rows.cdk-drop-list-dragging .bb-manager-item:not(.cdk-drag-placeholder),
+.bb-manager-item.cdk-drag-animating {
+  transition: transform 150ms ease;
+}
+
 .bb-manager-empty {
   color: var(--bb-control-placeholder);
   font-size: 0.85rem;

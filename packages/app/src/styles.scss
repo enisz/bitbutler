@@ -673,6 +673,15 @@ ngb-modal-window {
   border-radius: 8px;
 }
 
+// An option that is written in lower case where it stands inside a sentence.
+.bb-capital {
+  display: inline-block;
+
+  &::first-letter {
+    text-transform: uppercase;
+  }
+}
+
 .bb-toolbar-dropdown {
   // Popper narrows this to the room actually available (see utils/dropdown-popper).
   max-height: calc(100dvh - 16px);

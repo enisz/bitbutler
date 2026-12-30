@@ -1,18 +1,25 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Torrent } from '../models/torrent.model';
-import { FilterService } from './filter.service';
+import { FilterService, hasExternalFilter } from './filter.service';
+import { MinuteClockService } from './minute-clock.service';
 import { TorrentNotesService } from './torrent-notes.service';
 import { TorrentStoreService } from './torrent-store.service';
 
 describe('FilterService', () => {
   let service: FilterService;
+  const now = new Date(2026, 0, 5, 10, 30).getTime();
+  const clock = signal(now);
   const notes = signal<ReadonlyMap<string, { text: string }>>(new Map());
 
   beforeEach(() => {
     notes.set(new Map());
     TestBed.configureTestingModule({
-      providers: [FilterService, { provide: TorrentNotesService, useValue: { notes } }],
+      providers: [
+        FilterService,
+        { provide: TorrentNotesService, useValue: { notes } },
+        { provide: MinuteClockService, useValue: { now: clock } },
+      ],
     });
     service = TestBed.inject(FilterService);
   });
@@ -43,6 +50,55 @@ describe('FilterService', () => {
     expect(found()).toEqual(['a']);
     service.clearSearch();
     expect(found()).toEqual(['a', 'b']);
+  });
+
+  describe('added', () => {
+    const seconds = (time: number) => time / 1000;
+    const DAY = 24 * 60 * 60;
+
+    beforeEach(() => {
+      clock.set(now);
+      const midnight = seconds(new Date(2026, 0, 5).getTime());
+      const times = {
+        today: midnight,
+        yesterday: midnight - 1,
+        week: seconds(now) - 7 * DAY,
+        older: seconds(now) - 7 * DAY - 1,
+        month: seconds(now) - 30 * DAY,
+        old: seconds(now) - 30 * DAY - 1,
+      };
+      TestBed.inject(TorrentStoreService).applyMaindata({
+        full_update: true,
+        torrents: Object.fromEntries(
+          Object.entries(times).map(([hash, added_on]) => [hash, { hash, name: hash, added_on }]),
+        ),
+      } as never);
+    });
+
+    const shown = () => service.filtered().map((t) => t.hash);
+
+    it.each([
+      ['today' as const, ['today']],
+      ['7d' as const, ['today', 'yesterday', 'week']],
+      ['30d' as const, ['today', 'yesterday', 'week', 'older', 'month']],
+      [null, ['today', 'yesterday', 'week', 'older', 'month', 'old']],
+    ])('%s', (added, expected) => {
+      service.setAdded(added);
+      expect(shown()).toEqual(expected);
+    });
+
+    it('follows midnight', () => {
+      service.setAdded('today');
+      clock.set(new Date(2026, 0, 6).getTime());
+      expect(shown()).toEqual([]);
+    });
+
+    it('is cleared with the others', () => {
+      service.setAdded('today');
+      expect(hasExternalFilter(service.external())).toBe(true);
+      service.resetAll();
+      expect(hasExternalFilter(service.external())).toBe(false);
+    });
   });
 
   it('should update states', () => {

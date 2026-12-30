@@ -1,8 +1,9 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import type { SavedFilterContent } from '../models/saved-filter.model';
 import { DEFAULT_SIDEBAR_SETTINGS, SidebarActiveFilters } from '../models/sidebar-settings.model';
 import { TorrentState } from '../models/torrent.model';
-import { FilterService, SpecialFilter } from './filter.service';
+import { ADDED_FILTERS, AddedFilter, FilterService, SpecialFilter } from './filter.service';
 import { SidebarSettingsService } from './sidebar-settings.service';
 
 export type StatusKey =
@@ -51,6 +52,7 @@ export class SidebarFiltersService {
     this.filterService.setSavePaths(activeFilters.savePaths);
     this.filterService.setCategories(activeFilters.categories);
     this.filterService.setTags(activeFilters.tags);
+    this.filterService.setAdded(knownAdded(activeFilters.added));
   }
 
   public toggleStatus(key: string): void {
@@ -85,6 +87,20 @@ export class SidebarFiltersService {
   public toggleTag(key: string): void {
     if (key === 'all') this.filterService.clearTags();
     else this.filterService.setTags(toggled(this.filterService.external().tags, key));
+    this.persist();
+  }
+
+  public setAdded(added: AddedFilter | null): void {
+    this.filterService.setAdded(added);
+    this.persist();
+  }
+
+  /** Replaces all filters with those of a saved filter, the column filters too. */
+  public apply(content: SavedFilterContent): void {
+    this.filterService.resetAll();
+    this.restore(content);
+    this.filterService.setSearch(content.search);
+    this.filterService.setSpecial(content.special);
     this.persist();
   }
 
@@ -127,9 +143,15 @@ export class SidebarFiltersService {
         savePaths: [...filters.savePaths],
         categories: [...filters.categories],
         tags: [...filters.tags],
+        added: filters.added ?? null,
       },
     });
   }
+}
+
+/** Null for a range this version does not know. */
+function knownAdded(added: string | null | undefined): AddedFilter | null {
+  return ADDED_FILTERS.find((known) => known === added) ?? null;
 }
 
 function toggled(current: ReadonlySet<string>, key: string): Set<string> {

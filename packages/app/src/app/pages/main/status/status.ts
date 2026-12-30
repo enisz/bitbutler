@@ -30,7 +30,7 @@ import {
 } from '../../../models/sidebar-settings.model';
 import { TorrentState } from '../../../models/torrent.model';
 import { CommandBusService } from '../../../services/command-bus.service';
-import { FilterService } from '../../../services/filter.service';
+import { FilterService, hasExternalFilter } from '../../../services/filter.service';
 import { SidebarFiltersService } from '../../../services/sidebar-filters.service';
 import { SidebarSettingsService } from '../../../services/sidebar-settings.service';
 import { TorrentStoreService } from '../../../services/torrent-store.service';
@@ -113,16 +113,7 @@ export class Status {
     const f = this.filtersSig();
     // The search counts too: clearing all filters empties it. So do the grid's column filters,
     // which the sidebar does not show but clearing all filters resets.
-    return (
-      Object.keys(this.filterService.columns()).length > 0 ||
-      f.search !== '' ||
-      !!f.special ||
-      f.states.size > 0 ||
-      f.trackers.size > 0 ||
-      f.savePaths.size > 0 ||
-      f.categories.size > 0 ||
-      f.tags.size > 0
-    );
+    return Object.keys(this.filterService.columns()).length > 0 || hasExternalFilter(f);
   });
 
   readonly icon = {

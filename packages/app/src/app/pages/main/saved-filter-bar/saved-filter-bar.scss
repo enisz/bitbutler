@@ -1,0 +1,99 @@
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.bb-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.bb-filter-chips {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 8px;
+  min-width: 0;
+  // Room for the focus rings, which the scrolling would cut off.
+  padding: 4px 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.bb-filter-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid var(--bb-control-border);
+  border-radius: 17px;
+  background: transparent;
+  color: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  user-select: none;
+  -webkit-touch-callout: none;
+
+  small {
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--bb-control-placeholder);
+  }
+
+  &:hover:not(:disabled) {
+    background-color: var(--bb-control-hover-bg);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--bb-focus-ring);
+  }
+
+  &--active {
+    border-color: var(--bb-accent);
+    background-color: var(--bb-active-list-item-bg);
+  }
+
+  &--add {
+    border-style: dashed;
+    color: var(--bb-control-placeholder);
+
+    &:disabled {
+      opacity: 0.5;
+    }
+  }
+}
+
+.bb-filter-chip__name {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bb-filter-drop {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+
+  b {
+    font-weight: 600;
+  }
+}
+
+.bb-filter-drop__label {
+  color: var(--bb-control-placeholder);
+}
+
+@container (max-width: 700px) {
+  .bb-filter-drop__label {
+    display: none;
+  }
+}

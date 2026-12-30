@@ -47,6 +47,10 @@
 } @else {
   <div
     class="bb-manager-rows"
+    cdkDropList
+    cdkDropListLockAxis="y"
+    [cdkDropListDisabled]="!canReorder()"
+    (cdkDropListDropped)="onDrop($event)"
     role="listbox"
     aria-multiselectable="true"
     tabindex="0"
@@ -55,6 +59,9 @@
     @for (item of visible(); track key($index, item)) {
       <div
         class="bb-manager-item"
+        cdkDrag
+        cdkDragPreviewContainer="parent"
+        [cdkDragDisabled]="!canReorder()"
         role="option"
         [class.bb-manager-item--selected]="isSelected(item)"
         [attr.aria-selected]="isSelected(item)"
@@ -65,6 +72,17 @@
         (dblclick)="onDoubleClick(item)"
         (contextmenu)="onContextMenu(item, $event)"
       >
+        @if (canReorder()) {
+          <span
+            class="bb-manager-grip"
+            cdkDragHandle
+            aria-hidden="true"
+            (pointerdown)="$event.stopPropagation()"
+            (click)="$event.stopPropagation()"
+          >
+            <fa-icon [icon]="gripIcon"></fa-icon>
+          </span>
+        }
         <ng-container
           *ngTemplateOutlet="
             row() ?? null;
