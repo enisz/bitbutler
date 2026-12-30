@@ -1158,7 +1158,8 @@
         "folder": "Save path",
         "special": "Filter",
         "added": "Added",
-        "sort": "Sort"
+        "sort": "Sort",
+        "group": "Grouping"
       },
       "special": {
         "stuck": "stuck downloads",
@@ -1635,6 +1636,15 @@
         "today": "today",
         "7d": "last 7 days",
         "30d": "last 30 days"
+      },
+      "group": {
+        "label": "Group",
+        "title": "Group by",
+        "none": "none",
+        "category": "category",
+        "tracker": "tracker",
+        "state": "status",
+        "tag": "tag"
       }
     },
     "settings": {

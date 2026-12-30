@@ -1,5 +1,6 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { SavedFilter, SavedFilterContent, SavedFilters } from '../models/saved-filter.model';
+import { LIST_GROUPS } from '../models/torrent-list-grid.model';
 import { TorrentState } from '../models/torrent.model';
 import { FilterService, GridExternalFilterParams, hasExternalFilter } from './filter.service';
 import { ServerDataService } from './server-data.service';
@@ -32,11 +33,14 @@ export class SavedFiltersService extends ServerDataService<readonly SavedFilter[
       special: filters.special ?? null,
       added: filters.added ?? null,
       sort: this.listState.shownSort(),
+      group: this.listState.group(),
     };
   });
 
   /** Whether the list differs from all torrents, so there is something to save. */
-  public readonly canSave = computed(() => hasExternalFilter(this.filterService.external()));
+  public readonly canSave = computed(
+    () => hasExternalFilter(this.filterService.external()) || this.listState.group() !== null,
+  );
 
   /** The saved filter that the list shows, if it is exactly that. */
   public readonly activeId = computed<string | null>(() => {
@@ -98,12 +102,13 @@ export class SavedFiltersService extends ServerDataService<readonly SavedFilter[
     const filter = this.filters().find((f) => f.id === id);
     if (!filter) return;
     this.sidebarFilters.apply(filter.content);
-    void this.listState.applySort(filter.content.sort);
+    void this.listState.applySortAndGroup(filter.content.sort, filter.content.group);
   }
 
-  /** Shows all torrents. */
+  /** Shows all torrents, not grouped. The sort stays. */
   public applyAll(): void {
     this.sidebarFilters.clearAll();
+    if (this.listState.group()) void this.listState.setGroup(null);
   }
 
   protected parse(stored: unknown): readonly SavedFilter[] {
@@ -140,6 +145,7 @@ function normalized(content: Partial<SavedFilterContent>): SavedFilterContent {
     special: content.special ?? null,
     added: content.added ?? null,
     sort: content.sort ?? { key: 'added_on', desc: true },
+    group: LIST_GROUPS.find((group) => group === content.group) ?? null,
   };
 }
 
@@ -168,6 +174,7 @@ function isSame(a: SavedFilterContent, b: SavedFilterContent, cards: boolean): b
     a.search === b.search &&
     a.special === b.special &&
     a.added === b.added &&
+    a.group === b.group &&
     LISTS.every(
       (list) => a[list].length === b[list].length && a[list].every((key) => b[list].includes(key)),
     )

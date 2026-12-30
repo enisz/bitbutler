@@ -17,6 +17,7 @@ describe('PhoneTopBar', () => {
   const setSearch = vi.fn((search: string) => external.update((e) => ({ ...e, search })));
   const setSort = vi.fn();
   const setAdded = vi.fn();
+  const setGroup = vi.fn();
 
   const q = (id: string) => fixture.nativeElement.querySelector(`[data-testid="${id}"]`);
 
@@ -42,12 +43,26 @@ describe('PhoneTopBar', () => {
         },
         {
           provide: TorrentListStateService,
-          useValue: { sort: signal({ key: 'added_on', desc: true }), setSort },
+          useValue: {
+            sort: signal({ key: 'added_on', desc: true }),
+            setSort,
+            group: signal(null),
+            setGroup,
+          },
         },
       ],
     });
     fixture = TestBed.createComponent(PhoneTopBar);
     fixture.detectChanges();
+  });
+
+  it('the sheet of the sort has the grouping too', () => {
+    fixture.componentInstance['sortOpen'].set(true);
+    fixture.detectChanges();
+    expect(q('group-none').getAttribute('aria-current')).toBe('true');
+    q('group-state').click();
+    expect(setGroup).toHaveBeenCalledWith('state');
+    expect(fixture.componentInstance['sortOpen']()).toBe(false);
   });
 
   it('the sheet of the sort has the date filter too', () => {

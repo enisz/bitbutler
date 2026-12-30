@@ -8,6 +8,7 @@ import { CommandBusService } from '../../../services/command-bus.service';
 import { GridStateService } from '../../../services/grid-state.service';
 import { SelectionStoreService } from '../../../services/selection-store.service';
 import { TorrentStoreService, TorrentTxnDelta } from '../../../services/torrent-store.service';
+import { GridGroupsService } from './grid-groups.service';
 
 @Injectable()
 export class GridPinService {
@@ -15,6 +16,7 @@ export class GridPinService {
   private readonly selectionStore = inject(SelectionStoreService);
   private readonly gridStateService = inject(GridStateService);
   private readonly commandBusService = inject(CommandBusService);
+  private readonly groups = inject(GridGroupsService);
   private readonly destroyRef = inject(DestroyRef);
 
   private readonly _api = signal<GridApi<Torrent> | null>(null);
@@ -28,11 +30,12 @@ export class GridPinService {
 
   constructor() {
     // Full resync: only runs when the grid becomes ready or pin membership changes
-    // (both rare / user-driven), never on a routine poll tick.
+    // or the list is grouped differently (all rare / user-driven), never on a routine poll tick.
     effect(() => {
       const api = this._api();
       const topHashes = this.pinnedTopHashes();
       const bottomHashes = this.pinnedBottomHashes();
+      this.groups.by();
       if (!api) return;
 
       const torrents = untracked(() => this.torrentStore.torrentsArray());
@@ -146,7 +149,7 @@ export class GridPinService {
     );
     const mainRows = torrents.filter((t) => !topHashes.has(t.hash) && !bottomHashes.has(t.hash));
 
-    api.setGridOption('rowData', mainRows);
+    api.setGridOption('rowData', [...this.groups.headings(mainRows), ...mainRows]);
     api.setGridOption('pinnedTopRowData', [...this.pinnedTopMap.values()]);
     api.setGridOption('pinnedBottomRowData', [...this.pinnedBottomMap.values()]);
   }
@@ -198,6 +201,12 @@ export class GridPinService {
         mainRemove.push(t);
       }
     }
+
+    // A torrent can be the first of its group. The heading of an empty one stays, hidden.
+    const headings = this.groups
+      .headings([...mainAdd, ...mainUpdate])
+      .filter((heading) => !api.getRowNode(heading.hash));
+    mainAdd.push(...headings);
 
     if (mainAdd.length || mainUpdate.length || mainRemove.length) {
       api.applyTransaction({ add: mainAdd, update: mainUpdate, remove: mainRemove });

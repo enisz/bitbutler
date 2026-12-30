@@ -23,6 +23,7 @@ const filter = (id: string, name: string): SavedFilter => ({
     special: null,
     added: null,
     sort: { key: 'name', desc: false },
+    group: null,
   },
 });
 

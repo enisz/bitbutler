@@ -6,63 +6,72 @@
   <div class="bb-list-message" data-testid="list-empty">
     {{ 'pages.main.cards.empty' | translate }}
   </div>
-} @else if (items().length === 0) {
+} @else if (rows().length === 0) {
   <div class="bb-list-message" data-testid="list-no-matches">
     {{ 'pages.main.cards.no-matches' | translate }}
   </div>
 } @else {
-  <cdk-virtual-scroll-viewport class="bb-card-viewport" [itemSize]="itemSize">
-    <div
-      *cdkVirtualFor="let torrent of items(); trackBy: trackByHash"
-      class="bb-item"
-      [class.bb-item--selected]="isSelected(torrent.hash)"
-      [style.height.px]="itemSize"
-      bbLongPress
-      [bbLongPressEnabled]="isTouch()"
-      (bbLongPress)="onLongPress(torrent)"
-      (click)="onClick(torrent, $event)"
-      (dblclick)="onDoubleClick(torrent)"
-      (contextmenu)="onContextMenu(torrent, $event)"
-    >
-      <div class="bb-card">
-        <div class="bb-card__top">
-          <app-bb-highlight class="bb-name" [text]="torrent.name" [query]="search()" />
-          <app-bb-note-icon [hash]="torrent.hash" />
-          <ng-container
-            *ngTemplateOutlet="trailing; context: { $implicit: torrent }"
-          ></ng-container>
-        </div>
-        <div class="bb-meta">
-          <span
-            >{{ 'pages.main.cards.state.' + kind(torrent) | translate }} -
-            {{ percent(torrent) }}</span
-          >
-          <span>
-            @if (torrent.dlspeed > 0) {
-              &#8595; {{ speed(torrent.dlspeed) }}
-            }
-            @if (torrent.upspeed > 0) {
-              &#8593; {{ speed(torrent.upspeed) }}
-            }
-          </span>
-        </div>
-        <app-bb-progress
-          [progress]="torrent.progress"
-          [torrentState]="torrent.state"
-          mode="compact"
+  <cdk-virtual-scroll-viewport class="bb-card-viewport">
+    <ng-container *cdkVirtualFor="let row of rows(); trackBy: trackByRow">
+      @if (row.group; as group) {
+        <app-torrent-group-header
+          [group]="group"
+          [style.height.px]="groupSize"
+          (toggled)="toggleGroup(group.key)"
         />
-        <div class="bb-meta">
-          <span>{{ size(torrent) }}</span>
-          <span>
-            @if (eta(torrent)) {
-              {{ eta(torrent) }}
-            } @else {
-              {{ ratio(torrent) }}
-            }
-          </span>
+      } @else if (row.torrent; as torrent) {
+        <div
+          class="bb-item"
+          [class.bb-item--selected]="isSelected(torrent.hash)"
+          [style.height.px]="itemSize"
+          bbLongPress
+          [bbLongPressEnabled]="isTouch()"
+          (bbLongPress)="onLongPress(torrent)"
+          (click)="onClick(torrent, $event)"
+          (dblclick)="onDoubleClick(torrent)"
+          (contextmenu)="onContextMenu(torrent, $event)"
+        >
+          <div class="bb-card">
+            <div class="bb-card__top">
+              <app-bb-highlight class="bb-name" [text]="torrent.name" [query]="search()" />
+              <app-bb-note-icon [hash]="torrent.hash" />
+              <ng-container
+                *ngTemplateOutlet="trailing; context: { $implicit: torrent }"
+              ></ng-container>
+            </div>
+            <div class="bb-meta">
+              <span
+                >{{ 'pages.main.cards.state.' + kind(torrent) | translate }} -
+                {{ percent(torrent) }}</span
+              >
+              <span>
+                @if (torrent.dlspeed > 0) {
+                  &#8595; {{ speed(torrent.dlspeed) }}
+                }
+                @if (torrent.upspeed > 0) {
+                  &#8593; {{ speed(torrent.upspeed) }}
+                }
+              </span>
+            </div>
+            <app-bb-progress
+              [progress]="torrent.progress"
+              [torrentState]="torrent.state"
+              mode="compact"
+            />
+            <div class="bb-meta">
+              <span>{{ size(torrent) }}</span>
+              <span>
+                @if (eta(torrent)) {
+                  {{ eta(torrent) }}
+                } @else {
+                  {{ ratio(torrent) }}
+                }
+              </span>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
+      }
+    </ng-container>
   </cdk-virtual-scroll-viewport>
 }
 

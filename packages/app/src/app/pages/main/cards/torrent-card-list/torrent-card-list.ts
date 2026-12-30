@@ -1,9 +1,15 @@
-import { CdkVirtualScrollViewport, ScrollingModule } from '@angular/cdk/scrolling';
+import {
+  CdkVirtualScrollViewport,
+  ScrollingModule,
+  VIRTUAL_SCROLL_STRATEGY,
+} from '@angular/cdk/scrolling';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  Injector,
   OnDestroy,
+  afterNextRender,
   computed,
   effect,
   inject,
@@ -30,14 +36,17 @@ import { FilterService } from '../../../../services/filter.service';
 import { PlatformService } from '../../../../services/platform.service';
 import { SelectionStoreService } from '../../../../services/selection-store.service';
 import { TorrentListGridSettingsService } from '../../../../services/torrent-list-grid.settings.service';
-import { TorrentListStateService } from '../../../../services/torrent-list-state.service';
+import { ListRow, TorrentListStateService } from '../../../../services/torrent-list-state.service';
 import { TorrentStoreService } from '../../../../services/torrent-store.service';
+import { MixedSizeScrollStrategy } from '../../../../utils/mixed-size-scroll-strategy';
 import { StateKind, stateKind } from '../../../../utils/state-kind';
 import { GridContextMenuService } from '../../grid/context-menu/grid-context-menu.service';
 import { GridKeyboardNavService } from '../../grid/grid-keyboard-nav.service';
+import { TorrentGroupHeader } from '../../torrent-group-header/torrent-group-header';
 import { withoutGridOnly } from '../card-more.utils';
 
 export const CARD_ITEM_SIZE = 96;
+export const GROUP_ITEM_SIZE = 44;
 
 /** qBittorrent reports this ETA when it cannot estimate one. */
 const ETA_INFINITE = 8640000;
@@ -71,8 +80,13 @@ export function etaLabel(torrent: Pick<Torrent, 'eta'>): string {
     BbNoteIcon,
     BbProgress,
     LongPressDirective,
+    TorrentGroupHeader,
   ],
-  providers: [GridKeyboardNavService],
+  providers: [
+    GridKeyboardNavService,
+    MixedSizeScrollStrategy,
+    { provide: VIRTUAL_SCROLL_STRATEGY, useExisting: MixedSizeScrollStrategy },
+  ],
   host: {
     '(window:keydown)': 'onKeyDown($event)',
     '(window:keyup)': 'keyboardNav.onKeyUp($event)',
@@ -90,6 +104,7 @@ export class TorrentCardList implements OnDestroy {
   private readonly contextMenu = inject(ContextMenuService);
   private readonly torrentMenu = inject(GridContextMenuService);
   private readonly settingsService = inject(TorrentListGridSettingsService);
+  private readonly injector = inject(Injector);
   private readonly modalService = inject(NgbModal);
 
   // The grid's hotkeys; without a grid, rename opens its dialog.
@@ -98,8 +113,11 @@ export class TorrentCardList implements OnDestroy {
   public readonly icons = { faCheck, faEllipsis };
   public readonly isTouch = inject(PlatformService).isTouch;
 
-  public readonly items = this.listState.items;
+  public readonly rows = this.listState.rows;
+  /** The torrents of the rows, which the selection and the keyboard work on. */
+  public readonly items = this.listState.shown;
   public readonly itemSize = CARD_ITEM_SIZE;
+  public readonly groupSize = GROUP_ITEM_SIZE;
   public readonly isPrimed = this.torrentStore.isPrimed;
   public readonly totalCount = this.torrentStore.totalCount;
   protected readonly search = computed(() => this.filterService.external().search);
@@ -125,6 +143,13 @@ export class TorrentCardList implements OnDestroy {
     this.selectionStore.setByHashes(hashes);
   });
 
+  private readonly scrollStrategy = inject(MixedSizeScrollStrategy);
+  private readonly _rowSizesEffect = effect(() =>
+    this.scrollStrategy.setSizes(
+      this.rows().map((row) => (row.group ? GROUP_ITEM_SIZE : CARD_ITEM_SIZE)),
+    ),
+  );
+
   private readonly viewport = viewChild(CdkVirtualScrollViewport);
 
   // An added torrent that already exists: select it and bring it into view, if the list shows
@@ -137,16 +162,29 @@ export class TorrentCardList implements OnDestroy {
       ),
       takeUntilDestroyed(),
     )
-    .subscribe(({ hash }) => {
-      const index = this.items().findIndex((t) => t.hash === hash);
-      if (index < 0) return;
+    .subscribe(async ({ hash }) => {
+      if (!this.items().some((t) => t.hash === hash)) {
+        // In a closed group, or hidden by a filter.
+        const torrent = this.listState.items().find((t) => t.hash === hash);
+        if (!torrent) return;
+        await this.listState.openGroupOf(torrent);
+        // The opened rows have to be there to scroll to them.
+        await new Promise<void>((resolve) =>
+          afterNextRender({ read: () => resolve() }, { injector: this.injector }),
+        );
+      }
       this.selectionStore.setByHashes([hash]);
       this.anchorHash = hash;
       this.leadHash = hash;
-      this.viewport()?.scrollToIndex(index);
+      this.viewport()?.scrollToIndex(this.rowIndex(hash));
     });
 
-  public readonly trackByHash = (_index: number, torrent: Torrent): string => torrent.hash;
+  public readonly trackByRow = (_index: number, row: ListRow): string =>
+    row.group ? `group:${row.group.key}` : row.torrent.hash;
+
+  public toggleGroup(key: string): void {
+    void this.listState.toggleGroup(key);
+  }
 
   public isSelected(hash: string): boolean {
     return this.selectedSet().has(hash);
@@ -221,7 +259,7 @@ export class TorrentCardList implements OnDestroy {
       this.anchorHash = target.hash;
     }
     this.leadHash = target.hash;
-    this.scrollIntoView(next);
+    this.scrollIntoView(target.hash);
   }
 
   public async onDoubleClick(torrent: Torrent): Promise<void> {
@@ -302,15 +340,21 @@ export class TorrentCardList implements OnDestroy {
   }
 
   /** Scrolls only as far as needed to show the card, like a file list does. */
-  private scrollIntoView(index: number): void {
+  private scrollIntoView(hash: string): void {
     const viewport = this.viewport();
     if (!viewport) return;
-    const size = this.itemSize;
-    const top = index * size;
+    const index = this.rowIndex(hash);
+    const bottom = this.scrollStrategy.offsetOf(index + 1);
+    // The first card of a group comes with its heading.
+    const top = this.scrollStrategy.offsetOf(this.rows()[index - 1]?.group ? index - 1 : index);
     const scrollTop = viewport.measureScrollOffset('top');
     const height = viewport.getViewportSize();
     if (top < scrollTop) viewport.scrollToOffset(top);
-    else if (top + size > scrollTop + height) viewport.scrollToOffset(top + size - height);
+    else if (bottom > scrollTop + height) viewport.scrollToOffset(bottom - height);
+  }
+
+  private rowIndex(hash: string): number {
+    return this.rows().findIndex((row) => row.torrent?.hash === hash);
   }
 
   /** False when there is no visible anchor to start the range from. */

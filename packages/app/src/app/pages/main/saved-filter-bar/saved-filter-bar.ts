@@ -4,6 +4,7 @@ import {
   faCalendarDays,
   faFilter,
   faFloppyDisk,
+  faLayerGroup,
   faPenToSquare,
   faPlus,
   faTrashCan,
@@ -15,17 +16,19 @@ import { BbTooltip } from '../../../directives/bb-tooltip';
 import { DropdownBack } from '../../../directives/dropdown-back';
 import { LongPressDirective } from '../../../directives/long-press';
 import { SavedFilter } from '../../../models/saved-filter.model';
+import { LIST_GROUPS } from '../../../models/torrent-list-grid.model';
 import { ContextMenuService } from '../../../services/context-menu.service';
 import { ADDED_FILTERS, FilterService } from '../../../services/filter.service';
 import { PlatformService } from '../../../services/platform.service';
 import { SavedFilterActionsService } from '../../../services/saved-filter-actions.service';
 import { SavedFiltersService } from '../../../services/saved-filters.service';
 import { SidebarFiltersService } from '../../../services/sidebar-filters.service';
+import { TorrentListStateService } from '../../../services/torrent-list-state.service';
 import { TorrentStoreService } from '../../../services/torrent-store.service';
 import { fitToViewport } from '../../../utils/dropdown-popper';
 import { ContextMenuEntry } from '../grid/context-menu/context-menu.types';
 
-/** The saved filters above the list, one click each, and the date filter. */
+/** The saved filters above the list, one click each, the date filter and the grouping. */
 @Component({
   selector: 'app-saved-filter-bar',
   imports: [
@@ -45,11 +48,12 @@ export class SavedFilterBar {
   protected readonly savedFilters = inject(SavedFiltersService);
   protected readonly sidebarFilters = inject(SidebarFiltersService);
   protected readonly actions = inject(SavedFilterActionsService);
+  protected readonly listState = inject(TorrentListStateService);
   private readonly contextMenu = inject(ContextMenuService);
   private readonly filterService = inject(FilterService);
   private readonly platform = inject(PlatformService);
 
-  protected readonly icons = { faCalendarDays, faPlus };
+  protected readonly icons = { faCalendarDays, faLayerGroup, faPlus };
   protected readonly fitToViewport = fitToViewport;
   protected readonly isPhone = this.platform.isPhone;
   protected readonly isTouch = this.platform.isTouch;
@@ -57,6 +61,9 @@ export class SavedFilterBar {
 
   protected readonly addedOptions = [null, ...ADDED_FILTERS];
   protected readonly added = computed(() => this.filterService.external().added ?? null);
+
+  protected readonly groupOptions = [null, ...LIST_GROUPS];
+  protected readonly group = this.listState.group;
 
   /** A phone gives the room to the list until there is something to choose from or to save. */
   protected readonly shown = computed(

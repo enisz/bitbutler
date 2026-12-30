@@ -20,6 +20,7 @@ import { TorrentListStateService } from '../../../services/torrent-list-state.se
 import { UiFormatService } from '../../../services/ui-format.service';
 import { GridContextMenuService } from './context-menu/grid-context-menu.service';
 import { Grid } from './grid';
+import { GridGroupsService } from './grid-groups.service';
 import { GridInlineEditService } from './grid-inline-edit.service';
 import { GridKeyboardNavService } from './grid-keyboard-nav.service';
 import { GridPinService } from './grid-pin.service';
@@ -173,6 +174,15 @@ describe('Grid', () => {
             { provide: GridContextMenuService, useValue: gridContextMenuServiceMock },
             { provide: GridKeyboardNavService, useValue: keyboardNavServiceMock },
             { provide: GridPinService, useValue: gridPinServiceMock },
+            {
+              provide: GridGroupsService,
+              useValue: {
+                init: vi.fn(),
+                postSortRows: vi.fn(),
+                count: () => null,
+                isClosed: () => false,
+              },
+            },
             {
               provide: GridInlineEditService,
               useValue: { applyEditableState: vi.fn(), handleCellValueChanged: vi.fn() },

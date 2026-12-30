@@ -21,6 +21,10 @@ export interface TorrentListSort {
   desc: boolean;
 }
 
+/** What the list can be grouped by. */
+export const LIST_GROUPS = ['category', 'tracker', 'state', 'tag'] as const;
+export type ListGroup = (typeof LIST_GROUPS)[number];
+
 export type RowDoubleClickAction = 'SAVE_PATH' | 'DETAILS' | 'NONE' | 'INLINE_EDIT';
 
 export interface TorrentListGridSettings {
@@ -36,6 +40,9 @@ export interface TorrentListGridSettings {
   pausePollingOnModal: boolean;
   view: TorrentListView;
   listSort: TorrentListSort;
+  listGroup: ListGroup | null;
+  /** The keys of the closed groups. */
+  closedGroups: Partial<Record<ListGroup, string[]>>;
 }
 
 export const DEFAULT_TORRENT_LIST_GRID_SETTINGS: TorrentListGridSettings = {
@@ -64,4 +71,6 @@ export const DEFAULT_TORRENT_LIST_GRID_SETTINGS: TorrentListGridSettings = {
   pausePollingOnModal: false,
   view: 'grid',
   listSort: { key: 'added_on', desc: true },
+  listGroup: null,
+  closedGroups: {},
 };

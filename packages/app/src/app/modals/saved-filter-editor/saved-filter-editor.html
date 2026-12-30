@@ -39,7 +39,7 @@
           <span class="bb-saved-what__label">{{ row.label }}</span>
           <span
             class="bb-saved-what__value"
-            [class.bb-capital]="row.key === 'added' || row.key === 'special'"
+            [class.bb-capital]="row.key === 'added' || row.key === 'special' || row.key === 'group'"
             [bbTooltip]="row.value"
             overflowOnly
             >{{ row.value }}</span

@@ -53,5 +53,6 @@ export function summarizeFilter(
     'sort',
     `${text(column + sort.key)}, ${text(`components.saved-filter.direction.${direction(sort)}`)}`,
   );
+  add('group', content.group ? text(`pages.main.group.${content.group}`) : '');
   return rows;
 }
