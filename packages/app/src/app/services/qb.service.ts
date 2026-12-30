@@ -189,6 +189,9 @@ export class QbService {
     files: (serverId: string, hash: string, options?: CallOptions): Promise<QbTorrentContent[]> =>
       this.call(serverId, () => this.qb.torrents.files(serverId, hash), options),
 
+    pieceStates: (serverId: string, hash: string, options?: CallOptions): Promise<number[]> =>
+      this.call(serverId, () => this.qb.torrents.pieceStates(serverId, hash), options),
+
     setLocation: (serverId: string, hashes: string[], location: string): Promise<void> =>
       this.call(serverId, () => this.qb.torrents.setLocation(serverId, hashes, location)),
 

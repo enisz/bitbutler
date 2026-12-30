@@ -1208,6 +1208,22 @@
         "pink": "Pink",
         "gray": "Gray"
       }
+    },
+    "piece-map": {
+      "title": "Piece Map",
+      "open": "Open the piece map",
+      "piece-size": "Piece size: {{ size }}",
+      "have": "Downloaded",
+      "downloading": "Downloading",
+      "missing": "Missing",
+      "skipped": "Not wanted",
+      "all-files": "All files",
+      "highlight": "Highlight the pieces of a file",
+      "hint": "Point at a piece to see which file it belongs to.",
+      "hint-touch": "Tap a piece to see which file it belongs to.",
+      "piece": "Piece {{ number }}",
+      "more-files": "and {{ count }} more files",
+      "file-pieces": "{{ have }} / {{ count }} pieces are there"
     }
   },
   "pages": {

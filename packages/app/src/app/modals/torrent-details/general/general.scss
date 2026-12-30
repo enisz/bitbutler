@@ -54,6 +54,42 @@
   margin-top: 6px;
 }
 
+.bb-hero-pieces {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+
+  &:hover .bb-hero-pieces__caption {
+    color: var(--bs-body-color);
+  }
+
+  &:hover app-bb-piece-bar,
+  &:focus-visible app-bb-piece-bar {
+    outline: 2px solid color-mix(in srgb, var(--bb-accent) 55%, transparent);
+    outline-offset: 2px;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.bb-hero-pieces__caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  margin-bottom: 6px;
+  color: var(--bb-control-placeholder);
+  font-size: 0.8125rem;
+}
+
 .bb-hero-kpis {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

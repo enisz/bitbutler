@@ -137,6 +137,7 @@ describe('TorrentDetailsDataService', () => {
   let qbTorrentsWebseeds: ReturnType<typeof vi.fn>;
   let qbTorrentsFiles: ReturnType<typeof vi.fn>;
   let qbTorrentsInfo: ReturnType<typeof vi.fn>;
+  let qbTorrentsPieceStates: ReturnType<typeof vi.fn>;
   let qbLogMain: ReturnType<typeof vi.fn>;
   let resolveLocalPath: ReturnType<typeof vi.fn>;
   let peersPolling$: Subject<QbTorrentPeersResponse>;
@@ -151,6 +152,7 @@ describe('TorrentDetailsDataService', () => {
     qbTorrentsTrackers = vi.fn().mockResolvedValue([]);
     qbTorrentsWebseeds = vi.fn().mockResolvedValue({ seeds: [], editable: true });
     qbTorrentsFiles = vi.fn().mockResolvedValue([]);
+    qbTorrentsPieceStates = vi.fn().mockResolvedValue([2, 0]);
     qbTorrentsInfo = vi.fn().mockResolvedValue(null);
     isPaused$ = new BehaviorSubject<boolean>(false);
     qbLogMain = vi.fn().mockResolvedValue([]);
@@ -173,6 +175,7 @@ describe('TorrentDetailsDataService', () => {
               webseeds: qbTorrentsWebseeds,
               files: qbTorrentsFiles,
               info: qbTorrentsInfo,
+              pieceStates: qbTorrentsPieceStates,
             },
             log: { main: qbLogMain },
           },
@@ -798,6 +801,62 @@ describe('TorrentDetailsDataService', () => {
 
       expect(qbLogMain).toHaveBeenCalledTimes(2);
       expect(service.errorLog()?.id).toBe(2);
+    });
+  });
+
+  describe('pieces', () => {
+    const open = async (dlspeed: number, have: number, count = 2) => {
+      torrentsMap.set(new Map([['abc123', makeTorrent({ dlspeed })]]));
+      qbTorrentsProperties.mockResolvedValue(
+        makeProperties({ pieces_have: have, pieces_num: count }),
+      );
+      service.init('abc123', {});
+      await vi.advanceTimersByTimeAsync(0);
+    };
+
+    it('follows a download, and asks once more when it stops', async () => {
+      await open(100, 1);
+      expect(service.pieces()).toEqual([2, 0]);
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(qbTorrentsPieceStates).toHaveBeenCalledTimes(2);
+
+      torrentsMap.set(new Map([['abc123', makeTorrent({ dlspeed: 0 })]]));
+      await vi.advanceTimersByTimeAsync(6000);
+      expect(qbTorrentsPieceStates).toHaveBeenCalledTimes(3);
+    });
+
+    it('asks once for a complete torrent, even while its speed is not zero', async () => {
+      await open(100, 2);
+      await vi.advanceTimersByTimeAsync(6000);
+      expect(qbTorrentsPieceStates).toHaveBeenCalledTimes(1);
+    });
+
+    it('asks again when the number of pieces changes, as in a recheck', async () => {
+      await open(0, 2);
+      qbTorrentsProperties.mockResolvedValue(makeProperties({ pieces_have: 1, pieces_num: 2 }));
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(qbTorrentsPieceStates).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not ask before the metadata is there', async () => {
+      await open(0, 0, -1);
+      expect(qbTorrentsPieceStates).not.toHaveBeenCalled();
+    });
+
+    it('tries again after a failure', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      qbTorrentsPieceStates.mockRejectedValueOnce(new Error('boom'));
+      await open(0, 1);
+      expect(service.pieces()).toEqual([]);
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(service.pieces()).toEqual([2, 0]);
+    });
+
+    it('reads which pieces the files have', async () => {
+      await open(0, 1);
+      qbTorrentsFiles.mockResolvedValue([{ name: 'a.iso', piece_range: [0, 1], priority: 1 }]);
+      await service.fetchPieceFiles();
+      expect(service.pieceFiles()).toEqual([{ name: 'a.iso', first: 0, last: 1, wanted: true }]);
     });
   });
 });

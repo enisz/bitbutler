@@ -61,6 +61,7 @@ export const qbHandlers: QbHandlers = {
   'torrents.editWebSeed': webSeeds.editWebSeed,
   'torrents.removeWebSeeds': webSeeds.removeWebSeeds,
   'torrents.files': details.files,
+  'torrents.pieceStates': details.pieceStates,
   'torrents.setLocation': details.setLocation,
   'torrents.rename': details.rename,
   'torrents.renameFile': details.renameFile,

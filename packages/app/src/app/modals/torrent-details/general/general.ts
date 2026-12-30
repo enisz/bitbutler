@@ -9,10 +9,18 @@ import {
   signal,
 } from '@angular/core';
 import { FontAwesomeModule, IconDefinition } from '@fortawesome/angular-fontawesome';
-import { faArrowDown, faArrowUp, faCircleExclamation } from '@fortawesome/free-solid-svg-icons';
+import {
+  faArrowDown,
+  faArrowUp,
+  faCircleExclamation,
+  faTableCells,
+} from '@fortawesome/free-solid-svg-icons';
 import { NgbCollapse } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { TimeagoPipe } from 'ngx-timeago';
+import { BbBottomSheet } from '../../../components/bb-bottom-sheet/bb-bottom-sheet';
+import { BbPieceBar } from '../../../components/bb-piece-bar/bb-piece-bar';
+import { BbPieceMap } from '../../../components/bb-piece-map/bb-piece-map';
 import { BbProgress } from '../../../components/bb-progress/bb-progress';
 import { variantForTorrentState } from '../../../components/bb-progress/torrent-state-variant';
 import { BbSectionCard } from '../../../components/bb-section-card/bb-section-card';
@@ -30,8 +38,10 @@ import { RatioPipe } from '../../../pipes/ratio-pipe';
 import { SpeedLimitPipe } from '../../../pipes/speed-limit-pipe';
 import { TimeLimitPipe } from '../../../pipes/time-limit-pipe';
 import { LabelColorsService } from '../../../services/label-colors.service';
+import { ModalLauncherService } from '../../../services/modal-launcher.service';
 import { PlatformService } from '../../../services/platform.service';
 import { ToastService } from '../../../services/toast.service';
+import { setModalInput } from '../../../utils/modal-input';
 import { splitTags } from '../../../utils/split-tags';
 import { TorrentDetailsActionsService } from '../torrent-details-actions.service';
 import { TorrentDetailsDataService } from '../torrent-details-data.service';
@@ -58,6 +68,9 @@ type EditableField = 'name' | 'save-path' | 'category' | 'tags';
     HumanizeDurationPipe,
     SpeedLimitPipe,
     BbProgress,
+    BbPieceBar,
+    BbPieceMap,
+    BbBottomSheet,
     FontAwesomeModule,
     NgbCollapse,
     BbTooltip,
@@ -83,11 +96,16 @@ export class General implements TorrentDetailTabComponent {
     faCircleExclamation,
     faArrowDown,
     faArrowUp,
+    faTableCells,
   };
 
   public readonly torrent = this.dataService.torrent;
   public readonly localPath = this.dataService.localPath;
   public readonly errorLog = this.dataService.errorLog;
+  protected readonly pieces = this.dataService.pieces;
+  protected readonly pieceFiles = this.dataService.pieceFiles;
+  protected readonly pieceSheetOpen = signal(false);
+  private pieceMapOpen = false;
   public errorLogExpanded = signal(false);
   protected readonly focusNote = this.dataService.context()['focusNote'] === true;
 
@@ -97,7 +115,9 @@ export class General implements TorrentDetailTabComponent {
   });
 
   protected readonly labelColors = inject(LabelColorsService);
-  protected readonly isTouch = inject(PlatformService).isTouch;
+  private readonly platform = inject(PlatformService);
+  private readonly modalLauncher = inject(ModalLauncherService);
+  protected readonly isTouch = this.platform.isTouch;
   private copyTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
@@ -143,6 +163,30 @@ export class General implements TorrentDetailTabComponent {
       case 'tags':
         this.actionsService.changeTags();
         break;
+    }
+  }
+
+  /** A sheet on a phone, a window elsewhere. */
+  protected async openPieceMap(): Promise<void> {
+    void this.dataService.fetchPieceFiles();
+    if (this.platform.isPhone()) {
+      this.pieceSheetOpen.set(true);
+      return;
+    }
+    if (this.pieceMapOpen) return;
+    this.pieceMapOpen = true;
+    try {
+      const { PieceMap } = await import('../../piece-map/piece-map');
+      const ref = this.modalLauncher.open(PieceMap, { kind: 'page', size: 'lg', centered: true });
+      setModalInput(ref, 'name', this.torrent()?.data.name ?? '');
+      setModalInput(ref, 'source', {
+        states: this.pieces,
+        files: this.pieceFiles,
+        variant: this.stateVariant,
+      });
+      await ref.result.catch(() => undefined);
+    } finally {
+      this.pieceMapOpen = false;
     }
   }
 

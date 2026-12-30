@@ -1,0 +1,62 @@
+<div class="bb-piece-map__bar">
+  <ul class="bb-piece-map__legend">
+    @for (item of legend(); track item.id) {
+      <li [attr.data-testid]="'legend-' + item.id">
+        <i class="bb-piece-map__mark bb-piece-map__mark--{{ item.id }}" aria-hidden="true"></i>
+        {{ text + item.id | translate }}
+        <b>{{ item.count }}</b>
+      </li>
+    }
+  </ul>
+  @if (files().length > 1) {
+    <ng-select
+      class="bb-piece-map__files"
+      bindLabel="name"
+      [items]="files()"
+      [virtualScroll]="true"
+      [placeholder]="text + 'all-files' | translate"
+      [ariaLabel]="text + 'highlight' | translate"
+      [ngModel]="file()"
+      (ngModelChange)="highlight($event)"
+    />
+  }
+</div>
+
+<div
+  #scroller
+  class="bb-piece-map__scroller"
+  tabindex="0"
+  role="group"
+  [attr.aria-label]="text + 'title' | translate"
+  (scroll)="scrollTop.set(scroller.scrollTop)"
+  (keydown)="onKeydown($event)"
+>
+  <div
+    #area
+    class="bb-piece-map__area"
+    [style.height.px]="grid().rows * grid().size"
+    (pointermove)="onPointerMove($event)"
+    (pointerleave)="onPointerLeave($event)"
+    (pointerup)="onPointerUp($event)"
+  >
+    <svg [style.top.px]="top()" [attr.height]="height()" aria-hidden="true">
+      @for (layer of layers(); track layer.id) {
+        <g [class.bb-piece-map__dim]="layer.dim">
+          <path class="bb-piece-map__have" [attr.d]="layer.have" />
+          <path class="bb-piece-map__downloading" [attr.d]="layer.downloading" />
+          <path class="bb-piece-map__missing" [attr.d]="layer.missing" />
+          <path class="bb-piece-map__skipped" [attr.d]="layer.skipped" />
+        </g>
+      }
+      <path class="bb-piece-map__selected" [attr.d]="selectedPath()" />
+    </svg>
+  </div>
+</div>
+
+<div class="bb-piece-map__info" role="status" data-testid="piece-info">
+  @if (info(); as about) {
+    <b>{{ about.title }}</b> - {{ about.detail }}
+  } @else {
+    {{ text + (touch() ? 'hint-touch' : 'hint') | translate }}
+  }
+</div>
