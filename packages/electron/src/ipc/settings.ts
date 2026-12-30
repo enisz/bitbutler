@@ -102,7 +102,7 @@ export function getOsNotificationSettings(): {
   }
   return {
     enabled: os?.enabled !== false,
-    onlyWhenMinimized: os?.onlyWhenMinimized === true,
+    onlyWhenMinimized: os?.onlyWhenMinimized !== false,
     errors: os?.errors !== false,
   };
 }

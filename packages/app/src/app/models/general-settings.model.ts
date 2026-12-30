@@ -112,7 +112,7 @@ export const DEFAULT_GENERAL_SETTINGS: GeneralSettings = {
   notifications: {
     os: {
       enabled: true,
-      onlyWhenMinimized: false,
+      onlyWhenMinimized: true,
       finished: true,
       errors: true,
       updates: true,

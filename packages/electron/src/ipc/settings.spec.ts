@@ -51,7 +51,7 @@ describe('getInitialLanguage', () => {
 });
 
 describe('getOsNotificationSettings', () => {
-  const defaults = { enabled: true, onlyWhenMinimized: false, errors: true };
+  const defaults = { enabled: true, onlyWhenMinimized: true, errors: true };
 
   beforeEach(() => {
     vi.resetModules();
@@ -72,7 +72,7 @@ describe('getOsNotificationSettings', () => {
   });
 
   it('returns the stored switches', async () => {
-    const os = { enabled: false, onlyWhenMinimized: true, errors: false };
+    const os = { enabled: false, onlyWhenMinimized: false, errors: false };
     mockGet.mockReturnValue({ json: JSON.stringify({ notifications: { os } }) });
     const { getOsNotificationSettings } = await import('./settings.js');
     expect(getOsNotificationSettings()).toEqual(os);

@@ -57,7 +57,9 @@ describe('NotificationPolicyService', () => {
       }
     });
 
-    it('allows finished, errors and updates on the OS while the window is visible', () => {
+    it('allows finished, errors and updates on the OS only while the window is minimized', () => {
+      expect(service.allowOs('finished', 'T', 'a')).toBe(false);
+      windowState.set({ isMinimized: true });
       expect(service.allowOs('finished', 'T', 'a')).toBe(true);
       expect(service.allowOs('errors', 'T', 'b')).toBe(true);
       expect(service.allowOs('updates', 'T', 'c')).toBe(true);
@@ -89,8 +91,14 @@ describe('NotificationPolicyService', () => {
     });
 
     it('blocks only the category whose switch is off', () => {
+      windowState.set({ isMinimized: true });
       settings$.next(settingsWith({ os: { errors: false } }));
       expect(service.allowOs('errors', 'T', 'a')).toBe(false);
+      expect(service.allowOs('finished', 'T', 'a')).toBe(true);
+    });
+
+    it('without onlyWhenMinimized, allows while the window is visible', () => {
+      settings$.next(settingsWith({ os: { onlyWhenMinimized: false } }));
       expect(service.allowOs('finished', 'T', 'a')).toBe(true);
     });
 
@@ -103,12 +111,15 @@ describe('NotificationPolicyService', () => {
     });
 
     it('does not use the app channel switches', () => {
+      windowState.set({ isMinimized: true });
       settings$.next(settingsWith({ app: { enabled: false } }));
       expect(service.allowOs('finished', 'T', 'a')).toBe(true);
     });
   });
 
   describe('OS dedupe', () => {
+    beforeEach(() => windowState.set({ isMinimized: true }));
+
     it('shows an identical notification once within the window', () => {
       expect(service.allowOs('errors', 'Failed', 'timeout')).toBe(true);
       expect(service.allowOs('errors', 'Failed', 'timeout')).toBe(false);
