@@ -37,9 +37,13 @@
       @for (row of summary; track row.key) {
         <div class="bb-saved-what__row">
           <span class="bb-saved-what__label">{{ row.label }}</span>
-          <span class="bb-saved-what__value" [bbTooltip]="row.value" overflowOnly>{{
-            row.value
-          }}</span>
+          <span
+            class="bb-saved-what__value"
+            [class.bb-capital]="row.key === 'added' || row.key === 'special'"
+            [bbTooltip]="row.value"
+            overflowOnly
+            >{{ row.value }}</span
+          >
         </div>
       }
     </div>

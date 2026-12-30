@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { faTrashCan } from '@fortawesome/free-solid-svg-icons';
 import { TranslateService } from '@ngx-translate/core';
 import { SavedFilter } from '../models/saved-filter.model';
+import { escapeHtml } from '../utils/escape-html';
 import { setModalInput } from '../utils/modal-input';
 import { ConfirmService } from './confirm.service';
 import { ModalLauncherService } from './modal-launcher.service';
@@ -36,7 +37,8 @@ export class SavedFilterActionsService {
       `components.saved-filter.delete.${one ? 'title' : 'title-many'}`,
       {
         text: `components.saved-filter.delete.${one ? 'message' : 'message-many'}`,
-        data: { name: filters[0].name, count: filters.length },
+        // The dialog shows its message as HTML.
+        data: { name: escapeHtml(filters[0].name), count: filters.length },
       },
       'general.button.delete',
       undefined,

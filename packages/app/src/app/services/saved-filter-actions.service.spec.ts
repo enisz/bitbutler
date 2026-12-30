@@ -43,6 +43,11 @@ describe('SavedFilterActionsService', () => {
     expect(savedFilters.remove).toHaveBeenCalledWith(['a'], 's1');
   });
 
+  it('shows a name with markup as it is', async () => {
+    await service.remove([{ ...filter, name: '<img src=x>' }]);
+    expect(confirm.mock.lastCall![1].data.name).toBe('&lt;img src=x&gt;');
+  });
+
   it('asks nothing about nothing', async () => {
     await service.remove([]);
     expect(confirm).not.toHaveBeenCalled();
