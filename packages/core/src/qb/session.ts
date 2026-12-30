@@ -99,12 +99,9 @@ export async function qbRelogin(id: string): Promise<void> {
   await loginAndStoreCookie(id);
 }
 
-// Best-effort: a failed probe is logged and never fails the login. Skipped once all three values
-// are stored, so a login against an already-probed server makes no extra requests.
-async function probeServerInfoIfMissing(id: string): Promise<void> {
-  const { exportAvailable, webapiVersion, qbVersion } =
-    getCorePlatform().servers.getConnectionInfo(id);
-  if (exportAvailable !== null && webapiVersion !== null && qbVersion !== null) return;
+// At every login, for the server may have been updated since the last one. Best-effort: a failed
+// probe is logged and never fails the login.
+async function probeServerInfo(id: string): Promise<void> {
   try {
     await refreshServerInfo(id);
   } catch (err) {
@@ -119,7 +116,7 @@ export async function loginServer(
 ): Promise<{ loggedIn: boolean }> {
   await loginAndStoreCookie(id, username, password);
   console.info(`[BitButler][qbittorrent] Logged in to server ${id}.`);
-  await probeServerInfoIfMissing(id);
+  await probeServerInfo(id);
   getCorePlatform().events.session(id, 'logged-in');
   return { loggedIn: true };
 }

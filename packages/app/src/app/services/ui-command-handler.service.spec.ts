@@ -113,6 +113,7 @@ describe('UiCommandHandlerService', () => {
       currentServerId: signal('server-1'),
       currentServer: signal({ id: 'server-1', name: 'Test Server' }),
       servers: signal([]),
+      refresh: vi.fn().mockResolvedValue(undefined),
       select: vi.fn(),
       markSignedIn: vi.fn(),
       markSignedOut: vi.fn(),
@@ -762,6 +763,7 @@ describe('UiCommandHandlerService', () => {
       servers: ReturnType<typeof signal<any[]>>;
       select: ReturnType<typeof vi.fn>;
       markSignedIn: ReturnType<typeof vi.fn>;
+      refresh: ReturnType<typeof vi.fn>;
       currentServerId: ReturnType<typeof signal<string | null>>;
     };
     let toastMock: { danger: ReturnType<typeof vi.fn>; info: ReturnType<typeof vi.fn> };
@@ -941,6 +943,21 @@ describe('UiCommandHandlerService', () => {
       expect(mockModalService.open).toHaveBeenCalledTimes(1);
       expect(qbAuthMock.login).toHaveBeenCalledWith('server-1', undefined, undefined);
       expect(loader.close).toHaveBeenCalledTimes(1);
+    });
+
+    it('reads the servers again after a login, which stored what the server supports', async () => {
+      setServer({ username: 'admin', has_password: true });
+      qbAuthMock.hasCookie.mockResolvedValue(false);
+      qbAuthMock.login.mockResolvedValue({ loggedIn: true });
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      serverStoreMock.refresh.mockRejectedValueOnce(new Error('boom'));
+      mockModalService.open.mockReturnValueOnce(loaderRef());
+
+      commands$.next({ type: 'UI_SERVER_SWITCH', id: 'server-1' });
+      await flushPromises();
+
+      expect(serverStoreMock.refresh).toHaveBeenCalled();
+      expect(serverStoreMock.select).toHaveBeenCalledWith('server-1');
     });
 
     it('persists credentials and logs in with no runtime args when the prompt saves', async () => {

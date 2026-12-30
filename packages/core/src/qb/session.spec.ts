@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type CorePlatform, type HttpResponse, setCorePlatform } from '../platform.js';
 import { createFakePlatform } from '../testing/fake-platform.js';
 import { toQbError } from './errors.js';
+import { refreshServerInfo } from './server-info.js';
 import { getCookieJar, loginServer, logoutServer, qbRelogin, qbRequest } from './session.js';
 
 vi.mock('./server-info.js', () => ({ refreshServerInfo: vi.fn() }));
@@ -158,6 +159,22 @@ describe('login and logout', () => {
     await loginServer('s1', 'u', 'p');
 
     expect(platform.servers.getPassword).not.toHaveBeenCalled();
+  });
+
+  it('asks what the server is at every login, since it may have been updated', async () => {
+    loggedIn();
+    vi.mocked(platform.servers.getConnectionInfo).mockReturnValue({
+      exportAvailable: 1,
+      webapiVersion: '2.11.2',
+      qbVersion: 'v5.0.1',
+    });
+    vi.mocked(refreshServerInfo).mockClear();
+
+    await loginServer('s1');
+    expect(refreshServerInfo).toHaveBeenCalledExactlyOnceWith('s1');
+
+    vi.mocked(refreshServerInfo).mockRejectedValueOnce(new Error('boom'));
+    await expect(loginServer('s1')).resolves.toEqual({ loggedIn: true });
   });
 
   it('reports nothing on a re-login', async () => {
