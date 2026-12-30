@@ -37,6 +37,11 @@ describe('torrent details domain', () => {
         { method: 'GET', path: '/api/v2/torrents/files', query: { hash: 'h' } },
       ],
       [
+        'pieceStates',
+        () => details.pieceStates('s', ' h '),
+        { method: 'GET', path: '/api/v2/torrents/pieceStates', query: { hash: 'h' } },
+      ],
+      [
         'setLocation',
         () => details.setLocation('s', [' a ', '', 'b'], ' /dl '),
         {

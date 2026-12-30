@@ -49,6 +49,9 @@ export const trackers = async (serverId: string, hash: string): Promise<QbTorren
 export const files = (serverId: string, hash: string): Promise<QbTorrentContent[]> =>
   get(serverId, 'files', { hash });
 
+export const pieceStates = async (serverId: string, hash: string): Promise<number[]> =>
+  get(serverId, 'pieceStates', { hash: requireHash(hash) });
+
 export async function setLocation(
   serverId: string,
   hashes: string[],

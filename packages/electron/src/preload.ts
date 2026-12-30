@@ -65,6 +65,7 @@ const QB_BRIDGE_METHODS: { [G in keyof BitButlerQbAPI]: { [M in keyof BitButlerQ
       editWebSeed: true,
       removeWebSeeds: true,
       files: true,
+      pieceStates: true,
       setLocation: true,
       rename: true,
       renameFile: true,

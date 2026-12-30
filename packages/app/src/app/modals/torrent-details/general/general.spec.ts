@@ -8,10 +8,12 @@ import {
   QbTorrentProperties,
 } from '../../../models/qbittorrent.model';
 import { Torrent } from '../../../models/torrent.model';
+import { ModalLauncherService } from '../../../services/modal-launcher.service';
 import { PlatformService } from '../../../services/platform.service';
 import { ServerStoreService } from '../../../services/server-store.service';
 import { ToastService } from '../../../services/toast.service';
 import { TorrentNotesService } from '../../../services/torrent-notes.service';
+import { PieceFile } from '../../../utils/pieces';
 import { TorrentDetailsActionsService } from '../torrent-details-actions.service';
 import { MergedTorrent, TorrentDetailsDataService } from '../torrent-details-data.service';
 import { COPY_DELAY_MS, General } from './general';
@@ -124,6 +126,8 @@ describe('General', () => {
   let component: General;
   let fixture: ComponentFixture<General>;
   const isTouch = signal(false);
+  const isPhone = signal(false);
+  let openModal: ReturnType<typeof vi.fn>;
   let actions: Record<string, ReturnType<typeof vi.fn>>;
   let clipboard: { copy: ReturnType<typeof vi.fn> };
   let toast: Record<'info' | 'danger' | 'copied', ReturnType<typeof vi.fn>>;
@@ -131,11 +135,18 @@ describe('General', () => {
     torrent: ReturnType<typeof signal<MergedTorrent | null>>;
     localPath: ReturnType<typeof signal<string | null>>;
     errorLog: ReturnType<typeof signal<QbLogEntry | null>>;
+    pieces: ReturnType<typeof signal<readonly number[]>>;
+    pieceFiles: ReturnType<typeof signal<readonly PieceFile[]>>;
+    fetchPieceFiles: ReturnType<typeof vi.fn>;
     context: () => Record<string, unknown>;
   };
 
   beforeEach(async () => {
     isTouch.set(false);
+    isPhone.set(false);
+    openModal = vi
+      .fn()
+      .mockReturnValue({ result: new Promise(() => undefined), componentInstance: {} });
     actions = {
       toggleAutoTmm: vi.fn(),
       toggleSequentialDownload: vi.fn(),
@@ -153,6 +164,9 @@ describe('General', () => {
       torrent: signal(null),
       localPath: signal(null),
       errorLog: signal(null),
+      pieces: signal<readonly number[]>([]),
+      pieceFiles: signal<readonly PieceFile[]>([]),
+      fetchPieceFiles: vi.fn().mockResolvedValue(undefined),
       context: () => ({}),
     };
 
@@ -168,7 +182,8 @@ describe('General', () => {
         { provide: ToastService, useValue: toast },
         { provide: TorrentNotesService, useValue: { textOf: (hash: string) => `note of ${hash}` } },
         { provide: ServerStoreService, useValue: { currentServerId: signal('s1') } },
-        { provide: PlatformService, useValue: { isTouch, isPhone: signal(false) } },
+        { provide: PlatformService, useValue: { isTouch, isPhone } },
+        { provide: ModalLauncherService, useValue: { open: openModal } },
         provideTimeago({ intl: { provide: TimeagoIntl, useClass: TimeagoIntl } }),
       ],
     }).compileComponents();
@@ -569,5 +584,45 @@ describe('General', () => {
 
     // Last activity, added on, completed on and created on.
     expect(fixture.nativeElement.querySelectorAll('.bb-date')).toHaveLength(4);
+  });
+
+  describe('pieces', () => {
+    const find = (id: string): HTMLElement | null =>
+      fixture.nativeElement.querySelector(`[data-testid="${id}"]`);
+
+    beforeEach(() => {
+      mockDataService.torrent.set({ data: makeTorrent(), properties: makeProperties() });
+      fixture.detectChanges();
+    });
+
+    it('shows no bar until the pieces are known', () => {
+      expect(find('open-piece-map')).toBeNull();
+      mockDataService.pieces.set([2, 0]);
+      fixture.detectChanges();
+      expect(find('open-piece-map')).not.toBeNull();
+    });
+
+    it('opens the map in a window, once', async () => {
+      mockDataService.pieces.set([2, 0]);
+      fixture.detectChanges();
+      find('open-piece-map')!.click();
+      find('open-piece-map')!.click();
+
+      await vi.waitFor(() => expect(openModal).toHaveBeenCalled());
+      expect(openModal).toHaveBeenCalledTimes(1);
+      expect(mockDataService.fetchPieceFiles).toHaveBeenCalled();
+      expect(component['pieceSheetOpen']()).toBe(false);
+    });
+
+    it('opens the map in a sheet on a phone', () => {
+      isPhone.set(true);
+      mockDataService.pieces.set([2, 0]);
+      fixture.detectChanges();
+      find('open-piece-map')!.click();
+      fixture.detectChanges();
+
+      expect(openModal).not.toHaveBeenCalled();
+      expect(fixture.nativeElement.querySelector('app-bb-piece-map')).not.toBeNull();
+    });
   });
 });

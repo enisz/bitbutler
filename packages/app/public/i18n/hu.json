@@ -1208,6 +1208,22 @@
         "pink": "Rózsaszín",
         "gray": "Szürke"
       }
+    },
+    "piece-map": {
+      "title": "Szelettérkép",
+      "open": "Szelettérkép megnyitása",
+      "piece-size": "Szeletméret: {{ size }}",
+      "have": "Megvan",
+      "downloading": "Letöltés alatt",
+      "missing": "Hiányzik",
+      "skipped": "Nem kért",
+      "all-files": "Minden fájl",
+      "highlight": "Egy fájl szeleteinek kiemelése",
+      "hint": "Mutass egy szeletre, hogy lásd, melyik fájlhoz tartozik.",
+      "hint-touch": "Érints meg egy szeletet, hogy lásd, melyik fájlhoz tartozik.",
+      "piece": "{{ number }}. szelet",
+      "more-files": "és még {{ count }} fájl",
+      "file-pieces": "{{ have }} / {{ count }} szelet van meg"
     }
   },
   "pages": {

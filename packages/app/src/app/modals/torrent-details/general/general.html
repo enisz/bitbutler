@@ -58,14 +58,37 @@
       ></app-bb-progress>
 
       <div class="bb-hero-caption">
-        <span
-          >{{ torrent()!.properties.pieces_have }}/{{ torrent()!.properties.pieces_num }}
-          {{ 'components.modals.torrent-details.general.pieces-value' | translate }}</span
+        <span data-testid="hero-size"
+          >{{ torrent()!.data.completed | fileSize }} / {{ torrent()!.data.size | fileSize }}</span
         >
         @if (isDownloading()) {
           <span>{{ (torrent()!.data.eta * 1000 | humanizeDuration: 'long' : 2) || '-' }}</span>
         }
       </div>
+
+      @if (pieces().length > 0) {
+        <button
+          type="button"
+          class="bb-hero-pieces"
+          data-testid="open-piece-map"
+          aria-haspopup="dialog"
+          [bbTooltip]="'components.piece-map.open' | translate"
+          (click)="openPieceMap()"
+        >
+          <span class="bb-hero-pieces__caption">
+            <span>
+              <fa-icon [icon]="icons['faTableCells']" />
+              {{ torrent()!.properties.pieces_have }}/{{ torrent()!.properties.pieces_num }}
+              {{ 'components.modals.torrent-details.general.pieces-value' | translate }}
+            </span>
+            <span>{{
+              'components.piece-map.piece-size'
+                | translate: { size: torrent()!.properties.piece_size | fileSize }
+            }}</span>
+          </span>
+          <app-bb-piece-bar [class]="'text-' + stateVariant()" [pieces]="pieces()" />
+        </button>
+      }
 
       <div class="bb-hero-kpis">
         <div class="bb-hero-kpi">
@@ -755,4 +778,14 @@
       </div>
     </app-bb-section-card>
   </div>
+  <app-bb-bottom-sheet [(open)]="pieceSheetOpen" [title]="'components.piece-map.title' | translate">
+    @if (pieceSheetOpen()) {
+      <app-bb-piece-map
+        class="px-2 pb-2"
+        [states]="pieces()"
+        [files]="pieceFiles()"
+        [variant]="stateVariant()"
+      />
+    }
+  </app-bb-bottom-sheet>
 }

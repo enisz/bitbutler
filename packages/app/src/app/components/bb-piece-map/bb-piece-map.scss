@@ -1,0 +1,139 @@
+:host {
+  // What is around the squares: the header, the legend, the line below them and the margins.
+  --bb-piece-map-height: calc(100dvh - 300px);
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+:host(.bb-piece-map--phone) {
+  --bb-piece-map-height: calc(85dvh - 260px);
+}
+
+.bb-piece-map__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+}
+
+.bb-piece-map__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  b {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.bb-piece-map__mark {
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  color: var(--bb-piece-color);
+
+  &--have {
+    background: currentcolor;
+  }
+
+  &--downloading {
+    border: 1.5px solid currentcolor;
+    background: color-mix(in srgb, currentcolor 40%, transparent);
+  }
+
+  &--missing {
+    background: color-mix(in srgb, var(--bs-body-color) 13%, transparent);
+  }
+
+  &--skipped {
+    border: 1px solid color-mix(in srgb, var(--bs-body-color) 30%, transparent);
+  }
+}
+
+.bb-piece-map__files {
+  flex: 1 1 220px;
+  max-width: 320px;
+  min-width: 0;
+}
+
+:host(.bb-piece-map--phone) .bb-piece-map__files {
+  flex-basis: 100%;
+  max-width: none;
+}
+
+.bb-piece-map__scroller {
+  max-height: max(120px, var(--bb-piece-map-height));
+  overflow: hidden auto;
+  // Its own width decides how many squares fit in a row, so a scrollbar must not change it.
+  scrollbar-gutter: stable;
+
+  &:focus-visible {
+    outline: 2px solid var(--bb-accent);
+    outline-offset: 4px;
+  }
+}
+
+.bb-piece-map__area {
+  position: relative;
+
+  svg {
+    position: absolute;
+    inset-inline: 0;
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+}
+
+.bb-piece-map__have {
+  fill: var(--bb-piece-color);
+}
+
+.bb-piece-map__downloading {
+  fill: color-mix(in srgb, var(--bb-piece-color) 40%, transparent);
+  stroke: var(--bb-piece-color);
+  stroke-width: 1.5px;
+}
+
+.bb-piece-map__missing {
+  fill: color-mix(in srgb, var(--bs-body-color) 13%, transparent);
+}
+
+.bb-piece-map__skipped {
+  fill: none;
+  stroke: color-mix(in srgb, var(--bs-body-color) 30%, transparent);
+}
+
+.bb-piece-map__selected {
+  fill: none;
+  stroke: var(--bs-body-color);
+  stroke-width: 2px;
+}
+
+.bb-piece-map__dim {
+  opacity: 0.18;
+}
+
+.bb-piece-map__info {
+  min-height: 1.5em;
+  overflow-wrap: anywhere;
+  color: var(--bb-control-placeholder);
+  font-size: 0.8125rem;
+
+  b {
+    color: var(--bs-body-color);
+  }
+}

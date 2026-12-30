@@ -32,6 +32,7 @@ import { QbService } from '../../services/qb.service';
 import { ServerSettingsService } from '../../services/server-settings.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
+import { PieceFile, toPieceFiles } from '../../utils/pieces';
 import { TorrentDetailTabId } from './torrent-details.interface';
 
 /** How long after a change the HTTP sources are read again: the server applies it after its answer. */
@@ -60,6 +61,11 @@ export class TorrentDetailsDataService {
 
   public readonly activeTabId = signal<TorrentDetailTabId>('general');
   public readonly properties = signal<QbTorrentProperties | null>(null);
+  /** The state of every piece; empty until it is known. */
+  public readonly pieces = signal<readonly number[]>([]);
+  public readonly pieceFiles = signal<readonly PieceFile[]>([]);
+  private piecesKey = '';
+  private piecesLoading = false;
   public readonly trackers = signal<QbTorrentTracker[]>([]);
   public readonly trackersLoading = signal(true);
   public readonly webSeeds = signal<QbWebSeed[]>([]);
@@ -204,7 +210,7 @@ export class TorrentDetailsDataService {
               Promise.all([
                 this.fetchProperties(),
                 isPaused ? this.fetchTorrentInfo() : Promise.resolve(),
-              ]),
+              ]).then(() => this.fetchPieces()),
             );
           }),
         ),
@@ -224,6 +230,58 @@ export class TorrentDetailsDataService {
         TorrentDetailsDataService.name,
         'fetchProperties',
         'Failed to fetch torrent properties!',
+        e instanceof Error ? e.message : String(e),
+      );
+    }
+  }
+
+  /** Asks for the pieces again only when they can have changed: there can be tens of thousands. */
+  private async fetchPieces(): Promise<void> {
+    const serverId = this.serverStoreService.currentServerId();
+    const hash = this.hashSignal();
+    const torrent = this.torrent();
+    if (!serverId || !torrent || this.piecesLoading) return;
+
+    const { pieces_have: have, pieces_num: count } = torrent.properties;
+    // A magnet link without its metadata has no pieces yet.
+    if (!(count > 0)) return;
+    const live = have < count && torrent.data.dlspeed > 0;
+    const key = `${have}/${count}/${live}`;
+    if (key === this.piecesKey && !live) return;
+
+    this.piecesLoading = true;
+    try {
+      this.pieces.set(
+        await this.qbService.torrents.pieceStates(serverId, hash, { suppressErrors: true }),
+      );
+      this.piecesKey = key;
+    } catch (e: unknown) {
+      console.error(
+        TorrentDetailsDataService.name,
+        'fetchPieces',
+        'Failed to fetch the pieces of the torrent!',
+        e instanceof Error ? e.message : String(e),
+      );
+    } finally {
+      this.piecesLoading = false;
+    }
+  }
+
+  /** Which piece belongs to which file. The map also works without it. */
+  public async fetchPieceFiles(): Promise<void> {
+    const serverId = this.serverStoreService.currentServerId();
+    const hash = this.hashSignal();
+    if (!serverId || !hash) return;
+
+    try {
+      this.pieceFiles.set(
+        toPieceFiles(await this.qbService.torrents.files(serverId, hash, { suppressErrors: true })),
+      );
+    } catch (e: unknown) {
+      console.error(
+        TorrentDetailsDataService.name,
+        'fetchPieceFiles',
+        'Failed to fetch the files of the torrent!',
         e instanceof Error ? e.message : String(e),
       );
     }

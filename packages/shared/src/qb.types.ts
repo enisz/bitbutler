@@ -105,6 +105,8 @@ export interface BitButlerQbAPI {
     editWebSeed(serverId: string, hash: string, from: string, to: string): R<void>;
     removeWebSeeds(serverId: string, hash: string, urls: string[]): R<void>;
     files(serverId: string, hash: string): R<QbTorrentContent[]>;
+    /** The state of every piece: 0 missing, 1 downloading, 2 downloaded. */
+    pieceStates(serverId: string, hash: string): R<number[]>;
     setLocation(serverId: string, hashes: string[], location: string): R<void>;
     rename(serverId: string, hash: string, name: string): R<void>;
     renameFile(serverId: string, hash: string, oldPath: string, newPath: string): R<void>;
@@ -191,6 +193,7 @@ const QB_METHOD_MAP: Record<QbMethodName, true> = {
   'torrents.editWebSeed': true,
   'torrents.removeWebSeeds': true,
   'torrents.files': true,
+  'torrents.pieceStates': true,
   'torrents.setLocation': true,
   'torrents.rename': true,
   'torrents.renameFile': true,
