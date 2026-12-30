@@ -1,5 +1,6 @@
 import type { CorePlatform } from '@bitbutler/core/platform.js';
 import { getCookieJar } from '@bitbutler/core/qb/session.js';
+import { serverDataIds } from '@bitbutler/core/server-data.js';
 import { requireNonEmptyHost, requireString } from '@bitbutler/core/server-validation.js';
 import {
   changesConnection,
@@ -121,6 +122,7 @@ export function createServers(store: MobileStore, passwords: PasswordStorage): M
         if (!find(id)) return { deleted: false };
         await store.update((data) => {
           data.servers = data.servers.filter((server) => server.id !== id);
+          for (const settingId of serverDataIds(id)) delete data.settings[settingId];
         });
         await forget(id);
         console.info(`[BitButler][server] Deleted server ${id}.`);

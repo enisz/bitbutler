@@ -469,6 +469,16 @@ describe('server:delete IPC handler', () => {
     expect(getCookieJar().has('srv-1')).toBe(false);
   });
 
+  it('deletes the notes of the server too, but only with it', async () => {
+    const handler = await getDeleteHandler();
+    mockRun.mockReset().mockReturnValue({ changes: 0 });
+    await handler(null, { id: 'srv-1' });
+    expect(mockRun).not.toHaveBeenCalledWith('TorrentNotesService.srv-1');
+    mockRun.mockReturnValue({ changes: 1 });
+    await handler(null, { id: 'srv-1' });
+    expect(mockRun).toHaveBeenCalledWith('TorrentNotesService.srv-1');
+  });
+
   it('does not touch the cookie jar when nothing was deleted', async () => {
     mockRun.mockReturnValue({ changes: 0 });
     const { getCookieJar } = await import('@bitbutler/core/qb/session.js');

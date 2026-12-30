@@ -1,4 +1,5 @@
 import type { AppPlatform, BbcFile, BbcMetadata, BbcServer } from '@bitbutler/shared';
+import { mergeServerData } from './server-data.js';
 import { requireNonEmptyHost, requirePort, requireString } from './server-validation.js';
 
 export const BBC_VERSION = 1;
@@ -155,6 +156,8 @@ export function planImport(
   file: BbcFile,
   selection: { applySettings: boolean; serverIds: string[]; platform?: AppPlatform },
   local: Map<string, { host: string; port: number; protocol: string }>,
+  /** The stored JSON of a settings row on this device. */
+  localSetting: (id: string) => string | undefined,
 ): ImportPlan {
   const desktop = (selection.platform ?? 'desktop') === 'desktop';
   // Startup options and path mappings need the desktop; elsewhere they are left out.
@@ -186,10 +189,9 @@ export function planImport(
 
   const servers = selected.map(({ settings: serverSettings, ...server }) => {
     for (const [service, blob] of Object.entries(serverSettings)) {
-      settings.push({
-        id: `${service}.${server.id}`,
-        json: JSON.stringify(usable(service, blob)),
-      });
+      const id = `${service}.${server.id}`;
+      const value = mergeServerData(service, localSetting(id), usable(service, blob));
+      settings.push({ id, json: JSON.stringify(value) });
     }
 
     const existing = local.get(server.id);

@@ -14,6 +14,10 @@ const stmtExisting = db.prepare<[string], ExistingServer>(
   `SELECT host, port, protocol FROM servers WHERE id = ?`,
 );
 
+const stmtSetting = db.prepare<[string], { json: string }>(
+  `SELECT json FROM settings WHERE id = ?`,
+);
+
 const stmtUpsertSetting = db.prepare<[string, string]>(`
   INSERT INTO settings (id, json) VALUES (?, ?)
   ON CONFLICT(id) DO UPDATE SET json = excluded.json
@@ -50,7 +54,7 @@ export function applyConfiguration(
     const existing = stmtExisting.get(id);
     if (existing) local.set(id, existing);
   }
-  const plan = planImport(file, selection, local);
+  const plan = planImport(file, selection, local, (id) => stmtSetting.get(id)?.json);
   const droppedCookies: string[] = [];
 
   const tx = db.transaction(() => {
