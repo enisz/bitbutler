@@ -22,8 +22,11 @@ async function probeFullMode(serverId: string): Promise<boolean> {
 }
 
 export async function resolveFullMode(serverId: string): Promise<boolean> {
-  const cached = getCorePlatform().servers.getConnectionInfo(serverId).exportAvailable;
-  return cached === null ? probeFullMode(serverId) : cached === 1;
+  // Only a yes is final: a server without it gets it with an update.
+  return (
+    getCorePlatform().servers.getConnectionInfo(serverId).exportAvailable === 1 ||
+    probeFullMode(serverId)
+  );
 }
 
 export async function refreshServerInfo(serverId: string): Promise<BbeServerInfo> {

@@ -226,16 +226,7 @@ describe('loginServer', () => {
       headers: { getSetCookie: () => ['SID=abc123; HttpOnly'], get: () => null },
     };
 
-    it('probes the server after a successful login when info is missing', async () => {
-      mockGet.mockReturnValue({ ...fakeServerRow, export_available: null });
-      mockFetch.mockResolvedValue(okResponse);
-      mockRefreshServerInfo.mockResolvedValue({});
-      const { handler } = await setup();
-      await handler('srv-1');
-      expect(mockRefreshServerInfo).toHaveBeenCalledWith('srv-1');
-    });
-
-    it('makes no extra requests when all three values are stored', async () => {
+    it('probes the server at every login, also when the values are stored', async () => {
       mockGet.mockReturnValue({
         ...fakeServerRow,
         export_available: 1,
@@ -243,9 +234,10 @@ describe('loginServer', () => {
         qb_version: 'v5.0.1',
       });
       mockFetch.mockResolvedValue(okResponse);
+      mockRefreshServerInfo.mockResolvedValue({});
       const { handler } = await setup();
       await handler('srv-1');
-      expect(mockRefreshServerInfo).not.toHaveBeenCalled();
+      expect(mockRefreshServerInfo).toHaveBeenCalledWith('srv-1');
     });
 
     it('still logs in and logs the error when the probe rejects', async () => {

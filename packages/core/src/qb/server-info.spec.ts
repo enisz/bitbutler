@@ -45,10 +45,10 @@ describe('resolveFullMode', () => {
     expect(mockQbRequest).not.toHaveBeenCalled();
   });
 
-  it('returns false without probing when cached value is 0', async () => {
+  it('probes again when the cached value is 0, for the server may have been updated', async () => {
     storedInfo({ exportAvailable: 0 });
-    expect(await resolveFullMode('s1')).toBe(false);
-    expect(mockQbRequest).not.toHaveBeenCalled();
+    mockQbRequest.mockResolvedValue(new Uint8Array());
+    expect(await resolveFullMode('s1')).toBe(true);
   });
 
   it('probes live when cached value is null', async () => {
@@ -100,6 +100,7 @@ describe('refreshServerInfo', () => {
 
   it('persists exportAvailable 0 when full mode is unavailable', async () => {
     storedInfo({ exportAvailable: 0 });
+    mockQbRequest.mockRejectedValue(JSON.stringify({ status: 404 }));
     expect((await refreshServerInfo('s1')).isFullMode).toBe(false);
     expect(platform.servers.setConnectionInfo).toHaveBeenCalledWith(
       's1',

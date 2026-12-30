@@ -665,6 +665,12 @@ export class UiCommandHandlerService {
         if (!loginRes.loggedIn) {
           throw new Error('Login failed');
         }
+        // The login also stored what the server supports.
+        await this.serverStoreService
+          .refresh()
+          .catch((err: unknown) =>
+            console.error(UiCommandHandlerService.name, 'handleServerSwitch', 'refresh', err),
+          );
       }
 
       this.serverStoreService.select(serverId);
