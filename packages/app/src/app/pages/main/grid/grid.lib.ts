@@ -16,6 +16,7 @@ import {
   RowDoubleClickedEvent,
   SelectionChangedEvent,
   ValueFormatterParams,
+  ValueGetterParams,
 } from 'ag-grid-community';
 import { GRID_ROW_MUTED_CLASS } from '../../../app.const';
 import { formatProgressPercent } from '../../../components/bb-progress/format-progress-percent';
@@ -55,8 +56,11 @@ import { NoRowOverlay } from './overlays/no-row-overlay/no-row-overlay';
 import { CodeCellRenderer } from './renderers/code-cell-renderer/code-cell-renderer';
 import { CompactProgressCellRenderer } from './renderers/compact-progress-cell-renderer/compact-progress-cell-renderer';
 import { GroupRowRenderer } from './renderers/group-row-renderer/group-row-renderer';
-import { TorrentGridContext } from './renderers/highlight-cell-renderer/highlight-cell-renderer';
-import { nameSelector } from './renderers/name-cell-renderer/name-cell-renderer';
+import {
+  TorrentGridContext,
+  highlightSelector,
+} from './renderers/highlight-cell-renderer/highlight-cell-renderer';
+import { noteSelector } from './renderers/note-cell-renderer/note-cell-renderer';
 import { ProgressCellRenderer } from './renderers/progress-cell-renderer/progress-cell-renderer';
 import { StatusDotCellRenderer } from './renderers/status-dot-cell-renderer/status-dot-cell-renderer';
 
@@ -102,8 +106,21 @@ export function getGridColDefs(
       width: 590,
       // Without it nothing tells which torrent a row is.
       lockVisible: true,
-      cellRendererSelector: nameSelector,
+      cellRendererSelector: highlightSelector,
       filter: TextColumnFilter,
+    },
+    {
+      colId: 'note',
+      headerName: translateService.instant('pages.main.grid.grid-lib.col-def.note'),
+      headerClass: 'bb-header-no-text',
+      minWidth: 40,
+      width: 44,
+      resizable: false,
+      valueGetter: ({ data, context }: ValueGetterParams<Torrent>): string | undefined =>
+        (data && (context as TorrentGridContext).getNote(data.hash)) || undefined,
+      // Only whether there is one: ascending puts those first.
+      comparator: (a?: string, b?: string) => Number(!a) - Number(!b),
+      cellRendererSelector: noteSelector,
     },
     {
       colId: 'hash',
@@ -886,7 +903,7 @@ export function getGridOptions(
     updateInViewCount: () => void;
     deselectHiddenRows: () => void;
     getLatestFilters: () => typeof GRID_FILTER_INITIAL.external;
-    hasNote: (hash: string) => boolean;
+    getNote: (hash: string) => string;
     /** Puts the headings of the groups among the rows. */
     postSortRows: (params: PostSortRowsParams<Torrent>) => void;
     getIsApplyingFilterFromService: () => boolean;
@@ -914,7 +931,7 @@ export function getGridOptions(
     gridId: 'torrent-list',
     context: {
       getSearch: () => opts.getLatestFilters().search,
-      hasNote: opts.hasNote,
+      getNote: opts.getNote,
     } satisfies TorrentGridContext,
     columnDefs: getGridColDefs(uiFormatService, translateService, torrentStoreService),
     getRowId: (params: GetRowIdParams<Torrent>) => params.data.hash,

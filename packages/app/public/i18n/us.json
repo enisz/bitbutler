@@ -1349,6 +1349,7 @@
           "col-def": {
             "status_dot": "Status",
             "name": "Name",
+            "note": "Note",
             "hash": "Hash",
             "progress": "Progress",
             "progress_compact": "Progress (Compact)",

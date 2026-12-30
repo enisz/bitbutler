@@ -59,7 +59,7 @@ describe('NoteCard', () => {
   it('shows the note and how long it is', async () => {
     await create();
     expect(field().value).toBe('kept');
-    expect(fixture.nativeElement.textContent).toContain('4 / 1000');
+    expect(fixture.nativeElement.textContent).toContain('4 / 250');
     expect(document.activeElement).not.toBe(field());
   });
 

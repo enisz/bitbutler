@@ -11,7 +11,6 @@ import { SettingsService } from './settings.service';
 import { SidebarFiltersService } from './sidebar-filters.service';
 import { SidebarSettingsService } from './sidebar-settings.service';
 import { TorrentListStateService } from './torrent-list-state.service';
-import { TorrentNotesService } from './torrent-notes.service';
 import { TorrentStoreService } from './torrent-store.service';
 
 const ROW = 'SavedFiltersService.s1';
@@ -56,7 +55,6 @@ describe('SavedFiltersService', () => {
           provide: SidebarSettingsService,
           useValue: { asObservable: () => of(undefined), save: vi.fn() },
         },
-        { provide: TorrentNotesService, useValue: { notes: signal(new Map()) } },
         {
           provide: TorrentListStateService,
           useValue: { shownSort, view, group, setGroup, applySortAndGroup },

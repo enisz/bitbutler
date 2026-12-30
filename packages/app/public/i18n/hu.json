@@ -1349,6 +1349,7 @@
           "col-def": {
             "status_dot": "Állapot",
             "name": "Név",
+            "note": "Jegyzet",
             "hash": "Hash",
             "progress": "Haladás",
             "progress_compact": "Haladás (kompakt)",

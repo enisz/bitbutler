@@ -6,7 +6,7 @@ describe('highlightSelector', () => {
     const params = {
       value,
       setTooltip,
-      context: { getSearch: () => search, hasNote: () => false },
+      context: { getSearch: () => search, getNote: () => '' },
     } as never;
     const result = highlightSelector!(params);
     return result && (result.component as (p: unknown) => HTMLElement)(params);

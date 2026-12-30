@@ -51,6 +51,7 @@ describe('Grid with groups', () => {
   let selection: SelectionStoreService;
   let bus: CommandBusService;
   const isTouch = signal(false);
+  const notes = signal(new Map<string, { text: string }>());
   const contextMenu = { open: vi.fn(), openAt: vi.fn() };
 
   const settle = async () => {
@@ -82,11 +83,13 @@ describe('Grid with groups', () => {
 
   beforeEach(async () => {
     isTouch.set(false);
+    notes.set(new Map());
     contextMenu.open.mockClear();
     settings$ = new BehaviorSubject<TorrentListGridSettings>({
       ...DEFAULT_TORRENT_LIST_GRID_SETTINGS,
       columnState: [
         { colId: 'name', sort: 'asc', sortIndex: 0 },
+        { colId: 'note', sort: null },
         { colId: 'size', sort: null },
       ],
       animateRows: false,
@@ -111,7 +114,10 @@ describe('Grid with groups', () => {
           useValue: { isTouch, isPhone: signal(false), formFactor: signal('desktop') },
         },
         { provide: ContextMenuService, useValue: contextMenu },
-        { provide: TorrentNotesService, useValue: { notes: signal(new Map()) } },
+        {
+          provide: TorrentNotesService,
+          useValue: { notes, textOf: (hash: string) => notes().get(hash)?.text ?? '' },
+        },
         { provide: QbPollingService, useValue: { pause: vi.fn(), resume: vi.fn() } },
         {
           provide: GridContextMenuService,
@@ -283,5 +289,44 @@ describe('Grid with groups', () => {
     await settle();
     expect(rows()).toEqual(['a1', 'a2', 'b1', 'n1']);
     expect(TestBed.inject(GridViewStoreService).filteredCount()).toBe(4);
+  });
+
+  describe('the column of the notes', () => {
+    const icons = () =>
+      [...fixture.nativeElement.querySelectorAll('.ag-row .bb-note-icon')].map((icon) =>
+        icon.closest('.ag-row').getAttribute('row-id'),
+      );
+
+    beforeEach(async () => {
+      await listState.setGroup(null);
+      await settle();
+    });
+
+    it('has the icon only for torrents with a note, also when it comes later', async () => {
+      // The grid has no width here and draws only its first column.
+      api.moveColumns(['note'], 0);
+      await settle();
+      expect(icons()).toEqual([]);
+      notes.set(new Map([['b1', { text: 'mine' }]]));
+      await settle();
+      expect(icons()).toEqual(['b1']);
+      notes.set(new Map());
+      await settle();
+      expect(icons()).toEqual([]);
+    });
+
+    it('sorts the torrents with a note first, and again when the notes change', async () => {
+      const first = () => rows()[0];
+      api.applyColumnState({
+        state: [{ colId: 'note', sort: 'asc' }],
+        defaultState: { sort: null },
+      });
+      notes.set(new Map([['n1', { text: 'mine' }]]));
+      await settle();
+      expect(first()).toBe('n1');
+      notes.set(new Map([['a2', { text: 'other' }]]));
+      await settle();
+      expect(first()).toBe('a2');
+    });
   });
 });

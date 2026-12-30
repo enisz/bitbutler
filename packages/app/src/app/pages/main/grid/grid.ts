@@ -160,7 +160,7 @@ export class Grid implements AfterViewInit {
         deselectHiddenRows: this.deselectHiddenRows,
         getLatestFilters: () => this.filterService.external(),
         postSortRows: this.gridGroups.postSortRows,
-        hasNote: (hash) => this.torrentNotes.notes().has(hash),
+        getNote: (hash) => this.torrentNotes.textOf(hash),
         getIsApplyingFilterFromService: () => this.isApplyingFilterFromService,
         setIsApplyingFilterFromService: (v) => (this.isApplyingFilterFromService = v),
         handleCellRightClick: this.handleCellRightClick,
@@ -234,10 +234,12 @@ export class Grid implements AfterViewInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(this.onColumnFilterChange);
 
-    // Forced: whether there is a note decides what draws the name.
     toObservable(this.torrentNotes.notes)
       .pipe(skip(1), takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.api?.refreshCells({ columns: ['name'], force: true }));
+      .subscribe(() => {
+        this.api?.refreshCells({ columns: ['note'] });
+        if (this.api?.getColumn('note')?.getSort()) this.api.refreshClientSideRowModel('sort');
+      });
 
     this.commandBusService.commands$
       .pipe(
