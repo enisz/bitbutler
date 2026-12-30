@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import {
@@ -7,6 +8,7 @@ import {
   faLayerGroup,
   faPenToSquare,
   faPlus,
+  faSliders,
   faTrashCan,
 } from '@fortawesome/free-solid-svg-icons';
 import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
@@ -17,6 +19,7 @@ import { DropdownBack } from '../../../directives/dropdown-back';
 import { LongPressDirective } from '../../../directives/long-press';
 import { SavedFilter } from '../../../models/saved-filter.model';
 import { LIST_GROUPS } from '../../../models/torrent-list-grid.model';
+import { CommandBusService } from '../../../services/command-bus.service';
 import { ContextMenuService } from '../../../services/context-menu.service';
 import { ADDED_FILTERS, FilterService } from '../../../services/filter.service';
 import { PlatformService } from '../../../services/platform.service';
@@ -38,6 +41,7 @@ import { ContextMenuEntry } from '../grid/context-menu/context-menu.types';
     FontAwesomeModule,
     LongPressDirective,
     NgbDropdownModule,
+    NgTemplateOutlet,
     TranslatePipe,
   ],
   templateUrl: './saved-filter-bar.html',
@@ -49,11 +53,12 @@ export class SavedFilterBar {
   protected readonly sidebarFilters = inject(SidebarFiltersService);
   protected readonly actions = inject(SavedFilterActionsService);
   protected readonly listState = inject(TorrentListStateService);
+  private readonly commandBus = inject(CommandBusService);
   private readonly contextMenu = inject(ContextMenuService);
   private readonly filterService = inject(FilterService);
   private readonly platform = inject(PlatformService);
 
-  protected readonly icons = { faCalendarDays, faLayerGroup, faPlus };
+  protected readonly icons = { faCalendarDays, faLayerGroup, faPlus, faSliders };
   protected readonly fitToViewport = fitToViewport;
   protected readonly isPhone = this.platform.isPhone;
   protected readonly isTouch = this.platform.isTouch;
@@ -82,6 +87,10 @@ export class SavedFilterBar {
     this.sheetOpen.set(true);
   }
 
+  protected manage(): void {
+    this.commandBus.emit({ type: 'UI_OPEN_SETTINGS', pane: 'saved-filters' });
+  }
+
   protected onContextMenu(filter: SavedFilter, event: MouseEvent): void {
     event.preventDefault();
     // Touch devices raise this on a long press, which already opens the sheet.
@@ -103,7 +112,7 @@ export class SavedFilterBar {
         id: 'update',
         label: 'components.saved-filter.menu.update',
         icon: faFloppyDisk,
-        disabled: !this.savedFilters.canSave() || filter.id === this.savedFilters.activeId(),
+        disabled: !this.savedFilters.canSave(),
         action: () => void this.actions.update(filter),
       },
       {
@@ -127,7 +136,7 @@ export class SavedFilterBar {
         id: 'manage',
         label: 'components.saved-filter.menu.manage',
         icon: faFilter,
-        action: { type: 'UI_OPEN_SETTINGS', pane: 'saved-filters' },
+        action: () => this.manage(),
       },
     ];
   }

@@ -44,8 +44,13 @@
       >
         <fa-icon [icon]="icons.faPlus"></fa-icon>{{ 'general.button.save' | translate }}
       </button>
+      @if (isPhone()) {
+        <ng-container [ngTemplateOutlet]="manageButton" />
+      }
     </div>
     @if (!isPhone()) {
+      <ng-container [ngTemplateOutlet]="manageButton" />
+      <span class="bb-filter-gap"></span>
       <div ngbDropdown [popperOptions]="fitToViewport" placement="bottom-end">
         <button
           type="button"
@@ -103,6 +108,21 @@
     }
   </div>
 }
+
+<ng-template #manageButton>
+  @if (savedFilters.filters().length > 0) {
+    <button
+      type="button"
+      class="bb-filter-chip bb-filter-chip--icon"
+      data-testid="filter-manage"
+      [attr.aria-label]="'components.saved-filter.menu.manage' | translate"
+      [bbTooltip]="'components.saved-filter.menu.manage' | translate"
+      (click)="manage()"
+    >
+      <fa-icon [icon]="icons.faSliders"></fa-icon>
+    </button>
+  }
+</ng-template>
 
 <app-bb-menu-sheet
   [(open)]="sheetOpen"

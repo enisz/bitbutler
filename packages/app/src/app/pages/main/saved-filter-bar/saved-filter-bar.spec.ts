@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SavedFilter } from '../../../models/saved-filter.model';
+import { CommandBusService } from '../../../services/command-bus.service';
 import { ContextMenuService } from '../../../services/context-menu.service';
 import { FilterService } from '../../../services/filter.service';
 import { PlatformService } from '../../../services/platform.service';
@@ -32,6 +33,7 @@ describe('SavedFilterBar', () => {
   const group = signal<string | null>(null);
   const setGroup = vi.fn();
   const openAt = vi.fn();
+  const emit = vi.fn();
   const all = (id: string) =>
     [...fixture.nativeElement.querySelectorAll(`[data-testid="${id}"]`)] as HTMLButtonElement[];
 
@@ -54,6 +56,7 @@ describe('SavedFilterBar', () => {
         { provide: SidebarFiltersService, useValue: { setAdded } },
         { provide: TorrentListStateService, useValue: { group, setGroup } },
         { provide: TorrentStoreService, useValue: { totalCount: signal(30) } },
+        { provide: CommandBusService, useValue: { emit } },
         { provide: ContextMenuService, useValue: { openAt } },
       ],
     });
@@ -99,6 +102,20 @@ describe('SavedFilterBar', () => {
     saved.canSave.set(true);
     await fixture.whenStable();
     expect(all('filter-save')).toHaveLength(1);
+  });
+
+  it.each([false, true])('opens the settings of the saved filters (phone: %s)', async (phone) => {
+    isPhone.set(phone);
+    await fixture.whenStable();
+    expect(all('filter-manage')).toHaveLength(1);
+    // On a phone it scrolls with the filters.
+    expect(all('filter-manage')[0].closest('.bb-filter-chips') !== null).toBe(phone);
+    all('filter-manage')[0].click();
+    expect(emit).toHaveBeenCalledWith({ type: 'UI_OPEN_SETTINGS', pane: 'saved-filters' });
+    saved.filters.set([]);
+    saved.canSave.set(true);
+    await fixture.whenStable();
+    expect(all('filter-manage')).toHaveLength(0);
   });
 
   it('sets the date filter', async () => {
@@ -147,19 +164,18 @@ describe('SavedFilterBar', () => {
     expect(actions.rename).toHaveBeenCalledWith(films);
     run('delete');
     expect(actions.remove).toHaveBeenCalledWith([films]);
-    expect(items.find((i) => i.id === 'manage')!.action).toEqual({
+    run('manage');
+    expect(emit).toHaveBeenCalledWith({
       type: 'UI_OPEN_SETTINGS',
       pane: 'saved-filters',
     });
   });
 
-  it('cannot update a filter to nothing or to itself', () => {
+  it('cannot update a filter when there is nothing to save', () => {
     const disabled = () => rightClick().find((i) => i.id === 'update')!.disabled;
     expect(disabled()).toBe(true);
     saved.canSave.set(true);
     expect(disabled()).toBe(false);
-    saved.activeId.set('a');
-    expect(disabled()).toBe(true);
   });
 
   it('opens the menu as a sheet on a long press', async () => {
