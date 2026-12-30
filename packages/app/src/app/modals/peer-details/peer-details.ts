@@ -98,7 +98,7 @@ export class PeerDetails {
     const peer = this.shown();
     if (!peer) return [];
     const rows = [
-      { id: 'country', labelKey: `${COL}.country`, value: peer.country },
+      { id: 'country', labelKey: `${COL}.country`, value: peer.country_code && peer.country },
       { id: 'connection', labelKey: `${COL}.connection`, value: peer.connection },
       { id: 'client', labelKey: `${COL}.client`, value: peer.client },
       { id: 'peer-id-client', labelKey: `${TEXT}.peer-id-client`, value: peer.peer_id_client },

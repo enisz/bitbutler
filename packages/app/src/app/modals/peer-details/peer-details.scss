@@ -3,13 +3,22 @@
   outline: none;
 }
 
-.bb-peer__heading {
-  min-width: 0;
+// A full screen modal cuts its title to one line, which would hide the port of an IPv6 address.
+.modal-header .modal-title.bb-peer__address {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  overflow: visible;
+  white-space: normal;
   overflow-wrap: anywhere;
 }
 
+.bb-peer__address > span:last-child {
+  min-width: 0;
+}
+
 .bb-peer__flag {
-  margin-right: 4px;
+  flex: none;
   font-size: 0.85em;
 }
 

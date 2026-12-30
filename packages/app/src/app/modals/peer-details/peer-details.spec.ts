@@ -88,6 +88,12 @@ describe('PeerDetails', () => {
     expect(fixture.nativeElement.textContent).not.toMatch(/undefined|NaN/);
   });
 
+  it('leaves out an unknown country, which qBittorrent calls N/A', () => {
+    show(peer({ country: 'N/A', country_code: '' }));
+    expect(get('peer-country')).toBeNull();
+    expect(fixture.nativeElement.textContent).not.toContain('N/A');
+  });
+
   it('follows the peer, keeps its last values after it left, and notices its return', () => {
     show(peer());
     peers.set([peer({ progress: 0.5 })]);
