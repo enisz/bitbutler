@@ -1138,6 +1138,55 @@
     },
     "note-icon": {
       "label": "Van hozzá jegyzet"
+    },
+    "saved-filter": {
+      "title": "Mentett szűrők",
+      "description": "A csatlakoztatott szerver mentett szűrői, abban a sorrendben, ahogy a lista felett látszanak. Húzással átrendezhetők.",
+      "empty": "Szűrd a torrentlistát, majd a felette lévő „Mentés” gombbal mentsd el a szűrőket.",
+      "all": "Mind",
+      "save-title": "Szűrő mentése",
+      "rename-title": "Szűrő átnevezése",
+      "name": "Szűrő neve",
+      "name-taken": "Már van ilyen nevű szűrő.",
+      "what": "Ez kerül mentésre",
+      "label": {
+        "search": "Keresés",
+        "status": "Állapot",
+        "category": "Kategória",
+        "tag": "Címke",
+        "tracker": "Tracker",
+        "folder": "Mentési útvonal",
+        "special": "Szűrő",
+        "added": "Hozzáadva",
+        "sort": "Rendezés"
+      },
+      "special": {
+        "stuck": "elakadt letöltések",
+        "idle": "régóta nem mozdult"
+      },
+      "direction": {
+        "newest": "legújabb elöl",
+        "oldest": "legrégebbi elöl",
+        "a-z": "A-Z",
+        "z-a": "Z-A",
+        "desc": "csökkenő",
+        "asc": "növekvő"
+      },
+      "menu": {
+        "update": "Frissítés a mostani szűrőkre",
+        "rename": "Átnevezés...",
+        "manage": "Szűrők kezelése"
+      },
+      "delete": {
+        "title": "Szűrő törlése",
+        "title-many": "Szűrők törlése",
+        "message": "Törlöd a(z) „{{name}}” szűrőt? A torrentek megmaradnak.",
+        "message-many": "Törölsz {{count}} szűrőt? A torrentek megmaradnak."
+      },
+      "toast": {
+        "save-failed": "Nem sikerült menteni a szűrőt",
+        "delete-failed": "Nem sikerült törölni a szűrőt"
+      }
     }
   },
   "pages": {
@@ -1579,6 +1628,13 @@
           "title": "Új torrentek havonta",
           "sub": "{{size}} az utolsó 12 hónapban. A törölt torrentek nincsenek benne."
         }
+      },
+      "added": {
+        "label": "Hozzáadva",
+        "any": "bármikor",
+        "today": "ma",
+        "7d": "utolsó 7 nap",
+        "30d": "utolsó 30 nap"
       }
     },
     "settings": {

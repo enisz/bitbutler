@@ -27,6 +27,7 @@ describe('Status', () => {
     setCategories: ReturnType<typeof vi.fn>;
     clearTags: ReturnType<typeof vi.fn>;
     setTags: ReturnType<typeof vi.fn>;
+    setAdded: ReturnType<typeof vi.fn>;
     resetAll: ReturnType<typeof vi.fn>;
   };
   let torrentStoreMock: {
@@ -64,6 +65,7 @@ describe('Status', () => {
       setCategories: vi.fn(),
       clearTags: vi.fn(),
       setTags: vi.fn(),
+      setAdded: vi.fn(),
       resetAll: vi.fn(),
     };
     torrentStoreMock = {
@@ -295,6 +297,7 @@ describe('Status', () => {
             savePaths: [],
             categories: [],
             tags: [],
+            added: null,
           },
         }),
       );

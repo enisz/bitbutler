@@ -84,4 +84,17 @@
       }
     </button>
   }
+  <div class="bb-top__section">{{ 'pages.main.added.label' | translate }}</div>
+  @for (option of addedOptions; track option) {
+    <button
+      type="button"
+      class="dropdown-item bb-top__sort"
+      [class.bb-top__sort--active]="option === added()"
+      [attr.data-testid]="'added-' + (option ?? 'any')"
+      [attr.aria-current]="option === added() ? 'true' : null"
+      (click)="selectAdded(option)"
+    >
+      <span class="bb-capital">{{ 'pages.main.added.' + (option ?? 'any') | translate }}</span>
+    </button>
+  }
 </app-bb-bottom-sheet>

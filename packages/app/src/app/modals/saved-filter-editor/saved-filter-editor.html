@@ -1,0 +1,77 @@
+<div class="modal-header">
+  <h5 class="modal-title">
+    {{ 'components.saved-filter.' + (filter() ? 'rename-title' : 'save-title') | translate }}
+  </h5>
+  <button
+    type="button"
+    class="btn-close"
+    [attr.aria-label]="'general.button.close' | translate"
+    (click)="activeModal.dismiss()"
+  ></button>
+</div>
+<div class="modal-body">
+  <div class="form-floating">
+    <input
+      type="text"
+      id="savedFilterName"
+      class="form-control"
+      autocomplete="off"
+      aria-describedby="savedFilterNameError"
+      [attr.maxlength]="maxLength"
+      [class.is-invalid]="taken()"
+      [formControl]="nameControl"
+      [placeholder]="'components.saved-filter.name' | translate"
+      (keydown.enter)="save()"
+      autofocus
+    />
+    <label for="savedFilterName">{{ 'components.saved-filter.name' | translate }}</label>
+    <div class="invalid-feedback" id="savedFilterNameError" role="alert">
+      @if (taken()) {
+        {{ 'components.saved-filter.name-taken' | translate }}
+      }
+    </div>
+  </div>
+  @if (!filter()) {
+    <div class="bb-saved-what" data-testid="saved-filter-summary">
+      <div class="bb-saved-what__title">{{ 'components.saved-filter.what' | translate }}</div>
+      @for (row of summary; track row.key) {
+        <div class="bb-saved-what__row">
+          <span class="bb-saved-what__label">{{ row.label }}</span>
+          <span
+            class="bb-saved-what__value"
+            [class.bb-capital]="row.key === 'added' || row.key === 'special'"
+            [bbTooltip]="row.value"
+            overflowOnly
+            >{{ row.value }}</span
+          >
+        </div>
+      }
+    </div>
+  }
+</div>
+<div class="modal-footer">
+  <button
+    type="button"
+    class="btn btn-sm btn-outline-secondary btn-split"
+    (click)="activeModal.dismiss()"
+  >
+    <bb-btn-content
+      [icon]="icon.faXmark"
+      [text]="'general.button.cancel' | translate"
+      position="end"
+    ></bb-btn-content>
+  </button>
+  <button
+    type="button"
+    class="btn btn-primary btn-sm btn-split"
+    data-testid="saved-filter-save"
+    [disabled]="!canSave()"
+    (click)="save()"
+  >
+    <bb-btn-content
+      [icon]="filter() ? icon.faCheck : icon.faPlus"
+      [text]="'general.button.save' | translate"
+      position="end"
+    ></bb-btn-content>
+  </button>
+</div>

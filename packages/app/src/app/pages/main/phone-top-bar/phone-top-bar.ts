@@ -25,8 +25,9 @@ import { BbBottomSheet } from '../../../components/bb-bottom-sheet/bb-bottom-she
 import { CARD_SORT_KEYS, CardSortKey } from '../../../models/torrent-list-grid.model';
 import { BackService } from '../../../services/back.service';
 import { CommandBusService } from '../../../services/command-bus.service';
-import { FilterService } from '../../../services/filter.service';
+import { ADDED_FILTERS, AddedFilter, FilterService } from '../../../services/filter.service';
 import { ServerStoreService } from '../../../services/server-store.service';
+import { SidebarFiltersService } from '../../../services/sidebar-filters.service';
 import { TorrentListStateService } from '../../../services/torrent-list-state.service';
 
 @Component({
@@ -38,6 +39,7 @@ import { TorrentListStateService } from '../../../services/torrent-list-state.se
 })
 export class PhoneTopBar {
   private readonly filterService = inject(FilterService);
+  private readonly sidebarFilters = inject(SidebarFiltersService);
   private readonly commandBus = inject(CommandBusService);
   private readonly serverStore = inject(ServerStoreService);
   private readonly listState = inject(TorrentListStateService);
@@ -57,6 +59,8 @@ export class PhoneTopBar {
   protected readonly keys = CARD_SORT_KEYS;
   protected readonly sort = this.listState.sort;
   protected readonly sortOpen = signal(false);
+  protected readonly addedOptions = [null, ...ADDED_FILTERS];
+  protected readonly added = computed(() => this.filterService.external().added ?? null);
 
   private readonly injector = inject(Injector);
   private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
@@ -96,6 +100,11 @@ export class PhoneTopBar {
 
   protected openSettings(): void {
     this.commandBus.emit({ type: 'UI_OPEN_SETTINGS' });
+  }
+
+  protected selectAdded(added: AddedFilter | null): void {
+    this.sidebarFilters.setAdded(added);
+    this.sortOpen.set(false);
   }
 
   protected selectSort(key: CardSortKey): void {

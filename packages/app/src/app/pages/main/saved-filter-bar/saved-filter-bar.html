@@ -1,0 +1,84 @@
+@if (shown()) {
+  <div class="bb-filter-bar">
+    <div
+      #chips
+      class="bb-filter-chips"
+      role="group"
+      [attr.aria-label]="'components.saved-filter.title' | translate"
+      (wheel)="onWheel($event, chips)"
+    >
+      <button
+        type="button"
+        class="bb-filter-chip"
+        data-testid="filter-all"
+        [class.bb-filter-chip--active]="savedFilters.allActive()"
+        [attr.aria-pressed]="savedFilters.allActive()"
+        (click)="savedFilters.applyAll()"
+      >
+        {{ 'components.saved-filter.all' | translate }}<small>{{ totalCount() }}</small>
+      </button>
+      @for (filter of savedFilters.filters(); track filter.id) {
+        <button
+          type="button"
+          class="bb-filter-chip"
+          data-testid="filter-chip"
+          [class.bb-filter-chip--active]="filter.id === savedFilters.activeId()"
+          [attr.aria-pressed]="filter.id === savedFilters.activeId()"
+          bbLongPress
+          [bbLongPressEnabled]="isTouch()"
+          (bbLongPress)="openSheet(filter)"
+          (click)="savedFilters.apply(filter.id)"
+          (contextmenu)="onContextMenu(filter, $event)"
+        >
+          <span class="bb-filter-chip__name" [bbTooltip]="filter.name" overflowOnly>{{
+            filter.name
+          }}</span><small>{{ savedFilters.counts().get(filter.id) }}</small>
+        </button>
+      }
+      <button
+        type="button"
+        class="bb-filter-chip bb-filter-chip--add"
+        data-testid="filter-save"
+        [disabled]="!savedFilters.canSave()"
+        (click)="actions.saveCurrent()"
+      >
+        <fa-icon [icon]="icons.faPlus"></fa-icon>{{ 'general.button.save' | translate }}
+      </button>
+    </div>
+    @if (!isPhone()) {
+      <div ngbDropdown [popperOptions]="fitToViewport" placement="bottom-end">
+        <button
+          type="button"
+          class="btn btn-sm bb-filter-drop"
+          data-testid="added-filter"
+          ngbDropdownToggle
+        >
+          <fa-icon [icon]="icons.faCalendarDays"></fa-icon>
+          <span class="bb-filter-drop__label">{{ 'pages.main.added.label' | translate }}:</span>
+          <b>{{ 'pages.main.added.' + (added() ?? 'any') | translate }}</b>
+        </button>
+        <div ngbDropdownMenu class="bb-toolbar-dropdown">
+          @for (option of addedOptions; track option) {
+            <button
+              type="button"
+              class="dropdown-item"
+              [class.active]="option === added()"
+              [attr.aria-current]="option === added() ? 'true' : null"
+              (click)="sidebarFilters.setAdded(option)"
+            >
+              <span class="bb-capital">{{
+                'pages.main.added.' + (option ?? 'any') | translate
+              }}</span>
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+}
+
+<app-bb-menu-sheet
+  [(open)]="sheetOpen"
+  [title]="menuFilter()?.name ?? ''"
+  [entries]="sheetEntries()"
+/>

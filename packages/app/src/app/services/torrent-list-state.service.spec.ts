@@ -72,6 +72,15 @@ describe('TorrentListStateService', () => {
     expect(hashes()).toEqual(['b', 'a']);
   });
 
+  it('tells the sort on the screen and applies one that only the grid has', async () => {
+    expect(service().shownSort()).toEqual({ key: 'size', desc: false });
+    await service().applySort({ key: 'tracker', desc: true });
+    expect(service().shownSort()).toEqual({ key: 'tracker', desc: true });
+    expect(service().sort()).toEqual({ key: 'added_on', desc: true });
+    isPhone.set(true);
+    expect(service().shownSort()).toEqual({ key: 'added_on', desc: true });
+  });
+
   it('phone forces cards', () => {
     isPhone.set(true);
     expect(service().view()).toBe('cards');

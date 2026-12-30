@@ -1,12 +1,12 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import type { ColumnState } from 'ag-grid-community';
+import type { SavedSort } from '../models/saved-filter.model';
 import {
   CARD_SORT_KEYS,
   CardSortKey,
   DEFAULT_TORRENT_LIST_GRID_SETTINGS,
   TorrentListGridSettings,
-  TorrentListSort,
   TorrentListView,
 } from '../models/torrent-list-grid.model';
 import { Torrent } from '../models/torrent.model';
@@ -19,12 +19,12 @@ const NAME_COLLATOR = new Intl.Collator(undefined, { sensitivity: 'base' });
 
 const byHash = (a: Torrent, b: Torrent) => (a.hash < b.hash ? -1 : a.hash > b.hash ? 1 : 0);
 
-function isCardSortKey(value: string): value is CardSortKey {
+export function isCardSortKey(value: string): value is CardSortKey {
   return (CARD_SORT_KEYS as readonly string[]).includes(value);
 }
 
 /** The grid's stored column state with its sort replaced by the list sort. */
-function sortColumnState(state: unknown, { key, desc }: TorrentListSort): ColumnState[] | null {
+function sortColumnState(state: unknown, { key, desc }: SavedSort): ColumnState[] | null {
   if (!Array.isArray(state)) return null;
   return (state as ColumnState[]).map((column) =>
     column.colId === key
@@ -35,10 +35,15 @@ function sortColumnState(state: unknown, { key, desc }: TorrentListSort): Column
 
 function withSort(
   current: TorrentListGridSettings,
-  sort: TorrentListSort,
+  { key, desc }: SavedSort,
 ): TorrentListGridSettings {
-  const columnState = sortColumnState(current.columnState, sort);
-  return { ...current, listSort: sort, columnState: columnState ?? current.columnState };
+  const columnState = sortColumnState(current.columnState, { key, desc });
+  return {
+    ...current,
+    // The cards keep their sort when they cannot sort by this column.
+    listSort: isCardSortKey(key) ? { key, desc } : current.listSort,
+    columnState: columnState ?? current.columnState,
+  };
 }
 
 /** The state the grid and the cards view share: which one is shown, and how the list is sorted. */
@@ -59,6 +64,19 @@ export class TorrentListStateService {
   public readonly sort = computed(() => this.settings().listSort, {
     equal: (a, b) => a.key === b.key && a.desc === b.desc,
   });
+
+  /** The sort on the screen: the grid can also sort by columns that the cards cannot. */
+  public readonly shownSort = computed<SavedSort>(
+    () => {
+      const { columnState, listSort } = this.settings();
+      if (this.view() === 'cards' || !Array.isArray(columnState)) return listSort;
+      const [first] = (columnState as ColumnState[])
+        .filter((column) => column.sort)
+        .sort((a, b) => (a.sortIndex ?? 0) - (b.sortIndex ?? 0));
+      return first ? { key: first.colId, desc: first.sort === 'desc' } : listSort;
+    },
+    { equal: (a, b) => a.key === b.key && a.desc === b.desc },
+  );
 
   public readonly items = computed<Torrent[]>(() => {
     const { key, desc } = this.sort();
@@ -103,7 +121,7 @@ export class TorrentListStateService {
   }
 
   /** Sets key and direction as given (the settings pane), for the grid as well. */
-  public applySort(sort: TorrentListSort): Promise<void> {
+  public applySort(sort: SavedSort): Promise<void> {
     return this.settingsService.update((current) => withSort(current, sort));
   }
 

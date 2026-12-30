@@ -53,6 +53,30 @@ describe('ManagerList', () => {
     expect(list.visible()).toEqual([gamma]);
   });
 
+  it('has grips to reorder by, but not while it is searched', () => {
+    const grips = () => fixture.nativeElement.querySelectorAll('.bb-manager-grip').length;
+    expect(grips()).toBe(0);
+    fixture.componentRef.setInput('reorderable', true);
+    fixture.detectChanges();
+    expect(grips()).toBe(3);
+
+    const moved = vi.fn();
+    list.reorder.subscribe(moved);
+    const drop = (previousIndex: number, currentIndex: number) =>
+      list['onDrop']({ previousIndex, currentIndex } as never);
+    drop(1, 1);
+    expect(moved).not.toHaveBeenCalled();
+    drop(2, 0);
+    expect(moved).toHaveBeenCalledWith({ item: gamma, to: 0 });
+
+    list.filterText.set('a');
+    fixture.detectChanges();
+    expect(grips()).toBe(3);
+    list.filterText.set('mm');
+    fixture.detectChanges();
+    expect(grips()).toBe(0);
+  });
+
   it('click selects, ctrl toggles, shift selects a range', () => {
     list.onClick(alpha, click());
     list.onClick(beta, click());

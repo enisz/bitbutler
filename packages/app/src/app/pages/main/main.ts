@@ -52,6 +52,7 @@ import { Overview } from './overview/overview';
 import { OverviewTopBar } from './overview/overview-top-bar/overview-top-bar';
 import { PhoneStatusBar } from './phone-status-bar/phone-status-bar';
 import { PhoneTopBar } from './phone-top-bar/phone-top-bar';
+import { SavedFilterBar } from './saved-filter-bar/saved-filter-bar';
 import { SelectionActionBar } from './selection-action-bar/selection-action-bar';
 import { SelectionHeader } from './selection-header/selection-header';
 import { ServerState } from './server-state/server-state';
@@ -82,6 +83,7 @@ const DOCKED_SIDEBAR_MIN_WIDTH = 1000;
     SelectionActionBar,
     Overview,
     OverviewTopBar,
+    SavedFilterBar,
     SpecialFilterBar,
     ViewNav,
   ],

@@ -9,6 +9,10 @@
   min-height: 0;
 }
 
+.bb-manager-tools:empty {
+  display: none;
+}
+
 .bb-manager-tools {
   display: flex;
   flex: none;

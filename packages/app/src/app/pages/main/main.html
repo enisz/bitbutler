@@ -116,6 +116,7 @@
           <app-overview class="flex-grow-1 min-h-0 overflow-auto"></app-overview>
         }
       } @else {
+        <app-saved-filter-bar class="flex-shrink-0"></app-saved-filter-bar>
         <app-special-filter-bar class="flex-shrink-0"></app-special-filter-bar>
         @if (view() === 'grid') {
           <app-grid class="flex-grow-1 min-h-0 w-100"></app-grid>

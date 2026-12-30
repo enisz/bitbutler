@@ -5,6 +5,7 @@ import { CommandBusService } from '../../../services/command-bus.service';
 import { FilterService, GRID_FILTER_INITIAL } from '../../../services/filter.service';
 import { ServerStateStoreService } from '../../../services/server-state-store.service';
 import { ServerStoreService } from '../../../services/server-store.service';
+import { SidebarFiltersService } from '../../../services/sidebar-filters.service';
 import { TorrentListStateService } from '../../../services/torrent-list-state.service';
 import { PhoneTopBar } from './phone-top-bar';
 
@@ -15,6 +16,7 @@ describe('PhoneTopBar', () => {
   const external = signal(GRID_FILTER_INITIAL.external);
   const setSearch = vi.fn((search: string) => external.update((e) => ({ ...e, search })));
   const setSort = vi.fn();
+  const setAdded = vi.fn();
 
   const q = (id: string) => fixture.nativeElement.querySelector(`[data-testid="${id}"]`);
 
@@ -32,6 +34,7 @@ describe('PhoneTopBar', () => {
           provide: FilterService,
           useValue: { external, setSearch },
         },
+        { provide: SidebarFiltersService, useValue: { setAdded } },
         { provide: ServerStateStoreService, useValue: { state } },
         {
           provide: ServerStoreService,
@@ -45,6 +48,17 @@ describe('PhoneTopBar', () => {
     });
     fixture = TestBed.createComponent(PhoneTopBar);
     fixture.detectChanges();
+  });
+
+  it('the sheet of the sort has the date filter too', () => {
+    fixture.componentInstance['sortOpen'].set(true);
+    fixture.detectChanges();
+    expect(q('added-any').getAttribute('aria-current')).toBe('true');
+    q('added-7d').click();
+    expect(setAdded).toHaveBeenCalledWith('7d');
+    q('added-any').click();
+    expect(setAdded).toHaveBeenLastCalledWith(null);
+    expect(fixture.componentInstance['sortOpen']()).toBe(false);
   });
 
   // The free space is in the status bar at the bottom.

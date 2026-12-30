@@ -1,0 +1,76 @@
+<app-bb-manager-list
+  [items]="rows()"
+  [trackBy]="trackBy"
+  [filterFn]="matches"
+  [reorderable]="true"
+  [(selected)]="selected"
+  (edit)="rename($event)"
+  (contextMenu)="onContextMenu($event)"
+  (deleteKey)="deleteSelected()"
+  (reorder)="move($event.item, $event.to)"
+>
+  <div listTools class="bb-manager-tools">
+    @if (selected().length && !isTouch()) {
+      <button
+        type="button"
+        class="btn btn-sm btn-outline-danger btn-split"
+        data-testid="manager-delete-selected"
+        (click)="deleteSelected()"
+      >
+        <bb-btn-content
+          [icon]="icons.faTrashCan"
+          [text]="('general.button.delete' | translate) + ' (' + selected().length + ')'"
+          position="end"
+        ></bb-btn-content>
+      </button>
+    }
+  </div>
+
+  <ng-template let-row let-narrow="narrow" let-selecting="selecting">
+    <span class="bb-manager-text bb-manager-text--narrow">
+      <span class="bb-manager-name">{{ row.filter.name }}</span>
+      <span class="bb-manager-sub" [bbTooltip]="row.summary" overflowOnly>
+        @if (narrow) {
+          {{ usageKey(row.count) | translate: { count: row.count } }} ·
+        }
+        {{ row.summary }}
+      </span>
+    </span>
+    @if (!narrow) {
+      <span class="bb-manager-sub bb-manager-count">
+        {{ usageKey(row.count) | translate: { count: row.count } }}
+      </span>
+    }
+    @if (!selecting) {
+      <button
+        type="button"
+        class="btn btn-sm bb-manager-more"
+        data-testid="manager-row-menu"
+        [attr.aria-label]="'general.button.more' | translate"
+        (click)="openMenu(row, $event)"
+        (dblclick)="$event.stopPropagation()"
+        (pointerdown)="$event.stopPropagation()"
+      >
+        <fa-icon [icon]="icons.faEllipsis"></fa-icon>
+      </button>
+    }
+  </ng-template>
+</app-bb-manager-list>
+
+@if (rows().length === 0) {
+  <p class="form-text m-0" data-testid="saved-filters-hint">
+    {{ 'components.saved-filter.empty' | translate }}
+  </p>
+}
+
+@if (selected().length && isTouch()) {
+  <div class="bb-manager-selection">
+    <app-bb-action-bar [actions]="selectionActions" [centered]="true" />
+  </div>
+}
+
+<app-bb-menu-sheet
+  [(open)]="sheetOpen"
+  [title]="menuRow()?.filter?.name ?? ''"
+  [entries]="sheetEntries()"
+/>

@@ -38,6 +38,7 @@ import { ContextMenuService } from '../../../services/context-menu.service';
 import {
   FilterService,
   GRID_FILTER_INITIAL,
+  hasExternalFilter,
   matchesExternalFilters,
 } from '../../../services/filter.service';
 import { GridStateService } from '../../../services/grid-state.service';
@@ -1026,18 +1027,7 @@ export function getGridOptions(
     onModelUpdated: opts.deselectHiddenRows,
     onFirstDataRendered: opts.updateInViewCount,
 
-    isExternalFilterPresent: () => {
-      const f = opts.getLatestFilters();
-      return (
-        f.states.size > 0 ||
-        !!f.search.trim() ||
-        !!f.special ||
-        f.trackers.size > 0 ||
-        f.savePaths.size > 0 ||
-        f.categories.size > 0 ||
-        f.tags.size > 0
-      );
-    },
+    isExternalFilterPresent: () => hasExternalFilter(opts.getLatestFilters()),
 
     doesExternalFilterPass: (node) =>
       !node.data || matchesExternalFilters(node.data, opts.getLatestFilters()),

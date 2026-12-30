@@ -7,7 +7,7 @@ const merge = (local: unknown, imported: unknown) =>
 
 describe('server data', () => {
   it('names the rows of a server', () => {
-    expect(serverDataIds('s1')).toEqual(['TorrentNotesService.s1']);
+    expect(serverDataIds('s1')).toEqual(['TorrentNotesService.s1', 'SavedFiltersService.s1']);
   });
 
   it('keeps the newer of two notes and those only one side has', () => {
@@ -31,6 +31,20 @@ describe('server data', () => {
   it('keeps the local notes when the file has none', () => {
     const local = { notes: { a: note('local', 1) } };
     expect(merge(local, {})).toEqual(local);
+  });
+
+  it('merges the saved filters by id and keeps their order', () => {
+    const filter = (id: string, name: string, updatedAt: number) => ({ id, name, updatedAt });
+    const local = { filters: [filter('a', 'local', 5), filter('b', 'local', 5)] };
+    const imported = {
+      filters: [filter('c', 'file', 1), filter('b', 'file', 9), filter('a', 'file', 1)],
+    };
+    expect(mergeServerData('SavedFiltersService', JSON.stringify(local), imported)).toEqual({
+      filters: [filter('a', 'local', 5), filter('b', 'file', 9), filter('c', 'file', 1)],
+    });
+    expect(mergeServerData('SavedFiltersService', '{"filters":[null]}', {})).toEqual({
+      filters: [],
+    });
   });
 
   it('leaves the settings of other services as they are in the file', () => {
