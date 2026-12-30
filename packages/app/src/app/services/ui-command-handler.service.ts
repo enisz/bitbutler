@@ -202,6 +202,9 @@ export class UiCommandHandlerService {
             centered: false,
           });
           setModalInput(torrentDetailsModalRef, 'hash', command.hash);
+          if (command.focusNote) {
+            setModalInput(torrentDetailsModalRef, 'context', { focusNote: true });
+          }
           torrentDetailsModalRef.result.catch(() => {});
           break;
         }

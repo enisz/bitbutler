@@ -17,6 +17,7 @@ export type BbTooltipVariant =
  * outside the host element, so the classes added here are styled globally in `styles.scss`.
  *
  * - `singleLine` keeps the text on one line instead of wrapping at the default max width.
+ * - `multiline` keeps the line breaks of the text and cuts it after some lines.
  * - `variant` colors the tooltip like the matching Bootstrap contextual color.
  * - `overflowOnly` shows the tooltip only while the host (or `overflowTarget`) is truncated.
  */
@@ -40,6 +41,7 @@ export type BbTooltipVariant =
 })
 export class BbTooltip {
   public readonly singleLine = input(false, { transform: booleanAttribute });
+  public readonly multiline = input(false, { transform: booleanAttribute });
   public readonly variant = input<BbTooltipVariant | undefined>(undefined);
   public readonly overflowOnly = input(false, { transform: booleanAttribute });
   public readonly overflowTarget = input<HTMLElement | undefined>(undefined);
@@ -51,6 +53,7 @@ export class BbTooltip {
     effect(() => {
       this.tooltip.tooltipClass = [
         this.singleLine() ? 'bb-tooltip-single-line' : '',
+        this.multiline() ? 'bb-tooltip-multiline' : '',
         this.variant(),
       ]
         .filter(Boolean)

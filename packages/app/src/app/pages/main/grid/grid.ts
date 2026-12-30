@@ -41,6 +41,7 @@ import { SelectionStoreService } from '../../../services/selection-store.service
 import { ThemeService } from '../../../services/theme.service';
 import { TorrentListGridSettingsService } from '../../../services/torrent-list-grid.settings.service';
 import { TorrentListStateService } from '../../../services/torrent-list-state.service';
+import { TorrentNotesService } from '../../../services/torrent-notes.service';
 import { TorrentStoreService } from '../../../services/torrent-store.service';
 import { UiFormatService } from '../../../services/ui-format.service';
 import { ColumnPanel } from './column-panel/column-panel';
@@ -92,6 +93,8 @@ export class Grid implements AfterViewInit {
   private readonly torrentStoreService = inject(TorrentStoreService);
 
   private readonly saveGridState$ = new Subject<void>();
+
+  private readonly torrentNotes = inject(TorrentNotesService);
 
   private api: GridApi<Torrent> | null = null;
   private editPauseToken: symbol | null = null;
@@ -153,6 +156,7 @@ export class Grid implements AfterViewInit {
         updateInViewCount: this.updateInViewCount,
         deselectHiddenRows: this.deselectHiddenRows,
         getLatestFilters: () => this.filterService.external(),
+        hasNote: (hash) => this.torrentNotes.notes().has(hash),
         getIsApplyingFilterFromService: () => this.isApplyingFilterFromService,
         setIsApplyingFilterFromService: (v) => (this.isApplyingFilterFromService = v),
         handleCellRightClick: this.handleCellRightClick,
@@ -224,6 +228,11 @@ export class Grid implements AfterViewInit {
     toObservable(this.filterService.columns)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(this.onColumnFilterChange);
+
+    // Forced: whether there is a note decides what draws the name.
+    toObservable(this.torrentNotes.notes)
+      .pipe(skip(1), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.api?.refreshCells({ columns: ['name'], force: true }));
 
     this.commandBusService.commands$
       .pipe(

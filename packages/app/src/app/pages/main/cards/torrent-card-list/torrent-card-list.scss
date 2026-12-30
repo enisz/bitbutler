@@ -57,12 +57,22 @@
 }
 
 .bb-name {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 600;
+}
+
+// The note icon follows the name; the rest goes to the end of the line.
+.bb-card__top > .bb-check,
+.bb-card__top > .bb-menu-button {
+  margin-left: auto;
+}
+
+.bb-card__top > .bb-check + .bb-menu-button {
+  margin-left: 0;
 }
 
 .bb-meta {

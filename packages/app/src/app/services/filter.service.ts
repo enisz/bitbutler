@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import type { FilterModel } from 'ag-grid-community';
 import { Torrent, TorrentState } from '../models/torrent.model';
 import { getTrackers, normalizeTracker } from '../pages/main/tracker.utils';
+import { TorrentNotesService } from './torrent-notes.service';
 import { TorrentStatsService } from './torrent-stats.service';
 import { TorrentStoreService } from './torrent-store.service';
 
@@ -18,6 +19,8 @@ export type GridExternalFilterParams = {
   special?: SpecialFilter | null;
   /** The torrents `special` lets through. */
   specialHashes?: ReadonlySet<string> | null;
+  /** The torrents whose note contains `search`. */
+  noteHashes?: ReadonlySet<string> | null;
 };
 
 export type GridFilterState = {
@@ -54,7 +57,8 @@ function shallowEqualExternal(a: GridExternalFilterParams, b: GridExternalFilter
     shallowEqualSets(a.categories, b.categories) &&
     shallowEqualSets(a.tags, b.tags) &&
     (a.special ?? null) === (b.special ?? null) &&
-    shallowEqualSets(a.specialHashes ?? NO_HASHES, b.specialHashes ?? NO_HASHES)
+    shallowEqualSets(a.specialHashes ?? NO_HASHES, b.specialHashes ?? NO_HASHES) &&
+    shallowEqualSets(a.noteHashes ?? NO_HASHES, b.noteHashes ?? NO_HASHES)
   );
 }
 
@@ -86,13 +90,14 @@ export function matchesExternalFilters(t: Torrent, f: GridExternalFilterParams):
 
   const query = f.search.trim().toLowerCase();
   if (!query) return true;
-  return (t.name ?? '').toLowerCase().includes(query);
+  return (t.name ?? '').toLowerCase().includes(query) || !!f.noteHashes?.has(t.hash);
 }
 
 @Injectable({ providedIn: 'root' })
 export class FilterService {
   private readonly torrentStore = inject(TorrentStoreService);
   private readonly stats = inject(TorrentStatsService);
+  private readonly notes = inject(TorrentNotesService);
 
   private readonly _external = signal<GridExternalFilterParams>(GRID_FILTER_INITIAL.external, {
     equal: shallowEqualExternal,
@@ -114,10 +119,21 @@ export class FilterService {
     }
   });
 
+  private readonly noteHashes = computed<ReadonlySet<string> | null>(() => {
+    const query = this._external().search.toLowerCase();
+    if (!query) return null;
+    const matching = [...this.notes.notes()].filter(([, { text }]) =>
+      text.toLowerCase().includes(query),
+    );
+    return matching.length > 0 ? new Set(matching.map(([hash]) => hash)) : null;
+  });
+
   readonly external = computed<GridExternalFilterParams>(
     () => {
       const params = this._external();
-      return params.special ? { ...params, specialHashes: this.specialHashes() } : params;
+      const specialHashes = this.specialHashes();
+      const noteHashes = this.noteHashes();
+      return specialHashes || noteHashes ? { ...params, specialHashes, noteHashes } : params;
     },
     { equal: shallowEqualExternal },
   );

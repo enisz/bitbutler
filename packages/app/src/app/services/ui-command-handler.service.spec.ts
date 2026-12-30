@@ -689,6 +689,17 @@ describe('UiCommandHandlerService', () => {
     expect(mockModalService.open).toHaveBeenCalled();
   });
 
+  it('opens the details at the note', async () => {
+    const setInput = vi.fn();
+    mockModalService.open.mockReturnValueOnce({
+      componentInstance: {},
+      result: Promise.resolve(),
+      _contentRef: { componentRef: { setInput } },
+    });
+    commands$.next({ type: 'UI_OPEN_TORRENT_DETAILS', hash: 'abc123', focusNote: true });
+    await vi.waitFor(() => expect(setInput).toHaveBeenCalledWith('context', { focusNote: true }));
+  });
+
   it('opens the properties of the given torrents, and nothing without any', async () => {
     commands$.next({ type: 'UI_OPEN_TORRENT_PROPERTIES', hashes: [] });
     await flushPromises();

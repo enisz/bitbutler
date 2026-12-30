@@ -1,4 +1,5 @@
 import { getCookieJar } from '@bitbutler/core/qb/session.js';
+import { serverDataIds } from '@bitbutler/core/server-data.js';
 import { requireNonEmptyHost, requireString } from '@bitbutler/core/server-validation.js';
 import {
   changesConnection,
@@ -122,6 +123,7 @@ const stmtUpdateWithPassword = db.prepare(`
 `);
 
 const stmtDelete = db.prepare<[string]>(`DELETE FROM servers WHERE id = ?`);
+const stmtDeleteSetting = db.prepare<[string]>(`DELETE FROM settings WHERE id = ?`);
 const stmtUnsetAutoLogin = db.prepare(`UPDATE servers SET auto_login = 0 WHERE auto_login = 1`);
 const stmtSetConnectionInfo = db.prepare<[number, string, string, string]>(`
   UPDATE servers SET export_available = ?, webapi_version = ?, qb_version = ? WHERE id = ?
@@ -200,6 +202,7 @@ function serverDelete(payload: unknown): { deleted: boolean } {
   const deleted = info.changes > 0;
   if (deleted) {
     console.info(`[BitButler][server] Deleted server ${id}.`);
+    for (const settingId of serverDataIds(id)) stmtDeleteSetting.run(settingId);
     getCookieJar().delete(id);
     rebuildMenu();
   }

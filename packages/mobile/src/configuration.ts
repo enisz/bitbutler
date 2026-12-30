@@ -70,6 +70,7 @@ export function createConfiguration(deps: ConfigurationDeps): BitButlerAPI['conf
         file,
         { applySettings, serverIds, platform: 'mobile' },
         new Map(store.data.servers.map((server) => [server.id, server])),
+        (id) => store.data.settings[id],
       );
       const moved = plan.servers.filter((s) => s.resetConnection).map((s) => s.server.id);
       // The old session must not be sent to the new address, not even while the change is written.

@@ -1,0 +1,17 @@
+<app-bb-section-card [title]="'components.modals.torrent-details.general.note.title' | translate">
+  <span bbCardAction data-testid="note-hint">{{
+    'components.modals.torrent-details.general.note.auto-save' | translate
+  }}</span>
+  <textarea
+    #field
+    class="form-control bb-note"
+    rows="3"
+    [attr.maxlength]="maxLength"
+    [attr.aria-label]="'components.modals.torrent-details.general.note.title' | translate"
+    [placeholder]="'components.modals.torrent-details.general.note.placeholder' | translate"
+    [value]="text()"
+    (input)="onInput(field.value)"
+    (blur)="onBlur()"
+  ></textarea>
+  <div class="bb-note__count" data-testid="note-count">{{ text().length }} / {{ maxLength }}</div>
+</app-bb-section-card>

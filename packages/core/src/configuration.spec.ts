@@ -129,9 +129,11 @@ describe('planImport', () => {
   const local = (entries: [string, string][] = []) =>
     new Map(entries.map(([id, host]) => [id, { host, port: 443, protocol: 'https' }]));
 
+  const none = () => undefined;
+
   it('rejects a server that is not in the file', () => {
     expect(() =>
-      planImport(file([server('a')]), { applySettings: false, serverIds: ['x'] }, local()),
+      planImport(file([server('a')]), { applySettings: false, serverIds: ['x'] }, local(), none),
     ).toThrow('Server x is not in the file.');
   });
 
@@ -140,6 +142,7 @@ describe('planImport', () => {
       file([server('a', { auto_login: true }), server('b', { auto_login: true })]),
       { applySettings: false, serverIds: ['b', 'a'] },
       local(),
+      none,
     );
 
     expect(plan.clearAutoLogin).toBe(true);
@@ -157,6 +160,7 @@ describe('planImport', () => {
         ['moved', 'old.example'],
         ['same', 'one.example'],
       ]),
+      none,
     );
 
     expect(plan.clearAutoLogin).toBe(false);
@@ -178,6 +182,7 @@ describe('planImport', () => {
       withSettings,
       { applySettings: true, serverIds: ['a'], platform },
       local(),
+      none,
     ).settings.map(({ id, json }) => [id, JSON.parse(json)]);
 
   it('leaves out what a mobile platform cannot use', () => {
@@ -194,8 +199,31 @@ describe('planImport', () => {
     ]);
   });
 
+  it('merges the notes of a server with those stored here', () => {
+    const note = (text: string, updatedAt: number) => ({ text, updatedAt });
+    const imported = { notes: { a: note('old', 1), b: note('new', 9) } };
+    const stored: Record<string, string> = {
+      'TorrentNotesService.s': JSON.stringify({ notes: { a: note('kept', 5) } }),
+    };
+    const plan = planImport(
+      file([server('s', { settings: { TorrentNotesService: imported } })]),
+      { applySettings: false, serverIds: ['s'] },
+      local(),
+      (id) => stored[id],
+    );
+
+    expect(plan.settings.map(({ id, json }) => [id, JSON.parse(json)])).toEqual([
+      ['TorrentNotesService.s', { notes: { a: note('kept', 5), b: note('new', 9) } }],
+    ]);
+  });
+
   it('leaves the general settings out without applySettings', () => {
-    const plan = planImport(withSettings, { applySettings: false, serverIds: ['a'] }, local());
+    const plan = planImport(
+      withSettings,
+      { applySettings: false, serverIds: ['a'] },
+      local(),
+      none,
+    );
 
     expect(plan.settings.map((s) => s.id)).toEqual(['ServerSettingsService.a']);
   });

@@ -378,6 +378,16 @@ describe('GridContextMenuService', () => {
         });
       });
 
+      it('torrent.note opens the details at the note', async () => {
+        const entries = await service.buildTorrentMenu(makeData());
+        (findItem(entries, 'torrent.note')!.action as () => void)();
+        expect(commandBusService.emit).toHaveBeenCalledWith({
+          type: 'UI_OPEN_TORRENT_DETAILS',
+          hash: 'abc123',
+          focusNote: true,
+        });
+      });
+
       it('files.remove action emits UI_TORRENT_DELETE_REQUEST', async () => {
         const entries = await service.buildTorrentMenu(makeData());
         (findItem(entries, 'files.remove')!.action as () => void)();
@@ -746,6 +756,7 @@ describe('GridContextMenuService', () => {
         );
 
         expect(findItem(entries, 'torrent.details')).toBeUndefined();
+        expect(findItem(entries, 'torrent.note')).toBeUndefined();
         expect(findItem(entries, 'files.openDestination')).toBeUndefined();
         expect(findItem(entries, 'manage.renameTorrent')).toBeUndefined();
         expect(findItem(entries, 'files.renameFiles')).toBeUndefined();

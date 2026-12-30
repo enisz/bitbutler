@@ -8,6 +8,7 @@ import { QbService } from './qb.service';
 import { SelectionStoreService } from './selection-store.service';
 import { ServerStoreService } from './server-store.service';
 import { ToastService } from './toast.service';
+import { TorrentNotesService } from './torrent-notes.service';
 import { TorrentStoreService } from './torrent-store.service';
 
 @Injectable({ providedIn: 'root' })
@@ -18,6 +19,7 @@ export class TorrentCommandHandlerService {
   private readonly selectionStore = inject(SelectionStoreService);
   private readonly serverStore = inject(ServerStoreService);
   private readonly torrentStore = inject(TorrentStoreService);
+  private readonly torrentNotes = inject(TorrentNotesService);
   private readonly toastService = inject(ToastService);
   private readonly translateService = inject(TranslateService);
 
@@ -269,6 +271,9 @@ export class TorrentCommandHandlerService {
       for (const hash of hashes) {
         this.commandBusService.emit({ type: 'TORRENT_DELETED', hash });
       }
+      this.torrentNotes
+        .remove(hashes, serverId)
+        .catch((error: unknown) => console.error('Failed to delete the notes', error));
       // Whatever is still selected stays selected; the deleted torrents leave the selection.
       const deleted = new Set(hashes);
       const selected = this.selectionStore.selectedHashes();

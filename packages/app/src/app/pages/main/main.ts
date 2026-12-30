@@ -39,6 +39,7 @@ import { ServerStoreService } from '../../services/server-store.service';
 import { SidebarSettingsService } from '../../services/sidebar-settings.service';
 import { ThemeService } from '../../services/theme.service';
 import { TorrentListStateService } from '../../services/torrent-list-state.service';
+import { TorrentNotesService } from '../../services/torrent-notes.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
 import { observeWidth } from '../../utils/observe-width';
 import { addTorrentEntries } from './add-torrent-entries';
@@ -95,6 +96,7 @@ export class Main implements OnDestroy {
   private readonly qbPollingService = inject(QbPollingService);
   private readonly serverStoreService = inject(ServerStoreService);
   private readonly torrentStore = inject(TorrentStoreService);
+  private readonly torrentNotes = inject(TorrentNotesService);
   private readonly themeService = inject(ThemeService);
   private readonly sidebarSettingsService = inject(SidebarSettingsService);
   private pollSub: Subscription | null = null;
@@ -193,12 +195,19 @@ export class Main implements OnDestroy {
     sub.add(
       this.qbPollingService.startMaindataPolling(serverId).subscribe((data: Maindata) => {
         this.torrentStore.applyMaindata(data);
+        if (data.full_update) this.pruneNotes(serverId, data);
         this.serverStateStore.merge(data.server_state);
       }),
     );
 
     onCleanup(() => sub.unsubscribe());
   });
+
+  private pruneNotes(serverId: string, data: Maindata): void {
+    this.torrentNotes
+      .prune(new Set(Object.keys(data.torrents ?? {})), serverId)
+      .catch((error: unknown) => console.error('Failed to clean up the notes', error));
+  }
 
   // A docked sidebar has nothing to close, and it must not reappear open later.
   private readonly _dockEffect = effect(() => {

@@ -3,7 +3,11 @@ import { highlightSelector } from './highlight-cell-renderer';
 describe('highlightSelector', () => {
   const setTooltip = vi.fn();
   const select = (search: string, value: string | null) => {
-    const params = { value, setTooltip, context: { getSearch: () => search } } as never;
+    const params = {
+      value,
+      setTooltip,
+      context: { getSearch: () => search, hasNote: () => false },
+    } as never;
     const result = highlightSelector!(params);
     return result && (result.component as (p: unknown) => HTMLElement)(params);
   };

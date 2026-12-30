@@ -326,6 +326,24 @@ describe('applyConfiguration failure and side effects', () => {
     conn.exec('DROP TRIGGER boom');
   });
 
+  it('merges the notes of a server instead of overwriting them', () => {
+    const note = (text: string, updatedAt: number) => ({ text, updatedAt });
+    addServer('s');
+    addSetting('TorrentNotesService.s', { notes: { a: note('local', 5) } });
+    applyConfiguration(
+      file([
+        fileServer('s', {
+          settings: { TorrentNotesService: { notes: { a: note('file', 1), b: note('file', 1) } } },
+        }),
+      ]),
+      { applySettings: false, serverIds: ['s'] },
+    );
+
+    expect(setting('TorrentNotesService.s')).toEqual({
+      notes: { a: note('local', 5), b: note('file', 1) },
+    });
+  });
+
   it('rebuilds the menu once after success', () => {
     applyConfiguration(file([fileServer('n1')]), { applySettings: false, serverIds: ['n1'] });
 

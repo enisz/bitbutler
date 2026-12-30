@@ -1,0 +1,12 @@
+.bb-note {
+  resize: vertical;
+  min-height: 84px;
+}
+
+.bb-note__count {
+  margin-top: 4px;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--bb-control-placeholder);
+}

@@ -34,6 +34,7 @@ import { ToastService } from '../../../services/toast.service';
 import { TorrentDetailsActionsService } from '../torrent-details-actions.service';
 import { TorrentDetailsDataService } from '../torrent-details-data.service';
 import { TorrentDetailTabComponent } from '../torrent-details.interface';
+import { NoteCard } from './note-card/note-card';
 
 /** Longer than the time between the two clicks of a double click. */
 export const COPY_DELAY_MS = 250;
@@ -62,6 +63,7 @@ type EditableField = 'name' | 'save-path' | 'category' | 'tags';
     RatioPipe,
     TimeLimitPipe,
     LongPressDirective,
+    NoteCard,
     TranslatePipe,
   ],
   templateUrl: './general.html',
@@ -85,6 +87,7 @@ export class General implements TorrentDetailTabComponent {
   public readonly localPath = this.dataService.localPath;
   public readonly errorLog = this.dataService.errorLog;
   public errorLogExpanded = signal(false);
+  protected readonly focusNote = this.dataService.context()['focusNote'] === true;
 
   public readonly stateVariant = computed(() => {
     const state = this.torrent()?.data.state;

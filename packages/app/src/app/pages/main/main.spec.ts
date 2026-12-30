@@ -15,6 +15,7 @@ import { ServerStoreService } from '../../services/server-store.service';
 import { ThemeService } from '../../services/theme.service';
 import { ToastService } from '../../services/toast.service';
 import { TorrentListStateService } from '../../services/torrent-list-state.service';
+import { TorrentNotesService } from '../../services/torrent-notes.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
 import { FakeResizeObserver } from '../../test-utils/fake-resize-observer';
 import { Main } from './main';
@@ -76,6 +77,7 @@ describe('Main', () => {
         { provide: ServerStoreService, useValue: serverStoreMock },
         { provide: QbPollingService, useValue: qbPollingMock },
         { provide: TorrentStoreService, useValue: torrentStoreMock },
+        { provide: TorrentNotesService, useValue: { prune } },
         { provide: TorrentListStateService, useValue: listState },
         { provide: PlatformService, useValue: platform },
         { provide: SelectionStoreService, useValue: { selected: signal([]) } },
@@ -97,6 +99,7 @@ describe('Main', () => {
 
   const toastMock = { registerAnchor: vi.fn(() => () => undefined), refreshPosition: vi.fn() };
   const commandEmit = vi.fn();
+  const prune = vi.fn(async () => undefined);
   const openModal = vi.fn().mockReturnValue({ result: Promise.resolve() });
   let restoreResizeObserver: () => void;
 
@@ -146,6 +149,18 @@ describe('Main', () => {
     expect(toastMock.registerAnchor).toHaveBeenCalledWith(
       fixture.nativeElement.querySelector('.bb-fab'),
     );
+  });
+
+  it('cleans up the notes only when the whole list arrives', async () => {
+    prune.mockClear();
+    const poll$ = new Subject<unknown>();
+    qbPollingMock.startMaindataPolling.mockReturnValue(poll$);
+    serverStoreMock.currentServerId.set('server-1');
+    await createComponent();
+    poll$.next({ torrents: { a: {} } });
+    expect(prune).not.toHaveBeenCalled();
+    poll$.next({ full_update: true, torrents: { a: {}, b: {} } });
+    expect(prune.mock.calls).toEqual([[new Set(['a', 'b']), 'server-1']]);
   });
 
   describe('overview', () => {

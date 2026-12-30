@@ -174,6 +174,17 @@ describe('createServers', () => {
     expect(await api.delete({ id })).toEqual({ deleted: false });
   });
 
+  it('deletes the notes of the server and leaves those of the others', async () => {
+    const { api, store } = await setup();
+    const { id } = await api.add(NAS);
+    await store.update((data) => {
+      data.settings[`TorrentNotesService.${id}`] = '{}';
+      data.settings['TorrentNotesService.other'] = '{}';
+    });
+    await api.delete({ id });
+    expect(Object.keys(store.data.settings)).toEqual(['TorrentNotesService.other']);
+  });
+
   it('deletes the server even if its password cannot be removed', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const { api, passwords } = await setup();
