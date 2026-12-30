@@ -144,6 +144,26 @@ describe('SavedFiltersService', () => {
     expect(service.activeId()).toBeNull();
   });
 
+  it('has nothing to save while a saved filter is the same', async () => {
+    sidebar.toggleCategory('Films');
+    await saveCurrent('Films');
+    expect(service.canSave()).toBe(false);
+    expect(service.allActive()).toBe(false);
+    // The filters of the columns are not saved, so they make no difference.
+    filters.setColumnModel({ size: {} });
+    expect(service.canSave()).toBe(false);
+    filters.setColumnModel({});
+    shownSort.set({ key: 'name', desc: false });
+    expect(service.canSave()).toBe(true);
+    shownSort.set({ key: 'added_on', desc: true });
+    group.set('tag');
+    expect(service.canSave()).toBe(true);
+    group.set(null);
+    expect(service.canSave()).toBe(false);
+    await service.remove([service.filters()[0].id]);
+    expect(service.canSave()).toBe(true);
+  });
+
   it('does not mind on the cards that they cannot sort by a column of the grid', async () => {
     sidebar.toggleCategory('Films');
     shownSort.set({ key: 'eta', desc: false });

@@ -14,7 +14,7 @@
 
 .bb-filter-chips {
   display: flex;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   gap: 8px;
   min-width: 0;
   // Room for the focus rings, which the scrolling would cut off.
@@ -60,6 +60,13 @@
     background-color: var(--bb-active-list-item-bg);
   }
 
+  &--icon {
+    justify-content: center;
+    width: 34px;
+    padding: 0;
+    color: var(--bb-control-placeholder);
+  }
+
   &--add {
     border-style: dashed;
     color: var(--bb-control-placeholder);
@@ -68,6 +75,10 @@
       opacity: 0.5;
     }
   }
+}
+
+.bb-filter-gap {
+  flex: 1 1 0;
 }
 
 .bb-filter-chip__name {

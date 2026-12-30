@@ -37,22 +37,29 @@ export class SavedFiltersService extends ServerDataService<readonly SavedFilter[
     };
   });
 
-  /** Whether the list differs from all torrents, so there is something to save. */
-  public readonly canSave = computed(
-    () => hasExternalFilter(this.filterService.external()) || this.listState.group() !== null,
-  );
-
-  /** The saved filter that the list shows, if it is exactly that. */
-  public readonly activeId = computed<string | null>(() => {
-    if (Object.keys(this.filterService.columns()).length > 0) return null;
+  /** The saved filter with the current content. The filters of the columns are not part of it. */
+  private readonly sameId = computed<string | null>(() => {
     const current = this.current();
     const cards = this.listState.view() === 'cards';
     return this.filters().find(({ content }) => isSame(content, current, cards))?.id ?? null;
   });
 
+  /** Whether the list differs from all torrents. */
+  private readonly changed = computed(
+    () => hasExternalFilter(this.filterService.external()) || this.listState.group() !== null,
+  );
+
+  /** Whether the list differs from all torrents and from every saved filter. */
+  public readonly canSave = computed(() => this.changed() && this.sameId() === null);
+
+  /** The saved filter that the list shows, if it is exactly that. */
+  public readonly activeId = computed<string | null>(() =>
+    Object.keys(this.filterService.columns()).length > 0 ? null : this.sameId(),
+  );
+
   /** All torrents are shown. */
   public readonly allActive = computed(
-    () => !this.canSave() && Object.keys(this.filterService.columns()).length === 0,
+    () => !this.changed() && Object.keys(this.filterService.columns()).length === 0,
   );
 
   public readonly counts = computed<ReadonlyMap<string, number>>(
