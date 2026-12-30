@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { AgGridAngular } from 'ag-grid-angular';
-import { ColDef } from 'ag-grid-community';
+import { ColDef, GridOptions } from 'ag-grid-community';
 import {
   SetColumnFilter,
   SetColumnFilterParams,
@@ -23,7 +23,14 @@ const COL = 'pages.settings.tab.server-log.peers.col';
 })
 export class PeerLogGrid extends LogGrid<QbLogPeerEntry> {
   protected readonly settingsService = inject(PeerLogGridSettingsService);
-  public readonly gridOptions = this.baseOptions;
+  public readonly gridOptions: GridOptions<QbLogPeerEntry> = {
+    ...this.baseOptions,
+    // The colors of a warning and a critical entry in the general log.
+    rowClassRules: {
+      'text-warning-emphasis bg-warning-subtle': ({ data }) => data?.blocked === true,
+      'text-danger bg-danger-subtle': ({ data }) => data?.blocked === false,
+    },
+  };
 
   private readonly eventItems = computed(() => {
     this.lang();
@@ -46,7 +53,8 @@ export class PeerLogGrid extends LogGrid<QbLogPeerEntry> {
         colId: 'ip',
         field: 'ip',
         ...this.header(`${COL}.ip`),
-        initialWidth: 230,
+        initialWidth: 280,
+        tooltipField: 'ip',
         cellClass: 'tabular-nums',
         filter: TextColumnFilter,
       },
@@ -57,11 +65,6 @@ export class PeerLogGrid extends LogGrid<QbLogPeerEntry> {
         initialWidth: 150,
         // Text, or the grid shows a checkbox for a boolean.
         cellDataType: 'text',
-        // Only the word has a color: with the whole row colored, all of the list would be.
-        cellClassRules: {
-          'text-warning-emphasis': ({ data }) => data?.blocked === true,
-          'text-danger': ({ data }) => data?.blocked === false,
-        },
         filter: SetColumnFilter,
         filterValueGetter: ({ data }) => (data ? peerEvent(data).id : null),
         filterParams: {

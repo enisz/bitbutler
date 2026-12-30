@@ -77,6 +77,14 @@ describe('PeerLogGrid', () => {
     await vi.waitFor(() => expect(shown()).toEqual(ids));
   });
 
+  it('colors a blocked peer as a warning and a banned one as critical', () => {
+    const rules = fixture.componentInstance.gridOptions.rowClassRules!;
+    const classes = (data: QbLogPeerEntry) =>
+      Object.keys(rules).filter((name) => (rules[name] as (params: unknown) => boolean)({ data }));
+    expect(classes(ENTRIES[1])).toEqual(['text-warning-emphasis bg-warning-subtle']);
+    expect(classes(ENTRIES[0])).toEqual(['text-danger bg-danger-subtle']);
+  });
+
   it('copies the address of the clicked entry', () => {
     const copied = vi.fn();
     fixture.componentInstance.copyText.subscribe(copied);
