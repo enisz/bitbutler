@@ -59,6 +59,8 @@ describe('ServerLogGrid column filters', () => {
       ],
     });
     fixture = TestBed.createComponent(ServerLogGrid);
+    // The animation removes a row 400 ms later, when the test environment may be gone already.
+    fixture.componentInstance.gridOptions.animateRows = false;
     fixture.componentInstance.onGridReady = (e) => {
       api = e.api;
       ready = true;
