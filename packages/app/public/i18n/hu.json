@@ -2091,6 +2091,41 @@
             "default": "A BitButler még nincs kódaláírással ellátva, ezért megszakíthatja az automatikus frissítést. Ha ez történik, töltsd le és telepítsd kézzel a kiadás oldaláról.",
             "download": "A BitButler még nincs kódaláírással ellátva, ezért a rendszer biztonsági figyelmeztetést jelezhet telepítéskor."
           }
+        },
+        "server-data": {
+          "title": "Adatok a szerveren",
+          "description": "Hol tárolódjanak a szerverhez tartozó jegyzeteid és mentett szűrőid.",
+          "card": "Jegyzetek és mentett szűrők",
+          "switch": "Tárolás a szerveren",
+          "switch-sub": "Minden eszközödön ugyanazok lesznek.",
+          "readable": "Titkosítás nélkül kerülnek oda: aki be tud lépni ebbe a qBittorrentbe, elolvashatja őket.",
+          "local": "Most ezen az eszközön: {{ notes }} jegyzet, {{ filters }} szűrő.",
+          "problem": {
+            "unsupported": "Ehhez legalább qBittorrent 5.2 kell a szerveren.",
+            "unsupported-version": "Ehhez legalább qBittorrent 5.2 kell, ezen a szerveren {{ version }} fut.",
+            "newer": "Egy másik eszközön újabb BitButler tárolja itt az adatokat. Frissítsd ezt is, hogy lásd őket.",
+            "failed": "A szervertől nem sikerült lekérdezni, hogy tárol-e adatokat."
+          },
+          "space": {
+            "title": "Tárhely",
+            "used": "/ {{ limit }} foglalt",
+            "notes": "Jegyzetek",
+            "filters": "Mentett szűrők",
+            "other": "Más programok",
+            "other-sub": "pl. a qBittorrent webes felülete",
+            "free": "Szabad",
+            "count": "{{ count }} db",
+            "low": "Kevés a szabad hely. Ha betelik, az új jegyzetek és szűrők nem menthetők."
+          },
+          "confirm": {
+            "title": "Tárolás a szerveren kikapcsolása",
+            "message": "A jegyzetek és a mentett szűrők törlődnek a szerverről. Minden eszközön megmarad az, amit utoljára látott, de onnantól nem követik egymást.<br /><br />Ez az összes eszközödre vonatkozik.",
+            "button": "Kikapcsolás"
+          },
+          "toast": {
+            "enable-failed": "Nem sikerült a szerverre költöztetni az adatokat",
+            "disable-failed": "Nem sikerült kikapcsolni a tárolást a szerveren"
+          }
         }
       },
       "nav": {
@@ -2435,6 +2470,12 @@
         "busy-title": "A nézet most nem váltható",
         "busy": "Egy művelet még fut. Várd meg, vagy előbb szakítsd meg."
       }
+    },
+    "client-data": {
+      "full": "A szerver erre szánt tárhelye betelt (1 MB). A Beállítások „Adatok a szerveren” oldalán látszik, mi foglalja.",
+      "merged-title": "Jegyzetek és szűrők a szerverről",
+      "merged-message": "Összefésülve az ezen az eszközön lévőkkel.",
+      "merge-failed-title": "Nem sikerült az összefésülés a szerverrel"
     }
   },
   "utils": {},

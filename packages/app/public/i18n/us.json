@@ -2091,6 +2091,41 @@
             "default": "BitButler isn't code-signed yet, which may interrupt the automatic update. If that happens, download and install it manually from the release page.",
             "download": "BitButler isn't code-signed yet, so your system may show a security warning when you install it."
           }
+        },
+        "server-data": {
+          "title": "Data on the Server",
+          "description": "Where your notes and saved filters for the connected server are stored.",
+          "card": "Notes and Saved Filters",
+          "switch": "Store on the server",
+          "switch-sub": "They will be the same on all of your devices.",
+          "readable": "They are stored without encryption: anyone who can sign in to this qBittorrent can read them.",
+          "local": "On this device now - notes: {{ notes }}, saved filters: {{ filters }}.",
+          "problem": {
+            "unsupported": "This needs qBittorrent 5.2 or later on the server.",
+            "unsupported-version": "This needs qBittorrent 5.2 or later, and this server runs {{ version }}.",
+            "newer": "A newer BitButler on another device stores the data here. Update this one to see it.",
+            "failed": "The server could not be asked whether it stores the data."
+          },
+          "space": {
+            "title": "Space",
+            "used": "of {{ limit }} used",
+            "notes": "Notes",
+            "filters": "Saved filters",
+            "other": "Other programs",
+            "other-sub": "such as qBittorrent's web interface",
+            "free": "Free",
+            "count": "{{ count }}",
+            "low": "Little space is left. When it is full, new notes and filters cannot be saved."
+          },
+          "confirm": {
+            "title": "Stop Storing on the Server",
+            "message": "The notes and the saved filters will be deleted from the server. Every device keeps what it last saw, but they will no longer follow each other.<br /><br />This applies to all of your devices.",
+            "button": "Turn Off"
+          },
+          "toast": {
+            "enable-failed": "Failed to Move the Data to the Server",
+            "disable-failed": "Failed to Turn Off Storing on the Server"
+          }
         }
       },
       "nav": {
@@ -2435,6 +2470,12 @@
         "busy-title": "Cannot Switch Views",
         "busy": "An operation is still running. Wait for it or cancel it first."
       }
+    },
+    "client-data": {
+      "full": "The space of the server for this data is full (1 MB). The \"Data on the Server\" page of the settings shows what takes it.",
+      "merged-title": "Notes and Filters from the Server",
+      "merged-message": "Merged with those on this device.",
+      "merge-failed-title": "Failed to Merge with the Server"
     }
   },
   "utils": {},

@@ -47,6 +47,9 @@ export type QbPollEvent =
   | { type: 'failed'; serverId: string }
   | { type: 'link'; serverId: string; state: 'reconnecting' | 'connected' | 'expired' | 'gave-up' };
 
+/** What clients keep on the server, by key. The values are JSON; null deletes a key. */
+export type QbClientData = Record<string, unknown>;
+
 export interface BitButlerQbAPI {
   auth: {
     login(serverId: string, username?: string, password?: string): R<{ loggedIn: boolean }>;
@@ -71,6 +74,12 @@ export interface BitButlerQbAPI {
       },
     ): R<QbLogEntry[]>;
     peers(serverId: string, options?: { last_known_id?: number }): R<QbLogPeerEntry[]>;
+  };
+
+  /** Data that all clients of the server share, at most 1 MiB. `UNSUPPORTED` before 5.2. */
+  clientData: {
+    load(serverId: string, keys?: string[]): R<QbClientData>;
+    store(serverId: string, changes: QbClientData): R<void>;
   };
 
   sync: {
@@ -165,6 +174,8 @@ const QB_METHOD_MAP: Record<QbMethodName, true> = {
   'app.setPreferences': true,
   'log.main': true,
   'log.peers': true,
+  'clientData.load': true,
+  'clientData.store': true,
   'sync.maindata': true,
   'sync.torrentPeers': true,
   'poll.start': true,

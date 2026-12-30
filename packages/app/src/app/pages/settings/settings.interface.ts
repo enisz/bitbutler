@@ -13,6 +13,7 @@ export const SETTINGS_PANE_IDS = [
   'tags',
   'categories',
   'saved-filters',
+  'server-data',
   'server-log',
   'backup',
   'about',

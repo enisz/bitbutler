@@ -4,6 +4,7 @@ import {
   faBell,
   faBoxArchive,
   faCircleInfo,
+  faDatabase,
   faFileLines,
   faFilter,
   faFolderOpen,
@@ -205,6 +206,14 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
               import('../../components/managers/saved-filters-manager/saved-filters-manager').then(
                 (m) => m.SavedFiltersManager,
               ),
+          },
+          {
+            kind: 'pane',
+            id: 'server-data',
+            labelKey: 'pages.settings.tab.server-data.title',
+            descriptionKey: 'pages.settings.tab.server-data.description',
+            icon: faDatabase,
+            loadComponent: () => import('./server-data/server-data').then((m) => m.ServerData),
           },
           {
             kind: 'pane',

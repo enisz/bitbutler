@@ -64,6 +64,7 @@ const mocks = vi.hoisted(() => {
       'toggleSpeedLimitsMode',
     ]),
     app: fns(['preferences', 'setPreferences', 'logMain', 'logPeers', 'maindata', 'torrentPeers']),
+    clientData: fns(['load', 'store']),
     poller: fns(['start', 'stop', 'configure', 'startPeers', 'stopPeers']),
   };
 });
@@ -76,6 +77,7 @@ vi.mock('./web-seeds.js', () => mocks.webSeeds);
 vi.mock('./labels.js', () => mocks.labels);
 vi.mock('./transfer.js', () => mocks.transfer);
 vi.mock('./app.js', () => mocks.app);
+vi.mock('./client-data.js', () => mocks.clientData);
 
 describe('qbHandlers', () => {
   it('has exactly one handler per bridge method', async () => {
@@ -192,6 +194,8 @@ describe('dispatchQbCall', () => {
     'app.setPreferences': ['app', 'setPreferences'],
     'log.main': ['app', 'logMain'],
     'log.peers': ['app', 'logPeers'],
+    'clientData.load': ['clientData', 'load'],
+    'clientData.store': ['clientData', 'store'],
     'sync.maindata': ['app', 'maindata'],
     'sync.torrentPeers': ['app', 'torrentPeers'],
     'torrents.properties': ['details', 'properties'],

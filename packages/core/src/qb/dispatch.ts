@@ -1,5 +1,6 @@
 import type { BitButlerQbAPI, IpcResult, QbMethodName } from '@bitbutler/shared';
 import * as app from './app.js';
+import * as clientData from './client-data.js';
 import { toQbError, toResult } from './errors.js';
 import * as labels from './labels.js';
 import * as poller from './poller.js';
@@ -42,6 +43,8 @@ export const qbHandlers: QbHandlers = {
   'app.setPreferences': app.setPreferences,
   'log.main': app.logMain,
   'log.peers': app.logPeers,
+  'clientData.load': clientData.load,
+  'clientData.store': clientData.store,
   'sync.maindata': app.maindata,
   'sync.torrentPeers': app.torrentPeers,
   'poll.start': async (serverId, fresh) => poller.start(serverId, fresh),

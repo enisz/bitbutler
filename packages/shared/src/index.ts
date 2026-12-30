@@ -61,6 +61,7 @@ export { QbLogMessageType, QbTorrentContentPriority, QbTrackerStatus } from './m
 export type {
   BitButlerQbAPI,
   IpcResult,
+  QbClientData,
   QbErrorCode,
   QbMethodName,
   QbPollConfig,

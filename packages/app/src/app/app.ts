@@ -20,6 +20,7 @@ import { MenuBarCommandHandlerService } from './services/menu-bar-command-handle
 import { OpenFilesService, PendingAddTorrent } from './services/open-files.service';
 import { PlatformService } from './services/platform.service';
 import { ServerCommandHandlerService } from './services/server-command-handler.service';
+import { ServerDataSyncService } from './services/server-data-sync.service';
 import { TagCommandHandlerService } from './services/tag-command-handler.service';
 import { ToastService } from './services/toast.service';
 import { TorrentAddQueueService } from './services/torrent-add-queue.service';
@@ -132,6 +133,7 @@ export class App {
     this.menuBarCommandHandlerService.start();
     this.torrentCommandHandlerService.start();
     this.torrentAddQueueService.start();
+    inject(ServerDataSyncService).start();
     this.transferLimitcommandHandlerService.start();
     this.serverCommandHandlerService.start();
     this.tagCommandHandlerService.start();

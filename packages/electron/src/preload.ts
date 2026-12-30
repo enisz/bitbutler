@@ -53,6 +53,7 @@ const QB_BRIDGE_METHODS: { [G in keyof BitButlerQbAPI]: { [M in keyof BitButlerQ
     auth: { login: true, logout: true, hasCookie: true },
     app: { preferences: true, setPreferences: true },
     log: { main: true, peers: true },
+    clientData: { load: true, store: true },
     sync: { maindata: true, torrentPeers: true },
     poll: { start: true, stop: true, configure: true, startPeers: true, stopPeers: true },
     torrents: {

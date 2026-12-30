@@ -1,0 +1,83 @@
+.bb-server-data__line {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 0 4px;
+  font-size: 0.8125rem;
+  color: var(--bb-control-placeholder);
+}
+
+.bb-server-data__line--warning fa-icon {
+  color: var(--bs-warning);
+}
+
+.bb-server-data__total {
+  margin: 0 0 10px;
+  color: var(--bb-control-placeholder);
+
+  strong {
+    font-size: 1.125rem;
+    color: var(--bs-body-color);
+  }
+}
+
+.bb-server-data__bar {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--bb-control-border);
+}
+
+.bb-server-data__part {
+  flex: none;
+  min-width: 3px;
+}
+
+.bb-server-data__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+}
+
+.bb-server-data__mark {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.bb-server-data__name {
+  flex: 1;
+  min-width: 0;
+
+  small {
+    margin-inline-start: 4px;
+    color: var(--bb-control-placeholder);
+  }
+}
+
+.bb-server-data__size {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bb-server-data--notes {
+  background: var(--bb-accent);
+}
+
+.bb-server-data--filters {
+  background: var(--bs-info);
+}
+
+.bb-server-data--other {
+  background: var(--bb-control-placeholder);
+}
+
+.bb-server-data--free {
+  background: var(--bb-control-border);
+}
