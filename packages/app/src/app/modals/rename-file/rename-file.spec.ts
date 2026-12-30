@@ -48,6 +48,23 @@ describe('RenameFile', () => {
     expect(q('rename-error')!.textContent).toContain(key);
   });
 
+  it.each(['', 'a/b.mkv', 'movie.nfo'])('can save a good name typed after %j', (rejected) => {
+    type(rejected);
+    type('film.mkv');
+    expect(q('rename-save')!.disabled).toBe(false);
+    q('rename-save')!.click();
+    expect(modal.close).toHaveBeenCalledWith('film.mkv');
+  });
+
+  it('can replace a name that is not allowed itself', () => {
+    fixture = TestBed.createComponent(RenameFile);
+    fixture.componentRef.setInput('name', 'what?.mkv');
+    fixture.detectChanges();
+    expect(q('rename-save')!.disabled).toBe(true);
+    type('what.mkv');
+    expect(q('rename-save')!.disabled).toBe(false);
+  });
+
   it('puts Cancel first and the main action last in the footer', async () => {
     fixture.detectChanges();
     await fixture.whenStable();
