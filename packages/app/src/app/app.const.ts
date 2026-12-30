@@ -45,11 +45,11 @@ export const GRID_DARK_THEME = themeQuartz.withPart(iconSetQuartzLight).withPara
 export const GRID_ROW_MUTED_CLASS = 'text-secondary bg-secondary-subtle bb-row-paused';
 
 export const GRID_SHARED_OPTIONS: GridOptions = {
-  enableBrowserTooltips: false,
   tooltipShowDelay: 500,
-  tooltipShowMode: 'whenTruncated',
+  // A cell and a header show their own text when it is cut off, without any tooltip in the columns.
+  // The exception is a cell with its own renderer: that calls setTooltip().
+  tooltipShowMode: 'auto',
   suppressCellFocus: true,
-  columnHoverHighlight: false,
   tooltipMouseTrack: true,
   tooltipAnchor: 'pointer',
   tooltipPosition: 'bottom-start',
@@ -57,4 +57,5 @@ export const GRID_SHARED_OPTIONS: GridOptions = {
   tooltipHideDelay: 10_000,
   preventDefaultOnContextMenu: true,
   suppressContextMenu: true,
+  defaultColDef: { minWidth: 50 },
 };

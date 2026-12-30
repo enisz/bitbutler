@@ -10,9 +10,6 @@
   --bb-log-color: var(--bs-secondary-color);
 
   flex: none;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 0.625rem;
   padding: 0.625rem 0.75rem;
   border: 1px solid var(--bs-border-color);
   border-inline-start: 4px solid var(--bb-log-color);
@@ -42,18 +39,22 @@
   }
 }
 
-.bb-log-card__icon {
-  color: var(--bb-log-color);
-  line-height: 1.25rem;
-}
-
-.bb-log-card__times {
+.bb-log-card__top {
   display: flex;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
   font-size: 0.78rem;
   line-height: 1.25rem;
   color: var(--bb-control-placeholder);
+}
+
+.bb-log-card__icon {
+  color: var(--bb-log-color);
+  font-size: 0.875rem;
+}
+
+.bb-log-card__age {
+  margin-inline-start: auto;
+  text-align: end;
 }
 
 .bb-log-card__message {

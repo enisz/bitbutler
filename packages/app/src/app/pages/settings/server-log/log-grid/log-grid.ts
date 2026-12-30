@@ -11,28 +11,20 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
-import {
-  ColDef,
-  Column,
-  ColumnHeaderContextMenuEvent,
-  ColumnState,
-  GridApi,
-  GridOptions,
-  GridReadyEvent,
-} from 'ag-grid-community';
+import { ColDef, ColumnState, GridApi, GridOptions, GridReadyEvent } from 'ag-grid-community';
 import { TimeagoFormatter } from 'ngx-timeago';
-import { Subject, debounceTime, interval, map, startWith } from 'rxjs';
-import { GRID_DARK_THEME, GRID_LIGHT_THEME, GRID_SHARED_OPTIONS } from '../../../../app.const';
+import { interval, map, startWith } from 'rxjs';
+import { GRID_DARK_THEME, GRID_LIGHT_THEME } from '../../../../app.const';
 import {
   DatepickerRangeFilter,
   DatepickerRangeFilterParams,
 } from '../../../../components/column-filters/datepicker-range-filter/datepicker-range-filter';
 import { DurationColumnFilter } from '../../../../components/column-filters/duration-column-filter/duration-column-filter';
 import { BaseSettingsService } from '../../../../services/base-settings.service';
-import { ContextMenuService } from '../../../../services/context-menu.service';
 import { DateFormatService } from '../../../../services/date-format.service';
 import { ThemeService } from '../../../../services/theme.service';
-import { GridContextMenuService } from '../../../main/grid/context-menu/grid-context-menu.service';
+import { GridColumns } from '../../../../utils/grid-columns';
+import { sharedGridOptions } from '../../../../utils/shared-grid-options';
 import { NoRowOverlay } from '../../../main/grid/overlays/no-row-overlay/no-row-overlay';
 import { LogItem } from '../log-data.service';
 
@@ -48,8 +40,6 @@ export abstract class LogGrid<E extends LogItem> {
   protected readonly translateService = inject(TranslateService);
   private readonly dateFormat = inject(DateFormatService);
   private readonly timeago = inject(TimeagoFormatter);
-  private readonly contextMenuService = inject(ContextMenuService);
-  private readonly gridContextMenuService = inject(GridContextMenuService);
 
   /** Where the columns of this grid are kept. */
   protected abstract readonly settingsService: BaseSettingsService<{ columnState: ColumnState[] }>;
@@ -78,13 +68,17 @@ export abstract class LogGrid<E extends LogItem> {
   });
 
   private api: GridApi<E> | null = null;
-  private isRestoring = false;
+  // The settings service of the subclass is not there yet when this is created.
+  private readonly columns = new GridColumns<E>({
+    load: () => this.settingsService.load(),
+    save: (settings) => this.settingsService.save(settings),
+  });
   /** The top row before an update, when the list is scrolled down: it is put back there after. */
   private anchorId: string | null = null;
-  private readonly saveState$ = new Subject<void>();
 
   protected readonly baseOptions: GridOptions<E> = {
-    ...GRID_SHARED_OPTIONS,
+    ...sharedGridOptions(this.translateService),
+    ...this.columns.options,
     getRowId: ({ data }) => String(data.id),
     // Selects like the torrent list.
     rowSelection: {
@@ -114,23 +108,6 @@ export abstract class LogGrid<E extends LogItem> {
       this.anchorId = null;
       if (node) api.ensureNodeVisible(node, 'top');
     },
-    onColumnResized: (e) => {
-      if (e.finished) this.queueSave();
-    },
-    onColumnMoved: () => this.queueSave(),
-    onColumnPinned: () => this.queueSave(),
-    onColumnVisible: () => this.queueSave(),
-    onSortChanged: () => this.queueSave(),
-    onColumnHeaderContextMenu: (e: ColumnHeaderContextMenuEvent<E>) => {
-      if (!e.column) return;
-      this.contextMenuService.open({
-        items: this.gridContextMenuService.buildHeaderMenu(e),
-        payload: {
-          colId: e.column.getId(),
-          displayName: e.api.getDisplayNameForColumn(e.column as Column, 'header'),
-        },
-      });
-    },
   };
 
   constructor() {
@@ -141,10 +118,6 @@ export abstract class LogGrid<E extends LogItem> {
         this.rowData.set(entries);
       });
     });
-
-    this.saveState$
-      .pipe(debounceTime(500), takeUntilDestroyed())
-      .subscribe(() => void this.persistColumnState());
 
     interval(AGE_REFRESH_MS)
       .pipe(takeUntilDestroyed())
@@ -159,7 +132,7 @@ export abstract class LogGrid<E extends LogItem> {
 
   public onGridReady(e: GridReadyEvent<E>): void {
     this.api = e.api;
-    void this.restoreColumnState();
+    void this.columns.restore(e.api);
   }
 
   /** The texts of the selected rows, one per line, in the order of the list. */
@@ -184,34 +157,12 @@ export abstract class LogGrid<E extends LogItem> {
     return node?.id ?? null;
   }
 
-  private async restoreColumnState(): Promise<void> {
-    this.isRestoring = true;
-    try {
-      const { columnState } = await this.settingsService.load();
-      if (columnState.length > 0) {
-        this.api?.applyColumnState({ state: columnState, applyOrder: true });
-      }
-    } finally {
-      this.isRestoring = false;
-    }
-  }
-
-  private async persistColumnState(): Promise<void> {
-    const columnState = this.api?.getColumnState();
-    if (columnState) await this.settingsService.save({ columnState });
-  }
-
   private dateOf(entry: E | undefined): Date | null {
     return entry ? new Date(entry.timestamp * 1000) : null;
   }
 
-  private queueSave(): void {
-    if (!this.isRestoring) this.saveState$.next();
-  }
-
-  protected header(key: string): Pick<ColDef<E>, 'headerName' | 'headerTooltip'> {
-    const headerName = this.translateService.instant(key);
-    return { headerName, headerTooltip: headerName };
+  protected header(key: string): Pick<ColDef<E>, 'headerName'> {
+    return { headerName: this.translateService.instant(key) };
   }
 
   // The initial* properties leave the user's own widths and columns alone when this is rebuilt.

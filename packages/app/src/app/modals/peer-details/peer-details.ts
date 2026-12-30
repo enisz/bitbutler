@@ -22,6 +22,8 @@ interface DetailRow {
   id: string;
   labelKey: string;
   value: string;
+  /** The country code of the flag before the value. */
+  flag?: string;
 }
 
 const COL = 'components.modals.torrent-details.peers.col-def';
@@ -97,8 +99,14 @@ export class PeerDetails {
   protected readonly rows = computed<DetailRow[]>(() => {
     const peer = this.shown();
     if (!peer) return [];
-    const rows = [
-      { id: 'country', labelKey: `${COL}.country`, value: peer.country_code && peer.country },
+    const rows: (Omit<DetailRow, 'value'> & { value?: string })[] = [
+      { id: 'address', labelKey: `${TEXT}.address`, value: this.address() },
+      {
+        id: 'country',
+        labelKey: `${COL}.country`,
+        value: peer.country_code && peer.country,
+        flag: peer.country_code?.toLowerCase(),
+      },
       { id: 'connection', labelKey: `${COL}.connection`, value: peer.connection },
       { id: 'client', labelKey: `${COL}.client`, value: peer.client },
       { id: 'peer-id-client', labelKey: `${TEXT}.peer-id-client`, value: peer.peer_id_client },

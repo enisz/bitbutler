@@ -1,5 +1,5 @@
 import { QbTorrentPeer } from '../../../models/torrent.model';
-import { PEER_FLAG_DEFINITIONS, PeerFlagDefinition } from './flags-tooltip/flags-tooltip.const';
+import { PEER_FLAG_DEFINITIONS, PeerFlagDefinition } from './peer-flags.const';
 
 /** Tells the peers of a torrent apart. */
 export function peerKey(peer: QbTorrentPeer): string {

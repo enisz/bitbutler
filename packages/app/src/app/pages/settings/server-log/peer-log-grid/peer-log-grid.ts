@@ -54,7 +54,6 @@ export class PeerLogGrid extends LogGrid<QbLogPeerEntry> {
         field: 'ip',
         ...this.header(`${COL}.ip`),
         initialWidth: 280,
-        tooltipField: 'ip',
         cellClass: 'tabular-nums',
         filter: TextColumnFilter,
       },

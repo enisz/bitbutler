@@ -8,7 +8,7 @@ export interface PeerFlagDefinition {
 }
 
 const flagKey = (flag: string, field: 'label' | 'description'): string =>
-  `components.modals.torrent-details.peers.flags-tooltip.flags.${flag}.${field}`;
+  `components.modals.torrent-details.peers.flags.${flag}.${field}`;
 
 export const PEER_FLAG_DEFINITIONS: PeerFlagDefinition[] = [
   {

@@ -1,11 +1,6 @@
 <!-- ngbAutofocus: the dialog opens with the header focused. Tab and Escape work from there. -->
 <div class="modal-header" ngbAutofocus tabindex="-1">
-  <h5 class="modal-title bb-peer__address" data-testid="peer-address">
-    @if (shown()?.country_code; as code) {
-      <span class="fi fi-{{ code.toLowerCase() }} bb-peer__flag" aria-hidden="true"></span>
-    }
-    <span>{{ address() }}</span>
-  </h5>
+  <h5 class="modal-title">{{ 'components.modals.peer-details.title' | translate }}</h5>
   <button
     type="button"
     class="btn-close"
@@ -67,7 +62,12 @@
         @for (item of rows(); track item.id) {
           <div [attr.data-testid]="'peer-' + item.id">
             <dt>{{ item.labelKey | translate }}</dt>
-            <dd>{{ item.value }}</dd>
+            <dd>
+              @if (item.flag) {
+                <span class="fi fi-{{ item.flag }} bb-peer__flag" aria-hidden="true"></span>
+              }
+              {{ item.value }}
+            </dd>
           </div>
         }
       </dl>
