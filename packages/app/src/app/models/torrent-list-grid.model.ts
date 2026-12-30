@@ -49,6 +49,7 @@ export const DEFAULT_TORRENT_LIST_GRID_SETTINGS: TorrentListGridSettings = {
   columnState: [
     'status_dot',
     'name',
+    'note',
     'size',
     'progress',
     'dlspeed',

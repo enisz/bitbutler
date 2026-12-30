@@ -3,7 +3,6 @@ import type { FilterModel } from 'ag-grid-community';
 import { Torrent, TorrentState } from '../models/torrent.model';
 import { getTrackers, normalizeTracker } from '../pages/main/tracker.utils';
 import { MinuteClockService } from './minute-clock.service';
-import { TorrentNotesService } from './torrent-notes.service';
 import { TorrentStatsService } from './torrent-stats.service';
 import { TorrentStoreService } from './torrent-store.service';
 
@@ -25,8 +24,6 @@ export type GridExternalFilterParams = {
   added?: AddedFilter | null;
   /** The torrents `special` lets through. */
   specialHashes?: ReadonlySet<string> | null;
-  /** The torrents whose note contains `search`. */
-  noteHashes?: ReadonlySet<string> | null;
   /** The time `added` starts at, in seconds. */
   addedSince?: number | null;
 };
@@ -67,8 +64,7 @@ function shallowEqualExternal(a: GridExternalFilterParams, b: GridExternalFilter
     (a.special ?? null) === (b.special ?? null) &&
     (a.added ?? null) === (b.added ?? null) &&
     (a.addedSince ?? null) === (b.addedSince ?? null) &&
-    shallowEqualSets(a.specialHashes ?? NO_HASHES, b.specialHashes ?? NO_HASHES) &&
-    shallowEqualSets(a.noteHashes ?? NO_HASHES, b.noteHashes ?? NO_HASHES)
+    shallowEqualSets(a.specialHashes ?? NO_HASHES, b.specialHashes ?? NO_HASHES)
   );
 }
 
@@ -121,15 +117,13 @@ export function matchesExternalFilters(t: Torrent, f: GridExternalFilterParams):
   }
 
   const query = f.search.trim().toLowerCase();
-  if (!query) return true;
-  return (t.name ?? '').toLowerCase().includes(query) || !!f.noteHashes?.has(t.hash);
+  return !query || (t.name ?? '').toLowerCase().includes(query);
 }
 
 @Injectable({ providedIn: 'root' })
 export class FilterService {
   private readonly torrentStore = inject(TorrentStoreService);
   private readonly stats = inject(TorrentStatsService);
-  private readonly notes = inject(TorrentNotesService);
   private readonly clock = inject(MinuteClockService);
 
   private readonly _external = signal<GridExternalFilterParams>(GRID_FILTER_INITIAL.external, {
@@ -177,17 +171,8 @@ export class FilterService {
       ...params,
       specialHashes:
         special === 'stuck' ? this.stuckHashes() : special === 'idle' ? this.idleHashes() : null,
-      noteHashes: this.notesWith(params.search.trim().toLowerCase()),
       addedSince: added ? addedSince(added, this.clock.now()) : null,
     };
-  }
-
-  private notesWith(query: string): ReadonlySet<string> | null {
-    if (!query) return null;
-    const matching = [...this.notes.notes()].filter(([, { text }]) =>
-      text.toLowerCase().includes(query),
-    );
-    return matching.length > 0 ? new Set(matching.map(([hash]) => hash)) : null;
   }
 
   public get snapshot(): GridFilterState {

@@ -38,6 +38,7 @@ describe('TorrentListGridSettingsService', () => {
   it('should pass through ColumnState[] objects unchanged', async () => {
     const columnState = [
       { colId: 'name', hide: false, width: 200 },
+      { colId: 'note', hide: true },
       { colId: 'size', hide: true },
     ];
     mockSettingsService.get.mockResolvedValue({
@@ -77,12 +78,31 @@ describe('TorrentListGridSettingsService', () => {
       ]),
     ).toEqual([
       { colId: 'name', hide: false, width: 200 },
+      { colId: 'note', hide: false },
       { colId: 'size', hide: false },
       { colId: 'eta', hide: true },
     ]);
 
     const fromIds = await load(['size']);
-    expect(fromIds.filter((c) => !c.hide).map((c) => c.colId)).toEqual(['name', 'size']);
+    expect(fromIds.filter((c) => !c.hide).map((c) => c.colId)).toEqual(['name', 'note', 'size']);
+  });
+
+  it('shows the notes next to the name in columns saved before they had one', async () => {
+    mockSettingsService.get.mockResolvedValue({
+      ...DEFAULT_TORRENT_LIST_GRID_SETTINGS,
+      columnState: [
+        { colId: 'size', hide: false },
+        { colId: 'name', hide: false },
+        { colId: 'eta', hide: false },
+      ],
+    });
+    const { columnState } = await service.load();
+    expect((columnState as { colId: string }[]).map((c) => c.colId)).toEqual([
+      'size',
+      'name',
+      'note',
+      'eta',
+    ]);
   });
 
   it('should keep null columnState as null', async () => {

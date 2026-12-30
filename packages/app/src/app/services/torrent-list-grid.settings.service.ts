@@ -37,7 +37,7 @@ export class TorrentListGridSettingsService extends BaseSettingsService<TorrentL
   protected override normalize(settings: TorrentListGridSettings): TorrentListGridSettings {
     const normalized = { ...settings };
 
-    normalized.columnState = this.withName(normalized.columnState);
+    normalized.columnState = this.withNote(this.withName(normalized.columnState));
 
     if (this.isColumnStateStrings(normalized.columnState)) {
       const allDefs = getGridColDefs(
@@ -94,6 +94,23 @@ export class TorrentListGridSettingsService extends BaseSettingsService<TorrentL
     const name = columns.find((column) => column.colId === 'name');
     if (!name?.hide) return state;
     return [{ ...name, hide: false }, ...columns.filter((column) => column !== name)];
+  }
+
+  /** Columns saved before the notes had one get it next to the name. */
+  private withNote(
+    state: TorrentListGridSettings['columnState'],
+  ): TorrentListGridSettings['columnState'] {
+    if (!Array.isArray(state) || state.length === 0) return state;
+    if (this.isColumnStateStrings(state)) {
+      return state.includes('note')
+        ? state
+        : state.flatMap((id) => (id === 'name' ? [id, 'note'] : [id]));
+    }
+    const columns = state as ColumnState[];
+    if (columns.some((column) => column.colId === 'note')) return state;
+    return columns.flatMap((column) =>
+      column.colId === 'name' ? [column, { colId: 'note', hide: false }] : [column],
+    );
   }
 
   private isColumnStateStrings(state: TorrentListGridSettings['columnState']): state is string[] {

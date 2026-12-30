@@ -3,23 +3,16 @@ import { TestBed } from '@angular/core/testing';
 import { Torrent } from '../models/torrent.model';
 import { FilterService, hasExternalFilter } from './filter.service';
 import { MinuteClockService } from './minute-clock.service';
-import { TorrentNotesService } from './torrent-notes.service';
 import { TorrentStoreService } from './torrent-store.service';
 
 describe('FilterService', () => {
   let service: FilterService;
   const now = new Date(2026, 0, 5, 10, 30).getTime();
   const clock = signal(now);
-  const notes = signal<ReadonlyMap<string, { text: string }>>(new Map());
 
   beforeEach(() => {
-    notes.set(new Map());
     TestBed.configureTestingModule({
-      providers: [
-        FilterService,
-        { provide: TorrentNotesService, useValue: { notes } },
-        { provide: MinuteClockService, useValue: { now: clock } },
-      ],
+      providers: [FilterService, { provide: MinuteClockService, useValue: { now: clock } }],
     });
     service = TestBed.inject(FilterService);
   });
@@ -32,24 +25,6 @@ describe('FilterService', () => {
   it('should update search', () => {
     service.setSearch('test');
     expect(service.external().search).toBe('test');
-  });
-
-  it('finds a torrent by its note, also when the note comes later', () => {
-    const torrent = (hash: string, name: string) => ({ hash, name }) as Torrent;
-    TestBed.inject(TorrentStoreService).applyMaindata({
-      full_update: true,
-      torrents: { a: torrent('a', 'Ubuntu'), b: torrent('b', 'Debian') },
-    } as never);
-    const found = () => service.filtered().map((t) => t.hash);
-    service.setSearch('Backup');
-    expect(found()).toEqual([]);
-    notes.set(new Map([['b', { text: 'My backup server' }]]));
-    expect(found()).toEqual(['b']);
-    expect(service.external().noteHashes).toEqual(new Set(['b']));
-    service.setSearch('ubuntu');
-    expect(found()).toEqual(['a']);
-    service.clearSearch();
-    expect(found()).toEqual(['a', 'b']);
   });
 
   describe('added', () => {

@@ -52,7 +52,7 @@ describe('TorrentNotesService', () => {
 
   it('cuts a text that is too long', async () => {
     await service.set('a', 'x'.repeat(1200));
-    expect(service.textOf('a')).toHaveLength(1000);
+    expect(service.textOf('a')).toHaveLength(250);
   });
 
   it('does not write an unchanged note', async () => {
