@@ -27,6 +27,7 @@
       <div class="bb-card">
         <div class="bb-card__top">
           <app-bb-highlight class="bb-name" [text]="torrent.name" [query]="search()" />
+          <app-bb-note-icon [hash]="torrent.hash" />
           <ng-container
             *ngTemplateOutlet="trailing; context: { $implicit: torrent }"
           ></ng-container>

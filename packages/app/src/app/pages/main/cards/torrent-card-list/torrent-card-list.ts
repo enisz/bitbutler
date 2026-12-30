@@ -17,6 +17,7 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 import { filter, firstValueFrom } from 'rxjs';
 import { BbHighlight } from '../../../../components/bb-highlight/bb-highlight';
+import { BbNoteIcon } from '../../../../components/bb-note-icon/bb-note-icon';
 import { BbProgress } from '../../../../components/bb-progress/bb-progress';
 import { formatProgressPercent } from '../../../../components/bb-progress/format-progress-percent';
 import { variantForTorrentState } from '../../../../components/bb-progress/torrent-state-variant';
@@ -67,6 +68,7 @@ export function etaLabel(torrent: Pick<Torrent, 'eta'>): string {
     TranslatePipe,
     FontAwesomeModule,
     BbHighlight,
+    BbNoteIcon,
     BbProgress,
     LongPressDirective,
   ],

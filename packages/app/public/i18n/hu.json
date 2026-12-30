@@ -468,6 +468,12 @@
             "transfer": "Korlátok",
             "maintenance": "Karbantartás",
             "force-recheck": "Kényszerített ellenőrzés"
+          },
+          "note": {
+            "title": "Jegyzet",
+            "auto-save": "Magától mentődik",
+            "placeholder": "Bármi, amit érdemes megjegyezni erről a torrentről",
+            "save-failed": "Nem sikerült menteni a jegyzetet"
           }
         },
         "peers": {
@@ -1129,6 +1135,9 @@
         "message": "Szerkesztéshez vagy törléshez előbb bontsd a kapcsolatot."
       },
       "connected": "Csatlakozva"
+    },
+    "note-icon": {
+      "label": "Van hozzá jegyzet"
     }
   },
   "pages": {
@@ -1199,6 +1208,7 @@
             "export-torrent-file": "Exportálás .torrent fájlba",
             "export-torrent-files": "Exportálás .torrent fájlokba",
             "torrent-details": "Torrent részletei",
+            "note": "Jegyzet...",
             "torrent-properties": "Tulajdonságok",
             "start": "Indítás",
             "stop": "Leállítás",

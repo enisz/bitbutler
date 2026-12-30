@@ -468,6 +468,12 @@
             "transfer": "Limits",
             "maintenance": "Maintenance",
             "force-recheck": "Force Recheck"
+          },
+          "note": {
+            "title": "Note",
+            "auto-save": "Saves automatically",
+            "placeholder": "Anything worth remembering about this torrent",
+            "save-failed": "Failed to Save Note"
           }
         },
         "peers": {
@@ -1129,6 +1135,9 @@
         "message": "Disconnect from it to edit or delete it."
       },
       "connected": "Connected"
+    },
+    "note-icon": {
+      "label": "Has a note"
     }
   },
   "pages": {
@@ -1199,6 +1208,7 @@
             "export-torrent-file": "Export .torrent",
             "export-torrent-files": "Export .torrent Files",
             "torrent-details": "Torrent details",
+            "note": "Note...",
             "torrent-properties": "Properties",
             "start": "Start",
             "stop": "Stop",

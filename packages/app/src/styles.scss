@@ -1594,6 +1594,16 @@ ngb-typeahead-window .dropdown-item:focus {
   z-index: 11100 !important;
 }
 
+.bb-tooltip-multiline .tooltip-inner {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 14;
+  overflow: hidden;
+  text-align: left;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
 .bb-center-cell {
   display: flex;
   align-items: center;

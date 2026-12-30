@@ -25,6 +25,7 @@ import {
   faHashtag,
   faInfoCircle,
   faMagnet,
+  faNoteSticky,
   faPause,
   faPenToSquare,
   faPlaneDeparture,
@@ -120,6 +121,18 @@ export class GridContextMenuService {
                 this.commandBusService.emit({
                   type: 'UI_OPEN_TORRENT_DETAILS',
                   hash: data.row.hash,
+                }),
+            },
+            {
+              kind: 'item' as const,
+              id: 'torrent.note',
+              label: 'pages.main.grid.context-menu.item.note',
+              icon: faNoteSticky,
+              action: () =>
+                this.commandBusService.emit({
+                  type: 'UI_OPEN_TORRENT_DETAILS',
+                  hash: data.row.hash,
+                  focusNote: true,
                 }),
             },
           ]),

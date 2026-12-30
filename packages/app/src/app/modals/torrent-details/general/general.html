@@ -137,6 +137,8 @@
       </div>
     </div>
 
+    <app-note-card [hash]="torrent()!.data.hash" [focusOnOpen]="focusNote" />
+
     <app-bb-section-card
       [title]="'components.modals.torrent-details.general.labels.title' | translate"
     >

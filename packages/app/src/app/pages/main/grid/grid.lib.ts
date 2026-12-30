@@ -51,10 +51,8 @@ import { LoadingOverlay } from './overlays/loading-overlay/loading-overlay';
 import { NoRowOverlay } from './overlays/no-row-overlay/no-row-overlay';
 import { CodeCellRenderer } from './renderers/code-cell-renderer/code-cell-renderer';
 import { CompactProgressCellRenderer } from './renderers/compact-progress-cell-renderer/compact-progress-cell-renderer';
-import {
-  TorrentGridContext,
-  highlightSelector,
-} from './renderers/highlight-cell-renderer/highlight-cell-renderer';
+import { TorrentGridContext } from './renderers/highlight-cell-renderer/highlight-cell-renderer';
+import { nameSelector } from './renderers/name-cell-renderer/name-cell-renderer';
 import { ProgressCellRenderer } from './renderers/progress-cell-renderer/progress-cell-renderer';
 import { StatusDotCellRenderer } from './renderers/status-dot-cell-renderer/status-dot-cell-renderer';
 
@@ -100,7 +98,7 @@ export function getGridColDefs(
       width: 590,
       // Without it nothing tells which torrent a row is.
       lockVisible: true,
-      cellRendererSelector: highlightSelector,
+      cellRendererSelector: nameSelector,
       filter: TextColumnFilter,
     },
     {
@@ -884,6 +882,7 @@ export function getGridOptions(
     updateInViewCount: () => void;
     deselectHiddenRows: () => void;
     getLatestFilters: () => typeof GRID_FILTER_INITIAL.external;
+    hasNote: (hash: string) => boolean;
     getIsApplyingFilterFromService: () => boolean;
     setIsApplyingFilterFromService: (v: boolean) => void;
     handleCellRightClick: (e: CellContextMenuEvent<Torrent>) => void;
@@ -907,7 +906,10 @@ export function getGridOptions(
     paginationPageSizeSelector: [50, 100, 500, 1000],
     paginationPageSize: 50,
     gridId: 'torrent-list',
-    context: { getSearch: () => opts.getLatestFilters().search } satisfies TorrentGridContext,
+    context: {
+      getSearch: () => opts.getLatestFilters().search,
+      hasNote: opts.hasNote,
+    } satisfies TorrentGridContext,
     columnDefs: getGridColDefs(uiFormatService, translateService, torrentStoreService),
     getRowId: (params: GetRowIdParams<Torrent>) => params.data.hash,
     rowClassRules: {

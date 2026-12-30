@@ -5,6 +5,7 @@ import { highlightParts } from '../../../../../utils/highlight';
 /** What the torrent list gives its cells. */
 export interface TorrentGridContext {
   getSearch: () => string;
+  hasNote: (hash: string) => boolean;
 }
 
 function renderHighlight(params: ICellRendererParams<Torrent, string>): HTMLElement {

@@ -8,12 +8,14 @@ import { SelectionStoreService } from './selection-store.service';
 import { ServerStoreService } from './server-store.service';
 import { ToastService } from './toast.service';
 import { TorrentCommandHandlerService } from './torrent-command-handler.service';
+import { TorrentNotesService } from './torrent-notes.service';
 import { TorrentStoreService } from './torrent-store.service';
 
 const flushPromises = () => new Promise<void>((resolve) => setTimeout(resolve));
 
 describe('TorrentCommandHandlerService', () => {
   let service: TorrentCommandHandlerService;
+  const removeNotes = vi.fn();
   let commands$: Subject<any>;
   let qbService: {
     torrents: {
@@ -47,6 +49,7 @@ describe('TorrentCommandHandlerService', () => {
 
   beforeEach(() => {
     commands$ = new Subject();
+    removeNotes.mockReset().mockResolvedValue(undefined);
     commandBusEmit = vi.fn();
     toastDanger = vi.fn();
     toastInfo = vi.fn();
@@ -91,6 +94,7 @@ describe('TorrentCommandHandlerService', () => {
         { provide: SelectionStoreService, useValue: selectionStore },
         { provide: ServerStoreService, useValue: serverStore },
         { provide: TorrentStoreService, useValue: torrentStore },
+        { provide: TorrentNotesService, useValue: { remove: removeNotes } },
         { provide: ToastService, useValue: { danger: toastDanger, info: toastInfo } },
         { provide: TranslateService, useValue: translateService },
       ],
@@ -127,6 +131,18 @@ describe('TorrentCommandHandlerService', () => {
     commands$.next({ type: 'TORRENT_DELETE_CONFIRM', removeFiles: false });
     await flushPromises();
     expect(selectionStore.clear).toHaveBeenCalled();
+  });
+
+  it('deletes the notes with the torrents, and keeps them when deleting fails', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    qbService.torrents.delete.mockRejectedValueOnce(new Error('no'));
+    commands$.next({ type: 'TORRENT_DELETE_CONFIRM', removeFiles: false });
+    await flushPromises();
+    expect(removeNotes).not.toHaveBeenCalled();
+    commands$.next({ type: 'TORRENT_DELETE_CONFIRM', removeFiles: false });
+    await flushPromises();
+    expect(removeNotes).toHaveBeenCalledWith(['hash1', 'hash2'], 'server-1');
+    error.mockRestore();
   });
 
   it('should emit TORRENT_DELETED for each deleted hash', async () => {

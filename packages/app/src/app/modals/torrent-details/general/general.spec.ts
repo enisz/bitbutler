@@ -9,7 +9,9 @@ import {
 } from '../../../models/qbittorrent.model';
 import { Torrent } from '../../../models/torrent.model';
 import { PlatformService } from '../../../services/platform.service';
+import { ServerStoreService } from '../../../services/server-store.service';
 import { ToastService } from '../../../services/toast.service';
+import { TorrentNotesService } from '../../../services/torrent-notes.service';
 import { TorrentDetailsActionsService } from '../torrent-details-actions.service';
 import { MergedTorrent, TorrentDetailsDataService } from '../torrent-details-data.service';
 import { COPY_DELAY_MS, General } from './general';
@@ -129,6 +131,7 @@ describe('General', () => {
     torrent: ReturnType<typeof signal<MergedTorrent | null>>;
     localPath: ReturnType<typeof signal<string | null>>;
     errorLog: ReturnType<typeof signal<QbLogEntry | null>>;
+    context: () => Record<string, unknown>;
   };
 
   beforeEach(async () => {
@@ -150,6 +153,7 @@ describe('General', () => {
       torrent: signal(null),
       localPath: signal(null),
       errorLog: signal(null),
+      context: () => ({}),
     };
 
     await TestBed.configureTestingModule({
@@ -162,6 +166,8 @@ describe('General', () => {
         },
         { provide: Clipboard, useValue: clipboard },
         { provide: ToastService, useValue: toast },
+        { provide: TorrentNotesService, useValue: { textOf: (hash: string) => `note of ${hash}` } },
+        { provide: ServerStoreService, useValue: { currentServerId: signal('s1') } },
         { provide: PlatformService, useValue: { isTouch, isPhone: signal(false) } },
         provideTimeago({ intl: { provide: TimeagoIntl, useClass: TimeagoIntl } }),
       ],
@@ -178,6 +184,14 @@ describe('General', () => {
 
   it('should start with null torrent', () => {
     expect(component.torrent()).toBeNull();
+  });
+
+  it('shows the note of the torrent first', async () => {
+    mockDataService.torrent.set({ data: makeTorrent(), properties: makeProperties() });
+    await fixture.whenStable();
+    const card = fixture.nativeElement.querySelector('app-note-card') as HTMLElement;
+    expect(card.querySelector('textarea')!.value).toBe('note of abc123');
+    expect(card.nextElementSibling!.textContent).toContain('labels.title');
   });
 
   describe('parseFileErrorReason', () => {
