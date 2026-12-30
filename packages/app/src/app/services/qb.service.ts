@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import type { IpcResult, QbPollConfig } from '@bitbutler/shared';
+import type { IpcResult, QbClientData, QbPollConfig } from '@bitbutler/shared';
 import { TranslateService } from '@ngx-translate/core';
 import { QbError } from '../models/qb-error.model';
 import {
@@ -129,6 +129,15 @@ export class QbService {
 
     stopPeers: (serverId: string, hash: string): Promise<void> =>
       this.unwrap(() => this.qb.poll.stopPeers(serverId, hash)),
+  };
+
+  // No retry, toast or logout: it runs in the background, and its callers report what the user did.
+  readonly clientData = {
+    load: (serverId: string, keys?: string[]): Promise<QbClientData> =>
+      this.unwrap(() => this.qb.clientData.load(serverId, keys)),
+
+    store: (serverId: string, changes: QbClientData): Promise<void> =>
+      this.unwrap(() => this.qb.clientData.store(serverId, changes)),
   };
 
   readonly sync = {

@@ -28,7 +28,16 @@ const SERVICE_ONLY_PARAMS: Record<string, number> = {
   'torrents.files': 1,
 };
 
-const GROUPS = ['auth', 'app', 'log', 'sync', 'poll', 'torrents', 'transfer'] as const;
+const GROUPS = [
+  'auth',
+  'app',
+  'log',
+  'clientData',
+  'sync',
+  'poll',
+  'torrents',
+  'transfer',
+] as const;
 
 describe('QbService', () => {
   let service: QbService;

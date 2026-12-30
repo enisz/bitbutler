@@ -1,0 +1,87 @@
+<div class="bb-cards">
+  <app-bb-section-card [title]="'pages.settings.tab.server-data.card' | translate">
+    <div class="bb-options">
+      <app-bb-switch
+        inputId="server-data-enabled"
+        [label]="'pages.settings.tab.server-data.switch' | translate"
+        [sub]="'pages.settings.tab.server-data.switch-sub' | translate"
+        [disabled]="locked()"
+        [(checked)]="on"
+        (checkedChange)="toggle($event)"
+      />
+    </div>
+    @if (kind() === 'local' || kind() === 'shared') {
+      <p class="bb-server-data__line">
+        <fa-icon [icon]="icons.faEye" [fixedWidth]="true" aria-hidden="true"></fa-icon>
+        {{ 'pages.settings.tab.server-data.readable' | translate }}
+      </p>
+    } @else if (kind(); as problem) {
+      <p class="bb-server-data__line" data-testid="server-data-problem">
+        <fa-icon [icon]="icons.faCircleInfo" [fixedWidth]="true" aria-hidden="true"></fa-icon>
+        @if (problem === 'unsupported' && version()) {
+          {{
+            'pages.settings.tab.server-data.problem.unsupported-version'
+              | translate: { version: version() }
+          }}
+        } @else {
+          {{ 'pages.settings.tab.server-data.problem.' + problem | translate }}
+        }
+      </p>
+    }
+    @if (kind() !== 'shared') {
+      <p class="bb-server-data__line" data-testid="server-data-local">
+        <fa-icon [icon]="icons.faCircleInfo" [fixedWidth]="true" aria-hidden="true"></fa-icon>
+        {{ 'pages.settings.tab.server-data.local' | translate: counts() }}
+      </p>
+    }
+  </app-bb-section-card>
+
+  @if (usage(); as usage) {
+    <app-bb-section-card [title]="'pages.settings.tab.server-data.space.title' | translate">
+      <p class="bb-server-data__total">
+        <strong>{{ usage.total | fileSize }}</strong>
+        {{ 'pages.settings.tab.server-data.space.used' | translate: { limit: limit | fileSize } }}
+      </p>
+      <!-- The rows below say the same in numbers. -->
+      <div class="bb-server-data__bar" aria-hidden="true">
+        @for (part of parts(); track part.id) {
+          <span
+            class="bb-server-data__part"
+            [class]="'bb-server-data--' + part.id"
+            [style.width.%]="part.percent"
+          ></span>
+        }
+      </div>
+      @for (row of rows(); track row.id) {
+        <div class="bb-server-data__row" [attr.data-testid]="'server-data-' + row.id">
+          <span
+            class="bb-server-data__mark"
+            [class]="'bb-server-data--' + row.id"
+            aria-hidden="true"
+          ></span>
+          <span class="bb-server-data__name">
+            {{ 'pages.settings.tab.server-data.space.' + row.id | translate }}
+            @if (row.count !== undefined) {
+              <small>{{
+                'pages.settings.tab.server-data.space.count' | translate: { count: row.count }
+              }}</small>
+            } @else if (row.id === 'other') {
+              <small>{{ 'pages.settings.tab.server-data.space.other-sub' | translate }}</small>
+            }
+          </span>
+          <span class="bb-server-data__size">{{ row.size | fileSize }}</span>
+        </div>
+      }
+      @if (low()) {
+        <p class="bb-server-data__line bb-server-data__line--warning" data-testid="server-data-low">
+          <fa-icon
+            [icon]="icons.faTriangleExclamation"
+            [fixedWidth]="true"
+            aria-hidden="true"
+          ></fa-icon>
+          {{ 'pages.settings.tab.server-data.space.low' | translate }}
+        </p>
+      }
+    </app-bb-section-card>
+  }
+</div>

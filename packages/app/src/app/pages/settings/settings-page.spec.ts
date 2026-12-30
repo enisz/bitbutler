@@ -195,6 +195,7 @@ describe('SettingsPage', () => {
         'queue-limits',
         'saved-filters',
         'seeding-ratios',
+        'server-data',
         'server-log',
         'storage',
         'tags',

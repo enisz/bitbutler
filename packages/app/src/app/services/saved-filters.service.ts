@@ -1,4 +1,5 @@
 import { Injectable, computed, inject } from '@angular/core';
+import type { QbClientData } from '@bitbutler/shared';
 import { SavedFilter, SavedFilterContent, SavedFilters } from '../models/saved-filter.model';
 import { LIST_GROUPS } from '../models/torrent-list-grid.model';
 import { TorrentState } from '../models/torrent.model';
@@ -128,6 +129,28 @@ export class SavedFiltersService extends ServerDataService<readonly SavedFilter[
 
   protected serialize(filters: readonly SavedFilter[]): SavedFilters {
     return { filters: [...filters] };
+  }
+
+  /** The order of the server stays; what only this device has goes to the end. */
+  protected merge(
+    local: readonly SavedFilter[],
+    remote: readonly SavedFilter[],
+  ): readonly SavedFilter[] {
+    const byId = new Map(remote.map((filter) => [filter.id, filter]));
+    for (const filter of local) {
+      const other = byId.get(filter.id);
+      if (!other || filter.updatedAt > other.updatedAt) byId.set(filter.id, filter);
+    }
+    return [...byId.values()];
+  }
+
+  /** One entry, for the order belongs to it. */
+  public toEntries(filters: readonly SavedFilter[]): QbClientData {
+    return filters.length > 0 ? { filters } : {};
+  }
+
+  protected fromEntries(entries: QbClientData): readonly SavedFilter[] {
+    return this.parse({ filters: entries['filters'] });
   }
 
   private patch(id: string, change: Partial<SavedFilter>, serverId?: string | null): Promise<void> {
