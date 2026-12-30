@@ -74,7 +74,9 @@ export class ServerData implements SettingsTabComponent {
   protected readonly locked = computed(
     () => this.busy() || (this.kind() !== 'local' && this.kind() !== 'shared'),
   );
-  protected readonly version = computed(() => this.serverStore.currentServer()?.qb_version ?? null);
+  protected readonly version = computed(() =>
+    this.serverStore.currentServer()?.qb_version?.replace(/^v/, ''),
+  );
   protected readonly counts = computed(() => ({
     notes: this.notes.notes().size,
     filters: this.filters.filters().length,

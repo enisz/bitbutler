@@ -106,12 +106,13 @@ describe('ServerData', () => {
     confirm.mockResolvedValueOnce(false);
     input().click();
     await fixture.whenStable();
+    await vi.waitFor(() => expect(input().checked).toBe(true));
     expect(sync.disable).not.toHaveBeenCalled();
-    expect(input().checked).toBe(true);
 
     input().click();
     await fixture.whenStable();
-    expect(sync.disable).toHaveBeenCalledOnce();
+    await vi.waitFor(() => expect(sync.disable).toHaveBeenCalledOnce());
+    await fixture.whenStable();
     expect(input().checked).toBe(false);
   });
 

@@ -28,6 +28,15 @@ describe('server data', () => {
     expect(mergeServerData('TorrentNotesService', local, imported)).toEqual(imported);
   });
 
+  it('leaves out that the notes are a copy of those on the server, so they are merged there', () => {
+    const local = { notes: { a: note('local', 5) }, sharedId: 'x' };
+    const imported = { notes: { b: note('file', 1) }, sharedId: 'x' };
+    expect(merge(local, imported)).not.toHaveProperty('sharedId');
+    expect(mergeServerData('SavedFiltersService', JSON.stringify(local), imported)).toEqual({
+      filters: [],
+    });
+  });
+
   it('keeps the local notes when the file has none', () => {
     const local = { notes: { a: note('local', 1) } };
     expect(merge(local, {})).toEqual(local);

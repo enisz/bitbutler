@@ -87,7 +87,10 @@ describe('TorrentCardList', () => {
             },
           },
         },
-        { provide: PlatformService, useValue: { isTouch, isPhone: signal(false) } },
+        {
+          provide: PlatformService,
+          useValue: { formFactor: signal('desktop'), isTouch, isPhone: signal(false) },
+        },
         { provide: ContextMenuService, useValue: menu },
         { provide: GridContextMenuService, useValue: { buildTorrentMenu } },
       ],
