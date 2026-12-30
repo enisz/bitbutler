@@ -1,10 +1,14 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { ListGroup } from '../../../models/torrent-list-grid.model';
+import { LabelColorsService } from '../../../services/label-colors.service';
 import { PlatformService } from '../../../services/platform.service';
+import { TorrentListStateService } from '../../../services/torrent-list-state.service';
 import { TorrentGroupHeader } from './torrent-group-header';
 
 describe('TorrentGroupHeader', () => {
   const isPhone = signal(false);
+  const by = signal<ListGroup | null>(null);
   const group = {
     key: 'Films',
     label: 'Films',
@@ -17,13 +21,37 @@ describe('TorrentGroupHeader', () => {
 
   const create = () => {
     TestBed.configureTestingModule({
-      providers: [{ provide: PlatformService, useValue: { isPhone } }],
+      providers: [
+        { provide: PlatformService, useValue: { isPhone } },
+        { provide: TorrentListStateService, useValue: { group: by } },
+        {
+          provide: LabelColorsService,
+          useValue: { of: (_kind: string, name: string) => (name === '4K' ? 'amber' : null) },
+        },
+      ],
     });
     const fixture = TestBed.createComponent(TorrentGroupHeader);
     fixture.componentRef.setInput('group', group);
     fixture.detectChanges();
     return { fixture, button: fixture.nativeElement.querySelector('button') as HTMLButtonElement };
   };
+
+  it('shows the tags as badges when one of them has a color', () => {
+    const { fixture } = create();
+    const chips = () =>
+      [...(fixture.nativeElement as HTMLElement).querySelectorAll('.bb-label-chip')].map(
+        (chip) => chip.textContent,
+      );
+    by.set('tag');
+    fixture.detectChanges();
+    expect(chips()).toEqual([]);
+    fixture.componentRef.setInput('group', { ...group, key: '4K, HDR', label: '4K, HDR' });
+    fixture.detectChanges();
+    expect(chips()).toEqual(['4K', 'HDR']);
+    by.set('tracker');
+    fixture.detectChanges();
+    expect(chips()).toEqual([]);
+  });
 
   it('shows the name, the size and only the speeds there are', () => {
     const { button } = create();

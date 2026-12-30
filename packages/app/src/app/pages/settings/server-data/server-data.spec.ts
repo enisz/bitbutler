@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { ConfirmService } from '../../../services/confirm.service';
+import { LabelColorsService } from '../../../services/label-colors.service';
 import { SavedFiltersService } from '../../../services/saved-filters.service';
 import { ServerDataState, ServerDataSyncService } from '../../../services/server-data-sync.service';
 import { ServerStoreService } from '../../../services/server-store.service';
@@ -15,6 +16,7 @@ const MB = 1024 * 1024;
 const usage = (free: number) => ({
   notes: 1000,
   filters: 500,
+  colors: 0,
   other: 0,
   total: MB - free,
   free,
@@ -42,6 +44,7 @@ describe('ServerData', () => {
         { provide: ServerDataSyncService, useValue: { ...sync, state } },
         { provide: TorrentNotesService, useValue: { notes: signal(new Map([['a', {}]])) } },
         { provide: SavedFiltersService, useValue: { filters: signal([]) } },
+        { provide: LabelColorsService, useValue: { count: signal(2) } },
         {
           provide: ServerStoreService,
           useValue: { currentServer: signal({ qb_version: 'v5.1.4' }) },

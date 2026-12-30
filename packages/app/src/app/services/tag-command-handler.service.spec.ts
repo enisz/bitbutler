@@ -3,6 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { AppCommand } from '../models/command.model';
 import { CommandBusService } from './command-bus.service';
+import { LabelColorsService } from './label-colors.service';
 import { TagCommandHandlerService } from './tag-command-handler.service';
 import { ToastService } from './toast.service';
 
@@ -10,6 +11,7 @@ const flushPromises = () => new Promise<void>((resolve) => setTimeout(resolve));
 
 describe('TagCommandHandlerService', () => {
   let service: TagCommandHandlerService;
+  const setColor = vi.fn();
   let commands$: Subject<AppCommand>;
   let toastSuccess: ReturnType<typeof vi.fn>;
   let toastInfo: ReturnType<typeof vi.fn>;
@@ -26,6 +28,7 @@ describe('TagCommandHandlerService', () => {
         TagCommandHandlerService,
         { provide: CommandBusService, useValue: { commands$: commands$.asObservable() } },
         { provide: ToastService, useValue: { success: toastSuccess, info: toastInfo } },
+        { provide: LabelColorsService, useValue: { set: setColor } },
         { provide: TranslateService, useValue: translateService },
       ],
     });
@@ -41,6 +44,12 @@ describe('TagCommandHandlerService', () => {
       '"linux, ubuntu"',
       'services.tag-command-handler.success.added-title',
     );
+  });
+
+  it('forgets the colors of what was deleted', async () => {
+    commands$.next({ type: 'TAG_DELETED', names: ['a', 'b'] });
+    await flushPromises();
+    expect(setColor).toHaveBeenCalledWith('tag', ['a', 'b'], null);
   });
 
   it('should show info toast after TAG_DELETED', async () => {

@@ -38,7 +38,15 @@
 
   <ng-template let-category let-narrow="narrow" let-selecting="selecting">
     <span class="bb-manager-text bb-manager-text--narrow">
-      <span class="bb-manager-name">{{ category.name }}</span>
+      <span class="bb-manager-name">
+        @if (labelColors.any()) {
+          <span
+            class="bb-label-dot"
+            [attr.data-label-color]="labelColors.of('category', category.name)"
+          ></span>
+        }
+        {{ category.name }}
+      </span>
       <span class="bb-manager-sub">
         {{ category.savePath || ('components.modals.manage-categories.default-path' | translate) }}
         @if (narrow) {

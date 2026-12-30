@@ -23,6 +23,15 @@ describe('minTorrentDate / maxTorrentDate', () => {
 });
 
 describe('getGridColDefs', () => {
+  it.each(['category', 'tags'])('has %s as badges and as plain text', (colId) => {
+    const [badges, text] = [colId, `${colId}_raw`].map((id) =>
+      getColDefs().find((c) => c.colId === id),
+    );
+    expect(badges?.cellRendererSelector).toBeDefined();
+    expect(text).toMatchObject({ field: colId, hide: true });
+    expect(text?.cellRendererSelector).toBeUndefined();
+  });
+
   const translateServiceStub = { instant: (key: string) => key } as any;
   const uiFormatServiceStub = {} as any;
   let torrentStoreServiceStub: any;

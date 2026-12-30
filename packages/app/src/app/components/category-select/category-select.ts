@@ -17,8 +17,13 @@ import {
   NG_VALUE_ACCESSOR,
   ReactiveFormsModule,
 } from '@angular/forms';
-import { NgSelectComponent } from '@ng-select/ng-select';
+import {
+  NgLabelTemplateDirective,
+  NgOptionTemplateDirective,
+  NgSelectComponent,
+} from '@ng-select/ng-select';
 import { TranslatePipe } from '@ngx-translate/core';
+import { LabelColorsService } from '../../services/label-colors.service';
 import { PlatformService } from '../../services/platform.service';
 import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
@@ -29,7 +34,14 @@ let nextId = 0;
 @Component({
   selector: 'app-category-select',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, NgSelectComponent, TranslatePipe],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    NgLabelTemplateDirective,
+    NgOptionTemplateDirective,
+    NgSelectComponent,
+    TranslatePipe,
+  ],
   templateUrl: './category-select.html',
   styleUrls: ['./category-select.scss'],
   providers: [
@@ -47,6 +59,7 @@ export class CategorySelect implements ControlValueAccessor {
 
   private readonly serverStoreService = inject(ServerStoreService);
   private readonly qbService = inject(QbService);
+  protected readonly labelColors = inject(LabelColorsService);
   private readonly platform = inject(PlatformService);
   private readonly torrentStore = inject(TorrentStoreService);
 

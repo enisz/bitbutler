@@ -38,6 +38,14 @@
   white-space: nowrap;
 }
 
+.bb-group__name .bb-label-chip {
+  vertical-align: middle;
+
+  + .bb-label-chip {
+    margin-inline-start: 5px;
+  }
+}
+
 .bb-group__meta,
 .bb-group__speeds {
   flex: none;

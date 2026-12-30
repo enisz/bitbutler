@@ -26,6 +26,7 @@ import { BbSwitch } from '../../../components/form-controls/bb-switch/bb-switch'
 import { FilesizePipe } from '../../../pipes/filesize-pipe';
 import { CLIENT_DATA_LIMIT } from '../../../services/client-data.service';
 import { ConfirmService } from '../../../services/confirm.service';
+import { LabelColorsService } from '../../../services/label-colors.service';
 import { SavedFiltersService } from '../../../services/saved-filters.service';
 import { ServerDataSyncService } from '../../../services/server-data-sync.service';
 import { ServerStoreService } from '../../../services/server-store.service';
@@ -39,14 +40,14 @@ const TEXT = 'pages.settings.tab.server-data';
 const LOW_SPACE = 64 * 1024;
 
 interface UsageRow {
-  id: 'notes' | 'filters' | 'other' | 'free';
+  id: 'notes' | 'filters' | 'colors' | 'other' | 'free';
   size: number;
   /** How many there are, where that is known. */
   count?: number;
   percent: number;
 }
 
-/** Whether the notes and the saved filters are kept on the current server, and what fits there. */
+/** Whether the notes, the saved filters and the colors are kept on the current server, and what fits there. */
 @Component({
   selector: 'app-server-data',
   imports: [BbSectionCard, BbSwitch, FilesizePipe, FontAwesomeModule, TranslatePipe],
@@ -60,6 +61,7 @@ export class ServerData implements SettingsTabComponent {
   private readonly sync = inject(ServerDataSyncService);
   private readonly notes = inject(TorrentNotesService);
   private readonly filters = inject(SavedFiltersService);
+  private readonly labelColors = inject(LabelColorsService);
   private readonly serverStore = inject(ServerStoreService);
   private readonly confirmService = inject(ConfirmService);
   private readonly toastService = inject(ToastService);
@@ -80,6 +82,7 @@ export class ServerData implements SettingsTabComponent {
   protected readonly counts = computed(() => ({
     notes: this.notes.notes().size,
     filters: this.filters.filters().length,
+    colors: this.labelColors.count(),
   }));
 
   protected readonly usage = computed(() => this.sync.state()?.usage ?? null);
@@ -92,8 +95,14 @@ export class ServerData implements SettingsTabComponent {
       size: usage[id],
       percent: (usage[id] / CLIENT_DATA_LIMIT) * 100,
     });
-    const { notes, filters } = this.counts();
-    return [row('notes', notes), row('filters', filters), row('other'), row('free')];
+    const { notes, filters, colors } = this.counts();
+    return [
+      row('notes', notes),
+      row('filters', filters),
+      row('colors', colors),
+      row('other'),
+      row('free'),
+    ];
   });
   protected readonly parts = computed(() => this.rows().filter((r) => r.id !== 'free' && r.size));
   protected readonly low = computed(() => (this.usage()?.free ?? Infinity) < LOW_SPACE);

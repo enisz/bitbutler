@@ -10,6 +10,13 @@
       @case ('divider') {
         <div class="dropdown-divider"></div>
       }
+      @case ('colors') {
+        <app-label-color-picker
+          [touch]="true"
+          [selected]="entry.selected"
+          (picked)="open.set(false); entry.pick($event)"
+        />
+      }
       @case ('item') {
         <button
           type="button"

@@ -1064,7 +1064,8 @@
       "unit-minutes": "perc"
     },
     "tag-select": {
-      "label": "Címkék"
+      "label": "Címkék",
+      "remove": "{{ name }} eltávolítása"
     },
     "save-path-select": {
       "label": "Mentési útvonal",
@@ -1187,6 +1188,25 @@
       "toast": {
         "save-failed": "Nem sikerült menteni a szűrőt",
         "delete-failed": "Nem sikerült törölni a szűrőt"
+      }
+    },
+    "label-color": {
+      "title": "Szín",
+      "remove": "Szín eltávolítása",
+      "save-failed-title": "Nem sikerült menteni a színt",
+      "color": {
+        "red": "Piros",
+        "orange": "Narancs",
+        "amber": "Sárga",
+        "lime": "Lime",
+        "green": "Zöld",
+        "teal": "Türkiz",
+        "cyan": "Égkék",
+        "blue": "Kék",
+        "indigo": "Indigó",
+        "purple": "Lila",
+        "pink": "Rózsaszín",
+        "gray": "Szürke"
       }
     }
   },
@@ -1358,7 +1378,9 @@
             "added_on": "Hozzáadva",
             "state": "Állapot",
             "category": "Kategória",
+            "category_raw": "Kategória (nyers)",
             "tags": "Címkék",
+            "tags_raw": "Címkék (nyers)",
             "tracker": "Tracker",
             "trackers_count": "Trackerek",
             "eta": "Várható idő",
@@ -2094,12 +2116,12 @@
         },
         "server-data": {
           "title": "Adatok a szerveren",
-          "description": "Hol tárolódjanak a szerverhez tartozó jegyzeteid és mentett szűrőid.",
-          "card": "Jegyzetek és mentett szűrők",
+          "description": "Hol tárolódjanak a szerverhez tartozó jegyzeteid, mentett szűrőid és színeid.",
+          "card": "Jegyzetek, mentett szűrők és színek",
           "switch": "Tárolás a szerveren",
           "switch-sub": "Minden eszközödön ugyanazok lesznek.",
           "readable": "Titkosítás nélkül kerülnek oda: aki be tud lépni ebbe a qBittorrentbe, elolvashatja őket.",
-          "local": "Most ezen az eszközön: {{ notes }} jegyzet, {{ filters }} szűrő.",
+          "local": "Most ezen az eszközön: {{ notes }} jegyzet, {{ filters }} szűrő, {{ colors }} szín.",
           "problem": {
             "unsupported": "Ehhez legalább qBittorrent 5.2 kell a szerveren.",
             "unsupported-version": "Ehhez legalább qBittorrent 5.2 kell, ezen a szerveren {{ version }} fut.",
@@ -2111,15 +2133,16 @@
             "used": "/ {{ limit }} foglalt",
             "notes": "Jegyzetek",
             "filters": "Mentett szűrők",
+            "colors": "Címkék és kategóriák színei",
             "other": "Más programok",
             "other-sub": "pl. a qBittorrent webes felülete",
             "free": "Szabad",
             "count": "{{ count }} db",
-            "low": "Kevés a szabad hely. Ha betelik, az új jegyzetek és szűrők nem menthetők."
+            "low": "Kevés a szabad hely. Ha betelik, az új jegyzetek, szűrők és színek nem menthetők."
           },
           "confirm": {
             "title": "Tárolás a szerveren kikapcsolása",
-            "message": "A jegyzetek és a mentett szűrők törlődnek a szerverről. Minden eszközön megmarad az, amit utoljára látott, de onnantól nem követik egymást.<br /><br />Ez az összes eszközödre vonatkozik.",
+            "message": "A jegyzetek, a mentett szűrők és a színek törlődnek a szerverről. Minden eszközön megmarad az, amit utoljára látott, de onnantól nem követik egymást.<br /><br />Ez az összes eszközödre vonatkozik.",
             "button": "Kikapcsolás"
           },
           "toast": {
@@ -2473,8 +2496,8 @@
     },
     "client-data": {
       "full": "A szerver erre szánt tárhelye betelt (1 MB). A Beállítások „Adatok a szerveren” oldalán látszik, mi foglalja.",
-      "merged-title": "Jegyzetek és szűrők a szerverről",
-      "merged-message": "Összefésülve az ezen az eszközön lévőkkel.",
+      "merged-title": "Adatok a szerverről",
+      "merged-message": "A jegyzetek, szűrők és színek összefésülve az ezen az eszközön lévőkkel.",
       "merge-failed-title": "Nem sikerült az összefésülés a szerverrel"
     }
   },

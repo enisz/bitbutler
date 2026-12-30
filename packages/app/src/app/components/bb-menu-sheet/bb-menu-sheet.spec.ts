@@ -55,6 +55,15 @@ describe('BbMenuSheet', () => {
     expect(emit).toHaveBeenCalledWith({ type: 'TORRENT_RECHECK' });
   });
 
+  it('passes on a picked color and closes', () => {
+    const pick = vi.fn();
+    fixture.componentRef.setInput('entries', [{ kind: 'colors', selected: null, pick }]);
+    fixture.detectChanges();
+    root().querySelector<HTMLButtonElement>('[data-testid="color-blue"]')!.click();
+    expect(pick).toHaveBeenCalledWith('blue');
+    expect(fixture.componentInstance.open()).toBe(false);
+  });
+
   it('marks a danger item with text-danger and disables a disabled one', () => {
     expect(entry('del').classList).toContain('text-danger');
     expect(entry('off').disabled).toBe(true);

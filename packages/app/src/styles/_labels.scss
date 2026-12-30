@@ -1,0 +1,86 @@
+// The colors of tags and categories. An element with `data-label-color` gets the shades of its color
+// for the current theme; the names are those in `models/label-color.model.ts`.
+$hues: (
+  'red': 25,
+  'orange': 52,
+  'amber': 85,
+  'lime': 125,
+  'green': 152,
+  'teal': 182,
+  'cyan': 220,
+  'blue': 255,
+  'indigo': 280,
+  'purple': 308,
+  'pink': 352,
+  'gray': 0,
+);
+
+:root {
+  --bb-label-fill-l: 0.73;
+  --bb-label-text-l: 0.85;
+  --bb-label-tint: 24%;
+  --bb-label-on-fill: #14110d;
+}
+
+[data-bs-theme='light'] {
+  --bb-label-fill-l: 0.52;
+  --bb-label-text-l: 0.37;
+  --bb-label-tint: 20%;
+  --bb-label-on-fill: #fff;
+}
+
+@each $name, $hue in $hues {
+  [data-label-color='#{$name}'],
+  .ng-value:has(> [data-label-color='#{$name}']) {
+    $chroma: 0.15;
+    @if $name == 'gray' {
+      $chroma: 0.02;
+    }
+    --bb-label-fill: oklch(var(--bb-label-fill-l) #{$chroma} #{$hue});
+    --bb-label-text: oklch(var(--bb-label-text-l) #{$chroma * 0.7} #{$hue});
+    --bb-label-bg: color-mix(in oklab, var(--bb-label-fill) var(--bb-label-tint), transparent);
+    --bb-label-border: color-mix(in oklab, var(--bb-label-fill) 40%, transparent);
+  }
+}
+
+// A tag or category as a badge.
+.bb-label-chip {
+  display: inline-block;
+  max-width: 100%;
+  padding: 3px 9px;
+  overflow: hidden;
+  border: 1px solid var(--bb-control-border);
+  border-radius: 999px;
+  color: var(--bs-body-color);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.33;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &[data-label-color] {
+    border-color: transparent;
+    background: var(--bb-label-bg);
+    color: var(--bb-label-text);
+  }
+}
+
+// A mark in front of the name; a ring for one without a color.
+.bb-label-dot {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-inline-end: 9px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--bb-control-border);
+
+  &[data-label-color] {
+    background: var(--bb-label-fill);
+    box-shadow: none;
+  }
+}
+
+fa-icon[data-label-color] {
+  color: var(--bb-label-fill);
+}

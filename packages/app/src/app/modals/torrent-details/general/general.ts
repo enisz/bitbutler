@@ -29,8 +29,10 @@ import { RatioLimitPipe } from '../../../pipes/ratio-limit-pipe';
 import { RatioPipe } from '../../../pipes/ratio-pipe';
 import { SpeedLimitPipe } from '../../../pipes/speed-limit-pipe';
 import { TimeLimitPipe } from '../../../pipes/time-limit-pipe';
+import { LabelColorsService } from '../../../services/label-colors.service';
 import { PlatformService } from '../../../services/platform.service';
 import { ToastService } from '../../../services/toast.service';
+import { splitTags } from '../../../utils/split-tags';
 import { TorrentDetailsActionsService } from '../torrent-details-actions.service';
 import { TorrentDetailsDataService } from '../torrent-details-data.service';
 import { TorrentDetailTabComponent } from '../torrent-details.interface';
@@ -94,6 +96,7 @@ export class General implements TorrentDetailTabComponent {
     return state ? variantForTorrentState(state) : 'secondary';
   });
 
+  protected readonly labelColors = inject(LabelColorsService);
   protected readonly isTouch = inject(PlatformService).isTouch;
   private copyTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -157,13 +160,7 @@ export class General implements TorrentDetailTabComponent {
   }
 
   public tagList(): string[] {
-    const tags = this.torrent()?.data.tags;
-    return tags
-      ? tags
-          .split(',')
-          .map((tag) => tag.trim())
-          .filter(Boolean)
-      : [];
+    return splitTags(this.torrent()?.data.tags);
   }
 
   public isDownloading(): boolean {

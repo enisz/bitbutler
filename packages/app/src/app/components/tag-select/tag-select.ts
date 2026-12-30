@@ -16,15 +16,27 @@ import {
   NG_VALUE_ACCESSOR,
   ReactiveFormsModule,
 } from '@angular/forms';
-import { NgSelectComponent } from '@ng-select/ng-select';
+import {
+  NgLabelTemplateDirective,
+  NgOptionTemplateDirective,
+  NgSelectComponent,
+} from '@ng-select/ng-select';
 import { TranslatePipe } from '@ngx-translate/core';
+import { LabelColorsService } from '../../services/label-colors.service';
 import { PlatformService } from '../../services/platform.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
 
 @Component({
   selector: 'app-tag-select',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, NgSelectComponent, TranslatePipe],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    NgLabelTemplateDirective,
+    NgOptionTemplateDirective,
+    NgSelectComponent,
+    TranslatePipe,
+  ],
   templateUrl: './tag-select.html',
   styleUrls: ['./tag-select.scss'],
   providers: [
@@ -40,6 +52,7 @@ export class TagSelect implements ControlValueAccessor {
   readonly autofocus = input(false);
   @ViewChild('ngselect') ngselect!: NgSelectComponent;
 
+  protected readonly labelColors = inject(LabelColorsService);
   private readonly platform = inject(PlatformService);
   private readonly torrentStore = inject(TorrentStoreService);
 

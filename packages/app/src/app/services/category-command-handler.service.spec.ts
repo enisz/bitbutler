@@ -4,12 +4,14 @@ import { Subject } from 'rxjs';
 import { AppCommand } from '../models/command.model';
 import { CategoryCommandHandlerService } from './category-command-handler.service';
 import { CommandBusService } from './command-bus.service';
+import { LabelColorsService } from './label-colors.service';
 import { ToastService } from './toast.service';
 
 const flushPromises = () => new Promise<void>((resolve) => setTimeout(resolve));
 
 describe('CategoryCommandHandlerService', () => {
   let service: CategoryCommandHandlerService;
+  const setColor = vi.fn();
   let commands$: Subject<AppCommand>;
   let toastSuccess: ReturnType<typeof vi.fn>;
   let toastInfo: ReturnType<typeof vi.fn>;
@@ -26,6 +28,7 @@ describe('CategoryCommandHandlerService', () => {
         CategoryCommandHandlerService,
         { provide: CommandBusService, useValue: { commands$: commands$.asObservable() } },
         { provide: ToastService, useValue: { success: toastSuccess, info: toastInfo } },
+        { provide: LabelColorsService, useValue: { set: setColor } },
         { provide: TranslateService, useValue: translateService },
       ],
     });
@@ -41,6 +44,12 @@ describe('CategoryCommandHandlerService', () => {
       '"movies"',
       'services.category-command-handler.success.added-title',
     );
+  });
+
+  it('forgets the colors of what was deleted', async () => {
+    commands$.next({ type: 'CATEGORY_DELETED', names: ['a', 'b'] });
+    await flushPromises();
+    expect(setColor).toHaveBeenCalledWith('category', ['a', 'b'], null);
   });
 
   it('should show info toast after CATEGORY_DELETED', async () => {

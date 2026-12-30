@@ -19,6 +19,8 @@ import type { ContextMenuEntry } from '../../../pages/main/grid/context-menu/con
 import { CommandBusService } from '../../../services/command-bus.service';
 import { ConfirmService } from '../../../services/confirm.service';
 import { ContextMenuService } from '../../../services/context-menu.service';
+import { LabelColorMenuService } from '../../../services/label-color-menu.service';
+import { LabelColorsService } from '../../../services/label-colors.service';
 import { ModalLauncherService } from '../../../services/modal-launcher.service';
 import { PlatformService } from '../../../services/platform.service';
 import { QbService } from '../../../services/qb.service';
@@ -60,6 +62,8 @@ export class TagsManager implements OnInit {
   private readonly modalLauncher = inject(ModalLauncherService);
   private readonly contextMenuService = inject(ContextMenuService);
   private readonly toastService = inject(ToastService);
+  protected readonly labelColors = inject(LabelColorsService);
+  private readonly labelColorMenu = inject(LabelColorMenuService);
   protected readonly isTouch = inject(PlatformService).isTouch;
   protected readonly icons = { faEllipsis, faPlus, faTrashCan };
   protected readonly usageKey = usageKey;
@@ -162,6 +166,10 @@ export class TagsManager implements OnInit {
   /** The actions for one or more tags, for the context menu and the touch sheet alike. */
   public menuEntries(items: TagRow[]): ContextMenuEntry[] {
     return [
+      ...this.labelColorMenu.entries(
+        'tag',
+        items.map(({ name }) => name),
+      ),
       {
         kind: 'item',
         id: 'remove-from-torrents',

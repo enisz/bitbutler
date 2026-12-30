@@ -5,6 +5,7 @@ import { EMPTY, catchError, concatMap, filter, from } from 'rxjs';
 import { AppCommand, CategoryCommand } from '../models/command.model';
 import { deletedToast } from '../utils/deleted-toast';
 import { CommandBusService } from './command-bus.service';
+import { LabelColorsService } from './label-colors.service';
 import { ToastService } from './toast.service';
 
 @Injectable({ providedIn: 'root' })
@@ -12,6 +13,7 @@ export class CategoryCommandHandlerService {
   private readonly commandBusService = inject(CommandBusService);
   private readonly toastService = inject(ToastService);
   private readonly translateService = inject(TranslateService);
+  private readonly labelColors = inject(LabelColorsService);
   private readonly destroyRef = inject(DestroyRef);
 
   public start(): void {
@@ -38,6 +40,7 @@ export class CategoryCommandHandlerService {
         break;
       case 'CATEGORY_DELETED':
         this.handleCategoryDeleted(command.names);
+        await this.labelColors.set('category', command.names, null);
         break;
       case 'CATEGORY_CLEARED':
         this.handleCategoryCleared(command.names);

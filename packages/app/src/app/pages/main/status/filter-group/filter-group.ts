@@ -4,6 +4,7 @@ import {
   Component,
   computed,
   effect,
+  inject,
   input,
   output,
   signal,
@@ -16,6 +17,9 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { debounceTime, startWith } from 'rxjs/operators';
 import { BbProgressVariant } from '../../../../components/bb-progress/bb-progress.types';
 import { BbTooltip } from '../../../../directives/bb-tooltip';
+import { LongPressDirective } from '../../../../directives/long-press';
+import { LabelColor } from '../../../../models/label-color.model';
+import { PlatformService } from '../../../../services/platform.service';
 
 const FILTER_DEBOUNCE_MS = 150;
 
@@ -30,12 +34,27 @@ export interface FilterItem {
   count: number;
   icon?: IconDefinition | IconDefinition[];
   variant?: BbProgressVariant;
+  /** Of the icon. */
+  color?: LabelColor | null;
+}
+
+export interface FilterItemMenu {
+  key: string;
+  event: MouseEvent;
 }
 
 @Component({
   selector: 'app-filter-group',
   standalone: true,
-  imports: [NgClass, FontAwesomeModule, FormsModule, ReactiveFormsModule, BbTooltip, TranslatePipe],
+  imports: [
+    NgClass,
+    FontAwesomeModule,
+    FormsModule,
+    ReactiveFormsModule,
+    BbTooltip,
+    LongPressDirective,
+    TranslatePipe,
+  ],
   templateUrl: './filter-group.html',
   styleUrl: './filter-group.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -49,9 +68,14 @@ export class FilterGroupComponent {
   readonly showFilter = input(false);
   readonly action = input<FilterGroupAction | null>(null);
   readonly initialOpen = input(true);
+  /** A right click or a long press on an item emits `itemMenu`. */
+  readonly hasMenu = input(false);
 
   readonly itemSelected = output<string>();
   readonly openChanged = output<boolean>();
+  readonly itemMenu = output<FilterItemMenu>();
+
+  protected readonly isTouch = inject(PlatformService).isTouch;
 
   public readonly icons = { faXmark, faChevronDown };
   public filterCtrl = new FormControl('', { nonNullable: true });
@@ -92,6 +116,13 @@ export class FilterGroupComponent {
 
   public onItemSelected(key: string): void {
     this.itemSelected.emit(key);
+  }
+
+  protected onContextMenu(key: string, event: MouseEvent): void {
+    if (!this.hasMenu()) return;
+    event.preventDefault();
+    // Touch devices raise this on a long press, which has its own handler.
+    if (!this.isTouch()) this.itemMenu.emit({ key, event });
   }
 
   public isIconArray(icon: IconDefinition | IconDefinition[]): icon is IconDefinition[] {

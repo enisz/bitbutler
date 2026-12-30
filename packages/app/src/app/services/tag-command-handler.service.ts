@@ -5,6 +5,7 @@ import { EMPTY, catchError, concatMap, filter, from } from 'rxjs';
 import { AppCommand, TagCommand } from '../models/command.model';
 import { deletedToast } from '../utils/deleted-toast';
 import { CommandBusService } from './command-bus.service';
+import { LabelColorsService } from './label-colors.service';
 import { ToastService } from './toast.service';
 
 @Injectable({ providedIn: 'root' })
@@ -12,6 +13,7 @@ export class TagCommandHandlerService {
   private readonly commandBusService = inject(CommandBusService);
   private readonly toastService = inject(ToastService);
   private readonly translateService = inject(TranslateService);
+  private readonly labelColors = inject(LabelColorsService);
   private readonly destroyRef = inject(DestroyRef);
 
   public start(): void {
@@ -38,6 +40,7 @@ export class TagCommandHandlerService {
         break;
       case 'TAG_DELETED':
         this.handleTagDeleted(command.names);
+        await this.labelColors.set('tag', command.names, null);
         break;
       case 'TAG_CLEARED':
         this.handleTagCleared(command.names);

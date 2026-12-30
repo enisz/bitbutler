@@ -7,7 +7,11 @@ const merge = (local: unknown, imported: unknown) =>
 
 describe('server data', () => {
   it('names the rows of a server', () => {
-    expect(serverDataIds('s1')).toEqual(['TorrentNotesService.s1', 'SavedFiltersService.s1']);
+    expect(serverDataIds('s1')).toEqual([
+      'TorrentNotesService.s1',
+      'SavedFiltersService.s1',
+      'LabelColorsService.s1',
+    ]);
   });
 
   it('keeps the newer of two notes and those only one side has', () => {
@@ -53,6 +57,15 @@ describe('server data', () => {
     });
     expect(mergeServerData('SavedFiltersService', '{"filters":[null]}', {})).toEqual({
       filters: [],
+    });
+  });
+
+  it('merges the colors of the tags and categories, the newer one wins', () => {
+    const color = (name: string, updatedAt: number) => ({ color: name, updatedAt });
+    const local = { colors: { tag_a: color('red', 5), tag_b: color('red', 1) } };
+    const imported = { colors: { tag_a: color('blue', 1), tag_b: color('blue', 2) } };
+    expect(mergeServerData('LabelColorsService', JSON.stringify(local), imported)).toEqual({
+      colors: { tag_a: color('red', 5), tag_b: color('blue', 2) },
     });
   });
 

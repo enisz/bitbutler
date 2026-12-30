@@ -1,5 +1,6 @@
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { AppCommand } from '../../../../models/command.model';
+import { LabelColor } from '../../../../models/label-color.model';
 import { Torrent } from '../../../../models/torrent.model';
 
 export interface GridContextMenuData {
@@ -15,6 +16,7 @@ export type ContextMenuVariant = 'default' | 'info' | 'success' | 'warning' | 'd
 export type ContextMenuEntry =
   | { kind: 'header'; label: string }
   | { kind: 'divider' }
+  | { kind: 'colors'; selected: LabelColor | null; pick: (color: LabelColor) => void }
   | {
       kind: 'item';
       id: string;

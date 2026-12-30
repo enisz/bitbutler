@@ -16,6 +16,7 @@ import { faChevronRight } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { fromEvent } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { LabelColorPicker } from '../../../../components/label-color-picker/label-color-picker';
 import { BbTooltip } from '../../../../directives/bb-tooltip';
 import { AppCommand } from '../../../../models/command.model';
 import { CommandBusService } from '../../../../services/command-bus.service';
@@ -25,7 +26,7 @@ import type { ContextMenuConfig, ContextMenuEntry } from './context-menu.types';
 @Component({
   selector: 'app-context-menu',
   standalone: true,
-  imports: [CommonModule, FontAwesomeModule, BbTooltip, TranslatePipe],
+  imports: [CommonModule, FontAwesomeModule, BbTooltip, LabelColorPicker, TranslatePipe],
   templateUrl: './context-menu.html',
   styleUrl: './context-menu.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -81,6 +82,11 @@ export class ContextMenu implements OnDestroy {
       this.commandBus.emit(entry.action);
     }
 
+    this.closeAll();
+  }
+
+  /** This menu and the ones it was opened from. */
+  protected closeAll(): void {
     (this.closeRoot ?? (() => this.close()))();
   }
 
@@ -161,7 +167,7 @@ export class ContextMenu implements OnDestroy {
     if (e.kind === 'item') return `item:${e.id}`;
     if (e.kind === 'submenu') return `submenu:${e.id}`;
     if (e.kind === 'header') return `header:${e.label}`;
-    return `divider:${i}`;
+    return `${e.kind}:${i}`;
   }
 
   ngOnDestroy(): void {

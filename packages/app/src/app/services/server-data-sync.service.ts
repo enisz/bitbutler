@@ -8,6 +8,7 @@ import {
   type ServerClientData,
   clientDataSize,
 } from './client-data.service';
+import { LabelColorsService } from './label-colors.service';
 import { SavedFiltersService } from './saved-filters.service';
 import { entryChanges } from './server-data.service';
 import { ServerStoreService } from './server-store.service';
@@ -23,6 +24,7 @@ const FOCUS_INTERVAL_MS = 30 * 1000;
 export interface ServerDataUsage {
   notes: number;
   filters: number;
+  colors: number;
   other: number;
   total: number;
   free: number;
@@ -38,7 +40,7 @@ export interface ServerDataState {
 }
 
 /**
- * Keeps the notes and the saved filters the same as on the server, if they are stored there. That
+ * Keeps the notes, the saved filters and the colors the same as on the server, if they are stored there. That
  * belongs to the server, not to this device: a marker on the server says so to every device.
  */
 @Injectable({ providedIn: 'root' })
@@ -49,7 +51,7 @@ export class ServerDataSyncService {
   private readonly filters = inject(SavedFiltersService);
   private readonly toastService = inject(ToastService);
   private readonly translateService = inject(TranslateService);
-  private readonly services = [this.notes, this.filters];
+  private readonly services = [this.notes, this.filters, inject(LabelColorsService)];
 
   private readonly known = signal<{ serverId: string; state: ServerDataState } | null>(null);
   private lastReload = 0;
@@ -195,6 +197,7 @@ function usageOf({ raw, entries }: ServerClientData): ServerDataUsage {
   return {
     notes: size((key) => key.startsWith('note_'), entries),
     filters: size((key) => key === 'filters', entries),
+    colors: size((key) => key.startsWith('color_'), entries),
     other: size((key) => !key.startsWith('bitbutler_'), raw),
     total,
     free: Math.max(0, CLIENT_DATA_LIMIT - total),

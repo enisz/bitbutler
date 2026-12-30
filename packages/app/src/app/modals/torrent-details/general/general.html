@@ -247,8 +247,19 @@
             [bbTooltip]="torrent()!.data.category || '-'"
             overflowOnly
             placement="bottom"
-            >{{ torrent()!.data.category || '-' }}</span
           >
+            @if (torrent()!.data.category; as category) {
+              <span class="bb-tag-list"
+                ><span
+                  class="bb-label-chip"
+                  [attr.data-label-color]="labelColors.of('category', category)"
+                  >{{ category }}</span
+                ></span
+              >
+            } @else {
+              -
+            }
+          </span>
         </div>
         <div
           class="bb-row bb-row--pressable"
@@ -269,7 +280,11 @@
             @if (tagList().length > 0) {
               <span class="bb-tag-list">
                 @for (tag of tagList(); track tag) {
-                  <span class="bb-tag">{{ tag }}</span>
+                  <span
+                    class="bb-label-chip"
+                    [attr.data-label-color]="labelColors.of('tag', tag)"
+                    >{{ tag }}</span
+                  >
                 }
               </span>
             } @else {
