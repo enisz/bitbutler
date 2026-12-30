@@ -55,9 +55,12 @@ export class RenameFile implements OnInit {
     return 'components.bb-file-tree.validation.taken';
   });
 
-  protected readonly canSave = computed(
-    () => this.control.valid && this.value().trim() !== this.name(),
-  );
+  protected readonly canSave = computed(() => {
+    // Read first: the control is no signal, so without this an invalid name would be the last
+    // one that is checked.
+    const name = this.value().trim();
+    return this.control.valid && name !== this.name();
+  });
 
   public ngOnInit(): void {
     this.control.setValue(this.name());
