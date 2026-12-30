@@ -7,14 +7,12 @@
     (click)="onClick(entry)"
     (keydown.enter)="copyMessage.emit(entry.message)"
   >
-    <fa-icon class="bb-log-card__icon" [icon]="level(entry.type).icon" />
-    <div class="bb-log-card__body">
-      <div class="bb-log-card__times">
-        <span>{{ entry.timestamp | localTimestamp }}</span>
-        <span>{{ entry.timestamp * 1000 | timeago }}</span>
-      </div>
-      <div class="bb-log-card__message">{{ entry.message }}</div>
-      <div class="bb-log-card__level">{{ level(entry.type).labelKey | translate }}</div>
+    <div class="bb-log-card__top">
+      <fa-icon class="bb-log-card__icon" [icon]="level(entry.type).icon" />
+      <span>{{ entry.timestamp | localTimestamp }}</span>
+      <span class="bb-log-card__age">{{ entry.timestamp * 1000 | timeago }}</span>
     </div>
+    <div class="bb-log-card__message">{{ entry.message }}</div>
+    <div class="bb-log-card__level">{{ level(entry.type).labelKey | translate }}</div>
   </div>
 }
