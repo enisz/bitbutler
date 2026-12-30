@@ -63,7 +63,7 @@ export class GeneralSettingsFormService {
     notifications: new FormGroup({
       os: new FormGroup({
         enabled: new FormControl(true, { nonNullable: true }),
-        onlyWhenMinimized: new FormControl(false, { nonNullable: true }),
+        onlyWhenMinimized: new FormControl(true, { nonNullable: true }),
         finished: new FormControl(true, { nonNullable: true }),
         errors: new FormControl(true, { nonNullable: true }),
         updates: new FormControl(true, { nonNullable: true }),

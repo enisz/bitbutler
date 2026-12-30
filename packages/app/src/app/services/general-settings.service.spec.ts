@@ -28,15 +28,22 @@ describe('GeneralSettingsService', () => {
     expect(settings).toEqual(DEFAULT_GENERAL_SETTINGS);
   });
 
-  it('should default every OS notification to enabled and not minimized-only', async () => {
+  it('should default every OS notification to enabled, but only while the window is minimized', async () => {
     const { os } = (await service.load()).notifications;
     expect(os).toEqual({
       enabled: true,
-      onlyWhenMinimized: false,
+      onlyWhenMinimized: true,
       finished: true,
       errors: true,
       updates: true,
     });
+  });
+
+  it('keeps a stored choice to notify always', async () => {
+    mockSettingsService.get.mockResolvedValue({
+      notifications: { os: { onlyWhenMinimized: false } },
+    });
+    expect((await service.load()).notifications.os.onlyWhenMinimized).toBe(false);
   });
 
   it('should merge stored settings over defaults', async () => {
