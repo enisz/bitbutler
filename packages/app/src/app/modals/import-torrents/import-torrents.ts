@@ -45,12 +45,7 @@ import {
   ValueGetterParams,
 } from 'ag-grid-community';
 import { TimeagoPipe } from 'ngx-timeago';
-import {
-  GRID_DARK_THEME,
-  GRID_LIGHT_THEME,
-  GRID_ROW_MUTED_CLASS,
-  GRID_SHARED_OPTIONS,
-} from '../../app.const';
+import { GRID_DARK_THEME, GRID_LIGHT_THEME, GRID_ROW_MUTED_CLASS } from '../../app.const';
 import { BbBtnContent } from '../../components/bb-btn-content/bb-btn-content';
 import { BbCallout } from '../../components/bb-callout/bb-callout';
 import { BbProgress } from '../../components/bb-progress/bb-progress';
@@ -78,6 +73,7 @@ import { ServerStoreService } from '../../services/server-store.service';
 import { ThemeService } from '../../services/theme.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
 import { UiFormatService } from '../../services/ui-format.service';
+import { sharedGridOptions } from '../../utils/shared-grid-options';
 
 /** The share limit actions qBittorrent knows (5.1+). */
 const SHARE_LIMIT_ACTIONS: readonly string[] = [
@@ -323,7 +319,7 @@ export class ImportTorrents implements OnInit {
   });
 
   readonly importGridOptions: GridOptions<ImportGridRow> = {
-    ...GRID_SHARED_OPTIONS,
+    ...sharedGridOptions(this.translateService),
     rowSelection: {
       mode: 'multiRow',
       checkboxes: true,
@@ -406,15 +402,10 @@ export class ImportTorrents implements OnInit {
         headerName: this.translateService.instant(
           'components.modals.import-torrents.grid.col-def.import_state',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.import-torrents.grid.col-def.import_state',
-        ),
         valueFormatter: (params: ValueFormatterParams<ImportGridRow, ImportRowStatus>) =>
           this.importStateLabel(params.value),
         filterValueGetter: (params: ValueGetterParams<ImportGridRow>) =>
           this.importStateLabel(params.data?.importState),
-        sortable: true,
-        resizable: true,
         filter: SetColumnFilter,
         filterParams: {
           getItems: () => importStateItems(),
@@ -423,47 +414,29 @@ export class ImportTorrents implements OnInit {
       {
         colId: 'name',
         field: 'name',
-        tooltipField: 'name',
         width: 220,
         headerName: this.translateService.instant(
           'components.modals.import-torrents.grid.col-def.name',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.import-torrents.grid.col-def.name',
-        ),
-        sortable: true,
         sort: 'asc',
-        resizable: true,
         filter: TextColumnFilter,
       },
       {
         colId: 'save_path',
         field: 'save_path',
-        tooltipField: 'save_path',
         width: 260,
         headerName: this.translateService.instant(
           'components.modals.import-torrents.grid.col-def.save_path',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.import-torrents.grid.col-def.save_path',
-        ),
-        sortable: true,
-        resizable: true,
         filter: TextColumnFilter,
       },
       {
         colId: 'category',
         field: 'category',
-        tooltipField: 'category',
         width: 150,
         headerName: this.translateService.instant(
           'components.modals.import-torrents.grid.col-def.category',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.import-torrents.grid.col-def.category',
-        ),
-        sortable: true,
-        resizable: true,
         filter: TextColumnFilter,
       },
       {
@@ -473,16 +446,10 @@ export class ImportTorrents implements OnInit {
         headerName: this.translateService.instant(
           'components.modals.import-torrents.grid.col-def.tags',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.import-torrents.grid.col-def.tags',
-        ),
         valueFormatter: (params: ValueFormatterParams<ImportGridRow, string[]>) =>
           (params.value ?? []).join(', '),
         filterValueGetter: (params: ValueGetterParams<ImportGridRow>) =>
           (params.data?.tags ?? []).join(', '),
-        tooltipValueGetter: (params) => (params.data?.tags ?? []).join(', '),
-        sortable: true,
-        resizable: true,
         filter: TextColumnFilter,
       },
       {
@@ -492,13 +459,8 @@ export class ImportTorrents implements OnInit {
         headerName: this.translateService.instant(
           'components.modals.import-torrents.grid.col-def.dl_limit',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.import-torrents.grid.col-def.dl_limit',
-        ),
         valueFormatter: this.uiFormatService.fileSizePerSecond,
         cellClass: 'tabular-nums',
-        sortable: true,
-        resizable: true,
         filter: SizeColumnFilter,
       },
       {
@@ -508,13 +470,8 @@ export class ImportTorrents implements OnInit {
         headerName: this.translateService.instant(
           'components.modals.import-torrents.grid.col-def.up_limit',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.import-torrents.grid.col-def.up_limit',
-        ),
         valueFormatter: this.uiFormatService.fileSizePerSecond,
         cellClass: 'tabular-nums',
-        sortable: true,
-        resizable: true,
         filter: SizeColumnFilter,
       },
       {
@@ -524,13 +481,8 @@ export class ImportTorrents implements OnInit {
         headerName: this.translateService.instant(
           'components.modals.import-torrents.grid.col-def.ratio_limit',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.import-torrents.grid.col-def.ratio_limit',
-        ),
         valueFormatter: this.uiFormatService.ratioLimit,
         cellClass: 'tabular-nums',
-        sortable: true,
-        resizable: true,
         filter: RatioLimitColumnFilter,
       },
       {
@@ -540,13 +492,8 @@ export class ImportTorrents implements OnInit {
         headerName: this.translateService.instant(
           'components.modals.import-torrents.grid.col-def.seeding_time_limit',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.import-torrents.grid.col-def.seeding_time_limit',
-        ),
         valueFormatter: this.uiFormatService.timeLimit,
         cellClass: 'tabular-nums',
-        sortable: true,
-        resizable: true,
         filter: TimeLimitColumnFilter,
       },
       {
@@ -556,13 +503,8 @@ export class ImportTorrents implements OnInit {
         headerName: this.translateService.instant(
           'components.modals.import-torrents.grid.col-def.inactive_seeding_time_limit',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.import-torrents.grid.col-def.inactive_seeding_time_limit',
-        ),
         valueFormatter: this.uiFormatService.timeLimit,
         cellClass: 'tabular-nums',
-        sortable: true,
-        resizable: true,
         filter: TimeLimitColumnFilter,
       },
       {
@@ -572,15 +514,10 @@ export class ImportTorrents implements OnInit {
         headerName: this.translateService.instant(
           'components.modals.import-torrents.grid.col-def.share_limit_action',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.import-torrents.grid.col-def.share_limit_action',
-        ),
         valueFormatter: (params: ValueFormatterParams<ImportGridRow, string>) =>
           this.shareLimitActionLabel(params.value),
         filterValueGetter: (params: ValueGetterParams<ImportGridRow>) =>
           this.shareLimitActionLabel(params.data?.share_limit_action),
-        sortable: true,
-        resizable: true,
         filter: SetColumnFilter,
         filterParams: {
           getItems: () => shareActionItems(),
@@ -593,13 +530,8 @@ export class ImportTorrents implements OnInit {
         headerName: this.translateService.instant(
           'components.modals.import-torrents.grid.col-def.auto_tmm',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.import-torrents.grid.col-def.auto_tmm',
-        ),
         cellRenderer: 'agCheckboxCellRenderer',
         editable: false,
-        sortable: true,
-        resizable: true,
         filter: BooleanColumnFilter,
       },
       {
@@ -609,13 +541,8 @@ export class ImportTorrents implements OnInit {
         headerName: this.translateService.instant(
           'components.modals.import-torrents.grid.col-def.sequential_download',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.import-torrents.grid.col-def.sequential_download',
-        ),
         cellRenderer: 'agCheckboxCellRenderer',
         editable: false,
-        sortable: true,
-        resizable: true,
         filter: BooleanColumnFilter,
       },
       {
@@ -625,13 +552,8 @@ export class ImportTorrents implements OnInit {
         headerName: this.translateService.instant(
           'components.modals.import-torrents.grid.col-def.super_seeding',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.import-torrents.grid.col-def.super_seeding',
-        ),
         cellRenderer: 'agCheckboxCellRenderer',
         editable: false,
-        sortable: true,
-        resizable: true,
         filter: BooleanColumnFilter,
       },
       {
@@ -641,13 +563,8 @@ export class ImportTorrents implements OnInit {
         headerName: this.translateService.instant(
           'components.modals.import-torrents.grid.col-def.first_last_piece_prio',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.import-torrents.grid.col-def.first_last_piece_prio',
-        ),
         cellRenderer: 'agCheckboxCellRenderer',
         editable: false,
-        sortable: true,
-        resizable: true,
         filter: BooleanColumnFilter,
       },
       {
@@ -657,11 +574,6 @@ export class ImportTorrents implements OnInit {
         headerName: this.translateService.instant(
           'components.modals.import-torrents.grid.col-def.state',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.import-torrents.grid.col-def.state',
-        ),
-        sortable: true,
-        resizable: true,
         filter: SetColumnFilter,
         filterParams: { getItems: () => stateItems() } satisfies Partial<SetColumnFilterParams>,
       },

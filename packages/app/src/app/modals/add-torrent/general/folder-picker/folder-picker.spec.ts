@@ -3,7 +3,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup } from '@angular/forms';
 import type { TorrentDraft } from '@bitbutler/shared';
 import {
+  AllCommunityModule,
   CellValueChangedEvent,
+  ModuleRegistry,
   RowDataUpdatedEvent,
   SelectionChangedEvent,
 } from 'ag-grid-community';
@@ -16,6 +18,8 @@ import { ContextMenuService } from '../../../../services/context-menu.service';
 import { ThemeService } from '../../../../services/theme.service';
 import { TorrentStoreService } from '../../../../services/torrent-store.service';
 import { AddTorrentFolderPicker } from './folder-picker';
+
+ModuleRegistry.registerModules([AllCommunityModule]);
 
 function createForm(folder = '', recursive = false): AddTorrentFormGroup {
   return new FormGroup({
@@ -307,17 +311,6 @@ describe('AddTorrentFolderPicker', () => {
     expect(errorColumn!.hide).toBe(true);
   });
 
-  it('state column tooltip only shows the state label, not the error message', () => {
-    init('/downloads');
-
-    const stateColumn = component.colDefs.find((c) => c.colId === 'state')!;
-    const tooltip = stateColumn.tooltipValueGetter!({
-      data: { state: 'error', errorMessage: 'boom' },
-    } as any);
-
-    expect(tooltip).toBe('components.add-torrent.folder-picker.state.error');
-  });
-
   describe('selection summary', () => {
     it('selectedTotalSize sums the size of selected entries only', async () => {
       vi.spyOn(window.bitbutler.torrent, 'scanFolder').mockResolvedValue([
@@ -514,6 +507,7 @@ describe('AddTorrentFolderPicker', () => {
     });
 
     it('onGridReady syncs visibility from whatever rows already exist, after the column state restore settles', async () => {
+      mockSettingsService.load.mockResolvedValue({ columnState: [{ colId: 'name' }] });
       vi.spyOn(window.bitbutler.torrent, 'scanFolder').mockResolvedValue([]);
       init('/downloads');
       await fixture.whenStable();
@@ -545,179 +539,47 @@ describe('AddTorrentFolderPicker', () => {
         mockApi.setColumnsVisible.mock.invocationCallOrder[0],
       );
     });
-
-    it('resets isSyncingErrorColumnVisibility to false after syncing, even if setColumnsVisible throws', async () => {
-      vi.spyOn(window.bitbutler.torrent, 'scanFolder').mockResolvedValue([
-        { path: '/downloads/a.torrent', relativePath: 'a.torrent' },
-      ]);
-      vi.spyOn(window.bitbutler.torrent, 'parse').mockResolvedValue(draft());
-
-      init('/downloads');
-      await fixture.whenStable();
-
-      const mockApi = {
-        setColumnsVisible: vi.fn().mockImplementation(() => {
-          throw new Error('boom');
-        }),
-      };
-      (component as any).gridApi = mockApi;
-
-      expect(() => (component as any).syncErrorColumnVisibility()).toThrow('boom');
-      expect((component as any).isSyncingErrorColumnVisibility).toBe(false);
-    });
   });
 
-  describe('column state management', () => {
-    it('restoreColumnState loads settings and applies column state', async () => {
-      const state = [{ colId: 'name', hide: false, flex: 2 }];
-      mockSettingsService.load.mockResolvedValue({ columnState: state });
-      const mockApi = { applyColumnState: vi.fn(), getColumnState: vi.fn().mockReturnValue([]) };
-      (component as any).gridApi = mockApi;
+  it('never saves the error column as visible', async () => {
+    vi.spyOn(window.bitbutler.torrent, 'scanFolder').mockResolvedValue([]);
+    init('/downloads');
+    const grid = () => (component as any).gridApi;
+    await vi.waitFor(() => expect(grid()).not.toBeNull());
+    await fixture.whenStable();
 
-      await (component as any).restoreColumnState();
+    grid().setColumnsVisible(['errorMessage'], true);
 
-      expect(mockSettingsService.load).toHaveBeenCalled();
-      expect(mockApi.applyColumnState).toHaveBeenCalledWith({ state, applyOrder: true });
-    });
-
-    it('persistColumnState reads column state and saves it', async () => {
-      const state = [{ colId: 'name', hide: false, flex: 2 }];
-      const mockApi = { applyColumnState: vi.fn(), getColumnState: vi.fn().mockReturnValue(state) };
-      (component as any).gridApi = mockApi;
-
-      await (component as any).persistColumnState();
-
-      expect(mockApi.getColumnState).toHaveBeenCalled();
-      expect(mockSettingsService.save).toHaveBeenCalledWith({ columnState: state });
-    });
-
-    it('persistColumnState always forces the errorMessage column to hide:true regardless of its live visibility', async () => {
-      const state = [
-        { colId: 'name', hide: false, flex: 2 },
-        { colId: 'errorMessage', hide: false, flex: 1 },
-      ];
-      const mockApi = { applyColumnState: vi.fn(), getColumnState: vi.fn().mockReturnValue(state) };
-      (component as any).gridApi = mockApi;
-
-      await (component as any).persistColumnState();
-
-      expect(mockSettingsService.save).toHaveBeenCalledWith({
-        columnState: [
-          { colId: 'name', hide: false, flex: 2 },
-          { colId: 'errorMessage', hide: true, flex: 1 },
-        ],
-      });
-    });
-
-    it('restoreColumnState does nothing when gridApi is null', async () => {
-      (component as any).gridApi = null;
-      await (component as any).restoreColumnState();
-      expect(mockSettingsService.load).not.toHaveBeenCalled();
-    });
-
-    it('persistColumnState does nothing when gridApi is null', async () => {
-      (component as any).gridApi = null;
-      await (component as any).persistColumnState();
-      expect(mockSettingsService.save).not.toHaveBeenCalled();
-    });
-
-    it('queueSave does not emit when isRestoringState is true', () => {
-      (component as any).isRestoringState = true;
-      const next = vi.spyOn((component as any).saveState$, 'next');
-      (component as any).queueSave();
-      expect(next).not.toHaveBeenCalled();
-    });
-
-    it('queueSave emits when isRestoringState is false', () => {
-      (component as any).isRestoringState = false;
-      const next = vi.spyOn((component as any).saveState$, 'next');
-      (component as any).queueSave();
-      expect(next).toHaveBeenCalled();
-    });
-
-    it('queueSave does not emit while the error column visibility is syncing', () => {
-      (component as any).isSyncingErrorColumnVisibility = true;
-      const next = vi.spyOn((component as any).saveState$, 'next');
-      (component as any).queueSave();
-      expect(next).not.toHaveBeenCalled();
-    });
-
-    it('restoreColumnState marks the layout as default when settings.columnState is the default reference', async () => {
-      const mockApi = { applyColumnState: vi.fn(), getColumnState: vi.fn() };
-      mockSettingsService.load.mockResolvedValue(DEFAULT_ADD_TORRENT_GRID_SETTINGS);
-      (component as any).gridApi = mockApi;
-
-      await (component as any).restoreColumnState();
-
-      expect((component as any).isDefaultLayout).toBe(true);
-    });
-
-    it('restoreColumnState marks the layout as customized when settings.columnState came from storage', async () => {
-      mockSettingsService.load.mockResolvedValue({ columnState: [{ colId: 'name', width: 500 }] });
-      const mockApi = { applyColumnState: vi.fn(), getColumnState: vi.fn() };
-      (component as any).gridApi = mockApi;
-
-      await (component as any).restoreColumnState();
-
-      expect((component as any).isDefaultLayout).toBe(false);
-    });
+    await vi.waitFor(() => expect(mockSettingsService.save).toHaveBeenCalled(), 3000);
+    const { columnState } = mockSettingsService.save.mock.lastCall![0];
+    const hidden = (colId: string) => columnState.find((c: any) => c.colId === colId).hide;
+    expect(hidden('errorMessage')).toBe(true);
+    expect(hidden('name')).toBe(false);
+    expect(grid().getColumn('errorMessage').isVisible()).toBe(true);
   });
 
-  describe('autosize on first render', () => {
-    it('autosizes all columns on first data render when the layout is still default', () => {
-      init('/downloads');
-      (component as any).isDefaultLayout = true;
-      const api = { autoSizeAllColumns: vi.fn() };
+  it.each([
+    ['autosizes the columns on first render when nothing was saved', true],
+    ['keeps the saved widths on first render', false],
+  ])('%s', async (_name, isDefault) => {
+    mockSettingsService.load.mockResolvedValue(
+      isDefault
+        ? DEFAULT_ADD_TORRENT_GRID_SETTINGS
+        : { columnState: [{ colId: 'name', width: 500 }] },
+    );
+    init('/downloads');
+    await fixture.whenStable();
+    const api = {
+      applyColumnState: vi.fn(),
+      setColumnsVisible: vi.fn(),
+      autoSizeAllColumns: vi.fn(),
+    };
+    component.onGridReady({ api } as any);
+    await vi.waitFor(() => expect(api.setColumnsVisible).toHaveBeenCalled());
 
-      component.gridOptions.onFirstDataRendered!({ api } as any);
+    component.gridOptions.onFirstDataRendered!({ api } as any);
 
-      expect(api.autoSizeAllColumns).toHaveBeenCalled();
-    });
-
-    it('does not autosize when the layout was customized', () => {
-      init('/downloads');
-      (component as any).isDefaultLayout = false;
-      const api = { autoSizeAllColumns: vi.fn() };
-
-      component.gridOptions.onFirstDataRendered!({ api } as any);
-
-      expect(api.autoSizeAllColumns).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('header context menu', () => {
-    function makeHeaderEvent() {
-      const column = {
-        getId: vi.fn().mockReturnValue('name'),
-        getColDef: vi.fn().mockReturnValue({ colId: 'name', headerName: 'Name', filter: false }),
-        getSort: vi.fn().mockReturnValue(null),
-        isFilterActive: vi.fn().mockReturnValue(false),
-        isPinnedLeft: vi.fn().mockReturnValue(false),
-        isPinnedRight: vi.fn().mockReturnValue(false),
-        getPinned: vi.fn().mockReturnValue(null),
-        isVisible: vi.fn().mockReturnValue(true),
-      };
-      const api = {
-        getDisplayNameForColumn: vi.fn().mockReturnValue('Name'),
-        getColumnDefs: vi.fn().mockReturnValue([]),
-        getColumns: vi.fn().mockReturnValue([column]),
-        getColumn: vi.fn().mockReturnValue(column),
-      };
-      return { column, api };
-    }
-
-    it('opens context menu when column header is right-clicked', () => {
-      init('/downloads');
-      const { column, api } = makeHeaderEvent();
-      component.gridOptions.onColumnHeaderContextMenu?.({ column, api } as any);
-      expect(mockContextMenuService.open).toHaveBeenCalled();
-    });
-
-    it('does not open context menu when the event has no column', () => {
-      init('/downloads');
-      component.gridOptions.onColumnHeaderContextMenu?.({ column: null, api: {} } as any);
-      expect(mockContextMenuService.open).not.toHaveBeenCalled();
-    });
+    expect(api.autoSizeAllColumns).toHaveBeenCalledTimes(isDefault ? 1 : 0);
   });
 
   describe('escape during cell edit', () => {

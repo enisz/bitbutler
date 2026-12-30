@@ -2,30 +2,23 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
-  DestroyRef,
-  OnInit,
   computed,
   effect,
   inject,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { faCode, faCopy } from '@fortawesome/free-solid-svg-icons';
 import { TranslateService } from '@ngx-translate/core';
 import { AgGridAngular } from 'ag-grid-angular';
 import {
   CellContextMenuEvent,
   ColDef,
-  Column,
-  ColumnHeaderContextMenuEvent,
-  GridApi,
   GridOptions,
   GridReadyEvent,
   IOverlayParams,
   ValueFormatterParams,
   ValueGetterParams,
 } from 'ag-grid-community';
-import { Subject, debounceTime } from 'rxjs';
-import { GRID_DARK_THEME, GRID_LIGHT_THEME, GRID_SHARED_OPTIONS } from '../../../app.const';
+import { GRID_DARK_THEME, GRID_LIGHT_THEME } from '../../../app.const';
 import { NumberColumnFilter } from '../../../components/column-filters/number-column-filter/number-column-filter';
 import {
   SetColumnFilter,
@@ -43,6 +36,8 @@ import { ContextMenuService } from '../../../services/context-menu.service';
 import { ThemeService } from '../../../services/theme.service';
 import { TorrentListStateService } from '../../../services/torrent-list-state.service';
 import { TrackersGridSettingsService } from '../../../services/trackers-grid.settings.service';
+import { GridColumns } from '../../../utils/grid-columns';
+import { sharedGridOptions } from '../../../utils/shared-grid-options';
 import { TorrentDetailsDataService } from '../torrent-details-data.service';
 import { TorrentDetailTabComponent } from '../torrent-details.interface';
 import { TrackersList } from './trackers-list/trackers-list';
@@ -54,23 +49,19 @@ import { TrackersList } from './trackers-list/trackers-list';
   styleUrl: './trackers.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Trackers implements TorrentDetailTabComponent, OnInit {
+export class Trackers implements TorrentDetailTabComponent {
   private readonly dataService = inject(TorrentDetailsDataService);
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
   private readonly themeService = inject(ThemeService);
   private readonly translateService = inject(TranslateService);
   private readonly contextMenuService = inject(ContextMenuService);
   private readonly gridContextMenuService = inject(GridContextMenuService);
-  private readonly trackersGridSettingsService = inject(TrackersGridSettingsService);
-  private readonly destroyRef = inject(DestroyRef);
   private readonly view = inject(TorrentListStateService).view;
 
   // The tab follows the torrent list: where that shows cards, a wide grid does not fit either.
   protected readonly asCards = computed(() => this.view() === 'cards');
 
-  private readonly saveState$ = new Subject<void>();
-  private gridApi: GridApi | null = null;
-  private isRestoringState = false;
+  private readonly columns = new GridColumns<QbTorrentTracker>(inject(TrackersGridSettingsService));
 
   private readonly statusItems = computed(() =>
     buildValueCounts(this.dataService.trackers(), (t) => this.trackerStatusLabel(t.status)),
@@ -92,38 +83,8 @@ export class Trackers implements TorrentDetailTabComponent, OnInit {
     });
   }
 
-  public ngOnInit(): void {
-    this.saveState$.pipe(debounceTime(500), takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      void this.persistColumnState();
-    });
-  }
-
   public onGridReady(e: GridReadyEvent<QbTorrentTracker>): void {
-    this.gridApi = e.api;
-    void this.restoreColumnState();
-  }
-
-  private async restoreColumnState(): Promise<void> {
-    if (!this.gridApi) return;
-    this.isRestoringState = true;
-    try {
-      const settings = await this.trackersGridSettingsService.load();
-      this.gridApi.applyColumnState({ state: settings.columnState, applyOrder: true });
-    } finally {
-      this.isRestoringState = false;
-    }
-  }
-
-  private async persistColumnState(): Promise<void> {
-    if (!this.gridApi) return;
-    const columnState = this.gridApi.getColumnState();
-    const settings = await this.trackersGridSettingsService.load();
-    await this.trackersGridSettingsService.save({ ...settings, columnState });
-  }
-
-  private queueSave(): void {
-    if (this.isRestoringState) return;
-    this.saveState$.next();
+    void this.columns.restore(e.api);
   }
 
   private trackerStatusLabel(status: QbTrackerStatus): string {
@@ -168,7 +129,8 @@ export class Trackers implements TorrentDetailTabComponent, OnInit {
 
   private getGridOptions(): GridOptions<QbTorrentTracker> {
     return {
-      ...GRID_SHARED_OPTIONS,
+      ...sharedGridOptions(this.translateService),
+      ...this.columns.options,
       overlayComponentSelector: (params: IOverlayParams<QbTorrentTracker>) => {
         switch (params.overlayType) {
           case 'loading':
@@ -208,25 +170,8 @@ export class Trackers implements TorrentDetailTabComponent, OnInit {
             return undefined;
         }
       },
-      onColumnResized: (e) => {
-        if (e.finished) this.queueSave();
-      },
-      onColumnMoved: () => this.queueSave(),
-      onColumnPinned: () => this.queueSave(),
-      onColumnVisible: () => this.queueSave(),
-      onSortChanged: () => this.queueSave(),
       onCellContextMenu: (e: CellContextMenuEvent<QbTorrentTracker>) => {
         this.contextMenuService.open({ items: this.buildRowMenu(e) });
-      },
-      onColumnHeaderContextMenu: (e: ColumnHeaderContextMenuEvent<QbTorrentTracker>) => {
-        if (!e.column) return;
-        this.contextMenuService.open({
-          items: this.gridContextMenuService.buildHeaderMenu(e),
-          payload: {
-            colId: e.column.getId(),
-            displayName: e.api.getDisplayNameForColumn(e.column as Column, 'header'),
-          },
-        });
       },
     };
   }
@@ -240,12 +185,6 @@ export class Trackers implements TorrentDetailTabComponent, OnInit {
         headerName: this.translateService.instant(
           'components.modals.torrent-details.trackers.col-def.tier',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.torrent-details.trackers.col-def.tier',
-        ),
-        tooltipField: 'tier',
-        sortable: true,
-        resizable: true,
         filter: NumberColumnFilter,
       },
       {
@@ -255,12 +194,6 @@ export class Trackers implements TorrentDetailTabComponent, OnInit {
         headerName: this.translateService.instant(
           'components.modals.torrent-details.trackers.col-def.url',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.torrent-details.trackers.col-def.url',
-        ),
-        tooltipField: 'url',
-        sortable: true,
-        resizable: true,
         filter: TextColumnFilter,
       },
       {
@@ -270,16 +203,10 @@ export class Trackers implements TorrentDetailTabComponent, OnInit {
         headerName: this.translateService.instant(
           'components.modals.torrent-details.trackers.col-def.status',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.torrent-details.trackers.col-def.status',
-        ),
         valueFormatter: (params: ValueFormatterParams<QbTorrentTracker, QbTrackerStatus>) =>
           this.trackerStatusLabel(params.value ?? QbTrackerStatus.Disabled),
         filterValueGetter: (params: ValueGetterParams<QbTorrentTracker>) =>
           this.trackerStatusLabel(params.data?.status ?? QbTrackerStatus.Disabled),
-        tooltipValueGetter: (params) => this.trackerStatusLabel(params.value as QbTrackerStatus),
-        sortable: true,
-        resizable: true,
         filter: SetColumnFilter,
         filterParams: {
           getItems: () => this.statusItems(),
@@ -292,12 +219,6 @@ export class Trackers implements TorrentDetailTabComponent, OnInit {
         headerName: this.translateService.instant(
           'components.modals.torrent-details.trackers.col-def.num_peers',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.torrent-details.trackers.col-def.num_peers',
-        ),
-        tooltipField: 'num_peers',
-        sortable: true,
-        resizable: true,
         filter: NumberColumnFilter,
       },
       {
@@ -307,12 +228,6 @@ export class Trackers implements TorrentDetailTabComponent, OnInit {
         headerName: this.translateService.instant(
           'components.modals.torrent-details.trackers.col-def.num_seeds',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.torrent-details.trackers.col-def.num_seeds',
-        ),
-        tooltipField: 'num_seeds',
-        sortable: true,
-        resizable: true,
         filter: NumberColumnFilter,
       },
       {
@@ -322,12 +237,6 @@ export class Trackers implements TorrentDetailTabComponent, OnInit {
         headerName: this.translateService.instant(
           'components.modals.torrent-details.trackers.col-def.num_leeches',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.torrent-details.trackers.col-def.num_leeches',
-        ),
-        tooltipField: 'num_leeches',
-        sortable: true,
-        resizable: true,
         filter: NumberColumnFilter,
       },
       {
@@ -337,12 +246,6 @@ export class Trackers implements TorrentDetailTabComponent, OnInit {
         headerName: this.translateService.instant(
           'components.modals.torrent-details.trackers.col-def.num_downloaded',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.torrent-details.trackers.col-def.num_downloaded',
-        ),
-        tooltipField: 'num_downloaded',
-        sortable: true,
-        resizable: true,
         filter: NumberColumnFilter,
       },
       {
@@ -352,12 +255,6 @@ export class Trackers implements TorrentDetailTabComponent, OnInit {
         headerName: this.translateService.instant(
           'components.modals.torrent-details.trackers.col-def.msg',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.torrent-details.trackers.col-def.msg',
-        ),
-        tooltipField: 'msg',
-        sortable: true,
-        resizable: true,
         filter: false,
       },
     ];

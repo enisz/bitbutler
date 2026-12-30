@@ -54,8 +54,12 @@ describe('PeerDetails', () => {
 
   it('shows everything that is known about the peer', () => {
     show(peer());
-    expect(get('peer-address')?.textContent).toContain('10.0.0.1:6881');
+    expect(fixture.nativeElement.querySelector('.modal-title').textContent).toContain(
+      'components.modals.peer-details.title',
+    );
+    expect(value('address')).toBe('10.0.0.1:6881');
     expect(value('country')).toBe('Croatia');
+    expect(get('peer-country')!.querySelector('.fi-hr')).not.toBeNull();
     expect(value('connection')).toBe('μTP');
     expect(value('client')).toBe('qBittorrent/5.3.2');
     expect(value('peer-id-client')).toBe('-qB5320-');

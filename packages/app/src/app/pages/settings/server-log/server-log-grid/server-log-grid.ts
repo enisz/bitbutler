@@ -13,17 +13,10 @@ import {
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
 import { AgGridAngular } from 'ag-grid-angular';
-import {
-  ColDef,
-  Column,
-  ColumnHeaderContextMenuEvent,
-  GridApi,
-  GridOptions,
-  GridReadyEvent,
-} from 'ag-grid-community';
+import { ColDef, GridApi, GridOptions, GridReadyEvent } from 'ag-grid-community';
 import { TimeagoFormatter } from 'ngx-timeago';
-import { Subject, debounceTime, interval, map, startWith } from 'rxjs';
-import { GRID_DARK_THEME, GRID_LIGHT_THEME, GRID_SHARED_OPTIONS } from '../../../../app.const';
+import { interval, map, startWith } from 'rxjs';
+import { GRID_DARK_THEME, GRID_LIGHT_THEME } from '../../../../app.const';
 import {
   DatepickerRangeFilter,
   DatepickerRangeFilterParams,
@@ -37,11 +30,11 @@ import {
 import { TextColumnFilter } from '../../../../components/column-filters/text-column-filter/text-column-filter';
 import { GridRowNavigationDirective } from '../../../../directives/grid-row-navigation';
 import { QbLogEntry, QbLogMessageType } from '../../../../models/qbittorrent.model';
-import { ContextMenuService } from '../../../../services/context-menu.service';
 import { DateFormatService } from '../../../../services/date-format.service';
 import { ServerLogGridSettingsService } from '../../../../services/server-log-grid.settings.service';
 import { ThemeService } from '../../../../services/theme.service';
-import { GridContextMenuService } from '../../../main/grid/context-menu/grid-context-menu.service';
+import { GridColumns } from '../../../../utils/grid-columns';
+import { sharedGridOptions } from '../../../../utils/shared-grid-options';
 import { NoRowOverlay } from '../../../main/grid/overlays/no-row-overlay/no-row-overlay';
 import { LOG_LEVELS, logLevel } from '../server-log.model';
 
@@ -61,9 +54,6 @@ export class ServerLogGrid {
   private readonly translateService = inject(TranslateService);
   private readonly dateFormat = inject(DateFormatService);
   private readonly timeago = inject(TimeagoFormatter);
-  private readonly contextMenuService = inject(ContextMenuService);
-  private readonly gridContextMenuService = inject(GridContextMenuService);
-  private readonly settingsService = inject(ServerLogGridSettingsService);
 
   protected readonly mode = inject(ThemeService).effectiveMode;
   protected readonly dark = GRID_DARK_THEME;
@@ -99,13 +89,13 @@ export class ServerLogGrid {
   });
 
   private api: GridApi<QbLogEntry> | null = null;
-  private isRestoring = false;
+  private readonly columns = new GridColumns<QbLogEntry>(inject(ServerLogGridSettingsService));
   /** The top row before an update, when the list is scrolled down: it is put back there after. */
   private anchorId: string | null = null;
-  private readonly saveState$ = new Subject<void>();
 
   public readonly gridOptions: GridOptions<QbLogEntry> = {
-    ...GRID_SHARED_OPTIONS,
+    ...sharedGridOptions(this.translateService),
+    ...this.columns.options,
     getRowId: ({ data }) => String(data.id),
     // Selects like the torrent list.
     rowSelection: {
@@ -141,23 +131,6 @@ export class ServerLogGrid {
       this.anchorId = null;
       if (node) api.ensureNodeVisible(node, 'top');
     },
-    onColumnResized: (e) => {
-      if (e.finished) this.queueSave();
-    },
-    onColumnMoved: () => this.queueSave(),
-    onColumnPinned: () => this.queueSave(),
-    onColumnVisible: () => this.queueSave(),
-    onSortChanged: () => this.queueSave(),
-    onColumnHeaderContextMenu: (e: ColumnHeaderContextMenuEvent<QbLogEntry>) => {
-      if (!e.column) return;
-      this.contextMenuService.open({
-        items: this.gridContextMenuService.buildHeaderMenu(e),
-        payload: {
-          colId: e.column.getId(),
-          displayName: e.api.getDisplayNameForColumn(e.column as Column, 'header'),
-        },
-      });
-    },
   };
 
   constructor() {
@@ -168,10 +141,6 @@ export class ServerLogGrid {
         this.rowData.set(entries);
       });
     });
-
-    this.saveState$
-      .pipe(debounceTime(500), takeUntilDestroyed())
-      .subscribe(() => void this.persistColumnState());
 
     interval(AGE_REFRESH_MS)
       .pipe(takeUntilDestroyed())
@@ -186,7 +155,7 @@ export class ServerLogGrid {
 
   public onGridReady(e: GridReadyEvent<QbLogEntry>): void {
     this.api = e.api;
-    void this.restoreColumnState();
+    void this.columns.restore(e.api);
   }
 
   /** The messages of the selected rows, one per line, in the order of the list. */
@@ -211,37 +180,15 @@ export class ServerLogGrid {
     return node?.id ?? null;
   }
 
-  private async restoreColumnState(): Promise<void> {
-    this.isRestoring = true;
-    try {
-      const { columnState } = await this.settingsService.load();
-      if (columnState.length > 0) {
-        this.api?.applyColumnState({ state: columnState, applyOrder: true });
-      }
-    } finally {
-      this.isRestoring = false;
-    }
-  }
-
-  private async persistColumnState(): Promise<void> {
-    const columnState = this.api?.getColumnState();
-    if (columnState) await this.settingsService.save({ columnState });
-  }
-
   private dateOf(entry: QbLogEntry | undefined): Date | null {
     return entry ? new Date(entry.timestamp * 1000) : null;
   }
 
-  private queueSave(): void {
-    if (!this.isRestoring) this.saveState$.next();
-  }
-
   // The initial* properties leave the user's own widths and columns alone when this is rebuilt.
   private buildColDefs(): ColDef<QbLogEntry>[] {
-    const header = (id: string): Pick<ColDef<QbLogEntry>, 'headerName' | 'headerTooltip'> => {
-      const headerName = this.translateService.instant(`pages.settings.tab.server-log.col.${id}`);
-      return { headerName, headerTooltip: headerName };
-    };
+    const header = (id: string): Pick<ColDef<QbLogEntry>, 'headerName'> => ({
+      headerName: this.translateService.instant(`pages.settings.tab.server-log.col.${id}`),
+    });
     // Entries of the same second keep their order.
     const byId: ColDef<QbLogEntry>['comparator'] = (_a, _b, nodeA, nodeB) =>
       (nodeA.data?.id ?? 0) - (nodeB.data?.id ?? 0);

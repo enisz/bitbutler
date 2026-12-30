@@ -2,32 +2,24 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
-  DestroyRef,
-  OnInit,
   computed,
   effect,
   inject,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { faCircleInfo, faCode, faCopy } from '@fortawesome/free-solid-svg-icons';
 import { TranslateService } from '@ngx-translate/core';
 import { AgGridAngular } from 'ag-grid-angular';
 import {
   CellContextMenuEvent,
   ColDef,
-  Column,
-  ColumnHeaderContextMenuEvent,
   GetRowIdParams,
-  GridApi,
   GridOptions,
   GridReadyEvent,
   IOverlayParams,
-  TooltipValueGetterFunc,
   ValueFormatterParams,
   ValueGetterParams,
 } from 'ag-grid-community';
-import { Subject, debounceTime } from 'rxjs';
-import { GRID_DARK_THEME, GRID_LIGHT_THEME, GRID_SHARED_OPTIONS } from '../../../app.const';
+import { GRID_DARK_THEME, GRID_LIGHT_THEME } from '../../../app.const';
 import { NumberColumnFilter } from '../../../components/column-filters/number-column-filter/number-column-filter';
 import {
   SetColumnFilter,
@@ -49,16 +41,14 @@ import { ModalLauncherService } from '../../../services/modal-launcher.service';
 import { PeersGridSettingsService } from '../../../services/peers-grid.settings.service';
 import { ThemeService } from '../../../services/theme.service';
 import { TorrentListStateService } from '../../../services/torrent-list-state.service';
+import { GridColumns } from '../../../utils/grid-columns';
 import { setModalInput } from '../../../utils/modal-input';
+import { sharedGridOptions } from '../../../utils/shared-grid-options';
 import { TorrentDetailsDataService } from '../torrent-details-data.service';
 import { TorrentDetailTabComponent } from '../torrent-details.interface';
 import { FlagCellRenderer } from './flag-cell-renderer/flag-cell-renderer';
-import { FlagsTooltipComponent } from './flags-tooltip/flags-tooltip';
 import { peerKey } from './peer.util';
 import { PeersList } from './peers-list/peers-list';
-
-const tooltipFormattedValue: TooltipValueGetterFunc<QbTorrentPeer, number> = (params) =>
-  params.valueFormatted ?? '';
 
 @Component({
   selector: 'app-peers',
@@ -68,7 +58,7 @@ const tooltipFormattedValue: TooltipValueGetterFunc<QbTorrentPeer, number> = (pa
   styleUrl: './peers.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Peers implements TorrentDetailTabComponent, OnInit {
+export class Peers implements TorrentDetailTabComponent {
   private readonly dataService = inject(TorrentDetailsDataService);
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
   private readonly themeService = inject(ThemeService);
@@ -76,17 +66,13 @@ export class Peers implements TorrentDetailTabComponent, OnInit {
   private readonly translateService = inject(TranslateService);
   private readonly contextMenuService = inject(ContextMenuService);
   private readonly gridContextMenuService = inject(GridContextMenuService);
-  private readonly peersGridSettingsService = inject(PeersGridSettingsService);
   private readonly modalLauncher = inject(ModalLauncherService);
-  private readonly destroyRef = inject(DestroyRef);
   private readonly view = inject(TorrentListStateService).view;
 
   // The tab follows the torrent list: where that shows cards, a wide grid does not fit either.
   protected readonly asCards = computed(() => this.view() === 'cards');
 
-  private readonly saveState$ = new Subject<void>();
-  private gridApi: GridApi | null = null;
-  private isRestoringState = false;
+  private readonly columns = new GridColumns<QbTorrentPeer>(inject(PeersGridSettingsService));
   private detailsOpen = false;
 
   private readonly countryItems = computed(() =>
@@ -115,15 +101,8 @@ export class Peers implements TorrentDetailTabComponent, OnInit {
     });
   }
 
-  public ngOnInit(): void {
-    this.saveState$.pipe(debounceTime(500), takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      void this.persistColumnState();
-    });
-  }
-
   public onGridReady(e: GridReadyEvent<QbTorrentPeer>): void {
-    this.gridApi = e.api;
-    void this.restoreColumnState();
+    void this.columns.restore(e.api);
   }
 
   /** Opens the window of one peer; a second click while it opens is ignored. */
@@ -143,29 +122,6 @@ export class Peers implements TorrentDetailTabComponent, OnInit {
     } finally {
       this.detailsOpen = false;
     }
-  }
-
-  private async restoreColumnState(): Promise<void> {
-    if (!this.gridApi) return;
-    this.isRestoringState = true;
-    try {
-      const settings = await this.peersGridSettingsService.load();
-      this.gridApi.applyColumnState({ state: settings.columnState, applyOrder: true });
-    } finally {
-      this.isRestoringState = false;
-    }
-  }
-
-  private async persistColumnState(): Promise<void> {
-    if (!this.gridApi) return;
-    const columnState = this.gridApi.getColumnState();
-    const settings = await this.peersGridSettingsService.load();
-    await this.peersGridSettingsService.save({ ...settings, columnState });
-  }
-
-  private queueSave(): void {
-    if (this.isRestoringState) return;
-    this.saveState$.next();
   }
 
   private buildRowMenu(e: CellContextMenuEvent<QbTorrentPeer>): ContextMenuEntry[] {
@@ -211,8 +167,8 @@ export class Peers implements TorrentDetailTabComponent, OnInit {
 
   private getGridOptions(): GridOptions<QbTorrentPeer> {
     return {
-      ...GRID_SHARED_OPTIONS,
-      tooltipShowMode: 'standard',
+      ...sharedGridOptions(this.translateService),
+      ...this.columns.options,
       getRowId: (params: GetRowIdParams<QbTorrentPeer>) => peerKey(params.data),
       overlayComponentSelector: (params: IOverlayParams<QbTorrentPeer>) => {
         switch (params.overlayType) {
@@ -243,28 +199,11 @@ export class Peers implements TorrentDetailTabComponent, OnInit {
             return undefined;
         }
       },
-      onColumnResized: (e) => {
-        if (e.finished) this.queueSave();
-      },
-      onColumnMoved: () => this.queueSave(),
-      onColumnPinned: () => this.queueSave(),
-      onColumnVisible: () => this.queueSave(),
-      onSortChanged: () => this.queueSave(),
       onRowDoubleClicked: ({ data }) => {
         if (data) void this.openDetails(data);
       },
       onCellContextMenu: (e: CellContextMenuEvent<QbTorrentPeer>) => {
         this.contextMenuService.open({ items: this.buildRowMenu(e) });
-      },
-      onColumnHeaderContextMenu: (e: ColumnHeaderContextMenuEvent<QbTorrentPeer>) => {
-        if (!e.column) return;
-        this.contextMenuService.open({
-          items: this.gridContextMenuService.buildHeaderMenu(e),
-          payload: {
-            colId: e.column.getId(),
-            displayName: e.api.getDisplayNameForColumn(e.column as Column, 'header'),
-          },
-        });
       },
     };
   }
@@ -275,6 +214,7 @@ export class Peers implements TorrentDetailTabComponent, OnInit {
         colId: 'country_code',
         field: 'country_code',
         width: 40,
+        minWidth: 30,
         headerName: '',
         sortable: false,
         filter: false,
@@ -288,10 +228,6 @@ export class Peers implements TorrentDetailTabComponent, OnInit {
         headerName: this.translateService.instant(
           'components.modals.torrent-details.peers.col-def.country',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.torrent-details.peers.col-def.country',
-        ),
-        tooltipField: 'country',
         filter: SetColumnFilter,
         filterParams: {
           getItems: () => this.countryItems(),
@@ -304,10 +240,6 @@ export class Peers implements TorrentDetailTabComponent, OnInit {
         headerName: this.translateService.instant(
           'components.modals.torrent-details.peers.col-def.ip',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.torrent-details.peers.col-def.ip',
-        ),
-        tooltipField: 'ip',
         sortable: true,
         filter: TextColumnFilter,
       },
@@ -318,10 +250,6 @@ export class Peers implements TorrentDetailTabComponent, OnInit {
         headerName: this.translateService.instant(
           'components.modals.torrent-details.peers.col-def.port',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.torrent-details.peers.col-def.port',
-        ),
-        tooltipField: 'port',
         filter: NumberColumnFilter,
       },
       {
@@ -331,10 +259,6 @@ export class Peers implements TorrentDetailTabComponent, OnInit {
         headerName: this.translateService.instant(
           'components.modals.torrent-details.peers.col-def.connection',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.torrent-details.peers.col-def.connection',
-        ),
-        tooltipField: 'connection',
         filter: SetColumnFilter,
         filterParams: {
           getItems: () => this.connectionItems(),
@@ -347,11 +271,6 @@ export class Peers implements TorrentDetailTabComponent, OnInit {
         headerName: this.translateService.instant(
           'components.modals.torrent-details.peers.col-def.flags',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.torrent-details.peers.col-def.flags',
-        ),
-        tooltipComponent: FlagsTooltipComponent,
-        tooltipValueGetter: (p) => p.data?.flags ?? '',
         filter: TextColumnFilter,
       },
       {
@@ -361,10 +280,6 @@ export class Peers implements TorrentDetailTabComponent, OnInit {
         headerName: this.translateService.instant(
           'components.modals.torrent-details.peers.col-def.client',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.torrent-details.peers.col-def.client',
-        ),
-        tooltipField: 'client',
         filter: SetColumnFilter,
         filterParams: {
           getItems: () => this.clientItems(),
@@ -375,9 +290,6 @@ export class Peers implements TorrentDetailTabComponent, OnInit {
         field: 'progress',
         width: 150,
         headerName: this.translateService.instant(
-          'components.modals.torrent-details.peers.col-def.progress',
-        ),
-        headerTooltip: this.translateService.instant(
           'components.modals.torrent-details.peers.col-def.progress',
         ),
         valueGetter: (params: ValueGetterParams<QbTorrentPeer, number>): number => {
@@ -394,11 +306,7 @@ export class Peers implements TorrentDetailTabComponent, OnInit {
       {
         colId: 'progress_percentage',
         field: 'progress',
-        tooltipValueGetter: tooltipFormattedValue,
         headerName: this.translateService.instant(
-          'components.modals.torrent-details.peers.col-def.progress_percentage',
-        ),
-        headerTooltip: this.translateService.instant(
           'components.modals.torrent-details.peers.col-def.progress_percentage',
         ),
         width: 130,
@@ -411,11 +319,7 @@ export class Peers implements TorrentDetailTabComponent, OnInit {
       {
         colId: 'progress_raw',
         field: 'progress',
-        tooltipField: 'progress',
         headerName: this.translateService.instant(
-          'components.modals.torrent-details.peers.col-def.progress_raw',
-        ),
-        headerTooltip: this.translateService.instant(
           'components.modals.torrent-details.peers.col-def.progress_raw',
         ),
         width: 130,
@@ -430,10 +334,6 @@ export class Peers implements TorrentDetailTabComponent, OnInit {
         headerName: this.translateService.instant(
           'components.modals.torrent-details.peers.col-def.dl_speed',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.torrent-details.peers.col-def.dl_speed',
-        ),
-        tooltipField: 'dl_speed',
         valueFormatter: (params: ValueFormatterParams<QbTorrentPeer, number>) =>
           this.fileSizePipe.transform(params.value),
         filter: SizeColumnFilter,
@@ -441,11 +341,7 @@ export class Peers implements TorrentDetailTabComponent, OnInit {
       {
         colId: 'dl_speed_raw',
         field: 'dl_speed',
-        tooltipField: 'dl_speed',
         headerName: this.translateService.instant(
-          'components.modals.torrent-details.peers.col-def.dl_speed_raw',
-        ),
-        headerTooltip: this.translateService.instant(
           'components.modals.torrent-details.peers.col-def.dl_speed_raw',
         ),
         width: 160,
@@ -460,10 +356,6 @@ export class Peers implements TorrentDetailTabComponent, OnInit {
         headerName: this.translateService.instant(
           'components.modals.torrent-details.peers.col-def.up_speed',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.torrent-details.peers.col-def.up_speed',
-        ),
-        tooltipField: 'up_speed',
         valueFormatter: (params: ValueFormatterParams<QbTorrentPeer, number>) =>
           this.fileSizePipe.transform(params.value),
         filter: SizeColumnFilter,
@@ -471,11 +363,7 @@ export class Peers implements TorrentDetailTabComponent, OnInit {
       {
         colId: 'up_speed_raw',
         field: 'up_speed',
-        tooltipField: 'up_speed',
         headerName: this.translateService.instant(
-          'components.modals.torrent-details.peers.col-def.up_speed_raw',
-        ),
-        headerTooltip: this.translateService.instant(
           'components.modals.torrent-details.peers.col-def.up_speed_raw',
         ),
         width: 140,
@@ -490,10 +378,6 @@ export class Peers implements TorrentDetailTabComponent, OnInit {
         headerName: this.translateService.instant(
           'components.modals.torrent-details.peers.col-def.downloaded',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.torrent-details.peers.col-def.downloaded',
-        ),
-        tooltipField: 'downloaded',
         valueFormatter: (params: ValueFormatterParams<QbTorrentPeer, number>) =>
           this.fileSizePipe.transform(params.value),
         filter: SizeColumnFilter,
@@ -501,11 +385,7 @@ export class Peers implements TorrentDetailTabComponent, OnInit {
       {
         colId: 'downloaded_raw',
         field: 'downloaded',
-        tooltipField: 'downloaded',
         headerName: this.translateService.instant(
-          'components.modals.torrent-details.peers.col-def.downloaded_raw',
-        ),
-        headerTooltip: this.translateService.instant(
           'components.modals.torrent-details.peers.col-def.downloaded_raw',
         ),
         width: 130,
@@ -520,10 +400,6 @@ export class Peers implements TorrentDetailTabComponent, OnInit {
         headerName: this.translateService.instant(
           'components.modals.torrent-details.peers.col-def.uploaded',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.torrent-details.peers.col-def.uploaded',
-        ),
-        tooltipField: 'uploaded',
         valueFormatter: (params: ValueFormatterParams<QbTorrentPeer, number>) =>
           this.fileSizePipe.transform(params.value),
         filter: SizeColumnFilter,
@@ -531,11 +407,7 @@ export class Peers implements TorrentDetailTabComponent, OnInit {
       {
         colId: 'uploaded_raw',
         field: 'uploaded',
-        tooltipField: 'uploaded',
         headerName: this.translateService.instant(
-          'components.modals.torrent-details.peers.col-def.uploaded_raw',
-        ),
-        headerTooltip: this.translateService.instant(
           'components.modals.torrent-details.peers.col-def.uploaded_raw',
         ),
         width: 120,
@@ -550,10 +422,6 @@ export class Peers implements TorrentDetailTabComponent, OnInit {
         headerName: this.translateService.instant(
           'components.modals.torrent-details.peers.col-def.relevance',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.torrent-details.peers.col-def.relevance',
-        ),
-        tooltipField: 'relevance',
         filter: NumberColumnFilter,
       },
       {
@@ -563,10 +431,6 @@ export class Peers implements TorrentDetailTabComponent, OnInit {
         headerName: this.translateService.instant(
           'components.modals.torrent-details.peers.col-def.files',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.modals.torrent-details.peers.col-def.files',
-        ),
-        tooltipField: 'files',
         filter: false,
       },
     ];

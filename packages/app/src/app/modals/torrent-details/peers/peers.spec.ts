@@ -146,22 +146,6 @@ describe('Peers', () => {
       expect(component.colDefs.every((c) => !!c.colId)).toBe(true);
     });
 
-    it('all columns except the flag column have a headerTooltip', () => {
-      const withTooltip = component.colDefs.filter((c) => c.colId !== 'country_code');
-      expect(withTooltip.every((c) => !!c.headerTooltip)).toBe(true);
-    });
-
-    it('text-based columns have a tooltipField', () => {
-      const textCols = component.colDefs.filter(
-        (c) =>
-          c.colId !== 'country_code' &&
-          c.colId !== 'progress' &&
-          c.colId !== 'progress_percentage' &&
-          c.colId !== 'flags',
-      );
-      expect(textCols.every((c) => !!c.tooltipField)).toBe(true);
-    });
-
     it('colIds cover all expected fields', () => {
       const colIds = component.colDefs.map((c) => c.colId);
       expect(colIds).toEqual(
@@ -245,58 +229,14 @@ describe('Peers', () => {
     });
   });
 
-  describe('column state management', () => {
-    it('restoreColumnState loads settings and applies column state', async () => {
-      const state = [{ colId: 'ip', hide: false }];
-      mockSettingsService.load.mockResolvedValue({ columnState: state });
-      const mockApi = {
-        applyColumnState: vi.fn(),
-        getColumnState: vi.fn().mockReturnValue([]),
-      };
-      (component as any).gridApi = mockApi;
-
-      await (component as any).restoreColumnState();
-
-      expect(mockSettingsService.load).toHaveBeenCalled();
-      expect(mockApi.applyColumnState).toHaveBeenCalledWith({ state, applyOrder: true });
-    });
-
-    it('persistColumnState reads column state and saves it', async () => {
-      const state = [{ colId: 'ip', hide: false }];
-      const mockApi = { applyColumnState: vi.fn(), getColumnState: vi.fn().mockReturnValue(state) };
-      (component as any).gridApi = mockApi;
-
-      await (component as any).persistColumnState();
-
-      expect(mockApi.getColumnState).toHaveBeenCalled();
-      expect(mockSettingsService.save).toHaveBeenCalledWith({ columnState: state });
-    });
-
-    it('restoreColumnState does nothing when gridApi is null', async () => {
-      (component as any).gridApi = null;
-      await (component as any).restoreColumnState();
-      expect(mockSettingsService.load).not.toHaveBeenCalled();
-    });
-
-    it('persistColumnState does nothing when gridApi is null', async () => {
-      (component as any).gridApi = null;
-      await (component as any).persistColumnState();
-      expect(mockSettingsService.save).not.toHaveBeenCalled();
-    });
-
-    it('queueSave does not emit when isRestoringState is true', () => {
-      (component as any).isRestoringState = true;
-      const next = vi.spyOn((component as any).saveState$, 'next');
-      (component as any).queueSave();
-      expect(next).not.toHaveBeenCalled();
-    });
-
-    it('queueSave emits when isRestoringState is false', () => {
-      (component as any).isRestoringState = false;
-      const next = vi.spyOn((component as any).saveState$, 'next');
-      (component as any).queueSave();
-      expect(next).toHaveBeenCalled();
-    });
+  it('restores the saved columns', async () => {
+    const columnState = [{ colId: 'ip', hide: false }];
+    mockSettingsService.load.mockResolvedValue({ columnState });
+    const applyColumnState = vi.fn();
+    component.onGridReady({ api: { applyColumnState } } as any);
+    await vi.waitFor(() =>
+      expect(applyColumnState).toHaveBeenCalledWith({ state: columnState, applyOrder: true }),
+    );
   });
 
   describe('row context menu', () => {
@@ -376,39 +316,6 @@ describe('Peers', () => {
       await first;
       void component.openDetails(row);
       await vi.waitFor(() => expect(mockModalLauncher.open).toHaveBeenCalledTimes(2));
-    });
-  });
-
-  describe('header context menu', () => {
-    function makeHeaderEvent() {
-      const column = {
-        getId: vi.fn().mockReturnValue('ip'),
-        getColDef: vi.fn().mockReturnValue({ colId: 'ip', headerName: 'IP', filter: false }),
-        getSort: vi.fn().mockReturnValue(null),
-        isFilterActive: vi.fn().mockReturnValue(false),
-        isPinnedLeft: vi.fn().mockReturnValue(false),
-        isPinnedRight: vi.fn().mockReturnValue(false),
-        getPinned: vi.fn().mockReturnValue(null),
-        isVisible: vi.fn().mockReturnValue(true),
-      };
-      const api = {
-        getDisplayNameForColumn: vi.fn().mockReturnValue('IP'),
-        getColumnDefs: vi.fn().mockReturnValue([]),
-        getColumns: vi.fn().mockReturnValue([column]),
-        getColumn: vi.fn().mockReturnValue(column),
-      };
-      return { column, api };
-    }
-
-    it('opens context menu when column header is right-clicked', () => {
-      const { column, api } = makeHeaderEvent();
-      component.gridOptions.onColumnHeaderContextMenu?.({ column, api } as any);
-      expect(mockContextMenuService.open).toHaveBeenCalled();
-    });
-
-    it('does not open context menu when the event has no column', () => {
-      component.gridOptions.onColumnHeaderContextMenu?.({ column: null, api: {} } as any);
-      expect(mockContextMenuService.open).not.toHaveBeenCalled();
     });
   });
 

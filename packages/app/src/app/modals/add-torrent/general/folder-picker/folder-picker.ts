@@ -17,30 +17,20 @@ import { faCircleInfo, faFolderOpen, faRotate } from '@fortawesome/free-solid-sv
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AgGridAngular } from 'ag-grid-angular';
 import {
-  AllCommunityModule,
   CellValueChangedEvent,
   ColDef,
-  Column,
-  ColumnHeaderContextMenuEvent,
   FirstDataRenderedEvent,
   GetRowIdParams,
   GridApi,
   GridOptions,
   GridReadyEvent,
   IOverlayParams,
-  ModuleRegistry,
   RowClassParams,
   RowDataUpdatedEvent,
   SelectionChangedEvent,
   ValueFormatterParams,
 } from 'ag-grid-community';
-import { Subject, debounceTime } from 'rxjs';
-import {
-  GRID_DARK_THEME,
-  GRID_LIGHT_THEME,
-  GRID_ROW_MUTED_CLASS,
-  GRID_SHARED_OPTIONS,
-} from '../../../../app.const';
+import { GRID_DARK_THEME, GRID_LIGHT_THEME, GRID_ROW_MUTED_CLASS } from '../../../../app.const';
 import { BbBtnContent } from '../../../../components/bb-btn-content/bb-btn-content';
 import { BbCallout } from '../../../../components/bb-callout/bb-callout';
 import {
@@ -57,25 +47,15 @@ import {
   ScannedTorrentEntry,
   ScannedTorrentState,
 } from '../../../../models/add-torrent-folder.model';
-import {
-  AddTorrentGridSettings,
-  DEFAULT_ADD_TORRENT_GRID_SETTINGS,
-} from '../../../../models/add-torrent-grid.model';
+import { DEFAULT_ADD_TORRENT_GRID_SETTINGS } from '../../../../models/add-torrent-grid.model';
 import { AddTorrentFormGroup } from '../../../../models/add-torrent.model';
-import { GridContextMenuService } from '../../../../pages/main/grid/context-menu/grid-context-menu.service';
 import { NoRowOverlay } from '../../../../pages/main/grid/overlays/no-row-overlay/no-row-overlay';
 import { AddTorrentGridSettingsService } from '../../../../services/add-torrent-grid.settings.service';
-import { ContextMenuService } from '../../../../services/context-menu.service';
 import { ThemeService } from '../../../../services/theme.service';
 import { TorrentStoreService } from '../../../../services/torrent-store.service';
 import { UiFormatService } from '../../../../services/ui-format.service';
-
-// main.ts registers this once for the running app, but that entry point is never
-// loaded by unit tests. Registering again here (idempotent) ensures the grid also
-// initialises correctly under the test runner, where an unregistered grid silently
-// creates with no `api`, and any later input change (e.g. `rowData` after `scan()`
-// resolves) throws when ag-grid-angular tries to dispatch a change event on it.
-ModuleRegistry.registerModules([AllCommunityModule]);
+import { GridColumns } from '../../../../utils/grid-columns';
+import { sharedGridOptions } from '../../../../utils/shared-grid-options';
 
 @Component({
   selector: 'app-add-torrent-folder-picker',
@@ -101,9 +81,6 @@ export class AddTorrentFolderPicker implements OnInit {
   private readonly translateService = inject(TranslateService);
   private readonly themeService = inject(ThemeService);
   private readonly uiFormatService = inject(UiFormatService);
-  private readonly contextMenuService = inject(ContextMenuService);
-  private readonly gridContextMenuService = inject(GridContextMenuService);
-  private readonly addTorrentGridSettingsService = inject(AddTorrentGridSettingsService);
 
   public readonly icons = { faFolderOpen, faRotate, faCircleInfo };
   public readonly theme = this.themeService.effectiveMode;
@@ -129,10 +106,12 @@ export class AddTorrentFolderPicker implements OnInit {
   private hasScannedOnce = false;
 
   private gridApi: GridApi<ScannedTorrentEntry> | null = null;
-  private isRestoringState = false;
-  private isSyncingErrorColumnVisibility = false;
   private isDefaultLayout = true;
-  private readonly saveState$ = new Subject<void>();
+  // The error column's visibility is driven by row state, never by the saved layout.
+  private readonly columns = new GridColumns<ScannedTorrentEntry>(
+    inject(AddTorrentGridSettingsService),
+    (state) => state.map((c) => (c.colId === 'errorMessage' ? { ...c, hide: true } : c)),
+  );
 
   private get folderControl() {
     return this.form().controls.folderGroup.controls.folder;
@@ -143,10 +122,6 @@ export class AddTorrentFolderPicker implements OnInit {
   }
 
   public async ngOnInit(): Promise<void> {
-    this.saveState$.pipe(debounceTime(500), takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      void this.persistColumnState();
-    });
-
     this.recursiveControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       if (this.hasScannedOnce) void this.scan();
     });
@@ -176,7 +151,12 @@ export class AddTorrentFolderPicker implements OnInit {
 
   public onGridReady(e: GridReadyEvent<ScannedTorrentEntry>): void {
     this.gridApi = e.api;
-    void this.restoreColumnState().then(() => this.syncErrorColumnVisibility());
+    void this.columns.restore(e.api).then((columnState) => {
+      // Reference-equality is intentional: BaseSettingsService only replaces the columnState
+      // array reference once something has actually been saved (see base-settings.service.ts).
+      this.isDefaultLayout = columnState === DEFAULT_ADD_TORRENT_GRID_SETTINGS.columnState;
+      this.syncErrorColumnVisibility();
+    });
   }
 
   // Ag-grid cancels the cell edit on Escape but never stops the keydown from bubbling further -
@@ -185,34 +165,6 @@ export class AddTorrentFolderPicker implements OnInit {
     if (event.key === 'Escape' && (this.gridApi?.getEditingCells().length ?? 0) > 0) {
       event.stopPropagation();
     }
-  }
-
-  private async restoreColumnState(): Promise<void> {
-    if (!this.gridApi) return;
-    this.isRestoringState = true;
-    try {
-      const settings: AddTorrentGridSettings = await this.addTorrentGridSettingsService.load();
-      // Reference-equality is intentional: BaseSettingsService only replaces the columnState
-      // array reference once something has actually been saved (see base-settings.service.ts).
-      this.isDefaultLayout = settings.columnState === DEFAULT_ADD_TORRENT_GRID_SETTINGS.columnState;
-      this.gridApi.applyColumnState({ state: settings.columnState, applyOrder: true });
-    } finally {
-      this.isRestoringState = false;
-    }
-  }
-
-  private async persistColumnState(): Promise<void> {
-    if (!this.gridApi) return;
-    // The error column's visibility is driven by row state, never by the saved layout.
-    const columnState = this.gridApi
-      .getColumnState()
-      .map((c) => (c.colId === 'errorMessage' ? { ...c, hide: true } : c));
-    await this.addTorrentGridSettingsService.save({ columnState });
-  }
-
-  private queueSave(): void {
-    if (this.isRestoringState || this.isSyncingErrorColumnVisibility) return;
-    this.saveState$.next();
   }
 
   public renameEntry(path: string, newName: string): void {
@@ -224,12 +176,7 @@ export class AddTorrentFolderPicker implements OnInit {
   private syncErrorColumnVisibility(): void {
     if (!this.gridApi) return;
     const hasError = this.rows().some((r) => r.state === 'error');
-    this.isSyncingErrorColumnVisibility = true;
-    try {
-      this.gridApi.setColumnsVisible(['errorMessage'], hasError);
-    } finally {
-      this.isSyncingErrorColumnVisibility = false;
-    }
+    this.columns.withoutSaving(() => this.gridApi?.setColumnsVisible(['errorMessage'], hasError));
   }
 
   private async scan(): Promise<void> {
@@ -305,7 +252,8 @@ export class AddTorrentFolderPicker implements OnInit {
   }
 
   public readonly gridOptions: GridOptions<ScannedTorrentEntry> = {
-    ...GRID_SHARED_OPTIONS,
+    ...sharedGridOptions(this.translateService),
+    ...this.columns.options,
     rowSelection: {
       mode: 'multiRow',
       checkboxes: true,
@@ -341,29 +289,12 @@ export class AddTorrentFolderPicker implements OnInit {
     onCellValueChanged: (e: CellValueChangedEvent<ScannedTorrentEntry>) => {
       if (e.colDef.colId === 'name') this.renameEntry(e.data.path, e.newValue ?? e.data.name);
     },
-    onColumnResized: (e) => {
-      if (e.finished) this.queueSave();
-    },
-    onColumnMoved: () => this.queueSave(),
-    onColumnPinned: () => this.queueSave(),
-    onColumnVisible: () => this.queueSave(),
-    onSortChanged: () => this.queueSave(),
     onFirstDataRendered: (e: FirstDataRenderedEvent<ScannedTorrentEntry>) => {
       // True only on the very first-ever load (before BaseSettingsService has persisted anything).
       // After that first load, defaults get written to storage, so this becomes permanently false -
       // autosize therefore effectively runs once ever; the resulting widths get saved via the
       // column-change handlers below and are what later opens restore.
       if (this.isDefaultLayout) e.api.autoSizeAllColumns();
-    },
-    onColumnHeaderContextMenu: (e: ColumnHeaderContextMenuEvent<ScannedTorrentEntry>) => {
-      if (!e.column) return;
-      this.contextMenuService.open({
-        items: this.gridContextMenuService.buildHeaderMenu(e),
-        payload: {
-          colId: e.column.getId(),
-          displayName: e.api.getDisplayNameForColumn(e.column as Column, 'header'),
-        },
-      });
     },
   };
 
@@ -388,12 +319,8 @@ export class AddTorrentFolderPicker implements OnInit {
         headerName: this.translateService.instant(
           'components.add-torrent.folder-picker.col-def.state',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.add-torrent.folder-picker.col-def.state',
-        ),
         valueFormatter: (params: ValueFormatterParams<ScannedTorrentEntry, ScannedTorrentState>) =>
           this.stateLabel(params.value),
-        tooltipValueGetter: (params) => this.stateLabel(params.data?.state),
         filter: SetColumnFilter,
         filterParams: { getItems: () => stateItems() } satisfies Partial<SetColumnFilterParams>,
       },
@@ -403,10 +330,6 @@ export class AddTorrentFolderPicker implements OnInit {
         headerName: this.translateService.instant(
           'components.add-torrent.folder-picker.col-def.name',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.add-torrent.folder-picker.col-def.name',
-        ),
-        tooltipField: 'name',
         flex: 2,
         minWidth: 200,
         editable: true,
@@ -417,9 +340,6 @@ export class AddTorrentFolderPicker implements OnInit {
         field: 'size',
         width: 130,
         headerName: this.translateService.instant(
-          'components.add-torrent.folder-picker.col-def.size',
-        ),
-        headerTooltip: this.translateService.instant(
           'components.add-torrent.folder-picker.col-def.size',
         ),
         valueFormatter: this.uiFormatService.fileSize,
@@ -434,10 +354,6 @@ export class AddTorrentFolderPicker implements OnInit {
         headerName: this.translateService.instant(
           'components.add-torrent.folder-picker.col-def.path',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.add-torrent.folder-picker.col-def.path',
-        ),
-        tooltipField: 'relativePath',
         filter: TextColumnFilter,
       },
       {
@@ -446,10 +362,6 @@ export class AddTorrentFolderPicker implements OnInit {
         headerName: this.translateService.instant(
           'components.add-torrent.folder-picker.col-def.error',
         ),
-        headerTooltip: this.translateService.instant(
-          'components.add-torrent.folder-picker.col-def.error',
-        ),
-        tooltipField: 'errorMessage',
         flex: 1,
         minWidth: 160,
         hide: true,
