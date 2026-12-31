@@ -35,8 +35,8 @@ import { TorrentStoreService } from '../../services/torrent-store.service';
 import { PieceFile, toPieceFiles } from '../../utils/pieces';
 import { TorrentDetailTabId } from './torrent-details.interface';
 
-/** How long after a change the HTTP sources are read again: the server applies it after its answer. */
-const WEB_SEEDS_SETTLE_MS = 1000;
+/** How long after a change a list is read again: the server applies the change after its answer. */
+const SETTLE_MS = 1000;
 
 export interface MergedTorrent {
   data: Torrent;
@@ -68,6 +68,8 @@ export class TorrentDetailsDataService {
   private piecesLoading = false;
   public readonly trackers = signal<QbTorrentTracker[]>([]);
   public readonly trackersLoading = signal(true);
+  private trackersRequest = 0;
+  private trackersTimer?: ReturnType<typeof setTimeout>;
   public readonly webSeeds = signal<QbWebSeed[]>([]);
   public readonly webSeedsEditable = signal(false);
   public readonly webSeedsStatus = signal<'loading' | 'ready' | 'error'>('loading');
@@ -127,7 +129,10 @@ export class TorrentDetailsDataService {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
-    this.destroyRef.onDestroy(() => clearTimeout(this.webSeedsTimer));
+    this.destroyRef.onDestroy(() => {
+      clearTimeout(this.webSeedsTimer);
+      clearTimeout(this.trackersTimer);
+    });
 
     this.activeTabId$
       .pipe(
@@ -305,14 +310,17 @@ export class TorrentDetailsDataService {
     }
   }
 
-  private async fetchTrackers(): Promise<void> {
+  private async fetchTrackers(quiet = false): Promise<void> {
     const serverId = this.serverStoreService.currentServerId();
     const hash = this.hashSignal();
     if (!serverId || !hash) return;
 
-    this.trackersLoading.set(true);
+    // The list stays while it is read again after a change.
+    if (!quiet) this.trackersLoading.set(true);
+    const request = ++this.trackersRequest;
     try {
-      this.trackers.set(await this.qbService.torrents.trackers(serverId, hash));
+      const trackers = await this.qbService.torrents.trackers(serverId, hash);
+      if (request === this.trackersRequest) this.trackers.set(trackers);
     } catch (e: unknown) {
       console.error(
         TorrentDetailsDataService.name,
@@ -323,6 +331,13 @@ export class TorrentDetailsDataService {
     } finally {
       this.trackersLoading.set(false);
     }
+  }
+
+  /** Reads the trackers after a change, now and once more when the server has applied it. */
+  public trackersChanged(): void {
+    clearTimeout(this.trackersTimer);
+    void this.fetchTrackers(true);
+    this.trackersTimer = setTimeout(() => void this.fetchTrackers(true), SETTLE_MS);
   }
 
   public async fetchWebSeeds(): Promise<void> {
@@ -352,7 +367,7 @@ export class TorrentDetailsDataService {
   public webSeedsChanged(): void {
     clearTimeout(this.webSeedsTimer);
     void this.fetchWebSeeds();
-    this.webSeedsTimer = setTimeout(() => void this.fetchWebSeeds(), WEB_SEEDS_SETTLE_MS);
+    this.webSeedsTimer = setTimeout(() => void this.fetchWebSeeds(), SETTLE_MS);
   }
 
   public init(hash: string, context: TorrentDetailsContext): void {
@@ -389,6 +404,7 @@ export class TorrentDetailsDataService {
   }
 
   public stopAll(): void {
+    clearTimeout(this.trackersTimer);
     clearTimeout(this.webSeedsTimer);
     this.destroyed$.next();
     this.localTorrentData.set(null);

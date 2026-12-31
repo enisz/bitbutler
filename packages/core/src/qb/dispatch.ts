@@ -7,6 +7,7 @@ import * as poller from './poller.js';
 import { hasCookieFor, loginServer, logoutServer } from './session.js';
 import * as details from './torrent-details.js';
 import * as torrents from './torrents.js';
+import * as trackers from './trackers.js';
 import * as transfer from './transfer.js';
 import * as webSeeds from './web-seeds.js';
 
@@ -56,6 +57,9 @@ export const qbHandlers: QbHandlers = {
   'torrents.properties': details.properties,
   'torrents.info': details.info,
   'torrents.trackers': details.trackers,
+  'torrents.addTrackers': trackers.addTrackers,
+  'torrents.editTracker': trackers.editTracker,
+  'torrents.removeTrackers': trackers.removeTrackers,
   'torrents.webseeds': webSeeds.webseeds,
   'torrents.addWebSeeds': webSeeds.addWebSeeds,
   'torrents.editWebSeed': webSeeds.editWebSeed,

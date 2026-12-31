@@ -6,8 +6,8 @@ import {
   effect,
   inject,
 } from '@angular/core';
-import { faCode, faCopy } from '@fortawesome/free-solid-svg-icons';
-import { TranslateService } from '@ngx-translate/core';
+import { faCode, faCopy, faPen, faPlus, faTrashCan } from '@fortawesome/free-solid-svg-icons';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AgGridAngular } from 'ag-grid-angular';
 import {
   CellContextMenuEvent,
@@ -19,6 +19,7 @@ import {
   ValueGetterParams,
 } from 'ag-grid-community';
 import { GRID_DARK_THEME, GRID_LIGHT_THEME } from '../../../app.const';
+import { BbBtnContent } from '../../../components/bb-btn-content/bb-btn-content';
 import { NumberColumnFilter } from '../../../components/column-filters/number-column-filter/number-column-filter';
 import {
   SetColumnFilter,
@@ -32,19 +33,29 @@ import { ContextMenuEntry } from '../../../pages/main/grid/context-menu/context-
 import { GridContextMenuService } from '../../../pages/main/grid/context-menu/grid-context-menu.service';
 import { LoadingOverlay } from '../../../pages/main/grid/overlays/loading-overlay/loading-overlay';
 import { NoRowOverlay } from '../../../pages/main/grid/overlays/no-row-overlay/no-row-overlay';
+import { ConfirmService } from '../../../services/confirm.service';
 import { ContextMenuService } from '../../../services/context-menu.service';
+import { ModalLauncherService } from '../../../services/modal-launcher.service';
+import { QbService } from '../../../services/qb.service';
+import { ServerStoreService } from '../../../services/server-store.service';
 import { ThemeService } from '../../../services/theme.service';
+import { ToastService } from '../../../services/toast.service';
 import { TorrentListStateService } from '../../../services/torrent-list-state.service';
 import { TrackersGridSettingsService } from '../../../services/trackers-grid.settings.service';
+import { escapeHtml } from '../../../utils/escape-html';
 import { GridColumns } from '../../../utils/grid-columns';
+import { setModalInput } from '../../../utils/modal-input';
 import { sharedGridOptions } from '../../../utils/shared-grid-options';
+import { trackerSource } from '../../../utils/trackers';
 import { TorrentDetailsDataService } from '../torrent-details-data.service';
 import { TorrentDetailTabComponent } from '../torrent-details.interface';
 import { TrackersList } from './trackers-list/trackers-list';
 
+const KEY = 'components.modals.torrent-details.trackers';
+
 @Component({
   selector: 'app-trackers',
-  imports: [AgGridAngular, TrackersList],
+  imports: [AgGridAngular, TranslatePipe, BbBtnContent, TrackersList],
   templateUrl: './trackers.html',
   styleUrl: './trackers.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -57,6 +68,18 @@ export class Trackers implements TorrentDetailTabComponent {
   private readonly contextMenuService = inject(ContextMenuService);
   private readonly gridContextMenuService = inject(GridContextMenuService);
   private readonly view = inject(TorrentListStateService).view;
+  private readonly qbService = inject(QbService);
+  private readonly serverStoreService = inject(ServerStoreService);
+  private readonly modalLauncher = inject(ModalLauncherService);
+  private readonly confirmService = inject(ConfirmService);
+  private readonly toastService = inject(ToastService);
+
+  protected readonly icons = { faPlus };
+
+  /** The real trackers, without DHT, PeX and LSD. */
+  protected readonly realTrackers = computed(() =>
+    this.dataService.trackers().filter(({ url }) => !trackerSource(url)),
+  );
 
   // The tab follows the torrent list: where that shows cards, a wide grid does not fit either.
   protected readonly asCards = computed(() => this.view() === 'cards');
@@ -85,6 +108,90 @@ export class Trackers implements TorrentDetailTabComponent {
 
   public onGridReady(e: GridReadyEvent<QbTorrentTracker>): void {
     void this.columns.restore(e.api);
+  }
+
+  /** Opens the editor for one tracker, or for new ones. */
+  public async openEditor(url: string | null = null): Promise<void> {
+    const { TrackersEditor } = await import('../../trackers-editor/trackers-editor');
+    const ref = this.modalLauncher.open(TrackersEditor, { kind: 'dialog' });
+    setModalInput(ref, 'hash', this.dataService.hash());
+    setModalInput(ref, 'url', url);
+    setModalInput(ref, 'trackers', this.realTrackers());
+    try {
+      await ref.result;
+    } catch {
+      return; // dismissed
+    }
+    this.dataService.trackersChanged();
+  }
+
+  public async remove(url: string): Promise<void> {
+    const confirmed = await this.confirmService.confirm(
+      `${KEY}.remove-confirm.title`,
+      // The dialog shows its message as HTML, and an address can hold `&`.
+      { text: `${KEY}.remove-confirm.message`, data: { url: escapeHtml(url) } },
+      `${KEY}.remove`,
+      undefined,
+      undefined,
+      faTrashCan,
+    );
+    const serverId = this.serverStoreService.currentServerId();
+    if (!confirmed || !serverId) return;
+
+    try {
+      await this.qbService.torrents.removeTrackers(serverId, this.dataService.hash(), [url], {
+        suppressErrors: true,
+      });
+    } catch (err) {
+      console.error(Trackers.name, 'remove', err);
+      this.toastService.danger(
+        // The toast shows HTML, and the server can repeat the address in its message.
+        escapeHtml(err instanceof Error ? err.message : String(err)),
+        this.translateService.instant(`${KEY}.toast.remove-failed-title`),
+      );
+    }
+    this.dataService.trackersChanged();
+  }
+
+  protected openCardMenu({ tracker, event }: { tracker: QbTorrentTracker; event: MouseEvent }) {
+    this.contextMenuService.openAt(event.clientX, event.clientY, {
+      items: [
+        {
+          kind: 'item',
+          id: 'tracker.copy',
+          label: `${KEY}.copy`,
+          icon: faCopy,
+          action: () =>
+            this.gridContextMenuService.copyToClipboard(
+              tracker.url,
+              this.translateService.instant(`${KEY}.col-def.url`),
+            ),
+        },
+        ...this.editEntries(tracker.url),
+      ],
+    });
+  }
+
+  private editEntries(url: string): ContextMenuEntry[] {
+    if (trackerSource(url)) return [];
+    return [
+      {
+        kind: 'item',
+        id: 'tracker.edit',
+        label: 'general.button.edit',
+        icon: faPen,
+        action: () => void this.openEditor(url),
+      },
+      { kind: 'divider' },
+      {
+        kind: 'item',
+        id: 'tracker.remove',
+        label: `${KEY}.remove`,
+        icon: faTrashCan,
+        variant: 'danger',
+        action: () => void this.remove(url),
+      },
+    ];
   }
 
   private trackerStatusLabel(status: QbTrackerStatus): string {
@@ -124,6 +231,7 @@ export class Trackers implements TorrentDetailTabComponent {
             this.translateService.instant('pages.main.grid.context-menu.field.row-as-json'),
           ),
       },
+      ...(row ? this.editEntries(row.url) : []),
     ];
   }
 

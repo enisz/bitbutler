@@ -596,6 +596,15 @@
             "tier": "Tier {{ tier }}",
             "sources": "Other sources",
             "peers": "{{ count }} peers"
+          },
+          "copy": "Copy Address",
+          "remove": "Remove",
+          "remove-confirm": {
+            "title": "Remove Tracker",
+            "message": "Are you sure you want to remove \"{{ url }}\"?"
+          },
+          "toast": {
+            "remove-failed-title": "Failed to Remove Tracker"
           }
         },
         "hash": "Hash",
@@ -1050,6 +1059,38 @@
           "add-failed-title": "Failed to Add HTTP Sources",
           "update-failed-title": "Failed to Update HTTP Source"
         }
+      },
+      "trackers-editor": {
+        "title": "Add Trackers",
+        "title-edit": "Edit Tracker",
+        "addresses": "Addresses, one per line",
+        "address": "Address",
+        "counts": "New: {{ fresh }}, already in the list: {{ skipped }}.",
+        "error": {
+          "line": "Line {{ line }} is not a valid address. Enter an http, https, udp, ws or wss address.",
+          "invalid": "Not a valid address. Enter an http, https, udp, ws or wss address."
+        },
+        "toast": {
+          "add-failed-title": "Failed to Add Trackers",
+          "update-failed-title": "Failed to Update Tracker"
+        },
+        "tier": {
+          "label": "Tier",
+          "new": "New tier",
+          "present": "Tier {{ tier }}: {{ hosts }}",
+          "new-hint": "Each tracker gets its own tier, so by default all of them are used.",
+          "present-hint": "Trackers on the same tier are backups for each other: by default only one of them is used."
+        }
+      },
+      "tracker-changes": {
+        "title-replace": "Tracker Address Changed",
+        "title-add": "New Trackers in the File",
+        "message-replace": "The opened file belongs to this private torrent but has another tracker address. Replace the old one?",
+        "message-add": "The opened file belongs to this private torrent and has trackers that are not in its list. Add them?",
+        "current": "In the list now",
+        "in-file": "In the opened file",
+        "new": "New tracker",
+        "replace": "Replace"
       }
     },
     "transfer-limit": {
@@ -2502,7 +2543,11 @@
     "duplicate-torrent": {
       "title": "Torrent Already Exists",
       "delete-failed-title": "Failed to Delete Torrent File",
-      "nothing-added": "Nothing was added."
+      "nothing-added": "Nothing was added.",
+      "new-trackers": "New trackers in the file: {{ count }}",
+      "details": "Details",
+      "update-trackers": "Update Trackers",
+      "trackers-updated-title": "Trackers Updated"
     },
     "modal-leave": {
       "toast": {
@@ -2515,6 +2560,9 @@
       "merged-title": "Data from the Server",
       "merged-message": "The notes, filters and colors are merged with those on this device.",
       "merge-failed-title": "Failed to Merge with the Server"
+    },
+    "tracker-merge": {
+      "failed-title": "Failed to Update Trackers"
     }
   },
   "utils": {},

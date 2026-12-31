@@ -81,18 +81,14 @@ describe('TrackersList', () => {
   const source = (name: string, patch: Partial<QbTorrentTracker> = {}) =>
     tracker({ url: `** [${name}] **`, tier: -1, num_peers: 0, ...patch });
 
-  it('puts the real trackers first, under a counted heading, with host, full url and tier', () => {
+  it('puts the real trackers first, with host, full url and tier', () => {
     const fixture = create([
       source('DHT'),
       tracker({ url: 'https://torrent.ubuntu.com/announce', tier: 0 }),
       source('PeX'),
     ]);
-    const root = fixture.nativeElement as HTMLElement;
     const items = cards(fixture);
     expect(items).toHaveLength(1);
-    expect(root.querySelector('[data-testid="trackers-heading"]')!.textContent).toContain(
-      'components.modals.torrent-details.trackers.list.trackers',
-    );
     expect(items[0].querySelector('.bb-tracker__host')!.textContent!.trim()).toBe(
       'torrent.ubuntu.com',
     );
@@ -133,6 +129,16 @@ describe('TrackersList', () => {
     const msg = cards(fixture)[0].querySelector('[data-testid="tracker-message"]') as HTMLElement;
     expect(msg.textContent).toContain('Network is unreachable');
     expect(msg.classList).toContain('bb-tracker__msg--error');
+  });
+
+  it('asks for the menu of a real tracker', () => {
+    const fixture = create([tracker(), source('DHT')]);
+    const menu = vi.fn();
+    fixture.componentInstance.menu.subscribe(menu);
+    const buttons = fixture.nativeElement.querySelectorAll('[data-testid="tracker-menu"]');
+    expect(buttons).toHaveLength(1);
+    buttons[0].click();
+    expect(menu.mock.calls[0][0].tracker.url).toBe(tracker().url);
   });
 
   it('keeps the loading and empty messages', () => {

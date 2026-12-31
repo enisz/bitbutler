@@ -92,7 +92,11 @@ describe('TorrentAddQueueService', () => {
     it('shows the notice with the lowercased hash and name', () => {
       emitUpdate(job({ status: 'duplicate' }, { infoHash: 'ABC123', displayName: 'My Torrent' }));
 
-      expect(notice.show).toHaveBeenCalledWith('abc123', 'My Torrent');
+      expect(notice.show).toHaveBeenCalledWith(
+        'abc123',
+        'My Torrent',
+        expect.objectContaining({ serverId: 'server-1' }),
+      );
       expect(notice.deleteSourceIfEnabled).not.toHaveBeenCalled();
     });
 

@@ -1,9 +1,29 @@
+<div class="bb-trackers__head">
+  <h4 class="bb-list-heading" data-testid="trackers-heading">
+    {{
+      'components.modals.torrent-details.trackers.list.trackers'
+        | translate: { count: realTrackers().length }
+    }}
+  </h4>
+  <button
+    type="button"
+    class="btn btn-sm btn-primary btn-split"
+    data-testid="trackers-add"
+    (click)="openEditor()"
+  >
+    <bb-btn-content
+      [icon]="icons.faPlus"
+      [text]="'general.button.add' | translate"
+      position="end"
+    ></bb-btn-content>
+  </button>
+</div>
 @if (asCards()) {
-  <app-trackers-list [trackers]="trackers" [loading]="loading" />
+  <app-trackers-list [trackers]="trackers" [loading]="loading" (menu)="openCardMenu($event)" />
 } @else {
   <ag-grid-angular
     class="w-100"
-    style="height: 600px"
+    style="height: 556px"
     (gridReady)="onGridReady($event)"
     [loading]="loading"
     [rowData]="trackers"

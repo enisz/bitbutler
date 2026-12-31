@@ -216,6 +216,17 @@ describe('TorrentDetailsDataService', () => {
     });
   });
 
+  it('reads the trackers now and once more after a change, without a loading state', async () => {
+    service.init('abc123', {});
+    service.trackersLoading.set(false);
+    qbTorrentsTrackers.mockResolvedValueOnce([]).mockResolvedValueOnce([{ url: 'udp://a' }]);
+    service.trackersChanged();
+    expect(service.trackersLoading()).toBe(false);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(qbTorrentsTrackers).toHaveBeenCalledTimes(2);
+    expect(service.trackers()).toEqual([{ url: 'udp://a' }]);
+  });
+
   describe('torrent computed', () => {
     it('is null when there is no properties value yet', () => {
       service.init('abc123', {});

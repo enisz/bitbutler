@@ -589,7 +589,14 @@ describe('AddTorrent', () => {
         source: 'manual',
         receivedAt: Date.now(),
         originalPath: '/tmp/test.torrent',
-        torrent: { name: 'test-torrent', totalSize: 100, infoHashV1: 'ABC123', files: [] },
+        torrent: {
+          name: 'test-torrent',
+          totalSize: 100,
+          infoHashV1: 'ABC123',
+          files: [],
+          trackers: ['udp://a.example:1'],
+          isPrivate: true,
+        },
       });
       component.addForm.controls.fileGroup.controls.rename.setValue('test-torrent');
       fixture.detectChanges();
@@ -607,6 +614,8 @@ describe('AddTorrent', () => {
           originalPath: '/tmp/test.torrent',
           deleteOriginalOnSuccess: true,
           deleteOriginalOnDuplicate: true,
+          trackers: ['udp://a.example:1'],
+          isPrivate: true,
         }),
       );
       expect(mockOpenFilesService.consumeCurrentDraft).toHaveBeenCalled();

@@ -6,6 +6,7 @@ import { DuplicateTorrentNoticeService } from './duplicate-torrent-notice.servic
 import { GeneralSettingsService } from './general-settings.service';
 import { ToastService } from './toast.service';
 import { TorrentStoreService } from './torrent-store.service';
+import { TrackerMergeService } from './tracker-merge.service';
 
 describe('DuplicateTorrentNoticeService', () => {
   let service: DuplicateTorrentNoticeService;
@@ -13,6 +14,7 @@ describe('DuplicateTorrentNoticeService', () => {
   const showText = vi.fn();
   const danger = vi.fn();
   const deleteFile = vi.fn();
+  const trackerMerge = { find: vi.fn(), apply: vi.fn() };
   let deleteOnDuplicate: boolean;
 
   beforeEach(() => {
@@ -25,6 +27,7 @@ describe('DuplicateTorrentNoticeService', () => {
 
     TestBed.configureTestingModule({
       providers: [
+        { provide: TrackerMergeService, useValue: trackerMerge },
         { provide: CommandBusService, useValue: { emit } },
         { provide: ToastService, useValue: { showText, danger } },
         { provide: TranslateService, useValue: { instant: (key: string) => key } },
@@ -84,6 +87,70 @@ describe('DuplicateTorrentNoticeService', () => {
   it('selects nothing without a hash', () => {
     service.show(null, 'Movie');
     expect(emit).not.toHaveBeenCalled();
+  });
+
+  describe('with the opened file', () => {
+    const file = { trackers: ['udp://b.example:1/x'] };
+    const merge = { replace: [], add: file.trackers };
+
+    beforeEach(() => {
+      trackerMerge.find.mockReset().mockResolvedValue(merge);
+      trackerMerge.apply.mockReset().mockResolvedValue(true);
+    });
+
+    const show = async () => {
+      service.show('abc', 'Movie', file);
+      await vi.waitFor(() => expect(showText).toHaveBeenCalled());
+    };
+
+    it('offers the new trackers, and tells when they were added', async () => {
+      await show();
+      expect(showText.mock.calls[0][0]).toBe('"Movie"\nservices.duplicate-torrent.new-trackers');
+      expect(options().actions.map((a: { kind: string }) => a.kind)).toEqual([
+        'outline',
+        'primary',
+      ]);
+
+      options().actions[1].onClick();
+      await vi.waitFor(() => expect(showText).toHaveBeenCalledTimes(2));
+      expect(trackerMerge.apply).toHaveBeenCalledWith(merge);
+      expect(showText.mock.calls[1]).toEqual([
+        '"b.example"',
+        { type: 'success', title: 'services.duplicate-torrent.trackers-updated-title' },
+      ]);
+    });
+
+    it('says nothing more when nothing was changed', async () => {
+      trackerMerge.apply.mockResolvedValue(false);
+      await show();
+      options().actions[1].onClick();
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(showText).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      ['has nothing new', () => trackerMerge.find.mockResolvedValue(null)],
+      ['cannot be compared', () => trackerMerge.find.mockRejectedValue(new Error('offline'))],
+    ])('is the plain notice when the file %s', async (_label, arrange) => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      arrange();
+      await show();
+      expect(showText.mock.calls[0][0]).toBe('"Movie"');
+      expect(options().actions).toHaveLength(1);
+    });
+
+    it('does not wait long for the server', async () => {
+      vi.useFakeTimers();
+      try {
+        trackerMerge.find.mockReturnValue(new Promise(() => {}));
+        service.show('abc', 'Movie', file);
+        await vi.advanceTimersByTimeAsync(3000);
+        expect(showText).toHaveBeenCalledWith('"Movie"', expect.anything());
+      } finally {
+        vi.useRealTimers();
+      }
+    });
   });
 
   it('deletes the source file when the setting is on', async () => {

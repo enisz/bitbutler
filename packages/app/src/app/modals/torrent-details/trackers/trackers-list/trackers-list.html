@@ -9,14 +9,6 @@
     </div>
   }
 } @else {
-  @if (realTrackers().length > 0) {
-    <h4 class="bb-list-heading" data-testid="trackers-heading">
-      {{
-        'components.modals.torrent-details.trackers.list.trackers'
-          | translate: { count: realTrackers().length }
-      }}
-    </h4>
-  }
   @for (tracker of realTrackers(); track tracker.url) {
     <div class="bb-tracker" data-testid="tracker-card">
       <div class="bb-tracker__header">
@@ -29,6 +21,15 @@
         >
           {{ statusKey(tracker) | translate }}
         </div>
+        <button
+          type="button"
+          class="btn btn-sm bb-tracker__menu"
+          data-testid="tracker-menu"
+          [attr.aria-label]="'general.button.more' | translate"
+          (click)="menu.emit({ tracker, event: $event })"
+        >
+          <fa-icon [icon]="icons.faEllipsis" />
+        </button>
       </div>
       <div class="bb-tracker__meta">
         {{ tracker.url }} ·

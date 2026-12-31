@@ -30,8 +30,16 @@
 
 .bb-tracker__header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
+}
+
+// As large as a finger, without making the line higher.
+.bb-tracker__menu {
+  min-width: 44px;
+  min-height: 44px;
+  margin: -10px -12px -10px -8px;
+  color: var(--bb-control-placeholder);
 }
 
 .bb-tracker__host {

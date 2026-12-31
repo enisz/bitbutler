@@ -100,6 +100,10 @@ export interface BitButlerQbAPI {
     properties(serverId: string, hash: string): R<QbTorrentProperties>;
     info(serverId: string, hash: string): R<Torrent | null>;
     trackers(serverId: string, hash: string): R<QbTorrentTracker[]>;
+    /** An empty string among `urls` moves the ones after it to the next tier. */
+    addTrackers(serverId: string, hash: string, urls: string[]): R<void>;
+    editTracker(serverId: string, hash: string, from: string, to: string): R<void>;
+    removeTrackers(serverId: string, hash: string, urls: string[]): R<void>;
     webseeds(serverId: string, hash: string): R<QbWebSeedList>;
     addWebSeeds(serverId: string, hash: string, urls: string[]): R<void>;
     editWebSeed(serverId: string, hash: string, from: string, to: string): R<void>;
@@ -188,6 +192,9 @@ const QB_METHOD_MAP: Record<QbMethodName, true> = {
   'torrents.properties': true,
   'torrents.info': true,
   'torrents.trackers': true,
+  'torrents.addTrackers': true,
+  'torrents.editTracker': true,
+  'torrents.removeTrackers': true,
   'torrents.webseeds': true,
   'torrents.addWebSeeds': true,
   'torrents.editWebSeed': true,

@@ -54,6 +54,9 @@ export interface TorrentAddJobPayload {
    * unset for folder batches, which never remove source files.
    */
   deleteOriginalOnDuplicate?: boolean;
+  /** The trackers in the .torrent file, offered when the torrent already exists. */
+  trackers?: string[];
+  isPrivate?: boolean;
   renames?: TorrentAddJobRename[];
   priorities?: TorrentAddJobFilePriority[];
   shareLimits?: TorrentAddJobShareLimits;

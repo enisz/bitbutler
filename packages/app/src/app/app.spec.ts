@@ -212,7 +212,7 @@ describe('App', () => {
 
       fixture.detectChanges();
 
-      expect(showNotice).toHaveBeenCalledWith('abc123', 'Movie');
+      expect(showNotice).toHaveBeenCalledWith('abc123', 'Movie', expect.anything());
       expect(cleanUp).toHaveBeenCalledWith('/tmp/movie.torrent');
       expect(emitSpy).not.toHaveBeenCalledWith({ type: 'UI_ADD_TORRENT' });
       expect(openFilesService.pendingDrafts()).toEqual([]);
@@ -241,9 +241,9 @@ describe('App', () => {
 
       fixture.detectChanges();
 
-      expect(showNotice).toHaveBeenCalledWith('abc123', 'Movie');
+      expect(showNotice).toHaveBeenCalledWith('abc123', 'Movie', expect.anything());
       expect(cleanUp).toHaveBeenCalledWith('/tmp/a.torrent');
-      expect(showNotice).toHaveBeenCalledWith('def456', 'Movie');
+      expect(showNotice).toHaveBeenCalledWith('def456', 'Movie', expect.anything());
       expect(cleanUp).toHaveBeenCalledWith('/tmp/b.torrent');
       expect(emitSpy).toHaveBeenCalledWith({ type: 'UI_ADD_TORRENT' });
       expect(openFilesService.pendingDrafts()).toEqual([newDraft]);
@@ -332,7 +332,7 @@ describe('App', () => {
       openFilesService.pendingDrafts.set([secondDraft]);
       fixture.detectChanges();
 
-      expect(showNotice).toHaveBeenCalledWith('new789', 'Movie');
+      expect(showNotice).toHaveBeenCalledWith('new789', 'Movie', expect.anything());
       expect(cleanUp).toHaveBeenCalledWith('/tmp/new-again.torrent');
       expect(openFilesService.pendingDrafts()).toEqual([]);
     });

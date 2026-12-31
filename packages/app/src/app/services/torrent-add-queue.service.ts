@@ -69,7 +69,7 @@ export class TorrentAddQueueService {
     this.remove(job.id);
     const { displayName, infoHash, originalPath, deleteOriginalOnDuplicate } = job.payload;
 
-    this.duplicateNotice.show(infoHash?.toLowerCase() ?? null, displayName ?? '');
+    this.duplicateNotice.show(infoHash?.toLowerCase() ?? null, displayName ?? '', job.payload);
     if (deleteOriginalOnDuplicate) void this.duplicateNotice.deleteSourceIfEnabled(originalPath);
   }
 
