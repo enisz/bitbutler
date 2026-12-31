@@ -10,7 +10,7 @@
         [class.bb-group-chevron--closed]="!open()"
       ></fa-icon>
       <div class="small text-uppercase fw-semibold opacity-75 user-select-none text-truncate">
-        {{ label() }} ({{ (items() ?? []).length }})
+        {{ label() }} ({{ labelCount() ?? (items() ?? []).length }})
       </div>
     </div>
     @if (action(); as act) {
@@ -103,7 +103,7 @@
           <span
             class="badge bb-status-badge"
             [ngClass]="item.variant ? 'text-bg-' + item.variant : 'bb-status-badge--neutral'"
-            >{{ item.count }}</span
+            >{{ item.note ?? item.count }}</span
           >
         </button>
       }

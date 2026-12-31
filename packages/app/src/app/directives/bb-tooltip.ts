@@ -31,6 +31,7 @@ export type BbTooltipVariant =
         'ngbTooltip: bbTooltip',
         'placement',
         'container',
+        'positionTarget',
         'triggers',
         'openDelay',
         'closeDelay',

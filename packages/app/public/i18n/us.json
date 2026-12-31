@@ -1091,6 +1091,66 @@
         "in-file": "In the opened file",
         "new": "New tracker",
         "replace": "Replace"
+      },
+      "rss-feed-editor": {
+        "title": "Add Feed",
+        "title-rename": "Rename Feed",
+        "url": "Address of the feed",
+        "name": "Name",
+        "name-optional": "Name (optional)",
+        "name-hint": "Left empty, the feed keeps its own name.",
+        "error": {
+          "invalid": "This is not an http or https address.",
+          "present": "This feed is already in the list."
+        }
+      },
+      "rss-watch-editor": {
+        "title": "New Watch",
+        "title-edit": "Edit Watch",
+        "must": "Words that have to be in the title",
+        "must-hint": "All of them are needed. Alternatives: x265 | hevc",
+        "everything-hint": "Without words it downloads everything from the feeds.",
+        "regex-hint": "A regular expression, upper and lower case are the same.",
+        "not": "Words that must not be in it",
+        "not-hint": "Any one of them is enough when separated: arm64 | i386",
+        "name": "Name (the words, if left empty)",
+        "name-taken": "There is already a watch with this name.",
+        "feeds": "Feeds",
+        "feeds-hint": "Feeds that you add later have to be chosen here.",
+        "no-feed": "Choose at least one feed.",
+        "start": "Start the download at once",
+        "start-sub": "Otherwise it is added stopped.",
+        "matches": "Fits right now ({{count}})",
+        "no-match": "Nothing like this yet. It will be downloaded as soon as it appears.",
+        "more": "and {{count}} more",
+        "unread": "Unread",
+        "create": "Start",
+        "outcome": {
+          "now": "Once saved, the server downloads the unread matches ({{count}}) at once, then every new one as it appears.",
+          "now-some": "Once saved, the server downloads from the unread matches at once, but not all of them ({{count}}) because of the episodes or the pause. Then it goes on with the new ones.",
+          "later": "It downloads nothing now, then every new match as it appears.",
+          "paused": "This watch is paused, so it downloads nothing until you turn it on.",
+          "off": "RSS downloading is turned off on this server, so nothing is downloaded until you turn it on in the RSS view."
+        },
+        "episodes": "Episodes",
+        "season": "Season",
+        "episodes-hint": "5, or 1-8, or several with commas. 5- is everything from episode 5 on, with later seasons. Only a season is the whole of it.",
+        "episodes-invalid": "Enter a season, and episodes like 5, 1-8 or 5-.",
+        "episodes-strange": "qBittorrent cannot read the episode filter of this watch ({{filter}}), so it downloads nothing. Enter a season to replace it.",
+        "more-conditions": "More conditions",
+        "once": "Each episode only once",
+        "once-sub": "For series: later releases are left out.",
+        "pause": "Pause after a download (days)",
+        "pause-hint": "Nothing else is downloaded for this long. Empty is no pause.",
+        "pause-invalid": "Enter a whole number from 0 to 365.",
+        "regex": "Regular expressions",
+        "regex-sub": "The two fields for words are read as patterns.",
+        "regex-unreadable": "BitButler cannot read this pattern, so it may be wrong. What it fits is not known here.",
+        "skipped": {
+          "read": "Read, will not be downloaded",
+          "episode": "This episode is there already",
+          "pause": "Left out because of the pause"
+        }
       }
     },
     "transfer-limit": {
@@ -1640,7 +1700,9 @@
         "label": "Views",
         "torrents": "Torrents",
         "overview": "Overview",
-        "problems": "({{count}} torrent(s) need attention)"
+        "problems": "({{count}} torrent(s) need attention)",
+        "rss": "RSS",
+        "unread": "Unread"
       },
       "special-filter": {
         "stuck": "Stuck downloads: {{count}}",
@@ -1725,6 +1787,106 @@
         "tracker": "tracker",
         "state": "status",
         "tag": "tag"
+      },
+      "rss": {
+        "title": "RSS",
+        "all": "All Articles",
+        "feeds": "Feeds",
+        "watches": "Watches",
+        "interval": "Refreshes every {{minutes}} min",
+        "refresh": "Refresh feeds now",
+        "read-all": "Mark all as read",
+        "rename": "Rename",
+        "search": "Search in the titles",
+        "which": {
+          "label": "Which articles",
+          "all": "All",
+          "unread": "Unread"
+        },
+        "day": {
+          "today": "Today",
+          "yesterday": "Yesterday",
+          "earlier": "Earlier"
+        },
+        "download": "Download",
+        "download-title": "Download: {{title}}",
+        "added": "Added",
+        "no-torrent": "No torrent in it",
+        "no-description": "No description.",
+        "watch-like": "Watch for These",
+        "open-link": "Open in Browser",
+        "show-more": "Show more ({{count}})",
+        "load-failed": "The RSS feeds could not be loaded.",
+        "offer": {
+          "found": "{{count}} found.",
+          "question": "Download ones like these automatically from now on?",
+          "watch": "Watch for This"
+        },
+        "watch": {
+          "must": "Downloads titles with: {{words}}.",
+          "not": "But not with: {{words}}.",
+          "everything": "Downloads everything from its feeds.",
+          "enabled": "Watch is on",
+          "paused": "Paused",
+          "pause": "Pause",
+          "resume": "Resume",
+          "named": "Watch: {{name}}",
+          "episodes": "Season {{season}}, episodes: {{episodes}}.",
+          "once": "Each episode once.",
+          "pause-days": "Pause after a download: {{days}} days.",
+          "season": "Season {{season}}."
+        },
+        "feed-error": {
+          "title": "This feed could not be refreshed",
+          "message": "The server cannot reach it, or it is not an RSS feed."
+        },
+        "empty": {
+          "loading": "The server is downloading the feeds…",
+          "search": "Nothing like this yet. A watch will download it as soon as it appears.",
+          "unread": "You have read everything.",
+          "articles": "No articles yet."
+        },
+        "first": {
+          "title": "Follow the RSS feeds of your sites",
+          "message": "New torrents show up here. What you watch for, the server downloads by itself, even while BitButler is not running.",
+          "add": "Add Feed"
+        },
+        "off": {
+          "processing": {
+            "title": "RSS is turned off on this server",
+            "message": "No new articles arrive."
+          },
+          "autoDownload": {
+            "title": "The watches download nothing",
+            "message": "Automatic downloading is turned off on this server."
+          }
+        },
+        "option": {
+          "processing": "Refresh the feeds",
+          "processing-sub": "The server looks for new articles regularly.",
+          "auto-download": "Download what the watches find",
+          "auto-download-sub": "The server starts it as soon as it appears."
+        },
+        "confirm": {
+          "remove-feed": {
+            "title": "Delete Feed",
+            "message": "Delete the feed \"{{name}}\" with its articles? Downloaded torrents stay."
+          },
+          "remove-watch": {
+            "title": "Delete Watch",
+            "message": "Delete the watch \"{{name}}\"? Downloaded torrents stay."
+          }
+        },
+        "toast": {
+          "read-failed": "Failed to Mark as Read",
+          "refresh-failed": "Failed to Refresh Feeds",
+          "add-feed-failed": "Failed to Add Feed",
+          "rename-feed-failed": "Failed to Rename Feed",
+          "remove-feed-failed": "Failed to Delete Feed",
+          "save-watch-failed": "Failed to Save Watch",
+          "remove-watch-failed": "Failed to Delete Watch",
+          "option-failed": "Failed to Change Server Setting"
+        }
       }
     },
     "settings": {
@@ -2363,6 +2525,14 @@
             "ratio-custom": "Stop at this ratio",
             "time-custom": "Stop after this long"
           }
+        },
+        "rss": {
+          "title": "RSS",
+          "description": "Whether and how often the server reads the RSS feeds, and whether it downloads what the watches find.",
+          "field": {
+            "interval": "Refresh interval (minutes)",
+            "max-articles": "Articles kept per feed"
+          }
         }
       },
       "title": "qBittorrent Settings"
@@ -2733,7 +2903,8 @@
       "export-menu": "Export",
       "import-menu": "Import",
       "torrents": "Torrents…",
-      "configuration": "Configuration…"
+      "configuration": "Configuration…",
+      "view-rss": "RSS"
     }
   }
 }

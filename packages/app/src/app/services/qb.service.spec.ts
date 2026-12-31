@@ -42,6 +42,7 @@ const GROUPS = [
   'poll',
   'torrents',
   'transfer',
+  'rss',
 ] as const;
 
 describe('QbService', () => {

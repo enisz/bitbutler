@@ -514,6 +514,14 @@ describe('UiCommandHandlerService', () => {
       expect(commandBusEmit).not.toHaveBeenCalled();
     });
 
+    it('uses the links of the command, and leaves the waiting ones for later', async () => {
+      TestBed.inject(OpenFilesService).pendingLinks.set(['magnet:?a']);
+      commands$.next({ type: 'UI_ADD_TORRENT', mode: 'link', links: ['magnet:?rss'] });
+      await flushPromises();
+      expect(setInputSpy).toHaveBeenCalledWith('links', ['magnet:?rss']);
+      expect(commandBusEmit).toHaveBeenCalledWith({ type: 'UI_ADD_TORRENT', mode: 'link' });
+    });
+
     it('opens waiting links after the file dialog closes', async () => {
       TestBed.inject(OpenFilesService).pendingLinks.set(['magnet:?a']);
       commands$.next({ type: 'UI_ADD_TORRENT' });

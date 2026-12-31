@@ -1,0 +1,54 @@
+<form [formGroup]="form">
+  <app-bb-section-card [title]="'pages.main.rss.title' | translate">
+    <div class="bb-options">
+      <app-bb-switch
+        inputId="rss_processing_enabled"
+        formControlName="rss_processing_enabled"
+        [label]="'pages.main.rss.option.processing' | translate"
+        [sub]="'pages.main.rss.option.processing-sub' | translate"
+      />
+      <div class="bb-option">
+        <div class="bb-option__text" bbOptionText>
+          <label class="bb-option__label" for="rss_refresh_interval">{{
+            'pages.qb-settings.tab.rss.field.interval' | translate
+          }}</label>
+        </div>
+        <div class="bb-option__control bb-option__control--end">
+          <input
+            type="number"
+            class="form-control"
+            id="rss_refresh_interval"
+            formControlName="rss_refresh_interval"
+            min="1"
+            [class.is-invalid]="form.controls.rss_refresh_interval.invalid"
+            (keydown.enter)="$any($event.target).blur()"
+          />
+        </div>
+      </div>
+      <div class="bb-option">
+        <div class="bb-option__text" bbOptionText>
+          <label class="bb-option__label" for="rss_max_articles_per_feed">{{
+            'pages.qb-settings.tab.rss.field.max-articles' | translate
+          }}</label>
+        </div>
+        <div class="bb-option__control bb-option__control--end">
+          <input
+            type="number"
+            class="form-control"
+            id="rss_max_articles_per_feed"
+            formControlName="rss_max_articles_per_feed"
+            min="1"
+            [class.is-invalid]="form.controls.rss_max_articles_per_feed.invalid"
+            (keydown.enter)="$any($event.target).blur()"
+          />
+        </div>
+      </div>
+      <app-bb-switch
+        inputId="rss_auto_downloading_enabled"
+        formControlName="rss_auto_downloading_enabled"
+        [label]="'pages.main.rss.option.auto-download' | translate"
+        [sub]="'pages.main.rss.option.auto-download-sub' | translate"
+      />
+    </div>
+  </app-bb-section-card>
+</form>

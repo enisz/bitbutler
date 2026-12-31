@@ -1,13 +1,14 @@
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { faChartSimple, faTableList } from '@fortawesome/free-solid-svg-icons';
+import { faChartSimple, faRss, faTableList } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BbTooltip } from '../../../directives/bb-tooltip';
 import { MainView } from '../../../models/main-view.model';
 import { CommandBusService } from '../../../services/command-bus.service';
+import { RssStoreService } from '../../../services/rss-store.service';
 import { TorrentStatsService } from '../../../services/torrent-stats.service';
 
-/** The switch between the torrent list and the overview, on top of the sidebar. */
+/** The switch between the views of the main page, on top of the sidebar. */
 @Component({
   selector: 'app-view-nav',
   imports: [BbTooltip, FontAwesomeModule, TranslatePipe],
@@ -26,9 +27,12 @@ export class ViewNav {
 
   protected readonly problemCount = inject(TorrentStatsService).problemCount;
 
+  protected readonly unreadCount = inject(RssStoreService).unreadCount;
+
   protected readonly items: { view: MainView; label: string; icon: typeof faTableList }[] = [
     { view: 'torrent-list', label: 'pages.main.view-nav.torrents', icon: faTableList },
     { view: 'overview', label: 'pages.main.view-nav.overview', icon: faChartSimple },
+    { view: 'rss', label: 'pages.main.view-nav.rss', icon: faRss },
   ];
 
   protected select(view: MainView): void {

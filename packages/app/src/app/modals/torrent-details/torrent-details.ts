@@ -15,11 +15,13 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import { faXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { TimeagoPipe } from 'ngx-timeago';
 import { filter } from 'rxjs';
 import { BbActionBar } from '../../components/bb-action-bar/bb-action-bar';
+import { BbBtnContent } from '../../components/bb-btn-content/bb-btn-content';
 import { variantForTorrentState } from '../../components/bb-progress/torrent-state-variant';
 import { BbSpinner } from '../../components/bb-spinner/bb-spinner';
 import { BbTooltip } from '../../directives/bb-tooltip';
@@ -50,6 +52,7 @@ import { Tab, TorrentDetailTabComponent, TorrentDetailTabId } from './torrent-de
     TranslatePipe,
     FontAwesomeModule,
     BbActionBar,
+    BbBtnContent,
     FilesizePipe,
     TimeagoPipe,
   ],
@@ -76,6 +79,8 @@ export class TorrentDetails implements OnInit {
   public readonly isPhone = this.platform.isPhone;
   private readonly tabLinks = viewChildren<ElementRef<HTMLElement>>('tabLink');
   public readonly activeTabId = this.dataService.activeTabId;
+
+  protected readonly icons = { faXmark };
 
   public readonly footerActions = computed(() => {
     const groups = buildDetailsFooterGroups(

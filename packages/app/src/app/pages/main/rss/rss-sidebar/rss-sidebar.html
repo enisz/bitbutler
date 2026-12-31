@@ -1,0 +1,94 @@
+@if (collapsed()) {
+  <div class="bb-rail" data-testid="rss-rail">
+    <button
+      type="button"
+      class="bb-rail__item"
+      [class.active]="activeFeeds().has(allKey)"
+      (click)="pickFeed(allKey)"
+      [attr.aria-label]="'pages.main.rss.all' | translate"
+      [bbTooltip]="'pages.main.rss.all' | translate"
+      placement="end"
+    >
+      <fa-icon [icon]="icons.faInbox"></fa-icon>
+    </button>
+    @for (item of feedItems().slice(1); track item.key) {
+      <button
+        type="button"
+        class="bb-rail__item"
+        [class.bb-rail__item--danger]="item.variant === 'danger'"
+        [class.active]="activeFeeds().has(item.key)"
+        (click)="pickFeed(item.key)"
+        (contextmenu)="$event.preventDefault(); openFeedMenu({ key: item.key, event: $event })"
+        [attr.aria-label]="item.label"
+        [bbTooltip]="item.label"
+        singleLine
+        placement="end"
+      >
+        <span class="bb-rail__initials">{{ initials(item.label) }}</span>
+        @if (item.count > 0) {
+          <span class="bb-rail__count">{{ item.count > 99 ? '99+' : item.count }}</span>
+        }
+      </button>
+    }
+    @if (watchItems().length > 0) {
+      <div class="bb-rail__divider"></div>
+    }
+    @for (item of watchItems(); track item.key) {
+      <button
+        type="button"
+        class="bb-rail__item"
+        [class.bb-rail__item--paused]="item.note"
+        [class.active]="activeWatches().has(item.key)"
+        (click)="pickWatch(item.key)"
+        (contextmenu)="$event.preventDefault(); openWatchMenu({ key: item.key, event: $event })"
+        [attr.aria-label]="'pages.main.rss.watch.named' | translate: { name: item.label }"
+        [bbTooltip]="'pages.main.rss.watch.named' | translate: { name: item.label }"
+        singleLine
+        placement="end"
+      >
+        <span class="bb-rail__initials">{{ initials(item.label) }}</span>
+        @if (item.count > 0 && !item.note) {
+          <span class="bb-rail__count">{{ item.count > 99 ? '99+' : item.count }}</span>
+        }
+      </button>
+    }
+  </div>
+} @else {
+  <div class="p-2">
+    <app-filter-group
+      data-testid="rss-feeds"
+      [label]="'pages.main.rss.feeds' | translate"
+      [labelCount]="store.feeds().length"
+      [items]="feedItems()"
+      [activeKeys]="activeFeeds()"
+      [showAll]="false"
+      [showAllCount]="0"
+      [showFilter]="store.feeds().length >= filterFrom"
+      [initialOpen]="groupsOpen().rssFeeds"
+      (openChanged)="setGroupOpen('rssFeeds', $event)"
+      [action]="addFeedAction()"
+      [hasMenu]="true"
+      (itemMenu)="openFeedMenu($event)"
+      (itemSelected)="pickFeed($event)"
+    ></app-filter-group>
+
+    <app-filter-group
+      class="mt-3"
+      data-testid="rss-watches"
+      [label]="'pages.main.rss.watches' | translate"
+      [items]="watchItems()"
+      [activeKeys]="activeWatches()"
+      [showAll]="false"
+      [showAllCount]="0"
+      [showFilter]="store.watches().length >= filterFrom"
+      [initialOpen]="groupsOpen().rssWatches"
+      (openChanged)="setGroupOpen('rssWatches', $event)"
+      [action]="addWatchAction()"
+      [hasMenu]="true"
+      (itemMenu)="openWatchMenu($event)"
+      (itemSelected)="pickWatch($event)"
+    ></app-filter-group>
+  </div>
+}
+
+<app-bb-menu-sheet [(open)]="sheetOpen" [title]="sheetTitle()" [entries]="sheetEntries()" />

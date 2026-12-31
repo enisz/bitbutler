@@ -279,16 +279,17 @@ describe('TorrentDetails', () => {
       expect(header.getAttribute('tabindex')).toBe('-1');
     });
 
-    it('desktop footer shows five groups and Delete over the full width, with no Close', () => {
+    it('desktop footer shows five groups, Delete and Close', () => {
       expect(barIds()).toEqual(['control', 'files', 'manage', 'transfer', 'maintenance', 'delete']);
       expect(q('.modal-footer .bb-action-bar--spread')).not.toBeNull();
-      expect(q('.modal-footer .bb-action-bar__end button')).toBeNull();
+      q('[data-testid="details-close"]').click();
+      expect(mockActiveModal.dismiss).toHaveBeenCalled();
     });
 
     it('phone footer shows Start, Stop, Delete, More and no Close', () => {
       phone();
       expect(barIds()).toEqual(['resume', 'pause', 'delete', 'more']);
-      expect(q('.modal-footer .bb-action-bar__end button')).toBeNull();
+      expect(q('[data-testid="details-close"]')).toBeNull();
     });
 
     it('phone footer uses the short labels, the More sheet the full ones', () => {

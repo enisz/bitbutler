@@ -7,6 +7,7 @@ import { SidebarSettingsService } from './sidebar-settings.service';
 
 describe('SidebarFiltersService', () => {
   const save = vi.fn();
+  const load = vi.fn();
   let service: SidebarFiltersService;
   let filters: FilterService;
 
@@ -16,7 +17,7 @@ describe('SidebarFiltersService', () => {
       providers: [
         {
           provide: SidebarSettingsService,
-          useValue: { asObservable: () => of(DEFAULT_SIDEBAR_SETTINGS), save },
+          useValue: { asObservable: () => of(DEFAULT_SIDEBAR_SETTINGS), save, load },
         },
       ],
     });
@@ -51,6 +52,28 @@ describe('SidebarFiltersService', () => {
     service.showOnly({ status: 'errored' });
     expect([...service.statusKeys()]).toEqual(['errored']);
     expect(save.mock.lastCall![0].activeFilters.statusKeys).toEqual(['errored']);
+  });
+
+  it('brings back the saved filters, without a status that it does not know', async () => {
+    load.mockResolvedValue({
+      ...DEFAULT_SIDEBAR_SETTINGS,
+      activeFilters: {
+        statusKeys: ['errored', 'no-longer-a-group'],
+        trackers: ['a.org'],
+        savePaths: ['/d'],
+        categories: ['Films'],
+        tags: ['hd'],
+      },
+    });
+    await service.load();
+    const external = filters.external();
+    expect([...service.statusKeys()]).toEqual(['errored']);
+    expect([...external.states]).toEqual(['error', 'missingFiles']);
+    expect([...external.trackers]).toEqual(['a.org']);
+    expect([...external.savePaths]).toEqual(['/d']);
+    expect([...external.categories]).toEqual(['Films']);
+    expect([...external.tags]).toEqual(['hd']);
+    expect(save).not.toHaveBeenCalled();
   });
 
   it('keeps the date filter between runs, unless it is unknown', () => {

@@ -1,0 +1,88 @@
+<div class="modal-header">
+  <h5 class="modal-title">
+    {{ 'components.modals.rss-feed-editor.' + (feed() ? 'title-rename' : 'title') | translate }}
+  </h5>
+  <button
+    type="button"
+    class="btn-close"
+    [attr.aria-label]="'general.button.close' | translate"
+    [disabled]="saving()"
+    (click)="activeModal.dismiss()"
+  ></button>
+</div>
+<div class="modal-body">
+  <form [formGroup]="form" (submit)="$event.preventDefault(); save()">
+    @if (!feed()) {
+      <div class="form-floating mb-3">
+        <input
+          type="text"
+          inputmode="url"
+          autocapitalize="off"
+          autocomplete="off"
+          spellcheck="false"
+          class="form-control"
+          id="rss-feed-url"
+          placeholder="https://"
+          aria-describedby="rss-feed-error"
+          [class.is-invalid]="error()"
+          formControlName="url"
+          autofocus
+        />
+        <label for="rss-feed-url">{{ 'components.modals.rss-feed-editor.url' | translate }}</label>
+        <div class="invalid-feedback" id="rss-feed-error" role="alert" data-testid="rss-feed-error">
+          @if (error(); as problem) {
+            {{ 'components.modals.rss-feed-editor.error.' + problem | translate }}
+          }
+        </div>
+      </div>
+    }
+    <div class="form-floating">
+      <input
+        type="text"
+        autocomplete="off"
+        class="form-control"
+        id="rss-feed-name"
+        placeholder=" "
+        aria-describedby="rss-feed-hint"
+        formControlName="name"
+        [autofocus]="!!feed()"
+      />
+      <label for="rss-feed-name">{{
+        'components.modals.rss-feed-editor.' + (feed() ? 'name' : 'name-optional') | translate
+      }}</label>
+    </div>
+    @if (!feed()) {
+      <div class="form-text" id="rss-feed-hint">
+        {{ 'components.modals.rss-feed-editor.name-hint' | translate }}
+      </div>
+    }
+    <button type="submit" hidden [disabled]="!canSave()"></button>
+  </form>
+</div>
+<div class="modal-footer">
+  <button
+    type="button"
+    class="btn btn-sm btn-outline-secondary btn-split"
+    [disabled]="saving()"
+    (click)="activeModal.dismiss()"
+  >
+    <bb-btn-content
+      [icon]="icons.faXmark"
+      [text]="'general.button.cancel' | translate"
+      position="end"
+    ></bb-btn-content>
+  </button>
+  <button
+    type="button"
+    class="btn btn-primary btn-sm btn-split"
+    data-testid="rss-feed-save"
+    [disabled]="!canSave()"
+    (click)="save()"
+  >
+    <bb-btn-content
+      [icon]="feed() ? icons.faFloppyDisk : icons.faPlus"
+      [text]="(feed() ? 'general.button.save' : 'general.button.add') | translate"
+      position="end"
+    ></bb-btn-content>
+  </button>
+</div>

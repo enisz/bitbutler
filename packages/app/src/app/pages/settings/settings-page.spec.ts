@@ -193,6 +193,7 @@ describe('SettingsPage', () => {
         'path-mappings',
         'polling',
         'queue-limits',
+        'rss',
         'saved-filters',
         'seeding-ratios',
         'server-data',

@@ -1,7 +1,7 @@
 import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
-import { DEFAULT_SIDEBAR_SETTINGS, SidebarSettings } from '../../../models/sidebar-settings.model';
+import { DEFAULT_SIDEBAR_SETTINGS } from '../../../models/sidebar-settings.model';
 import { CommandBusService } from '../../../services/command-bus.service';
 import { ContextMenuService } from '../../../services/context-menu.service';
 import { FilterService, GRID_FILTER_INITIAL } from '../../../services/filter.service';
@@ -377,66 +377,6 @@ describe('Status', () => {
         expect.objectContaining({
           activeFilters: DEFAULT_SIDEBAR_SETTINGS.activeFilters,
         }),
-      );
-    });
-  });
-
-  describe('restoring active filters', () => {
-    it('should reapply persisted filters once the sidebar settings load', async () => {
-      const restored: SidebarSettings = {
-        ...DEFAULT_SIDEBAR_SETTINGS,
-        activeFilters: {
-          statusKeys: ['downloading', 'stopped'],
-          trackers: ['tracker.a.com'],
-          savePaths: ['/downloads'],
-          categories: ['Movies'],
-          tags: ['hd'],
-        },
-      };
-      sidebarSettingsMock.load.mockResolvedValue(restored);
-
-      const restoredFixture = TestBed.createComponent(Status);
-      restoredFixture.detectChanges();
-      await flushMicrotasks();
-
-      expect(filterMock.setStates).toHaveBeenCalledWith(
-        new Set([
-          'downloading',
-          'forcedDL',
-          'queuedDL',
-          'metaDL',
-          'stalledDL',
-          'pausedDL',
-          'pausedUP',
-          'stoppedDL',
-          'stoppedUP',
-        ]),
-      );
-      expect(filterMock.setTrackers).toHaveBeenCalledWith(['tracker.a.com']);
-      expect(filterMock.setSavePaths).toHaveBeenCalledWith(['/downloads']);
-      expect(filterMock.setCategories).toHaveBeenCalledWith(['Movies']);
-      expect(filterMock.setTags).toHaveBeenCalledWith(['hd']);
-      expect(restoredFixture.componentInstance.activeStatusKeys()).toEqual(
-        new Set(['downloading', 'stopped']),
-      );
-    });
-
-    it('should ignore unknown persisted status keys', async () => {
-      const restored: SidebarSettings = {
-        ...DEFAULT_SIDEBAR_SETTINGS,
-        activeFilters: {
-          ...DEFAULT_SIDEBAR_SETTINGS.activeFilters,
-          statusKeys: ['downloading', 'no-longer-a-group'],
-        },
-      };
-      sidebarSettingsMock.load.mockResolvedValue(restored);
-
-      const restoredFixture = TestBed.createComponent(Status);
-      restoredFixture.detectChanges();
-      await flushMicrotasks();
-
-      expect(restoredFixture.componentInstance.activeStatusKeys()).toEqual(
-        new Set(['downloading']),
       );
     });
   });

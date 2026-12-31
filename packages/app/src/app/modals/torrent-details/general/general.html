@@ -73,6 +73,7 @@
           data-testid="open-piece-map"
           aria-haspopup="dialog"
           [bbTooltip]="'components.piece-map.open' | translate"
+          [positionTarget]="pieceBar"
           (click)="openPieceMap()"
         >
           <span class="bb-hero-pieces__caption">
@@ -86,7 +87,9 @@
                 | translate: { size: torrent()!.properties.piece_size | fileSize }
             }}</span>
           </span>
-          <app-bb-piece-bar [class]="'text-' + stateVariant()" [pieces]="pieces()" />
+          <span #pieceBar class="d-block">
+            <app-bb-piece-bar [class]="'text-' + stateVariant()" [pieces]="pieces()" />
+          </span>
         </button>
       }
 

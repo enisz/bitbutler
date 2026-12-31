@@ -1,0 +1,52 @@
+@if (menuButton()) {
+  <button
+    type="button"
+    class="bb-icon-btn"
+    data-testid="rss-menu"
+    [attr.aria-label]="'pages.main.shell.menu' | translate"
+    (click)="menu.emit()"
+  >
+    <fa-icon [icon]="icons.faBars"></fa-icon>
+  </button>
+}
+<h1 class="bb-overview-bar__title">{{ 'pages.main.rss.title' | translate }}</h1>
+@if (!isPhone() && store.feeds().length > 0 && store.options()?.processing) {
+  <span class="bb-rss-interval" data-testid="rss-interval">{{
+    'pages.main.rss.interval' | translate: { minutes: store.options()?.interval }
+  }}</span>
+}
+<button
+  type="button"
+  class="bb-icon-btn"
+  data-testid="rss-refresh"
+  [attr.aria-label]="'pages.main.rss.refresh' | translate"
+  [bbTooltip]="'pages.main.rss.refresh' | translate"
+  placement="bottom"
+  [disabled]="store.feeds().length === 0 || store.refreshing()"
+  (click)="store.refresh()"
+>
+  <fa-icon [icon]="icons.faRotate" [animation]="store.refreshing() ? 'spin' : undefined"></fa-icon>
+</button>
+<button
+  type="button"
+  class="bb-icon-btn"
+  data-testid="rss-read-all"
+  [attr.aria-label]="'pages.main.rss.read-all' | translate"
+  [bbTooltip]="'pages.main.rss.read-all' | translate"
+  placement="bottom"
+  [disabled]="!store.hasUnreadShown()"
+  (click)="store.markRead(store.visible())"
+>
+  <fa-icon [icon]="icons.faCheckDouble"></fa-icon>
+</button>
+<button
+  type="button"
+  class="bb-icon-btn"
+  data-testid="rss-settings"
+  [attr.aria-label]="'pages.main.shell.settings' | translate"
+  [bbTooltip]="'pages.main.shell.settings' | translate"
+  placement="bottom-end"
+  (click)="openSettings()"
+>
+  <fa-icon [icon]="icons.faGear"></fa-icon>
+</button>

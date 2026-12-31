@@ -57,6 +57,7 @@ export type {
   Torrent,
   TorrentState,
 } from './models/qb.model.js';
+export type { QbRssArticle, QbRssFeed, QbRssItems, QbRssRule } from './models/rss.model.js';
 export { QbLogMessageType, QbTorrentContentPriority, QbTrackerStatus } from './models/qb.model.js';
 export type {
   BitButlerQbAPI,

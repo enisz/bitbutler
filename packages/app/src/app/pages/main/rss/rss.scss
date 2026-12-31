@@ -1,0 +1,283 @@
+:host {
+  display: block;
+}
+
+.bb-rss {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 980px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 16px 20px 20px;
+}
+
+.bb-rss-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+
+  .bb-segments {
+    flex: 0 1 230px;
+    margin: 0;
+  }
+}
+
+.bb-rss-search {
+  position: relative;
+  flex: 1 1 260px;
+
+  > fa-icon {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    transform: translateY(-50%);
+    color: var(--bb-control-placeholder);
+    pointer-events: none;
+  }
+
+  .form-control {
+    min-height: 42px;
+    padding-right: 40px;
+    padding-left: 40px;
+  }
+}
+
+.bb-rss-search__clear {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 40px;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--bb-control-placeholder);
+
+  &:hover {
+    color: var(--bs-body-color);
+  }
+}
+
+.bb-rss-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 12px;
+  background-color: var(--bs-card-bg);
+  font-size: 0.875rem;
+
+  .btn {
+    flex: 0 0 auto;
+  }
+}
+
+.bb-rss-bar__text {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.bb-rss-note {
+  color: var(--bb-control-placeholder);
+  font-size: 0.8125rem;
+}
+
+.bb-rss-day {
+  margin: 4px 2px 6px;
+  color: var(--bb-control-placeholder);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.bb-rss-list {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 12px;
+  background-color: var(--bs-card-bg);
+  list-style: none;
+}
+
+.bb-rss-row {
+  & + & {
+    border-top: 1px solid var(--bs-border-color);
+  }
+
+  &:hover,
+  &--open {
+    background-color: var(--bb-hover-list-item-bg);
+  }
+}
+
+.bb-rss-row__line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 14px;
+
+  .btn {
+    flex: 0 0 auto;
+  }
+}
+
+.bb-rss-row__main {
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 0 10px 14px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.bb-rss-dot {
+  flex: 0 0 8px;
+  height: 8px;
+  margin-top: 7px;
+  border-radius: 99px;
+  background-color: var(--bb-accent);
+
+  .bb-rss-row--read & {
+    background-color: transparent;
+  }
+}
+
+.bb-rss-row__text {
+  min-width: 0;
+}
+
+.bb-rss-row__title {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+
+  .bb-rss-row--read & {
+    font-weight: 500;
+    opacity: 0.75;
+  }
+}
+
+.bb-rss-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  color: var(--bb-control-placeholder);
+  font-size: 0.8125rem;
+}
+
+.bb-rss-chip {
+  color: var(--bb-accent);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.bb-rss-added {
+  flex: 0 0 auto;
+  color: var(--bs-success);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.bb-rss-detail {
+  padding: 0 14px 14px 34px;
+  font-size: 0.875rem;
+
+  p {
+    max-height: 320px;
+    margin: 0 0 12px;
+    overflow: auto;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+}
+
+.bb-rss-detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.bb-rss-message {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  padding: 24px 16px;
+  color: var(--bb-control-placeholder);
+  text-align: center;
+
+  h2 {
+    margin: 10px 0 6px;
+    color: var(--bs-body-color);
+    font-size: 1.2rem;
+    font-weight: 650;
+  }
+
+  p {
+    max-width: 520px;
+  }
+}
+
+.bb-rss-message__icon {
+  color: var(--bb-accent);
+  font-size: 1.8rem;
+}
+
+.bb-icon-btn {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--bs-body-color);
+
+  &:hover,
+  &:active {
+    background-color: var(--bb-control-hover-bg);
+  }
+}
+
+.bb-rss--phone {
+  padding: 12px;
+
+  .bb-rss-tools {
+    .bb-segments {
+      flex: 1 1 100%;
+    }
+  }
+
+  .bb-rss-row__line {
+    gap: 6px;
+    padding-right: 6px;
+  }
+
+  .bb-rss-added {
+    padding: 0 12px;
+  }
+
+  [data-testid='rss-offer'] {
+    flex-direction: column;
+    align-items: stretch;
+
+    .btn {
+      align-self: flex-end;
+    }
+  }
+}

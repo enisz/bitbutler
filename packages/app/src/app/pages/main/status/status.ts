@@ -1,13 +1,5 @@
 import { CommonModule } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  output,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import {
@@ -90,9 +82,6 @@ export class Status {
 
   readonly collapsed = input(false);
 
-  /** The user changed a filter here. */
-  readonly filterChange = output<void>();
-
   readonly totalCount = this.store.totalCount;
   readonly countsByState = this.store.countsByState;
 
@@ -101,12 +90,6 @@ export class Status {
   readonly filterGroupsOpen = computed<SidebarFilterGroupsOpen>(
     () => this.sidebarSettings()?.filterGroupsOpen ?? DEFAULT_SIDEBAR_SETTINGS.filterGroupsOpen,
   );
-
-  constructor() {
-    void this.sidebarSettingsService
-      .load()
-      .then((settings) => this.sidebarFilters.restore(settings.activeFilters));
-  }
 
   public setGroupOpen(group: keyof SidebarFilterGroupsOpen, open: boolean): void {
     const current = this.sidebarSettings();
@@ -249,7 +232,6 @@ export class Status {
 
   public setGroup(key: string): void {
     this.sidebarFilters.toggleStatus(key);
-    this.filterChange.emit();
   }
 
   readonly activeTrackerKeys = computed<ReadonlySet<string>>(() => this.filtersSig().trackers);
@@ -258,12 +240,10 @@ export class Status {
 
   public setTrackerGroup(key: string): void {
     this.sidebarFilters.toggleTracker(key);
-    this.filterChange.emit();
   }
 
   public setSavePathGroup(key: string): void {
     this.sidebarFilters.toggleSavePath(key);
-    this.filterChange.emit();
   }
 
   readonly trackersWithCounts = computed<FilterItem[]>(() => {
@@ -332,12 +312,10 @@ export class Status {
 
   public setCategoryGroup(key: string): void {
     this.sidebarFilters.toggleCategory(key);
-    this.filterChange.emit();
   }
 
   public setTagGroup(key: string): void {
     this.sidebarFilters.toggleTag(key);
-    this.filterChange.emit();
   }
 
   /** The tag or category whose menu the touch sheet shows. */
@@ -361,6 +339,5 @@ export class Status {
 
   public clearAll(): void {
     this.sidebarFilters.clearAll();
-    this.filterChange.emit();
   }
 }

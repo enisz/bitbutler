@@ -74,16 +74,26 @@
     ></app-view-nav>
 
     <div class="flex-grow-1 min-h-0 overflow-auto">
-      <app-status
-        [collapsed]="sidebarCollapsed()"
-        (filterChange)="onOverview() && showList()"
-      ></app-status>
+      @if (onRss()) {
+        <app-rss-sidebar
+          [collapsed]="sidebarCollapsed()"
+          (picked)="closeDrawer()"
+        ></app-rss-sidebar>
+      } @else if (onList()) {
+        <app-status [collapsed]="sidebarCollapsed()"></app-status>
+      }
     </div>
   </aside>
 
   <main class="d-flex flex-column flex-grow-1 min-w-0 min-h-0">
     <div class="flex-shrink-0">
-      @if (onOverview()) {
+      @if (onRss()) {
+        <app-rss-top-bar
+          [class.bb-overview-bar--drawer]="isDrawer()"
+          [menuButton]="isDrawer()"
+          (menu)="drawerOpen.set(true)"
+        ></app-rss-top-bar>
+      } @else if (!onList()) {
         <app-overview-top-bar
           [class.bb-overview-bar--drawer]="isDrawer()"
           [menuButton]="isDrawer()"
@@ -111,7 +121,11 @@
     </div>
 
     <div class="bb-list flex-grow-1 min-h-0 d-flex flex-column">
-      @if (onOverview()) {
+      @if (onRss()) {
+        @defer (on immediate) {
+          <app-rss class="flex-grow-1 min-h-0 overflow-auto"></app-rss>
+        }
+      } @else if (!onList()) {
         @defer (on immediate) {
           <app-overview class="flex-grow-1 min-h-0 overflow-auto"></app-overview>
         }
@@ -127,7 +141,7 @@
           <app-torrent-card-list class="flex-grow-1 min-h-0"></app-torrent-card-list>
         }
       }
-      @if (isPhone() && !selectionMode() && !onOverview()) {
+      @if (isPhone() && !selectionMode() && onList()) {
         <button
           type="button"
           class="bb-fab"

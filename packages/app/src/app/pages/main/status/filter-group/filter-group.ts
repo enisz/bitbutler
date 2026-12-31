@@ -32,6 +32,10 @@ export interface FilterItem {
   key: string;
   label: string;
   count: number;
+  /** Shown in place of the count. */
+  note?: string;
+  /** Stays while the others are filtered. */
+  pinned?: boolean;
   icon?: IconDefinition | IconDefinition[];
   variant?: BbProgressVariant;
   /** Of the icon. */
@@ -65,6 +69,8 @@ export class FilterGroupComponent {
   readonly activeKeys = input.required<ReadonlySet<string>>();
   readonly showAll = input(true);
   readonly showAllCount = input.required<number>();
+  /** The number behind the label, if it is not that of the items. */
+  readonly labelCount = input<number | null>(null);
   readonly showFilter = input(false);
   readonly action = input<FilterGroupAction | null>(null);
   readonly initialOpen = input(true);
@@ -95,7 +101,9 @@ export class FilterGroupComponent {
 
   public readonly filteredItems = computed(() => {
     const text = this.filterText().toLowerCase();
-    return (this.items() ?? []).filter((item) => item.label.toLowerCase().includes(text));
+    return (this.items() ?? []).filter(
+      (item) => item.pinned || item.label.toLowerCase().includes(text),
+    );
   });
 
   constructor() {
