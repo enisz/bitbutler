@@ -155,7 +155,7 @@ window.bitbutler = {
     drainOpenTorrents: () => Promise.resolve([]),
     onOpenBbe: noopSubscription,
     drainOpenBbe: () => Promise.resolve([]),
-    simulateOpenFiles: () => Promise.resolve([]),
+    openDroppedFiles: noopVoidAsync,
   },
   torrent: {
     parse: () => Promise.resolve({ source: 'manual', receivedAt: 0 }),

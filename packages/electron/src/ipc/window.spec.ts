@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const ipcHandlers = vi.hoisted(() => new Map<string, (...args: unknown[]) => unknown>());
@@ -201,27 +202,31 @@ describe('window IPC handlers', () => {
     });
   });
 
-  describe('window:open-files:simulate', () => {
-    it('returns { ok: true, count: 0 } for an empty paths array', async () => {
+  describe('window:open-files:dropped', () => {
+    const drop = async (paths: unknown) => {
+      const { default: fs } = await import('fs');
+      const { draftFromPathBuffer } = await import('../torrents/parse-torrent.js');
+      vi.mocked(fs.existsSync).mockReturnValue(true);
+      vi.mocked(fs.statSync).mockReturnValue({ isFile: () => true } as never);
+      vi.mocked(draftFromPathBuffer).mockImplementation(
+        async (_buffer, path) => ({ originalPath: path }) as never,
+      );
       const handlers = await setup();
-      const result = await handlers.get('window:open-files:simulate')!(null, { paths: [] });
-      expect(result).toEqual({ ok: true, count: 0 });
+      await handlers.get('window:open-files:set-enabled')!(null, true);
+      handlers.get('window:open-files:dropped')!(null, paths);
+      await new Promise((done) => setTimeout(done));
+      return mockWindow.webContents.send.mock.calls
+        .filter(([channel]) => channel === 'bb:torrent-drafts')
+        .map(([, drafts]) => (drafts as { originalPath: string }[]).map((d) => d.originalPath));
+    };
+
+    it('sends the torrent files among them to the interface', async () => {
+      const [a, b] = ['a.torrent', 'b.txt'].map((name) => resolve(name));
+      expect(await drop([a, b, 5])).toEqual([[a]]);
     });
 
-    it('filters out non-.torrent extensions', async () => {
-      const handlers = await setup();
-      const result = (await handlers.get('window:open-files:simulate')!(null, {
-        paths: ['/a/file.txt', '/b/other.mp4'],
-      })) as { count: number };
-      expect(result.count).toBe(0);
-    });
-
-    it('counts .torrent files correctly', async () => {
-      const handlers = await setup();
-      const result = (await handlers.get('window:open-files:simulate')!(null, {
-        paths: ['/a/movie.torrent', '/b/music.torrent'],
-      })) as { count: number };
-      expect(result.count).toBe(2);
+    it('ignores anything that is not a list', async () => {
+      expect(await drop('a.torrent')).toEqual([]);
     });
   });
 });

@@ -8,6 +8,7 @@ import { TimeagoIntl } from 'ngx-timeago';
 import { strings as usStrings } from 'ngx-timeago/language-strings/en.js';
 import { strings as huStrings } from 'ngx-timeago/language-strings/hu.js';
 import { filter, from } from 'rxjs';
+import { BbDropOverlay } from './components/bb-drop-overlay/bb-drop-overlay';
 import { GeneralSettings } from './models/general-settings.model';
 import { BackService } from './services/back.service';
 import { CategoryCommandHandlerService } from './services/category-command-handler.service';
@@ -33,7 +34,7 @@ import { activeViewId } from './utils/active-view-id';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [BbDropOverlay, RouterOutlet],
   templateUrl: './app.html',
   styleUrl: './app.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

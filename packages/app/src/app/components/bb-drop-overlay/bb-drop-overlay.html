@@ -1,0 +1,9 @@
+@if (visible()) {
+  <div class="bb-drop" data-testid="drop-overlay">
+    <div class="bb-drop__card">
+      <fa-icon [icon]="icons.faFileArrowDown"></fa-icon>
+      <strong>{{ 'components.drop-overlay.ready' | translate }}</strong>
+      <span>{{ 'components.drop-overlay.ready-sub' | translate }}</span>
+    </div>
+  </div>
+}

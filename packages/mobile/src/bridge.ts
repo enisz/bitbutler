@@ -130,7 +130,7 @@ export async function buildBridge(plugins: MobilePlugins): Promise<BitButlerAPI>
       drainOpenTorrents: async () => [],
       onOpenBbe: neverFires,
       drainOpenBbe: async () => [],
-      simulateOpenFiles: async () => [],
+      openDroppedFiles: async () => undefined,
     },
 
     torrent: torrentFiles.torrent,
