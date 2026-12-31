@@ -20,7 +20,7 @@ import type {
   UpdaterEvent,
   WindowState,
 } from '@bitbutler/shared';
-import { contextBridge, ipcRenderer } from 'electron';
+import { contextBridge, ipcRenderer, webUtils } from 'electron';
 
 let cachedWindowState: WindowState | null = null;
 ipcRenderer.on('window:state-change', (_event, state) => {
@@ -248,7 +248,12 @@ const api: BitButlerAPI = {
     onOpenBbe: (callback) =>
       makeIpcSubscription('bb:open-bbe', (p) => (typeof p === 'string' ? p : ''), callback),
     drainOpenBbe: () => ipcRenderer.invoke('window:open-bbe:drain'),
-    simulateOpenFiles: (paths) => ipcRenderer.invoke('window:open-files:simulate', { paths }),
+    // Only here can the path of a dropped file be known.
+    openDroppedFiles: (files) =>
+      ipcRenderer.invoke(
+        'window:open-files:dropped',
+        files.map((file) => webUtils.getPathForFile(file)),
+      ),
   },
 
   torrent: {

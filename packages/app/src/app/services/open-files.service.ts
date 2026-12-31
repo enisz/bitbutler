@@ -22,7 +22,7 @@ export class OpenFilesService {
 
   readonly pendingDrafts = signal<PendingAddTorrent[]>([]);
 
-  /** Links that another app opened or shared, until the add dialog takes them. */
+  /** Links that were dropped here, or that another app opened or shared, until the add dialog takes them. */
   readonly pendingLinks = signal<string[]>([]);
 
   private started = false;
@@ -49,9 +49,7 @@ export class OpenFilesService {
       });
     });
 
-    this.unsubLinks = window.bitbutler.window.onOpenLinks((links) =>
-      this.pendingLinks.update((prev) => Array.from(new Set([...prev, ...links]))),
-    );
+    this.unsubLinks = window.bitbutler.window.onOpenLinks((links) => this.addLinks(links));
 
     this.unsubDrafts = window.bitbutler.window.onTorrentDrafts((drafts: TorrentDraft[]) => {
       const received = Array.isArray(drafts) ? drafts.filter(Boolean) : [];
@@ -134,6 +132,15 @@ export class OpenFilesService {
     this.unsubLinks = null;
 
     this.started = false;
+  }
+
+  /** They come back as drafts, like the files that the system opens. */
+  openDropped(files: File[]): Promise<void> {
+    return window.bitbutler.window.openDroppedFiles(files);
+  }
+
+  addLinks(links: string[]): void {
+    this.pendingLinks.update((prev) => Array.from(new Set([...prev, ...links])));
   }
 
   takeLinks(): string[] {

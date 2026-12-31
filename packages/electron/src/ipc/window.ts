@@ -218,16 +218,9 @@ export function registerWindowIpcHandlers(mainWindow: Electron.BrowserWindow): v
   if (!ipcHandlersRegistered) {
     ipcHandlersRegistered = true;
 
-    ipcMain.handle('window:open-files:simulate', async (_e, { paths }: { paths: string[] }) => {
-      const safe = Array.isArray(paths)
-        ? paths
-            .filter((p) => typeof p === 'string' && p.trim())
-            .map((p) => p.trim())
-            .filter((p) => path.extname(p).toLowerCase() === '.torrent')
-        : [];
-
-      void handleIncomingOpenFiles(safe, 'simulate');
-      return { ok: true, count: safe.length };
+    ipcMain.handle('window:open-files:dropped', (_e, paths: unknown) => {
+      const dropped = Array.isArray(paths) ? paths.filter((p) => typeof p === 'string') : [];
+      void handleIncomingOpenFiles(extractExistingTorrentFiles(dropped), 'dropped');
     });
 
     ipcMain.handle('window:maximize', () => mainWindowRef?.maximize());

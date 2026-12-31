@@ -1,0 +1,11 @@
+@if (state() !== 'hidden') {
+  <div class="bb-drop" data-testid="drop-overlay">
+    <div class="bb-drop__card">
+      <fa-icon [icon]="state() === 'ready' ? icons.faFileArrowDown : icons.faPlug"></fa-icon>
+      <strong>{{ 'components.drop-overlay.' + state() | translate }}</strong>
+      @if (state() === 'ready') {
+        <span>{{ 'components.drop-overlay.ready-sub' | translate }}</span>
+      }
+    </div>
+  </div>
+}

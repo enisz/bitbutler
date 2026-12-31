@@ -1325,6 +1325,13 @@
       "piece": "{{ number }}. szelet",
       "more-files": "és még {{ count }} fájl",
       "file-pieces": "{{ have }} / {{ count }} szelet van meg"
+    },
+    "drop-overlay": {
+      "ready": "Engedd el a hozzáadáshoz",
+      "ready-sub": "Torrent fájl, magnet link vagy webcím",
+      "signed-out": "Előbb csatlakozz egy szerverhez",
+      "nothing-title": "Nincs mit hozzáadni",
+      "nothing": "Ide csak torrent fájlt, magnet linket vagy webcímet lehet húzni."
     }
   },
   "pages": {

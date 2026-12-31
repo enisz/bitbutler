@@ -87,6 +87,10 @@ The `packages/shared` package is the single source of truth for the IPC contract
 - `TorrentStoreService` is the central torrent state. It receives maindata chunks from `QbPollingService` and applies `full_update` vs incremental diffs.
 - `ServerStoreService` tracks the active server selection; `currentServer` is a `computed()` signal.
 
+### Dropping files and links
+
+`BbDropOverlay` (in `app.html`, only on the desktop) takes what is dropped anywhere on the window. The path of a dropped file is known only to the preload (`window.openDroppedFiles`); from there it goes the way of the files that the system opens (`OpenFilesService`), and links go to its `pendingLinks`.
+
 ### Sidebar
 
 The part of the sidebar below the views holds what narrows the current one: the filters of the torrent list or the feeds and watches. The overview is always about the whole server, so it has nothing there. Collapsed, it keeps them as tiles (`styles/_sidebar-rail.scss`), with an icon if they have one of their own, otherwise with the initials of the name.

@@ -257,7 +257,8 @@ export interface BitButlerAPI {
     onOpenLinks(callback: (links: string[]) => void): () => void;
     onOpenBbe(callback: (path: string) => void): () => void;
     drainOpenBbe(): Promise<string[]>;
-    simulateOpenFiles(path: string[]): Promise<TorrentDraft[]>;
+    /** Files dropped on the window; the torrents among them arrive at `onTorrentDrafts`. */
+    openDroppedFiles(files: File[]): Promise<void>;
   };
 
   torrent: {
