@@ -597,7 +597,6 @@
             "sources": "Other sources",
             "peers": "{{ count }} peers"
           },
-          "from-file": "From Torrent File",
           "copy": "Copy Address",
           "remove": "Remove",
           "remove-confirm": {
@@ -605,11 +604,7 @@
             "message": "Are you sure you want to remove \"{{ url }}\"?"
           },
           "toast": {
-            "remove-failed-title": "Failed to Remove Tracker",
-            "file-failed-title": "Failed to Add Trackers from File",
-            "other-torrent": "The file belongs to another torrent.",
-            "nothing-new-title": "No New Trackers",
-            "nothing-new": "The torrent already has every tracker in the file."
+            "remove-failed-title": "Failed to Remove Tracker"
           }
         },
         "hash": "Hash",
@@ -1070,7 +1065,6 @@
         "title-edit": "Edit Tracker",
         "addresses": "Addresses, one per line",
         "address": "Address",
-        "tiers": "An empty line starts a new tier.",
         "counts": "New: {{ fresh }}, already in the list: {{ skipped }}.",
         "error": {
           "line": "Line {{ line }} is not a valid address. Enter an http, https, udp, ws or wss address.",
@@ -1079,6 +1073,13 @@
         "toast": {
           "add-failed-title": "Failed to Add Trackers",
           "update-failed-title": "Failed to Update Tracker"
+        },
+        "tier": {
+          "label": "Tier",
+          "new": "New tier",
+          "present": "Tier {{ tier }}: {{ hosts }}",
+          "new-hint": "Each tracker gets its own tier, so by default all of them are used.",
+          "present-hint": "Trackers on the same tier are backups for each other: by default only one of them is used."
         }
       },
       "tracker-changes": {
@@ -2545,7 +2546,7 @@
       "nothing-added": "Nothing was added.",
       "new-trackers": "New trackers in the file: {{ count }}",
       "details": "Details",
-      "update-trackers": "Add Trackers",
+      "update-trackers": "Update Trackers",
       "trackers-updated-title": "Trackers Updated"
     },
     "modal-leave": {

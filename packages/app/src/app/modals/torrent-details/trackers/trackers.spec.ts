@@ -14,7 +14,6 @@ import { ServerStoreService } from '../../../services/server-store.service';
 import { ThemeService } from '../../../services/theme.service';
 import { ToastService } from '../../../services/toast.service';
 import { TorrentListStateService } from '../../../services/torrent-list-state.service';
-import { TrackerMergeService } from '../../../services/tracker-merge.service';
 import { TrackersGridSettingsService } from '../../../services/trackers-grid.settings.service';
 import { TorrentDetailsDataService } from '../torrent-details-data.service';
 import { Trackers } from './trackers';
@@ -43,9 +42,8 @@ describe('Trackers', () => {
   const setInput = vi.fn();
   const launcher = { open: vi.fn() };
   const confirm = { confirm: vi.fn() };
-  const toast = { danger: vi.fn(), info: vi.fn() };
+  const toast = { danger: vi.fn() };
   const torrents = { removeTrackers: vi.fn() };
-  const trackerMerge = { find: vi.fn(), apply: vi.fn() };
   let mockGridContextMenuService: {
     buildHeaderMenu: ReturnType<typeof vi.fn>;
     copyToClipboard: ReturnType<typeof vi.fn>;
@@ -97,7 +95,6 @@ describe('Trackers', () => {
         { provide: ModalLauncherService, useValue: launcher },
         { provide: ConfirmService, useValue: confirm },
         { provide: ToastService, useValue: toast },
-        { provide: TrackerMergeService, useValue: trackerMerge },
         { provide: TorrentListStateService, useValue: { view } },
         { provide: ThemeService, useValue: { effectiveMode: signal('light') } },
         { provide: TrackersGridSettingsService, useValue: mockSettingsService },
@@ -304,7 +301,7 @@ describe('Trackers', () => {
       expect(setInput.mock.calls).toEqual([
         ['hash', 'abc'],
         ['url', URL_A],
-        ['known', [URL_A]],
+        ['trackers', [{ url: URL_A }]],
       ]);
       expect(trackersChanged).toHaveBeenCalled();
     });
@@ -331,56 +328,15 @@ describe('Trackers', () => {
       expect(torrents.removeTrackers).not.toHaveBeenCalled();
     });
 
-    describe('from a file', () => {
-      const parse = vi.fn();
-      const add = () =>
-        component.addFromFile({
-          files: [{ name: 'a.torrent', arrayBuffer: () => Promise.resolve(new ArrayBuffer(1)) }],
-          value: 'x',
-        } as any);
-
-      beforeEach(() => {
-        (window as any).bitbutler.torrent = { parse };
-      });
-
-      it('takes over the trackers of the same torrent', async () => {
-        const torrent = { infoHashV1: 'ABC', trackers: [URL_A] };
-        const merge = { add: [URL_A] };
-        parse.mockResolvedValue({ torrent });
-        trackerMerge.find.mockResolvedValue(merge);
-        await add();
-        expect(trackerMerge.find).toHaveBeenCalledWith('abc', torrent);
-        expect(trackerMerge.apply).toHaveBeenCalledWith(merge);
-        expect(trackersChanged).toHaveBeenCalled();
-      });
-
-      it('refuses the file of another torrent', async () => {
-        parse.mockResolvedValue({ torrent: { infoHashV1: 'def' } });
-        await add();
-        expect(toast.danger).toHaveBeenCalledWith(
-          `${KEY}.toast.other-torrent`,
-          `${KEY}.toast.file-failed-title`,
-        );
-        expect(trackerMerge.find).not.toHaveBeenCalled();
-      });
-
-      it('says so when the file has nothing new', async () => {
-        parse.mockResolvedValue({ torrent: { infoHashV1: 'abc' } });
-        trackerMerge.find.mockResolvedValue(null);
-        await add();
-        expect(toast.info).toHaveBeenCalled();
-        expect(trackerMerge.apply).not.toHaveBeenCalled();
-      });
-
-      it('reports a file that cannot be read', async () => {
-        vi.spyOn(console, 'error').mockImplementation(() => {});
-        parse.mockResolvedValue({ error: { message: 'not a torrent' } });
-        await add();
-        expect(toast.danger).toHaveBeenCalledWith(
-          'not a torrent',
-          `${KEY}.toast.file-failed-title`,
-        );
-      });
+    it('reports a failed removal', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      confirm.confirm.mockResolvedValue(true);
+      torrents.removeTrackers.mockRejectedValue(new Error('<b>no</b>'));
+      await component.remove(URL_A);
+      expect(toast.danger).toHaveBeenCalledWith(
+        '&lt;b&gt;no&lt;/b&gt;',
+        `${KEY}.toast.remove-failed-title`,
+      );
     });
   });
 

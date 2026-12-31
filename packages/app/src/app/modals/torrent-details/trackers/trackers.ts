@@ -6,14 +6,7 @@ import {
   effect,
   inject,
 } from '@angular/core';
-import {
-  faCode,
-  faCopy,
-  faFileImport,
-  faPen,
-  faPlus,
-  faTrashCan,
-} from '@fortawesome/free-solid-svg-icons';
+import { faCode, faCopy, faPen, faPlus, faTrashCan } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AgGridAngular } from 'ag-grid-angular';
 import {
@@ -48,7 +41,6 @@ import { ServerStoreService } from '../../../services/server-store.service';
 import { ThemeService } from '../../../services/theme.service';
 import { ToastService } from '../../../services/toast.service';
 import { TorrentListStateService } from '../../../services/torrent-list-state.service';
-import { TrackerMergeService } from '../../../services/tracker-merge.service';
 import { TrackersGridSettingsService } from '../../../services/trackers-grid.settings.service';
 import { escapeHtml } from '../../../utils/escape-html';
 import { GridColumns } from '../../../utils/grid-columns';
@@ -81,16 +73,12 @@ export class Trackers implements TorrentDetailTabComponent {
   private readonly modalLauncher = inject(ModalLauncherService);
   private readonly confirmService = inject(ConfirmService);
   private readonly toastService = inject(ToastService);
-  private readonly trackerMerge = inject(TrackerMergeService);
 
-  protected readonly icons = { faFileImport, faPlus };
+  protected readonly icons = { faPlus };
 
-  /** The addresses of the real trackers, without DHT, PeX and LSD. */
-  protected readonly addresses = computed(() =>
-    this.dataService
-      .trackers()
-      .map(({ url }) => url)
-      .filter((url) => !trackerSource(url)),
+  /** The real trackers, without DHT, PeX and LSD. */
+  protected readonly realTrackers = computed(() =>
+    this.dataService.trackers().filter(({ url }) => !trackerSource(url)),
   );
 
   // The tab follows the torrent list: where that shows cards, a wide grid does not fit either.
@@ -128,7 +116,7 @@ export class Trackers implements TorrentDetailTabComponent {
     const ref = this.modalLauncher.open(TrackersEditor, { kind: 'dialog' });
     setModalInput(ref, 'hash', this.dataService.hash());
     setModalInput(ref, 'url', url);
-    setModalInput(ref, 'known', this.addresses());
+    setModalInput(ref, 'trackers', this.realTrackers());
     try {
       await ref.result;
     } catch {
@@ -155,60 +143,14 @@ export class Trackers implements TorrentDetailTabComponent {
         suppressErrors: true,
       });
     } catch (err) {
-      this.showError('remove', err, `${KEY}.toast.remove-failed-title`);
+      console.error(Trackers.name, 'remove', err);
+      this.toastService.danger(
+        // The toast shows HTML, and the server can repeat the address in its message.
+        escapeHtml(err instanceof Error ? err.message : String(err)),
+        this.translateService.instant(`${KEY}.toast.remove-failed-title`),
+      );
     }
     this.dataService.trackersChanged();
-  }
-
-  /** Takes over the trackers of a .torrent file of the same torrent. */
-  public async addFromFile(input: HTMLInputElement): Promise<void> {
-    const file = input.files?.[0];
-    if (!file) return;
-    const failedTitle = `${KEY}.toast.file-failed-title`;
-
-    try {
-      const { torrent, error } = await window.bitbutler.torrent.parse({
-        source: 'manual',
-        originalName: file.name,
-        bytes: Array.from(new Uint8Array(await file.arrayBuffer())),
-      });
-      if (!torrent) throw new Error(error?.message ?? file.name);
-
-      const hash = this.dataService.hash().toLowerCase();
-      // qBittorrent identifies a v2 torrent by the first 40 characters of its hash.
-      const hashes = [torrent.infoHashV1, torrent.infoHashV2?.slice(0, 40)];
-      if (!hashes.some((h) => h?.toLowerCase() === hash)) {
-        this.toastService.danger(
-          this.translateService.instant(`${KEY}.toast.other-torrent`),
-          this.translateService.instant(failedTitle),
-        );
-        return;
-      }
-
-      const merge = await this.trackerMerge.find(hash, torrent);
-      if (!merge) {
-        this.toastService.info(
-          this.translateService.instant(`${KEY}.toast.nothing-new`),
-          this.translateService.instant(`${KEY}.toast.nothing-new-title`),
-        );
-      } else {
-        await this.trackerMerge.apply(merge);
-        this.dataService.trackersChanged();
-      }
-    } catch (err) {
-      this.showError('addFromFile', err, failedTitle);
-    } finally {
-      input.value = '';
-    }
-  }
-
-  private showError(method: string, err: unknown, titleKey: string): void {
-    console.error(Trackers.name, method, err);
-    this.toastService.danger(
-      // The toast shows HTML, and the server can repeat the address in its message.
-      escapeHtml(err instanceof Error ? err.message : String(err)),
-      this.translateService.instant(titleKey),
-    );
   }
 
   protected openCardMenu({ tracker, event }: { tracker: QbTorrentTracker; event: MouseEvent }) {

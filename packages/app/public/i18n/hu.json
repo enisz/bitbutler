@@ -597,7 +597,6 @@
             "sources": "Egyéb források",
             "peers": "{{ count }} peer"
           },
-          "from-file": "Torrent fájlból",
           "copy": "Cím másolása",
           "remove": "Eltávolítás",
           "remove-confirm": {
@@ -605,11 +604,7 @@
             "message": "Biztosan eltávolítod ezt: \"{{ url }}\"?"
           },
           "toast": {
-            "remove-failed-title": "A tracker eltávolítása sikertelen",
-            "file-failed-title": "Nem sikerült trackert hozzáadni a fájlból",
-            "other-torrent": "A fájl egy másik torrenthez tartozik.",
-            "nothing-new-title": "Nincs új tracker",
-            "nothing-new": "A fájl minden trackere szerepel már a torrentnél."
+            "remove-failed-title": "A tracker eltávolítása sikertelen"
           }
         },
         "hash": "Hash",
@@ -1070,7 +1065,6 @@
         "title-edit": "Tracker szerkesztése",
         "addresses": "Címek, soronként egy",
         "address": "Cím",
-        "tiers": "Üres sor után új szint kezdődik.",
         "counts": "Új: {{ fresh }}, már a listában van: {{ skipped }}.",
         "error": {
           "line": "A(z) {{ line }}. sor nem érvényes cím. Http, https, udp, ws vagy wss címet adj meg.",
@@ -1079,6 +1073,13 @@
         "toast": {
           "add-failed-title": "A trackerek hozzáadása sikertelen",
           "update-failed-title": "A tracker módosítása sikertelen"
+        },
+        "tier": {
+          "label": "Szint",
+          "new": "Új szint",
+          "present": "{{ tier }}. szint: {{ hosts }}",
+          "new-hint": "Minden tracker külön szintre kerül, így alapból mindegyik dolgozik.",
+          "present-hint": "Az azonos szinten lévő trackerek egymás tartalékai: alapból csak az egyik dolgozik."
         }
       },
       "tracker-changes": {
@@ -2545,7 +2546,7 @@
       "nothing-added": "Semmi nem került hozzáadásra.",
       "new-trackers": "Új trackerek a fájlban: {{ count }}",
       "details": "Részletek",
-      "update-trackers": "Trackerek hozzáadása",
+      "update-trackers": "Trackerek frissítése",
       "trackers-updated-title": "Trackerek frissítve"
     },
     "modal-leave": {

@@ -5,7 +5,7 @@ import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { ToastService } from '../../services/toast.service';
 import { footerOrder } from '../../test-utils/footer-order';
-import { TrackersEditor } from './trackers-editor';
+import { NEW_TIER, TrackersEditor } from './trackers-editor';
 
 describe('TrackersEditor', () => {
   let fixture: ComponentFixture<TrackersEditor>;
@@ -47,35 +47,75 @@ describe('TrackersEditor', () => {
     });
   });
 
-  it('leaves out what the torrent has, keeps the tiers and counts what it left out', async () => {
+  const has = (...trackers: [string, number][]) => {
+    fixture.componentRef.setInput(
+      'trackers',
+      trackers.map(([url, tier]) => ({ url, tier })),
+    );
+    fixture.detectChanges();
+  };
+  const added = () => torrents.addTrackers.mock.calls[0][2];
+
+  it('leaves out what the torrent has and counts it', async () => {
     open();
-    fixture.componentRef.setInput('known', ['udp://a.example:1']);
-    type('udp://A.example:1\n\nudp://b.example:1\nudp://b.example:1');
+    has(['udp://a.example:1', 0]);
+    type('udp://A.example:1\n\n udp://b.example:1 \r\nudp://b.example:1');
     expect(q('tracker-hint').textContent).toContain('trackers-editor.counts');
     await save();
     expect(torrents.addTrackers).toHaveBeenCalledWith('srv', 'h1', ['', 'udp://b.example:1'], {
       suppressErrors: true,
     });
+    expect(modal.close).toHaveBeenCalled();
   });
 
   it('cannot add only what the torrent has', () => {
     open();
-    fixture.componentRef.setInput('known', ['udp://a.example:1']);
+    has(['udp://a.example:1', 0]);
     type('udp://a.example:1');
     expect(q('tracker-save').disabled).toBe(true);
   });
 
-  it('adds the addresses without spaces and duplicates', async () => {
+  it('gives each a tier of its own after the present ones, whatever the empty lines', async () => {
     open();
-    type(' http://a.example/ \n\nhttp://b.example/\r\nhttp://a.example/\n');
+    has(['udp://a.example:1', 1]);
+    type('udp://b.example:1\nudp://c.example:1\n\n\nudp://d.example:1');
+    expect(q('tracker-tier-hint').textContent).toContain('tier.new-hint');
     await save();
-    expect(torrents.addTrackers).toHaveBeenCalledWith(
-      'srv',
-      'h1',
-      ['http://a.example/', '', 'http://b.example/', ''],
-      { suppressErrors: true },
-    );
-    expect(modal.close).toHaveBeenCalled();
+    expect(added()).toEqual([
+      '',
+      '',
+      'udp://b.example:1',
+      '',
+      'udp://c.example:1',
+      '',
+      'udp://d.example:1',
+    ]);
+  });
+
+  it('puts all of them on the tier that was chosen', async () => {
+    open();
+    has(['udp://a.example:1', 1]);
+    type('udp://b.example:1\n\nudp://c.example:1');
+    fixture.componentInstance.tier.setValue(1);
+    fixture.detectChanges();
+    expect(q('tracker-tier-hint').textContent).toContain('tier.present-hint');
+    await save();
+    expect(added()).toEqual(['', 'udp://b.example:1', 'udp://c.example:1']);
+  });
+
+  it('offers a new tier and those of the torrent, with their hosts', () => {
+    open();
+    has(['udp://c.example:1', 2], ['udp://a.example:1', 0], ['http://b.example/', 0]);
+    expect(fixture.componentInstance['tiers']()).toEqual([
+      { tier: NEW_TIER, hosts: '' },
+      { tier: 0, hosts: 'a.example, b.example' },
+      { tier: 2, hosts: 'c.example' },
+    ]);
+  });
+
+  it('has no tier to choose when it edits', () => {
+    open('http://a.example/');
+    expect(q('tracker-tier')).toBeNull();
   });
 
   it('names the first wrong line, only once a save was tried', async () => {

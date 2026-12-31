@@ -61,13 +61,52 @@
     </div>
     @if (!isEditMode()) {
       <div class="form-text" data-testid="tracker-hint">
-        {{ 'components.modals.trackers-editor.tiers' | translate }}
         @if (fresh().length || skipped()) {
           {{
             'components.modals.trackers-editor.counts'
               | translate: { fresh: fresh().length, skipped: skipped() }
           }}
         }
+      </div>
+      <div class="form-floating mt-3">
+        <ng-select
+          labelForId="tracker-tier"
+          data-testid="tracker-tier"
+          bindValue="tier"
+          [items]="tiers()"
+          [formControl]="tier"
+          [clearable]="false"
+          [searchable]="false"
+        >
+          <ng-template #tierLabel let-item="item">
+            @if (item.hosts) {
+              {{ 'components.modals.trackers-editor.tier.present' | translate: item }}
+            } @else {
+              {{ 'components.modals.trackers-editor.tier.new' | translate }}
+            }
+          </ng-template>
+          <ng-template ng-label-tmp let-item="item">
+            <span class="ng-value-label"
+              ><ng-container [ngTemplateOutlet]="tierLabel" [ngTemplateOutletContext]="{ item }"
+            /></span>
+          </ng-template>
+          <ng-template ng-option-tmp let-item="item">
+            <span class="ng-option-label"
+              ><ng-container [ngTemplateOutlet]="tierLabel" [ngTemplateOutletContext]="{ item }"
+            /></span>
+          </ng-template>
+        </ng-select>
+        <label for="tracker-tier">{{
+          'components.modals.trackers-editor.tier.label' | translate
+        }}</label>
+      </div>
+      <div class="form-text" data-testid="tracker-tier-hint">
+        {{
+          (chosenTier() === newTier
+            ? 'components.modals.trackers-editor.tier.new-hint'
+            : 'components.modals.trackers-editor.tier.present-hint'
+          ) | translate
+        }}
       </div>
     }
   </form>
