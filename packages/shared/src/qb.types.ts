@@ -1,5 +1,6 @@
 import type {
   Maindata,
+  QbAddPeersResult,
   QbAppPreferences,
   QbCategory,
   QbLogEntry,
@@ -105,6 +106,8 @@ export interface BitButlerQbAPI {
     addTrackers(serverId: string, hash: string, urls: string[]): R<void>;
     editTracker(serverId: string, hash: string, from: string, to: string): R<void>;
     removeTrackers(serverId: string, hash: string, urls: string[]): R<void>;
+    /** Each peer is an IP address with a port, an IPv6 one in brackets. */
+    addPeers(serverId: string, hash: string, peers: string[]): R<QbAddPeersResult>;
     webseeds(serverId: string, hash: string): R<QbWebSeedList>;
     addWebSeeds(serverId: string, hash: string, urls: string[]): R<void>;
     editWebSeed(serverId: string, hash: string, from: string, to: string): R<void>;
@@ -164,6 +167,8 @@ export interface BitButlerQbAPI {
     setUploadLimit(serverId: string, limit: number): R<void>;
     speedLimitsMode(serverId: string): R<boolean>;
     toggleSpeedLimitsMode(serverId: string): R<void>;
+    /** Applies to every torrent of the server. */
+    banPeers(serverId: string, ips: string[]): R<void>;
   };
 
   /** Feeds are named by their path; a backslash separates the folders in it. */
@@ -211,6 +216,7 @@ const QB_METHOD_MAP: Record<QbMethodName, true> = {
   'torrents.addTrackers': true,
   'torrents.editTracker': true,
   'torrents.removeTrackers': true,
+  'torrents.addPeers': true,
   'torrents.webseeds': true,
   'torrents.addWebSeeds': true,
   'torrents.editWebSeed': true,
@@ -260,6 +266,7 @@ const QB_METHOD_MAP: Record<QbMethodName, true> = {
   'transfer.setUploadLimit': true,
   'transfer.speedLimitsMode': true,
   'transfer.toggleSpeedLimitsMode': true,
+  'transfer.banPeers': true,
   'rss.items': true,
   'rss.addFeed': true,
   'rss.removeItem': true,

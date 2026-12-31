@@ -1,9 +1,33 @@
+<div class="bb-peers__head">
+  <h4 class="bb-list-heading" data-testid="peers-heading">
+    {{ 'components.modals.torrent-details.peers.list.peers' | translate: { count: peers.length } }}
+  </h4>
+  <button
+    type="button"
+    class="btn btn-sm btn-primary btn-split"
+    data-testid="peers-add"
+    [disabled]="addBlocked()"
+    [attr.aria-describedby]="addBlocked() ? 'peers-blocked' : null"
+    (click)="openEditor()"
+  >
+    <bb-btn-content
+      [icon]="icons.faPlus"
+      [text]="'general.button.add' | translate"
+      position="end"
+    ></bb-btn-content>
+  </button>
+</div>
+@if (addBlocked(); as reason) {
+  <p class="bb-peers__hint" id="peers-blocked" data-testid="peers-blocked">
+    {{ 'components.modals.torrent-details.peers.add-blocked.' + reason | translate }}
+  </p>
+}
 @if (asCards()) {
   <app-peers-list [peers]="peers" [loading]="loading" (peerOpen)="openDetails($event)" />
 } @else {
   <ag-grid-angular
     class="w-100"
-    style="height: 600px"
+    style="height: 556px"
     (gridReady)="onGridReady($event)"
     [loading]="loading"
     [rowData]="peers"

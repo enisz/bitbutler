@@ -9,6 +9,7 @@ import { ContextMenuEntry } from '../../../pages/main/grid/context-menu/context-
 import { GridContextMenuService } from '../../../pages/main/grid/context-menu/grid-context-menu.service';
 import { ContextMenuService } from '../../../services/context-menu.service';
 import { ModalLauncherService } from '../../../services/modal-launcher.service';
+import { PeerBanService } from '../../../services/peer-ban.service';
 import { PeersGridSettingsService } from '../../../services/peers-grid.settings.service';
 import { ThemeService } from '../../../services/theme.service';
 import { TorrentListStateService } from '../../../services/torrent-list-state.service';
@@ -31,6 +32,8 @@ function findItem(
 
 describe('Peers', () => {
   const view = signal<'grid' | 'cards'>('grid');
+  const torrent = signal<unknown>(null);
+  const ban = vi.fn();
   let component: Peers;
   let fixture: ComponentFixture<Peers>;
   let mockSettingsService: { load: ReturnType<typeof vi.fn>; save: ReturnType<typeof vi.fn> };
@@ -59,6 +62,8 @@ describe('Peers', () => {
 
   beforeEach(async () => {
     view.set('grid');
+    torrent.set(null);
+    ban.mockReset();
     mockSettingsService = {
       load: vi.fn().mockResolvedValue({ columnState: [] }),
       save: vi.fn().mockResolvedValue(undefined),
@@ -75,9 +80,15 @@ describe('Peers', () => {
       providers: [
         {
           provide: TorrentDetailsDataService,
-          useValue: { peers: signal<QbTorrentPeer[]>([]), peersLoading: signal(true) },
+          useValue: {
+            peers: signal<QbTorrentPeer[]>([]),
+            peersLoading: signal(true),
+            torrent,
+            hash: signal('h1'),
+          },
         },
         { provide: TorrentListStateService, useValue: { view } },
+        { provide: PeerBanService, useValue: { ban } },
         { provide: ThemeService, useValue: { effectiveMode: signal('light') } },
         { provide: PeersGridSettingsService, useValue: mockSettingsService },
         { provide: ModalLauncherService, useValue: mockModalLauncher },
@@ -108,6 +119,47 @@ describe('Peers', () => {
 
   it('should have grid options defined', () => {
     expect(component.gridOptions).toBeDefined();
+  });
+
+  describe('adding and banning', () => {
+    const q = (id: string) =>
+      fixture.nativeElement.querySelector(`[data-testid="${id}"]`) as HTMLButtonElement | null;
+
+    it('opens the editor for the torrent', async () => {
+      const componentRef = { setInput: vi.fn() };
+      mockModalLauncher.open.mockReturnValue({ componentRef, result: Promise.resolve() });
+      fixture.detectChanges();
+      q('peers-add')!.click();
+      await vi.waitFor(() => expect(mockModalLauncher.open).toHaveBeenCalled());
+    });
+
+    it.each([
+      [{ is_private: true }, 'downloading', 'private'],
+      [{}, 'checkingDL', 'checking'],
+      [{}, 'queuedUP', 'queued'],
+    ])('tells why no peer can be added: %o %s', (properties, state, reason) => {
+      torrent.set({ data: { state }, properties });
+      fixture.detectChanges();
+      expect(q('peers-add')!.disabled).toBe(true);
+      expect(q('peers-blocked')!.textContent).toContain(`add-blocked.${reason}`);
+    });
+
+    it('can add peers to any other torrent', () => {
+      torrent.set({ data: { state: 'stalledDL' }, properties: { is_private: false } });
+      fixture.detectChanges();
+      expect(q('peers-add')!.disabled).toBe(false);
+      expect(q('peers-blocked')).toBeNull();
+    });
+
+    it('bans from the menu of a row, if it has an address', () => {
+      const menuOf = (ip: string) => {
+        component.gridOptions.onCellContextMenu!({ data: { ip, port: 1 } } as never);
+        return findItem(mockContextMenuService.open.mock.lastCall![0].items, 'peer.ban');
+      };
+      (menuOf('1.2.3.4')!.action as () => void)();
+      expect(ban).toHaveBeenCalledWith('1.2.3.4');
+      expect(menuOf('')).toBeUndefined();
+    });
   });
 
   describe('data service sync', () => {

@@ -3,6 +3,7 @@ import * as app from './app.js';
 import * as clientData from './client-data.js';
 import { toQbError, toResult } from './errors.js';
 import * as labels from './labels.js';
+import * as peers from './peers.js';
 import * as poller from './poller.js';
 import * as rss from './rss.js';
 import { hasCookieFor, loginServer, logoutServer } from './session.js';
@@ -61,6 +62,7 @@ export const qbHandlers: QbHandlers = {
   'torrents.addTrackers': trackers.addTrackers,
   'torrents.editTracker': trackers.editTracker,
   'torrents.removeTrackers': trackers.removeTrackers,
+  'torrents.addPeers': peers.addPeers,
   'torrents.webseeds': webSeeds.webseeds,
   'torrents.addWebSeeds': webSeeds.addWebSeeds,
   'torrents.editWebSeed': webSeeds.editWebSeed,
@@ -111,6 +113,7 @@ export const qbHandlers: QbHandlers = {
   'transfer.setUploadLimit': transfer.setUploadLimit,
   'transfer.speedLimitsMode': transfer.speedLimitsMode,
   'transfer.toggleSpeedLimitsMode': transfer.toggleSpeedLimitsMode,
+  'transfer.banPeers': peers.banPeers,
 
   'rss.items': rss.items,
   'rss.addFeed': rss.addFeed,

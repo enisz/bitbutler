@@ -39,6 +39,7 @@ export type {
 } from './models/torrent-draft.model.js';
 export type { WindowState } from './models/window.model.js';
 export type {
+  QbAddPeersResult,
   Maindata,
   QbAppPreferences,
   QbCategory,

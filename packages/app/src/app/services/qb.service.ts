@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import type {
   IpcResult,
+  QbAddPeersResult,
   QbClientData,
   QbPollConfig,
   QbRssItems,
@@ -228,6 +229,14 @@ export class QbService {
     ): Promise<void> =>
       this.call(serverId, () => this.qb.torrents.removeTrackers(serverId, hash, urls), options),
 
+    addPeers: (
+      serverId: string,
+      hash: string,
+      peers: string[],
+      options?: CallOptions,
+    ): Promise<QbAddPeersResult> =>
+      this.call(serverId, () => this.qb.torrents.addPeers(serverId, hash, peers), options),
+
     webseeds: (serverId: string, hash: string, options?: CallOptions): Promise<QbWebSeedList> =>
       this.call(serverId, () => this.qb.torrents.webseeds(serverId, hash), options),
 
@@ -411,6 +420,9 @@ export class QbService {
 
     toggleSpeedLimitsMode: (serverId: string): Promise<void> =>
       this.call(serverId, () => this.qb.transfer.toggleSpeedLimitsMode(serverId)),
+
+    banPeers: (serverId: string, ips: string[], options?: CallOptions): Promise<void> =>
+      this.call(serverId, () => this.qb.transfer.banPeers(serverId, ips), options),
   };
 
   drainOpenFiles(): Promise<string[]> {

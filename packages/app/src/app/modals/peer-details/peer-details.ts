@@ -8,7 +8,7 @@ import {
   linkedSignal,
 } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faArrowDown, faArrowUp, faCopy, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { faArrowDown, faArrowUp, faBan, faCopy, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { BbBtnContent } from '../../components/bb-btn-content/bb-btn-content';
@@ -16,6 +16,7 @@ import { BbSectionCard } from '../../components/bb-section-card/bb-section-card'
 import { QbTorrentPeer } from '../../models/torrent.model';
 import { GridContextMenuService } from '../../pages/main/grid/context-menu/grid-context-menu.service';
 import { formatBytes, formatBytesPerSec } from '../../pipes/format-bytes';
+import { PeerBanService } from '../../services/peer-ban.service';
 import { activePeerFlags, peerAddress, peerKey } from '../torrent-details/peers/peer.util';
 
 interface DetailRow {
@@ -49,8 +50,9 @@ export class PeerDetails {
   protected readonly activeModal = inject(NgbActiveModal);
   private readonly clipboard = inject(GridContextMenuService);
   private readonly translate = inject(TranslateService);
+  private readonly peerBanService = inject(PeerBanService);
 
-  protected readonly icons = { faCopy, faXmark };
+  protected readonly icons = { faBan, faCopy, faXmark };
 
   private readonly live = computed(() => {
     const opened = this.peer();
@@ -122,6 +124,10 @@ export class PeerDetails {
   protected readonly files = computed(() =>
     (this.shown()?.files ?? '').split('\n').filter(Boolean),
   );
+
+  protected async ban(ip: string): Promise<void> {
+    if (await this.peerBanService.ban(ip)) this.activeModal.close();
+  }
 
   protected copyAddress(): void {
     this.clipboard.copyToClipboard(this.address(), this.translate.instant(`${TEXT}.address`));

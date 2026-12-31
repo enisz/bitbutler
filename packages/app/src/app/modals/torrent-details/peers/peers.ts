@@ -6,8 +6,8 @@ import {
   effect,
   inject,
 } from '@angular/core';
-import { faCircleInfo, faCode, faCopy } from '@fortawesome/free-solid-svg-icons';
-import { TranslateService } from '@ngx-translate/core';
+import { faBan, faCircleInfo, faCode, faCopy, faPlus } from '@fortawesome/free-solid-svg-icons';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AgGridAngular } from 'ag-grid-angular';
 import {
   CellContextMenuEvent,
@@ -20,6 +20,7 @@ import {
   ValueGetterParams,
 } from 'ag-grid-community';
 import { GRID_DARK_THEME, GRID_LIGHT_THEME } from '../../../app.const';
+import { BbBtnContent } from '../../../components/bb-btn-content/bb-btn-content';
 import { NumberColumnFilter } from '../../../components/column-filters/number-column-filter/number-column-filter';
 import {
   SetColumnFilter,
@@ -38,6 +39,7 @@ import { ProgressCellRenderer } from '../../../pages/main/grid/renderers/progres
 import { FilesizePipe } from '../../../pipes/filesize-pipe';
 import { ContextMenuService } from '../../../services/context-menu.service';
 import { ModalLauncherService } from '../../../services/modal-launcher.service';
+import { PeerBanService } from '../../../services/peer-ban.service';
 import { PeersGridSettingsService } from '../../../services/peers-grid.settings.service';
 import { ThemeService } from '../../../services/theme.service';
 import { TorrentListStateService } from '../../../services/torrent-list-state.service';
@@ -52,7 +54,7 @@ import { PeersList } from './peers-list/peers-list';
 
 @Component({
   selector: 'app-peers',
-  imports: [AgGridAngular, PeersList],
+  imports: [AgGridAngular, BbBtnContent, PeersList, TranslatePipe],
   providers: [FilesizePipe],
   templateUrl: './peers.html',
   styleUrl: './peers.scss',
@@ -67,6 +69,18 @@ export class Peers implements TorrentDetailTabComponent {
   private readonly contextMenuService = inject(ContextMenuService);
   private readonly gridContextMenuService = inject(GridContextMenuService);
   private readonly modalLauncher = inject(ModalLauncherService);
+  private readonly peerBanService = inject(PeerBanService);
+
+  protected readonly icons = { faPlus };
+
+  /** Why no peer can be added, as in qBittorrent itself. */
+  protected readonly addBlocked = computed(() => {
+    const torrent = this.dataService.torrent();
+    if (torrent?.properties.is_private) return 'private';
+    const state = torrent?.data.state ?? '';
+    if (state.startsWith('checking')) return 'checking';
+    return state.startsWith('queued') ? 'queued' : null;
+  });
   private readonly view = inject(TorrentListStateService).view;
 
   // The tab follows the torrent list: where that shows cards, a wide grid does not fit either.
@@ -103,6 +117,13 @@ export class Peers implements TorrentDetailTabComponent {
 
   public onGridReady(e: GridReadyEvent<QbTorrentPeer>): void {
     void this.columns.restore(e.api);
+  }
+
+  public async openEditor(): Promise<void> {
+    const { PeersEditor } = await import('../../peers-editor/peers-editor');
+    const ref = this.modalLauncher.open(PeersEditor, { kind: 'dialog' });
+    setModalInput(ref, 'hash', this.dataService.hash());
+    await ref.result.catch(() => undefined);
   }
 
   /** Opens the window of one peer; a second click while it opens is ignored. */
@@ -161,6 +182,21 @@ export class Peers implements TorrentDetailTabComponent {
             JSON.stringify(row, null, 2),
             this.translateService.instant('pages.main.grid.context-menu.field.row-as-json'),
           ),
+      },
+      ...(row?.ip ? this.banEntries(row.ip) : []),
+    ];
+  }
+
+  private banEntries(ip: string): ContextMenuEntry[] {
+    return [
+      { kind: 'divider' },
+      {
+        kind: 'item',
+        id: 'peer.ban',
+        label: 'services.peer-ban.ban',
+        icon: faBan,
+        variant: 'danger',
+        action: () => void this.peerBanService.ban(ip),
       },
     ];
   }

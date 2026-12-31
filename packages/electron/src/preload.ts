@@ -63,6 +63,7 @@ const QB_BRIDGE_METHODS: { [G in keyof BitButlerQbAPI]: { [M in keyof BitButlerQ
       addTrackers: true,
       editTracker: true,
       removeTrackers: true,
+      addPeers: true,
       webseeds: true,
       addWebSeeds: true,
       editWebSeed: true,
@@ -114,6 +115,7 @@ const QB_BRIDGE_METHODS: { [G in keyof BitButlerQbAPI]: { [M in keyof BitButlerQ
       setUploadLimit: true,
       speedLimitsMode: true,
       toggleSpeedLimitsMode: true,
+      banPeers: true,
     },
     rss: {
       items: true,

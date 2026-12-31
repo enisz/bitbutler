@@ -25,6 +25,8 @@ const SERVICE_ONLY_PARAMS: Record<string, number> = {
   'torrents.addTrackers': 1,
   'torrents.editTracker': 1,
   'torrents.removeTrackers': 1,
+  'torrents.addPeers': 1,
+  'transfer.banPeers': 1,
   'torrents.webseeds': 1,
   'torrents.pieceStates': 1,
   'torrents.addWebSeeds': 1,
