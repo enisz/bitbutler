@@ -1329,9 +1329,10 @@
     "drop-overlay": {
       "ready": "Engedd el a hozzáadáshoz",
       "ready-sub": "Torrent fájl, magnet link vagy webcím",
-      "signed-out": "Előbb csatlakozz egy szerverhez",
+      "signed-out": "Előbb csatlakozz egy szerverhez, aztán húzd ide újra.",
       "nothing-title": "Nincs mit hozzáadni",
-      "nothing": "Ide csak torrent fájlt, magnet linket vagy webcímet lehet húzni."
+      "nothing": "Ide csak torrent fájlt, magnet linket vagy webcímet lehet húzni.",
+      "signed-out-title": "Nincs aktív szerver"
     }
   },
   "pages": {

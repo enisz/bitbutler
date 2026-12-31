@@ -87,13 +87,20 @@ describe('BbDropOverlay', () => {
     expect(openFiles.addLinks).not.toHaveBeenCalled();
   });
 
-  it('takes nothing before signing in, but does not let the window open the file either', () => {
+  it('looks the same before signing in, but asks for that when something is dropped', () => {
     router.url = '/login';
     const files = [file('a.torrent')];
-    expect(send('dragover', { files })).toEqual({ prevented: true, effect: 'none' });
-    expect(overlay().textContent).toContain('components.drop-overlay.signed-out');
+    expect(send('dragover', { files })).toEqual({ prevented: true, effect: 'copy' });
+    expect(overlay().textContent).toContain('components.drop-overlay.ready');
     expect(send('drop', { files }).prevented).toBe(true);
+    send('drop', { data: { 'text/plain': 'magnet:?xt=1' } });
+    expect(warning).toHaveBeenCalledTimes(2);
+    expect(warning).toHaveBeenLastCalledWith(
+      'components.drop-overlay.signed-out',
+      'components.drop-overlay.signed-out-title',
+    );
     expect(openFiles.openDropped).not.toHaveBeenCalled();
+    expect(openFiles.addLinks).not.toHaveBeenCalled();
   });
 
   it('leaves a text for a field alone, but not a file', () => {

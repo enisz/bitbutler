@@ -1329,9 +1329,10 @@
     "drop-overlay": {
       "ready": "Drop to Add",
       "ready-sub": "Torrent files, magnet links and web links",
-      "signed-out": "Connect to a server first",
+      "signed-out": "Connect to a server first, then drop it again.",
       "nothing-title": "Nothing to Add",
-      "nothing": "Only torrent files, magnet links and web links can be dropped here."
+      "nothing": "Only torrent files, magnet links and web links can be dropped here.",
+      "signed-out-title": "No Active Server"
     }
   },
   "pages": {
