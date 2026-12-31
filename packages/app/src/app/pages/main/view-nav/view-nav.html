@@ -30,6 +30,12 @@
           }}</span>
         </span>
       }
+      @if (item.view === 'rss' && unreadCount() > 0) {
+        <span class="bb-view-nav__badge bb-view-nav__badge--news" data-testid="rss-badge">
+          {{ unreadCount() > 999 ? '999+' : unreadCount() }}
+          <span class="visually-hidden">{{ 'pages.main.view-nav.unread' | translate }}</span>
+        </span>
+      }
     </button>
   }
 </nav>

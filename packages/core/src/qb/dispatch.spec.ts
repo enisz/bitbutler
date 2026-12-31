@@ -67,6 +67,18 @@ const mocks = vi.hoisted(() => {
     ]),
     app: fns(['preferences', 'setPreferences', 'logMain', 'logPeers', 'maindata', 'torrentPeers']),
     clientData: fns(['load', 'store']),
+    rss: fns([
+      'items',
+      'addFeed',
+      'removeItem',
+      'moveItem',
+      'refreshItem',
+      'markAsRead',
+      'rules',
+      'setRule',
+      'renameRule',
+      'removeRule',
+    ]),
     poller: fns(['start', 'stop', 'configure', 'startPeers', 'stopPeers']),
   };
 });
@@ -80,6 +92,7 @@ vi.mock('./web-seeds.js', () => mocks.webSeeds);
 vi.mock('./labels.js', () => mocks.labels);
 vi.mock('./transfer.js', () => mocks.transfer);
 vi.mock('./app.js', () => mocks.app);
+vi.mock('./rss.js', () => mocks.rss);
 vi.mock('./client-data.js', () => mocks.clientData);
 
 describe('qbHandlers', () => {
@@ -261,6 +274,16 @@ describe('dispatchQbCall', () => {
     'transfer.setUploadLimit': ['transfer', 'setUploadLimit'],
     'transfer.speedLimitsMode': ['transfer', 'speedLimitsMode'],
     'transfer.toggleSpeedLimitsMode': ['transfer', 'toggleSpeedLimitsMode'],
+    'rss.items': ['rss', 'items'],
+    'rss.addFeed': ['rss', 'addFeed'],
+    'rss.removeItem': ['rss', 'removeItem'],
+    'rss.moveItem': ['rss', 'moveItem'],
+    'rss.refreshItem': ['rss', 'refreshItem'],
+    'rss.markAsRead': ['rss', 'markAsRead'],
+    'rss.rules': ['rss', 'rules'],
+    'rss.setRule': ['rss', 'setRule'],
+    'rss.renameRule': ['rss', 'renameRule'],
+    'rss.removeRule': ['rss', 'removeRule'],
   };
 
   it('has an expected dispatch target for every bridge method', () => {

@@ -1091,6 +1091,66 @@
         "in-file": "A megnyitott fájlban",
         "new": "Új tracker",
         "replace": "Csere"
+      },
+      "rss-feed-editor": {
+        "title": "Csatorna hozzáadása",
+        "title-rename": "Csatorna átnevezése",
+        "url": "A csatorna címe",
+        "name": "Név",
+        "name-optional": "Név (nem kötelező)",
+        "name-hint": "Üresen hagyva a csatorna saját nevét kapja.",
+        "error": {
+          "invalid": "Ez nem http vagy https cím.",
+          "present": "Ez a csatorna már a listában van."
+        }
+      },
+      "rss-watch-editor": {
+        "title": "Új figyelés",
+        "title-edit": "Figyelés szerkesztése",
+        "must": "Ezek a szavak legyenek a címben",
+        "must-hint": "Mindegyiknek szerepelnie kell. Több változat: x265 | hevc",
+        "everything-hint": "Szavak nélkül mindent letölt a csatornákból.",
+        "regex-hint": "Reguláris kifejezés, a kis- és nagybetű mindegy.",
+        "not": "Ezek ne legyenek benne",
+        "not-hint": "Elválasztva bármelyik elég: arm64 | i386",
+        "name": "Név (üresen a szavak lesznek)",
+        "name-taken": "Ilyen nevű figyelés már van.",
+        "feeds": "Csatornák",
+        "feeds-hint": "A később hozzáadott csatornákat itt kell majd kiválasztani.",
+        "no-feed": "Válassz legalább egy csatornát.",
+        "start": "Azonnal induljon a letöltés",
+        "start-sub": "Kikapcsolva leállítva kerül a listába.",
+        "matches": "Most ezekre illik ({{count}})",
+        "no-match": "Még nincs ilyen. Letölti, amint megjelenik.",
+        "more": "és még {{count}}",
+        "unread": "Olvasatlan",
+        "create": "Indítás",
+        "outcome": {
+          "now": "Mentés után a szerver azonnal letölti az olvasatlan találatokat ({{count}}), utána minden újat, amint megjelenik.",
+          "now-some": "Mentés után a szerver azonnal letölt az olvasatlan találatok közül, de a részek vagy a szünet miatt nem mindet ({{count}}). Utána az újakkal folytatja.",
+          "later": "Most semmit nem tölt le, utána minden új találatot, amint megjelenik.",
+          "paused": "Ez a figyelés szünetel, ezért bekapcsolásig nem tölt le semmit.",
+          "off": "Ezen a szerveren ki van kapcsolva az RSS letöltése, ezért semmit nem tölt le, amíg az RSS nézetben be nem kapcsolod."
+        },
+        "episodes": "Részek",
+        "season": "Évad",
+        "episodes-hint": "5, vagy 1-8, vagy több vesszővel. Az 5- az 5. résztől mindent jelent, a későbbi évadokat is. Csak az évadot megadva az egész évad.",
+        "episodes-invalid": "Adj meg egy évadot, a részeket pedig így: 5, 1-8 vagy 5-.",
+        "episodes-strange": "A qBittorrent nem tudja értelmezni a figyelés részszűrőjét ({{filter}}), ezért semmit nem tölt le. Adj meg egy évadot a cseréjéhez.",
+        "more-conditions": "További feltételek",
+        "once": "Minden részt csak egyszer",
+        "once-sub": "Sorozatokhoz: a későbbi kiadások kimaradnak.",
+        "pause": "Szünet letöltés után (nap)",
+        "pause-hint": "Ennyi ideig nem tölt le mást. Üresen nincs szünet.",
+        "pause-invalid": "Adj meg egy egész számot 0 és 365 között.",
+        "regex": "Reguláris kifejezések",
+        "regex-sub": "A két szómező mintaként működik.",
+        "regex-unreadable": "A BitButler nem tudja értelmezni ezt a mintát, lehet, hogy hibás. Itt nem látszik, mire illik.",
+        "skipped": {
+          "read": "Olvasott, ezt nem tölti le",
+          "episode": "Ez a rész már megvan",
+          "pause": "A szünet miatt kimarad"
+        }
       }
     },
     "transfer-limit": {
@@ -1640,7 +1700,9 @@
         "label": "Nézetek",
         "torrents": "Torrentek",
         "overview": "Áttekintés",
-        "problems": "({{count}} torrent igényel figyelmet)"
+        "problems": "({{count}} torrent igényel figyelmet)",
+        "rss": "RSS",
+        "unread": "Olvasatlan"
       },
       "special-filter": {
         "stuck": "Elakadt letöltések: {{count}}",
@@ -1725,6 +1787,106 @@
         "tracker": "tracker",
         "state": "állapot",
         "tag": "címke"
+      },
+      "rss": {
+        "title": "RSS",
+        "all": "Minden cikk",
+        "feeds": "Csatornák",
+        "watches": "Figyelések",
+        "interval": "{{minutes}} percenként frissül",
+        "refresh": "Csatornák frissítése most",
+        "read-all": "Mind olvasott",
+        "rename": "Átnevezés",
+        "search": "Keresés a címekben",
+        "which": {
+          "label": "Melyik cikkek",
+          "all": "Mind",
+          "unread": "Olvasatlan"
+        },
+        "day": {
+          "today": "Ma",
+          "yesterday": "Tegnap",
+          "earlier": "Korábban"
+        },
+        "download": "Letöltés",
+        "download-title": "Letöltés: {{title}}",
+        "added": "Hozzáadva",
+        "no-torrent": "Nincs benne torrent",
+        "no-description": "Nincs leírás.",
+        "watch-like": "Figyelés ilyenekre",
+        "open-link": "Megnyitás böngészőben",
+        "show-more": "Továbbiak ({{count}})",
+        "load-failed": "Nem sikerült betölteni az RSS-csatornákat.",
+        "offer": {
+          "found": "{{count}} találat.",
+          "question": "Töltse le ezentúl magától az ilyeneket?",
+          "watch": "Figyelés erre"
+        },
+        "watch": {
+          "must": "Letölti, ha a címben ez szerepel: {{words}}.",
+          "not": "De ezzel nem: {{words}}.",
+          "everything": "Mindent letölt a csatornáiból.",
+          "enabled": "Figyelés bekapcsolva",
+          "paused": "Szünetel",
+          "pause": "Szüneteltetés",
+          "resume": "Folytatás",
+          "named": "Figyelés: {{name}}",
+          "episodes": "{{season}}. évad, részek: {{episodes}}.",
+          "once": "Minden részt csak egyszer.",
+          "pause-days": "Szünet letöltés után: {{days}} nap.",
+          "season": "{{season}}. évad."
+        },
+        "feed-error": {
+          "title": "Ezt a csatornát nem sikerült frissíteni",
+          "message": "A szerver nem éri el, vagy nem RSS-csatorna."
+        },
+        "empty": {
+          "loading": "A szerver éppen letölti a csatornákat…",
+          "search": "Még nincs ilyen. Egy figyelés letölti, amint megjelenik.",
+          "unread": "Nincs olvasatlan cikk.",
+          "articles": "Még nincsenek cikkek."
+        },
+        "first": {
+          "title": "Kövesd az oldalak RSS-csatornáit",
+          "message": "Az új torrentek itt jelennek meg. Amit figyelsz, azt a szerver magától letölti, akkor is, ha a BitButler nem fut.",
+          "add": "Csatorna hozzáadása"
+        },
+        "off": {
+          "processing": {
+            "title": "Ezen a szerveren ki van kapcsolva az RSS",
+            "message": "Nem érkeznek új cikkek."
+          },
+          "autoDownload": {
+            "title": "A figyelések nem töltenek le semmit",
+            "message": "Ezen a szerveren ki van kapcsolva az automatikus letöltés."
+          }
+        },
+        "option": {
+          "processing": "Csatornák frissítése",
+          "processing-sub": "A szerver rendszeresen keres új cikkeket.",
+          "auto-download": "Figyelések letöltése",
+          "auto-download-sub": "Új találatnál a szerver azonnal elindítja a letöltést."
+        },
+        "confirm": {
+          "remove-feed": {
+            "title": "Csatorna törlése",
+            "message": "Törlöd a(z) „{{name}}” csatornát a cikkeivel együtt? A letöltött torrentek megmaradnak."
+          },
+          "remove-watch": {
+            "title": "Figyelés törlése",
+            "message": "Törlöd a(z) „{{name}}” figyelést? A letöltött torrentek megmaradnak."
+          }
+        },
+        "toast": {
+          "read-failed": "Nem sikerült olvasottnak jelölni",
+          "refresh-failed": "Nem sikerült frissíteni a csatornákat",
+          "add-feed-failed": "Nem sikerült hozzáadni a csatornát",
+          "rename-feed-failed": "Nem sikerült átnevezni a csatornát",
+          "remove-feed-failed": "Nem sikerült törölni a csatornát",
+          "save-watch-failed": "Nem sikerült menteni a figyelést",
+          "remove-watch-failed": "Nem sikerült törölni a figyelést",
+          "option-failed": "Nem sikerült módosítani a szerver beállítását"
+        }
       }
     },
     "settings": {
@@ -2363,6 +2525,14 @@
             "ratio-custom": "Leállítás ennél az aránynál",
             "time-custom": "Leállítás ennyi idő után"
           }
+        },
+        "rss": {
+          "title": "RSS",
+          "description": "Olvassa-e és milyen gyakran a szerver az RSS-csatornákat, és letöltse-e, amit a figyelések találnak.",
+          "field": {
+            "interval": "Frissítés gyakorisága (perc)",
+            "max-articles": "Megtartott cikkek csatornánként"
+          }
         }
       },
       "title": "qBittorrent beállítások"
@@ -2732,7 +2902,8 @@
       "export-menu": "Exportálás",
       "import-menu": "Importálás",
       "torrents": "Torrentek…",
-      "configuration": "Konfiguráció…"
+      "configuration": "Konfiguráció…",
+      "view-rss": "RSS"
     }
   }
 }

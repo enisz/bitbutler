@@ -1,0 +1,294 @@
+<div class="modal-header">
+  <h5 class="modal-title">
+    {{ 'components.modals.rss-watch-editor.' + (watch() ? 'title-edit' : 'title') | translate }}
+  </h5>
+  <button
+    type="button"
+    class="btn-close"
+    [attr.aria-label]="'general.button.close' | translate"
+    [disabled]="saving()"
+    (click)="activeModal.dismiss()"
+  ></button>
+</div>
+<div class="modal-body">
+  <form class="bb-watch" [formGroup]="form" (submit)="$event.preventDefault(); save()">
+    <div class="bb-watch__fields">
+      <div>
+        <div class="form-floating">
+          <input
+            type="text"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            class="form-control"
+            id="rss-watch-must"
+            placeholder=" "
+            aria-describedby="rss-watch-must-hint"
+            formControlName="mustContain"
+            autofocus
+          />
+          <label for="rss-watch-must">{{
+            'components.modals.rss-watch-editor.must' | translate
+          }}</label>
+        </div>
+        <div
+          class="form-text"
+          [class.text-danger]="mustUnreadable()"
+          id="rss-watch-must-hint"
+          data-testid="rss-watch-must-hint"
+        >
+          {{ 'components.modals.rss-watch-editor.' + hint('must', mustUnreadable()) | translate }}
+        </div>
+      </div>
+      <div>
+        <div class="form-floating">
+          <input
+            type="text"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            class="form-control"
+            id="rss-watch-not"
+            placeholder=" "
+            aria-describedby="rss-watch-not-hint"
+            formControlName="mustNotContain"
+          />
+          <label for="rss-watch-not">{{
+            'components.modals.rss-watch-editor.not' | translate
+          }}</label>
+        </div>
+        <div class="form-text" [class.text-danger]="notUnreadable()" id="rss-watch-not-hint">
+          {{ 'components.modals.rss-watch-editor.' + hint('not', notUnreadable()) | translate }}
+        </div>
+      </div>
+      <div class="form-floating">
+        <input
+          type="text"
+          autocomplete="off"
+          class="form-control"
+          id="rss-watch-name"
+          aria-describedby="rss-watch-name-error"
+          [class.is-invalid]="nameTaken()"
+          [placeholder]="' '"
+          formControlName="name"
+        />
+        <label for="rss-watch-name">{{
+          'components.modals.rss-watch-editor.name' | translate
+        }}</label>
+        <div class="invalid-feedback" id="rss-watch-name-error" role="alert">
+          @if (nameTaken()) {
+            {{ 'components.modals.rss-watch-editor.name-taken' | translate }}
+          }
+        </div>
+      </div>
+      <div>
+        <div class="form-floating">
+          <ng-select
+            labelForId="rss-watch-feeds"
+            data-testid="rss-watch-feeds"
+            bindLabel="name"
+            bindValue="url"
+            [items]="$any(store.feeds())"
+            [multiple]="true"
+            [closeOnSelect]="false"
+            [hideSelected]="true"
+            [openOnEnter]="false"
+            formControlName="feeds"
+          ></ng-select>
+          <label for="rss-watch-feeds">{{
+            'components.modals.rss-watch-editor.feeds' | translate
+          }}</label>
+        </div>
+        <div class="form-text">
+          {{
+            'components.modals.rss-watch-editor.' + (noFeed() ? 'no-feed' : 'feeds-hint')
+              | translate
+          }}
+        </div>
+      </div>
+      <app-category-select formControlName="category" [help]="false"></app-category-select>
+      <app-bb-switch
+        inputId="rss-watch-start"
+        formControlName="start"
+        [label]="'components.modals.rss-watch-editor.start' | translate"
+        [sub]="'components.modals.rss-watch-editor.start-sub' | translate"
+      />
+      <div>
+        <button
+          type="button"
+          class="bb-watch__more"
+          data-testid="rss-watch-more"
+          aria-controls="rss-watch-more"
+          [attr.aria-expanded]="moreOpen()"
+          (click)="moreOpen.set(!moreOpen())"
+        >
+          <fa-icon
+            class="bb-watch__chevron"
+            [class.bb-watch__chevron--closed]="!moreOpen()"
+            [icon]="icons.faChevronDown"
+          ></fa-icon>
+          {{ 'components.modals.rss-watch-editor.more-conditions' | translate }}
+        </button>
+        <div id="rss-watch-more" class="bb-watch__conditions" [hidden]="!moreOpen()">
+          <div>
+            <div class="bb-watch__episodes">
+              <div class="form-floating">
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  class="form-control"
+                  id="rss-watch-season"
+                  placeholder=" "
+                  aria-describedby="rss-watch-episodes-hint"
+                  [class.is-invalid]="episodeFilter() === null"
+                  formControlName="season"
+                />
+                <label for="rss-watch-season">{{
+                  'components.modals.rss-watch-editor.season' | translate
+                }}</label>
+              </div>
+              <div class="form-floating">
+                <input
+                  type="text"
+                  autocomplete="off"
+                  class="form-control"
+                  id="rss-watch-episodes"
+                  placeholder=" "
+                  aria-describedby="rss-watch-episodes-hint"
+                  [class.is-invalid]="episodeFilter() === null"
+                  formControlName="episodes"
+                />
+                <label for="rss-watch-episodes">{{
+                  'components.modals.rss-watch-editor.episodes' | translate
+                }}</label>
+              </div>
+            </div>
+            <div
+              class="form-text"
+              id="rss-watch-episodes-hint"
+              data-testid="rss-watch-episodes-hint"
+              [class.text-danger]="episodeFilter() === null"
+            >
+              @if (strangeFilter() && episodeFilter() === strangeFilter()) {
+                {{
+                  'components.modals.rss-watch-editor.episodes-strange'
+                    | translate: { filter: strangeFilter() }
+                }}
+              } @else {
+                {{
+                  'components.modals.rss-watch-editor.' +
+                    (episodeFilter() === null ? 'episodes-invalid' : 'episodes-hint') | translate
+                }}
+              }
+            </div>
+          </div>
+          <app-bb-switch
+            inputId="rss-watch-once"
+            formControlName="onceOnly"
+            [label]="'components.modals.rss-watch-editor.once' | translate"
+            [sub]="'components.modals.rss-watch-editor.once-sub' | translate"
+          />
+          <div>
+            <div class="form-floating">
+              <input
+                type="number"
+                min="0"
+                max="365"
+                class="form-control"
+                id="rss-watch-pause"
+                placeholder=" "
+                aria-describedby="rss-watch-pause-hint"
+                [class.is-invalid]="pauseInvalid()"
+                formControlName="pauseDays"
+              />
+              <label for="rss-watch-pause">{{
+                'components.modals.rss-watch-editor.pause' | translate
+              }}</label>
+            </div>
+            <div class="form-text" id="rss-watch-pause-hint" [class.text-danger]="pauseInvalid()">
+              {{
+                'components.modals.rss-watch-editor.' +
+                  (pauseInvalid() ? 'pause-invalid' : 'pause-hint') | translate
+              }}
+            </div>
+          </div>
+          <app-bb-switch
+            inputId="rss-watch-regex"
+            formControlName="useRegex"
+            [label]="'components.modals.rss-watch-editor.regex' | translate"
+            [sub]="'components.modals.rss-watch-editor.regex-sub' | translate"
+          />
+        </div>
+      </div>
+      <button type="submit" hidden [disabled]="!canSave()"></button>
+    </div>
+
+    <div class="bb-watch__preview">
+      <h6 class="bb-watch__heading" data-testid="rss-watch-count">
+        {{ 'components.modals.rss-watch-editor.matches' | translate: { count: matches().length } }}
+      </h6>
+      @if (matches().length > 0) {
+        <ul class="bb-watch__list">
+          @for (match of matches().slice(0, maxShown); track match.article.key) {
+            <li [class.bb-watch__read]="match.skipped">
+              <span class="bb-watch__title">{{ match.article.title }}</span>
+              <span class="bb-watch__note">{{
+                'components.modals.rss-watch-editor.' +
+                  (match.skipped ? 'skipped.' + match.skipped : 'unread') | translate
+              }}</span>
+            </li>
+          }
+          @if (matches().length > maxShown) {
+            <li class="bb-watch__note">
+              {{
+                'components.modals.rss-watch-editor.more'
+                  | translate: { count: matches().length - maxShown }
+              }}
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="form-text">{{ 'components.modals.rss-watch-editor.no-match' | translate }}</p>
+      }
+    </div>
+  </form>
+  <div class="bb-watch__info" data-testid="rss-watch-outcome">
+    <fa-icon [icon]="icons.faCircleInfo"></fa-icon>
+    <div>
+      {{
+        'components.modals.rss-watch-editor.outcome.' + outcome()
+          | translate: { count: unreadMatches() }
+      }}
+    </div>
+  </div>
+</div>
+<div class="modal-footer">
+  <button
+    type="button"
+    class="btn btn-sm btn-outline-secondary btn-split"
+    [disabled]="saving()"
+    (click)="activeModal.dismiss()"
+  >
+    <bb-btn-content
+      [icon]="icons.faXmark"
+      [text]="'general.button.cancel' | translate"
+      position="end"
+    ></bb-btn-content>
+  </button>
+  <button
+    type="button"
+    class="btn btn-primary btn-sm btn-split"
+    data-testid="rss-watch-save"
+    [disabled]="!canSave()"
+    (click)="save()"
+  >
+    <bb-btn-content
+      [icon]="watch() ? icons.faFloppyDisk : icons.faEye"
+      [text]="
+        (watch() ? 'general.button.save' : 'components.modals.rss-watch-editor.create') | translate
+      "
+      position="end"
+    ></bb-btn-content>
+  </button>
+</div>

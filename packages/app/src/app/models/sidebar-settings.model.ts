@@ -6,6 +6,8 @@ export interface SidebarFilterGroupsOpen {
   categories: boolean;
   tags: boolean;
   savePaths: boolean;
+  rssFeeds: boolean;
+  rssWatches: boolean;
 }
 
 export interface SidebarActiveFilters {
@@ -32,6 +34,8 @@ export const DEFAULT_SIDEBAR_SETTINGS: SidebarSettings = {
     categories: true,
     tags: true,
     savePaths: true,
+    rssFeeds: true,
+    rssWatches: true,
   },
   activeFilters: {
     statusKeys: [],

@@ -34,8 +34,10 @@ import { MainViewService } from '../../services/main-view.service';
 import { ModalLauncherService } from '../../services/modal-launcher.service';
 import { PlatformService } from '../../services/platform.service';
 import { QbPollingService } from '../../services/qb-polling.service';
+import { RssStoreService } from '../../services/rss-store.service';
 import { ServerStateStoreService } from '../../services/server-state-store.service';
 import { ServerStoreService } from '../../services/server-store.service';
+import { SidebarFiltersService } from '../../services/sidebar-filters.service';
 import { SidebarSettingsService } from '../../services/sidebar-settings.service';
 import { ThemeService } from '../../services/theme.service';
 import { TorrentListStateService } from '../../services/torrent-list-state.service';
@@ -52,6 +54,9 @@ import { Overview } from './overview/overview';
 import { OverviewTopBar } from './overview/overview-top-bar/overview-top-bar';
 import { PhoneStatusBar } from './phone-status-bar/phone-status-bar';
 import { PhoneTopBar } from './phone-top-bar/phone-top-bar';
+import { Rss } from './rss/rss';
+import { RssSidebar } from './rss/rss-sidebar/rss-sidebar';
+import { RssTopBar } from './rss/rss-top-bar/rss-top-bar';
 import { SavedFilterBar } from './saved-filter-bar/saved-filter-bar';
 import { SelectionActionBar } from './selection-action-bar/selection-action-bar';
 import { SelectionHeader } from './selection-header/selection-header';
@@ -83,6 +88,9 @@ const DOCKED_SIDEBAR_MIN_WIDTH = 1000;
     SelectionActionBar,
     Overview,
     OverviewTopBar,
+    Rss,
+    RssSidebar,
+    RssTopBar,
     SavedFilterBar,
     SpecialFilterBar,
     ViewNav,
@@ -120,7 +128,8 @@ export class Main implements OnDestroy {
     inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('view') as MainView)),
     { requireSync: true },
   );
-  public readonly onOverview = computed(() => this.mainView() === 'overview');
+  public readonly onList = computed(() => this.mainView() === 'torrent-list');
+  public readonly onRss = computed(() => this.mainView() === 'rss');
 
   // A width of 0 means "not laid out yet": stay docked rather than flash the drawer.
   public readonly isDrawer = computed(
@@ -219,16 +228,21 @@ export class Main implements OnDestroy {
   private readonly mainViewService = inject(MainViewService);
   private readonly _lastViewEffect = effect(() => this.mainViewService.last.set(this.mainView()));
 
-  // The menu commands act on the selection, which nobody sees on the overview.
+  // The menu commands act on the selection, which nobody sees outside the list.
   private readonly _selectionEffect = effect(() => {
-    if (this.onOverview()) untracked(() => this.listState.clearSelection());
+    if (!this.onList()) untracked(() => this.listState.clearSelection());
   });
 
   constructor() {
     const back = inject(BackService);
-    back.closeWhile(this.onOverview, () => this.showList());
+    back.closeWhile(
+      () => !this.onList(),
+      () => this.showList(),
+    );
     back.closeWhile(this.selectionMode, () => this.listState.clearSelection());
     back.closeWhile(this.drawerOpen, () => this.closeDrawer());
+    inject(RssStoreService).connect(this.onRss);
+    void inject(SidebarFiltersService).load();
     this.serverStoreService.refresh();
   }
 

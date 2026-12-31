@@ -19,6 +19,7 @@ import {
   faRightFromBracket,
   faRightLeft,
   faRotate,
+  faRss,
   faServer,
   faTableList,
   faTags,
@@ -168,6 +169,15 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             requiresPreferences: true,
             loadComponent: () =>
               import('../qb-settings/seeding-ratios/seeding-ratios').then((m) => m.SeedingRatios),
+          },
+          {
+            kind: 'pane',
+            id: 'rss',
+            labelKey: 'pages.qb-settings.tab.rss.title',
+            descriptionKey: 'pages.qb-settings.tab.rss.description',
+            icon: faRss,
+            requiresPreferences: true,
+            loadComponent: () => import('../qb-settings/rss/rss').then((m) => m.QbRss),
           },
           {
             kind: 'pane',

@@ -1,6 +1,12 @@
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import type { IpcResult, QbClientData, QbPollConfig } from '@bitbutler/shared';
+import type {
+  IpcResult,
+  QbClientData,
+  QbPollConfig,
+  QbRssItems,
+  QbRssRule,
+} from '@bitbutler/shared';
 import { TranslateService } from '@ngx-translate/core';
 import { QbError } from '../models/qb-error.model';
 import {
@@ -23,6 +29,8 @@ import { ServerStoreService } from './server-store.service';
 import { ToastService } from './toast.service';
 
 type CallOptions = { suppressErrors?: boolean };
+
+const QUIET: CallOptions = { suppressErrors: true };
 
 const MAX_RETRIES = 3;
 
@@ -129,6 +137,39 @@ export class QbService {
 
     stopPeers: (serverId: string, hash: string): Promise<void> =>
       this.unwrap(() => this.qb.poll.stopPeers(serverId, hash)),
+  };
+
+  // Loaded in the background, and its callers name the action that failed: no toast here.
+  readonly rss = {
+    items: (serverId: string): Promise<QbRssItems> =>
+      this.call(serverId, () => this.qb.rss.items(serverId), QUIET),
+
+    addFeed: (serverId: string, url: string, name?: string): Promise<void> =>
+      this.call(serverId, () => this.qb.rss.addFeed(serverId, url, name), QUIET),
+
+    removeItem: (serverId: string, path: string): Promise<void> =>
+      this.call(serverId, () => this.qb.rss.removeItem(serverId, path), QUIET),
+
+    moveItem: (serverId: string, from: string, to: string): Promise<void> =>
+      this.call(serverId, () => this.qb.rss.moveItem(serverId, from, to), QUIET),
+
+    refreshItem: (serverId: string, path: string): Promise<void> =>
+      this.call(serverId, () => this.qb.rss.refreshItem(serverId, path), QUIET),
+
+    markAsRead: (serverId: string, path: string, articleId?: string): Promise<void> =>
+      this.call(serverId, () => this.qb.rss.markAsRead(serverId, path, articleId), QUIET),
+
+    rules: (serverId: string): Promise<Record<string, QbRssRule>> =>
+      this.call(serverId, () => this.qb.rss.rules(serverId), QUIET),
+
+    setRule: (serverId: string, name: string, rule: QbRssRule): Promise<void> =>
+      this.call(serverId, () => this.qb.rss.setRule(serverId, name, rule), QUIET),
+
+    renameRule: (serverId: string, from: string, to: string): Promise<void> =>
+      this.call(serverId, () => this.qb.rss.renameRule(serverId, from, to), QUIET),
+
+    removeRule: (serverId: string, name: string): Promise<void> =>
+      this.call(serverId, () => this.qb.rss.removeRule(serverId, name), QUIET),
   };
 
   // No retry, toast or logout: it runs in the background, and its callers report what the user did.

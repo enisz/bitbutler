@@ -1,0 +1,322 @@
+<div class="bb-rss" [class.bb-rss--phone]="isPhone()">
+  @if (off(); as option) {
+    <bb-callout
+      data-testid="rss-off"
+      variant="warning"
+      [icon]="icons.faTriangleExclamation"
+      [title]="'pages.main.rss.off.' + option + '.title' | translate"
+    >
+      {{ 'pages.main.rss.off.' + option + '.message' | translate }}
+      <div class="bb-options mt-2">
+        @if (option === 'processing') {
+          <app-bb-switch
+            data-testid="rss-processing"
+            [checked]="false"
+            [label]="'pages.main.rss.option.processing' | translate"
+            [sub]="'pages.main.rss.option.processing-sub' | translate"
+            (checkedChange)="store.setOption('processing', $event)"
+          />
+        }
+        @if (!store.options()?.autoDownload) {
+          <app-bb-switch
+            data-testid="rss-auto-download"
+            [checked]="false"
+            [label]="'pages.main.rss.option.auto-download' | translate"
+            [sub]="'pages.main.rss.option.auto-download-sub' | translate"
+            (checkedChange)="store.setOption('autoDownload', $event)"
+          />
+        }
+      </div>
+    </bb-callout>
+  }
+
+  @if (store.status() === 'loading') {
+    <div class="bb-rss-message"><app-bb-spinner /></div>
+  } @else if (store.status() === 'error') {
+    <div class="bb-rss-message" data-testid="rss-error">
+      <p>{{ 'pages.main.rss.load-failed' | translate }}</p>
+      <button
+        type="button"
+        class="btn btn-sm btn-outline-secondary btn-split"
+        (click)="store.retry()"
+      >
+        <bb-btn-content
+          [icon]="icons.faRotate"
+          [text]="'general.button.retry' | translate"
+          position="end"
+        />
+      </button>
+    </div>
+  } @else if (store.feeds().length === 0) {
+    <div class="bb-rss-message" data-testid="rss-first">
+      <fa-icon class="bb-rss-message__icon" [icon]="icons.faRss"></fa-icon>
+      <h2>{{ 'pages.main.rss.first.title' | translate }}</h2>
+      <p>{{ 'pages.main.rss.first.message' | translate }}</p>
+      <button type="button" class="btn btn-sm btn-primary btn-split" (click)="actions.editFeed()">
+        <bb-btn-content
+          [icon]="icons.faPlus"
+          [text]="'pages.main.rss.first.add' | translate"
+          position="end"
+        />
+      </button>
+    </div>
+  } @else {
+    <div class="bb-rss-tools">
+      <div class="bb-rss-search">
+        <fa-icon [icon]="icons.faMagnifyingGlass"></fa-icon>
+        <input
+          type="text"
+          class="form-control"
+          data-testid="rss-search"
+          autocomplete="off"
+          spellcheck="false"
+          [attr.aria-label]="'pages.main.rss.search' | translate"
+          [placeholder]="'pages.main.rss.search' | translate"
+          [value]="store.query()"
+          (input)="search($event)"
+        />
+        @if (searching()) {
+          <button
+            type="button"
+            class="bb-rss-search__clear"
+            [attr.aria-label]="'general.button.clear' | translate"
+            (click)="store.query.set('')"
+          >
+            <fa-icon [icon]="icons.faXmark"></fa-icon>
+          </button>
+        }
+      </div>
+      <div
+        class="bb-segments"
+        role="group"
+        [attr.aria-label]="'pages.main.rss.which.label' | translate"
+      >
+        <button
+          type="button"
+          [attr.aria-pressed]="!store.unreadOnly()"
+          (click)="store.unreadOnly.set(false)"
+        >
+          {{ 'pages.main.rss.which.all' | translate }}
+        </button>
+        <button
+          type="button"
+          data-testid="rss-unread-only"
+          [attr.aria-pressed]="store.unreadOnly()"
+          (click)="store.unreadOnly.set(true)"
+        >
+          {{ 'pages.main.rss.which.unread' | translate }}
+        </button>
+      </div>
+    </div>
+
+    @if (store.currentWatch(); as watch) {
+      <div class="bb-rss-bar" data-testid="rss-watch-bar">
+        <div class="bb-rss-bar__text">
+          <strong>{{ watch.name }}</strong>
+          <div class="bb-rss-note">
+            @if (watch.mustContain) {
+              {{ 'pages.main.rss.watch.must' | translate: { words: watch.mustContain } }}
+            } @else {
+              {{ 'pages.main.rss.watch.everything' | translate }}
+            }
+            @if (watch.mustNotContain) {
+              {{ 'pages.main.rss.watch.not' | translate: { words: watch.mustNotContain } }}
+            }
+            @if (watchEpisodes(); as fields) {
+              {{
+                'pages.main.rss.watch.' + (fields.episodes ? 'episodes' : 'season')
+                  | translate: fields
+              }}
+            }
+            @if (watch.onceOnly) {
+              {{ 'pages.main.rss.watch.once' | translate }}
+            }
+            @if (watch.pauseDays) {
+              {{ 'pages.main.rss.watch.pause-days' | translate: { days: watch.pauseDays } }}
+            }
+          </div>
+        </div>
+        <span class="bb-ctl">
+          <input
+            type="checkbox"
+            role="switch"
+            class="bb-ctl-input"
+            data-testid="rss-watch-enabled"
+            [attr.aria-label]="'pages.main.rss.watch.enabled' | translate"
+            [checked]="watch.enabled"
+            (change)="store.setWatchEnabled(watch, !watch.enabled)"
+          />
+          <span class="bb-ctl-switch"></span>
+        </span>
+        <button
+          type="button"
+          class="bb-icon-btn"
+          data-testid="rss-watch-edit"
+          [attr.aria-label]="'general.button.edit' | translate"
+          (click)="actions.editWatch(watch)"
+        >
+          <fa-icon [icon]="icons.faPen"></fa-icon>
+        </button>
+      </div>
+    } @else if (searching()) {
+      <div class="bb-rss-bar" data-testid="rss-offer">
+        <span class="bb-rss-bar__text">
+          <strong>{{ 'pages.main.rss.offer.found' | translate: { count: downloadable() } }}</strong>
+          {{ 'pages.main.rss.offer.question' | translate }}
+        </span>
+        <button type="button" class="btn btn-sm btn-primary btn-split" (click)="watchSearch()">
+          <bb-btn-content
+            [icon]="icons.faEye"
+            [text]="'pages.main.rss.offer.watch' | translate"
+            position="end"
+          />
+        </button>
+      </div>
+    }
+    @if (store.currentFeed()?.hasError) {
+      <bb-callout
+        data-testid="rss-feed-error"
+        variant="danger"
+        [icon]="icons.faTriangleExclamation"
+        [title]="'pages.main.rss.feed-error.title' | translate"
+        [message]="'pages.main.rss.feed-error.message' | translate"
+      />
+    }
+
+    @for (group of groups(); track group.day) {
+      <section>
+        <h2 class="bb-rss-day">{{ 'pages.main.rss.day.' + group.day | translate }}</h2>
+        <ul class="bb-rss-list">
+          @for (row of group.rows; track row.article.key) {
+            @let article = row.article;
+            @let open = store.openKey() === article.key;
+            <li
+              class="bb-rss-row"
+              data-testid="rss-row"
+              [class.bb-rss-row--read]="article.isRead"
+              [class.bb-rss-row--open]="open"
+            >
+              <div class="bb-rss-row__line">
+                <button
+                  type="button"
+                  class="bb-rss-row__main"
+                  [attr.aria-expanded]="open"
+                  (click)="store.toggleOpen(article)"
+                >
+                  <span class="bb-rss-dot">
+                    @if (!article.isRead) {
+                      <span class="visually-hidden">{{
+                        'pages.main.view-nav.unread' | translate
+                      }}</span>
+                    }
+                  </span>
+                  <span class="bb-rss-row__text">
+                    <span class="bb-rss-row__title">{{ article.title }}</span>
+                    <span class="bb-rss-row__meta">
+                      <span>{{ article.feed.name }}{{ row.time ? ' · ' + row.time : '' }}</span>
+                      @if (row.watch) {
+                        <span class="bb-rss-chip">
+                          <fa-icon [icon]="icons.faEye"></fa-icon> {{ row.watch }}
+                        </span>
+                      }
+                    </span>
+                  </span>
+                </button>
+                @if (row.added) {
+                  <span class="bb-rss-added" data-testid="rss-added">
+                    <fa-icon [icon]="icons.faCheck"></fa-icon>
+                    <span [class.visually-hidden]="isPhone()">{{
+                      'pages.main.rss.added' | translate
+                    }}</span>
+                  </span>
+                } @else if (article.torrentUrl) {
+                  <button
+                    type="button"
+                    data-testid="rss-download"
+                    [class]="
+                      isPhone() ? 'bb-icon-btn' : 'btn btn-sm btn-outline-secondary btn-split'
+                    "
+                    [attr.aria-label]="
+                      'pages.main.rss.download-title' | translate: { title: article.title }
+                    "
+                    (click)="download(article)"
+                  >
+                    @if (isPhone()) {
+                      <fa-icon [icon]="icons.faDownload"></fa-icon>
+                    } @else {
+                      <bb-btn-content
+                        [icon]="icons.faDownload"
+                        [text]="'pages.main.rss.download' | translate"
+                        position="end"
+                      />
+                    }
+                  </button>
+                } @else if (!isPhone()) {
+                  <span class="bb-rss-note">{{ 'pages.main.rss.no-torrent' | translate }}</span>
+                }
+              </div>
+              @if (open) {
+                <div class="bb-rss-detail" data-testid="rss-detail">
+                  <p>{{ description() || ('pages.main.rss.no-description' | translate) }}</p>
+                  <div class="bb-rss-detail__actions">
+                    @if (article.torrentUrl) {
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-primary btn-split"
+                        data-testid="rss-watch-like"
+                        (click)="watchLike(article)"
+                      >
+                        <bb-btn-content
+                          [icon]="icons.faEye"
+                          [text]="'pages.main.rss.watch-like' | translate"
+                          position="end"
+                        />
+                      </button>
+                    }
+                    @if (article.link) {
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-secondary btn-split"
+                        data-testid="rss-link"
+                        (click)="openLink(article)"
+                      >
+                        <bb-btn-content
+                          [icon]="icons.faArrowUpRightFromSquare"
+                          [text]="'pages.main.rss.open-link' | translate"
+                          position="end"
+                        />
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    } @empty {
+      <div class="bb-rss-message" data-testid="rss-empty">
+        {{
+          (store.refreshing()
+            ? 'pages.main.rss.empty.loading'
+            : searching() || store.currentWatch()
+              ? 'pages.main.rss.empty.search'
+              : store.unreadOnly()
+                ? 'pages.main.rss.empty.unread'
+                : 'pages.main.rss.empty.articles'
+          ) | translate
+        }}
+      </div>
+    }
+    @if (hiddenCount() > 0) {
+      <button
+        type="button"
+        class="btn btn-sm btn-link align-self-center"
+        data-testid="rss-more"
+        (click)="showMore()"
+      >
+        {{ 'pages.main.rss.show-more' | translate: { count: hiddenCount() } }}
+      </button>
+    }
+  }
+</div>

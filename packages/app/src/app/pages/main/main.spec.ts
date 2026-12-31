@@ -10,8 +10,10 @@ import { CommandBusService } from '../../services/command-bus.service';
 import { ModalLauncherService } from '../../services/modal-launcher.service';
 import { PlatformService } from '../../services/platform.service';
 import { QbPollingService } from '../../services/qb-polling.service';
+import { RssStoreService } from '../../services/rss-store.service';
 import { SelectionStoreService } from '../../services/selection-store.service';
 import { ServerStoreService } from '../../services/server-store.service';
+import { SidebarFiltersService } from '../../services/sidebar-filters.service';
 import { ThemeService } from '../../services/theme.service';
 import { ToastService } from '../../services/toast.service';
 import { TorrentListStateService } from '../../services/torrent-list-state.service';
@@ -84,6 +86,8 @@ describe('Main', () => {
         { provide: CommandBusService, useValue: { emit: commandEmit } },
         { provide: ModalLauncherService, useValue: { open: openModal } },
         { provide: ToastService, useValue: toastMock },
+        { provide: RssStoreService, useValue: { connect: connectRss } },
+        { provide: SidebarFiltersService, useValue: { load: loadFilters } },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     })
@@ -99,6 +103,8 @@ describe('Main', () => {
 
   const toastMock = { registerAnchor: vi.fn(() => () => undefined), refreshPosition: vi.fn() };
   const commandEmit = vi.fn();
+  const connectRss = vi.fn();
+  const loadFilters = vi.fn();
   const prune = vi.fn(async () => undefined);
   const openModal = vi.fn().mockReturnValue({ result: Promise.resolve() });
   let restoreResizeObserver: () => void;
@@ -108,6 +114,7 @@ describe('Main', () => {
   beforeEach(() => {
     restoreResizeObserver = FakeResizeObserver.install();
     commandEmit.mockReset();
+    loadFilters.mockReset();
     route.next(convertToParamMap({ view: 'torrent-list' }));
     listState = {
       view: signal<'grid' | 'cards'>('grid'),
@@ -170,10 +177,10 @@ describe('Main', () => {
       await fixture.whenStable();
     };
 
-    it('takes the place of the list; the sidebar and the polling stay', async () => {
+    it('takes the place of the list and its filters; the polling stays', async () => {
       serverStoreMock.currentServerId.set('a');
       await createComponent();
-      const sidebar = q('app-status');
+      expect(q('app-status')).not.toBeNull();
       expect(q('app-grid')).not.toBeNull();
 
       await goTo('overview');
@@ -181,7 +188,9 @@ describe('Main', () => {
       expect(q('app-grid')).toBeNull();
       expect(q('app-button-bar')).toBeNull();
       expect(q('app-overview-top-bar')).not.toBeNull();
-      expect(q('app-status')).toBe(sidebar);
+      expect(q('app-status')).toBeNull();
+      expect(q('app-view-nav')).not.toBeNull();
+      expect(loadFilters).toHaveBeenCalledTimes(1);
       expect(qbPollingMock.startMaindataPolling).toHaveBeenCalledTimes(1);
     });
 
@@ -205,18 +214,21 @@ describe('Main', () => {
         viewId: 'torrent-list',
       });
     });
+  });
 
-    it('a filter of the sidebar opens the list, but does nothing more on the list', async () => {
-      await createComponent();
-      q('app-status').dispatchEvent(new CustomEvent('filterChange'));
-      expect(commandEmit).not.toHaveBeenCalled();
-      await goTo('overview');
-      q('app-status').dispatchEvent(new CustomEvent('filterChange'));
-      expect(commandEmit).toHaveBeenCalledWith({
-        type: 'UI_VIEW_SELECT',
-        viewId: 'torrent-list',
-      });
-    });
+  it('has a sidebar of its own on the RSS view, and tells the store that it is open', async () => {
+    await createComponent();
+    const open = connectRss.mock.lastCall![0] as () => boolean;
+    expect(open()).toBe(false);
+    route.next(convertToParamMap({ view: 'rss' }));
+    await fixture.whenStable();
+    const q = (selector: string) => fixture.nativeElement.querySelector(selector);
+    expect(open()).toBe(true);
+    expect(q('app-rss-top-bar')).not.toBeNull();
+    expect(q('app-rss-sidebar')).not.toBeNull();
+    expect(q('app-status')).toBeNull();
+    expect(q('app-grid')).toBeNull();
+    expect(q('.bb-fab')).toBeNull();
   });
 
   it('should create', async () => {

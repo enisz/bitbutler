@@ -12,6 +12,7 @@ import type {
   QbWebSeedList,
   Torrent,
 } from './models/qb.model.js';
+import type { QbRssItems, QbRssRule } from './models/rss.model.js';
 
 export type QbErrorCode =
   | 'UNAUTHENTICATED'
@@ -164,6 +165,21 @@ export interface BitButlerQbAPI {
     speedLimitsMode(serverId: string): R<boolean>;
     toggleSpeedLimitsMode(serverId: string): R<void>;
   };
+
+  /** Feeds are named by their path; a backslash separates the folders in it. */
+  rss: {
+    items(serverId: string): R<QbRssItems>;
+    addFeed(serverId: string, url: string, name?: string): R<void>;
+    removeItem(serverId: string, path: string): R<void>;
+    moveItem(serverId: string, from: string, to: string): R<void>;
+    refreshItem(serverId: string, path: string): R<void>;
+    /** Without an article the whole feed is marked. */
+    markAsRead(serverId: string, path: string, articleId?: string): R<void>;
+    rules(serverId: string): R<Record<string, QbRssRule>>;
+    setRule(serverId: string, name: string, rule: QbRssRule): R<void>;
+    renameRule(serverId: string, from: string, to: string): R<void>;
+    removeRule(serverId: string, name: string): R<void>;
+  };
 }
 
 export type QbMethodName = {
@@ -244,6 +260,16 @@ const QB_METHOD_MAP: Record<QbMethodName, true> = {
   'transfer.setUploadLimit': true,
   'transfer.speedLimitsMode': true,
   'transfer.toggleSpeedLimitsMode': true,
+  'rss.items': true,
+  'rss.addFeed': true,
+  'rss.removeItem': true,
+  'rss.moveItem': true,
+  'rss.refreshItem': true,
+  'rss.markAsRead': true,
+  'rss.rules': true,
+  'rss.setRule': true,
+  'rss.renameRule': true,
+  'rss.removeRule': true,
 };
 
 export const QB_METHODS: readonly QbMethodName[] = Object.keys(QB_METHOD_MAP) as QbMethodName[];

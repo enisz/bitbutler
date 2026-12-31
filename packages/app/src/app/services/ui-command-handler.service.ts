@@ -238,7 +238,11 @@ export class UiCommandHandlerService {
           const mode = command.mode ?? 'file';
           setModalInput(addTorrentModalRef, 'inputMode', mode);
           if (mode === 'link') {
-            setModalInput(addTorrentModalRef, 'links', this.openFilesService.takeLinks());
+            setModalInput(
+              addTorrentModalRef,
+              'links',
+              command.links ?? this.openFilesService.takeLinks(),
+            );
           }
 
           addTorrentModalRef.result

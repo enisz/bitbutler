@@ -1,0 +1,32 @@
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import { faBars, faCheckDouble, faGear, faRotate } from '@fortawesome/free-solid-svg-icons';
+import { TranslatePipe } from '@ngx-translate/core';
+import { BbTooltip } from '../../../../directives/bb-tooltip';
+import { CommandBusService } from '../../../../services/command-bus.service';
+import { PlatformService } from '../../../../services/platform.service';
+import { RssStoreService } from '../../../../services/rss-store.service';
+
+@Component({
+  selector: 'app-rss-top-bar',
+  imports: [BbTooltip, FontAwesomeModule, TranslatePipe],
+  templateUrl: './rss-top-bar.html',
+  // The bar of the overview, with more buttons.
+  styleUrls: ['../../overview/overview-top-bar/overview-top-bar.scss', './rss-top-bar.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class RssTopBar {
+  private readonly commandBus = inject(CommandBusService);
+  protected readonly store = inject(RssStoreService);
+  protected readonly isPhone = inject(PlatformService).isPhone;
+
+  /** Whether the sidebar is a drawer that needs a button here. */
+  public readonly menuButton = input(false);
+  public readonly menu = output<void>();
+
+  protected readonly icons = { faBars, faCheckDouble, faGear, faRotate };
+
+  protected openSettings(): void {
+    this.commandBus.emit({ type: 'UI_OPEN_SETTINGS', pane: 'rss' });
+  }
+}

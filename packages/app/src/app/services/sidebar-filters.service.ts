@@ -46,6 +46,11 @@ export class SidebarFiltersService {
   private readonly _statusKeys = signal<ReadonlySet<string>>(new Set());
   public readonly statusKeys = this._statusKeys.asReadonly();
 
+  /** Brings back the filters of the last run. Later it would undo what was set since then. */
+  public async load(): Promise<void> {
+    this.restore((await this.settingsService.load()).activeFilters);
+  }
+
   public restore(activeFilters: SidebarActiveFilters): void {
     this.applyStatusKeys(activeFilters.statusKeys.filter((key) => key in STATUS_GROUPS));
     this.filterService.setTrackers(activeFilters.trackers);

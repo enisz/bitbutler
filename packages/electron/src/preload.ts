@@ -115,6 +115,18 @@ const QB_BRIDGE_METHODS: { [G in keyof BitButlerQbAPI]: { [M in keyof BitButlerQ
       speedLimitsMode: true,
       toggleSpeedLimitsMode: true,
     },
+    rss: {
+      items: true,
+      addFeed: true,
+      removeItem: true,
+      moveItem: true,
+      refreshItem: true,
+      markAsRead: true,
+      rules: true,
+      setRule: true,
+      renameRule: true,
+      removeRule: true,
+    },
   };
 
 /** Every bridge method forwards over the single allowlisted `qb:call` channel. */

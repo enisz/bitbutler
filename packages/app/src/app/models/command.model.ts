@@ -19,6 +19,8 @@ export type UiCommand =
       type: 'UI_ADD_TORRENT';
       /** File when left out. */
       mode?: AddTorrentMode;
+      /** For the link mode; what the system opened when left out. */
+      links?: string[];
       draft?: TorrentDraft;
       selected?: SelectedTorrentInput;
     }

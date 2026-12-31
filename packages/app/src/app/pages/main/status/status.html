@@ -1,10 +1,10 @@
 <div class="status-container">
   @if (collapsed()) {
-    <div class="collapsed-status-list">
+    <div class="bb-rail">
       @for (item of collapsedStatusItems(); track item.key) {
         <button
           type="button"
-          class="collapsed-status-item"
+          class="bb-rail__item"
           [class.active]="
             item.key === 'all' ? activeStatusKeys().size === 0 : activeStatusKeys().has(item.key)
           "
@@ -21,7 +21,7 @@
       <div class="collapsed-clear-all-bar">
         <button
           type="button"
-          class="collapsed-status-item collapsed-clear-all"
+          class="bb-rail__item collapsed-clear-all"
           (click)="clearAll()"
           [bbTooltip]="'pages.main.status.clear-all' | translate"
           placement="end"

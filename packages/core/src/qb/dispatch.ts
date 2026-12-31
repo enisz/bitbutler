@@ -4,6 +4,7 @@ import * as clientData from './client-data.js';
 import { toQbError, toResult } from './errors.js';
 import * as labels from './labels.js';
 import * as poller from './poller.js';
+import * as rss from './rss.js';
 import { hasCookieFor, loginServer, logoutServer } from './session.js';
 import * as details from './torrent-details.js';
 import * as torrents from './torrents.js';
@@ -110,6 +111,17 @@ export const qbHandlers: QbHandlers = {
   'transfer.setUploadLimit': transfer.setUploadLimit,
   'transfer.speedLimitsMode': transfer.speedLimitsMode,
   'transfer.toggleSpeedLimitsMode': transfer.toggleSpeedLimitsMode,
+
+  'rss.items': rss.items,
+  'rss.addFeed': rss.addFeed,
+  'rss.removeItem': rss.removeItem,
+  'rss.moveItem': rss.moveItem,
+  'rss.refreshItem': rss.refreshItem,
+  'rss.markAsRead': rss.markAsRead,
+  'rss.rules': rss.rules,
+  'rss.setRule': rss.setRule,
+  'rss.renameRule': rss.renameRule,
+  'rss.removeRule': rss.removeRule,
 };
 
 function isQbMethodName(method: unknown): method is QbMethodName {
