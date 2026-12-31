@@ -442,6 +442,8 @@ export class AddTorrent implements OnInit {
           originalPath: this.effectiveDraft()?.originalPath,
           deleteOriginalOnSuccess: generalSettings.behavior.deleteTorrentFile,
           deleteOriginalOnDuplicate: true,
+          trackers: this.effectiveDraft()?.torrent?.trackers,
+          isPrivate: this.effectiveDraft()?.torrent?.isPrivate,
           ...this.buildPostAddFields(raw.shareLimits),
         });
       }

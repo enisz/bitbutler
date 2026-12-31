@@ -155,8 +155,37 @@ export class QbService {
     info: (serverId: string, hash: string): Promise<Torrent | null> =>
       this.call(serverId, () => this.qb.torrents.info(serverId, hash)),
 
-    trackers: (serverId: string, hash: string): Promise<QbTorrentTracker[]> =>
-      this.call(serverId, () => this.qb.torrents.trackers(serverId, hash)),
+    trackers: (
+      serverId: string,
+      hash: string,
+      options?: CallOptions,
+    ): Promise<QbTorrentTracker[]> =>
+      this.call(serverId, () => this.qb.torrents.trackers(serverId, hash), options),
+
+    addTrackers: (
+      serverId: string,
+      hash: string,
+      urls: string[],
+      options?: CallOptions,
+    ): Promise<void> =>
+      this.call(serverId, () => this.qb.torrents.addTrackers(serverId, hash, urls), options),
+
+    editTracker: (
+      serverId: string,
+      hash: string,
+      from: string,
+      to: string,
+      options?: CallOptions,
+    ): Promise<void> =>
+      this.call(serverId, () => this.qb.torrents.editTracker(serverId, hash, from, to), options),
+
+    removeTrackers: (
+      serverId: string,
+      hash: string,
+      urls: string[],
+      options?: CallOptions,
+    ): Promise<void> =>
+      this.call(serverId, () => this.qb.torrents.removeTrackers(serverId, hash, urls), options),
 
     webseeds: (serverId: string, hash: string, options?: CallOptions): Promise<QbWebSeedList> =>
       this.call(serverId, () => this.qb.torrents.webseeds(serverId, hash), options),

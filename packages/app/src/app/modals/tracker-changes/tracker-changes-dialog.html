@@ -1,0 +1,66 @@
+<div class="modal-header">
+  <h4 class="modal-title">
+    {{
+      (replaces()
+        ? 'components.modals.tracker-changes.title-replace'
+        : 'components.modals.tracker-changes.title-add'
+      ) | translate
+    }}
+  </h4>
+</div>
+<div class="modal-body">
+  <p>
+    {{
+      (replaces()
+        ? 'components.modals.tracker-changes.message-replace'
+        : 'components.modals.tracker-changes.message-add'
+      ) | translate
+    }}
+  </p>
+  <div class="d-flex flex-column gap-2">
+    @for (field of fields(); track field.id) {
+      <div class="form-floating" data-testid="tracker-change">
+        <input
+          type="text"
+          readonly
+          class="form-control"
+          placeholder="https://"
+          [id]="field.id"
+          [value]="field.url"
+        />
+        <label [for]="field.id">{{
+          'components.modals.tracker-changes.' + field.label | translate
+        }}</label>
+      </div>
+    }
+  </div>
+</div>
+<div class="modal-footer">
+  <button
+    type="button"
+    class="btn btn-sm btn-outline-secondary btn-split"
+    (click)="activeModal.close(false)"
+    autofocus
+  >
+    <bb-btn-content
+      [icon]="icons.faXmark"
+      [text]="'general.button.cancel' | translate"
+      position="end"
+    ></bb-btn-content>
+  </button>
+  <button
+    type="button"
+    class="btn btn-sm btn-primary btn-split"
+    data-testid="tracker-changes-ok"
+    (click)="activeModal.close(true)"
+  >
+    <bb-btn-content
+      [icon]="replaces() ? icons.faRightLeft : icons.faPlus"
+      [text]="
+        (replaces() ? 'components.modals.tracker-changes.replace' : 'general.button.add')
+          | translate
+      "
+      position="end"
+    ></bb-btn-content>
+  </button>
+</div>

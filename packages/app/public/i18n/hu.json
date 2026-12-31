@@ -596,6 +596,20 @@
             "tier": "{{ tier }}. szint",
             "sources": "Egyéb források",
             "peers": "{{ count }} peer"
+          },
+          "from-file": "Torrent fájlból",
+          "copy": "Cím másolása",
+          "remove": "Eltávolítás",
+          "remove-confirm": {
+            "title": "Tracker eltávolítása",
+            "message": "Biztosan eltávolítod ezt: \"{{ url }}\"?"
+          },
+          "toast": {
+            "remove-failed-title": "A tracker eltávolítása sikertelen",
+            "file-failed-title": "Nem sikerült trackert hozzáadni a fájlból",
+            "other-torrent": "A fájl egy másik torrenthez tartozik.",
+            "nothing-new-title": "Nincs új tracker",
+            "nothing-new": "A fájl minden trackere szerepel már a torrentnél."
           }
         },
         "hash": "Hash",
@@ -1050,6 +1064,32 @@
           "add-failed-title": "A HTTP források hozzáadása sikertelen",
           "update-failed-title": "A HTTP forrás módosítása sikertelen"
         }
+      },
+      "trackers-editor": {
+        "title": "Trackerek hozzáadása",
+        "title-edit": "Tracker szerkesztése",
+        "addresses": "Címek, soronként egy",
+        "address": "Cím",
+        "tiers": "Üres sor után új szint kezdődik.",
+        "counts": "Új: {{ fresh }}, már a listában van: {{ skipped }}.",
+        "error": {
+          "line": "A(z) {{ line }}. sor nem érvényes cím. Http, https, udp, ws vagy wss címet adj meg.",
+          "invalid": "Nem érvényes cím. Http, https, udp, ws vagy wss címet adj meg."
+        },
+        "toast": {
+          "add-failed-title": "A trackerek hozzáadása sikertelen",
+          "update-failed-title": "A tracker módosítása sikertelen"
+        }
+      },
+      "tracker-changes": {
+        "title-replace": "Megváltozott a tracker címe",
+        "title-add": "Új trackerek a fájlban",
+        "message-replace": "A megnyitott fájl ehhez a privát torrenthez tartozik, de más címet tartalmaz. Lecseréled a régit?",
+        "message-add": "A megnyitott fájl ehhez a privát torrenthez tartozik, és olyan trackert is tartalmaz, ami nincs a listában. Hozzáadod?",
+        "current": "Most a listában",
+        "in-file": "A megnyitott fájlban",
+        "new": "Új tracker",
+        "replace": "Csere"
       }
     },
     "transfer-limit": {
@@ -2502,7 +2542,11 @@
     "duplicate-torrent": {
       "title": "A torrent már létezik",
       "delete-failed-title": "Nem sikerült törölni a torrent fájlt",
-      "nothing-added": "Semmi nem került hozzáadásra."
+      "nothing-added": "Semmi nem került hozzáadásra.",
+      "new-trackers": "Új trackerek a fájlban: {{ count }}",
+      "details": "Részletek",
+      "update-trackers": "Trackerek hozzáadása",
+      "trackers-updated-title": "Trackerek frissítve"
     },
     "modal-leave": {
       "toast": {
@@ -2515,6 +2559,9 @@
       "merged-title": "Adatok a szerverről",
       "merged-message": "A jegyzetek, szűrők és színek összefésülve az ezen az eszközön lévőkkel.",
       "merge-failed-title": "Nem sikerült az összefésülés a szerverrel"
+    },
+    "tracker-merge": {
+      "failed-title": "A trackerek frissítése sikertelen"
     }
   },
   "utils": {},

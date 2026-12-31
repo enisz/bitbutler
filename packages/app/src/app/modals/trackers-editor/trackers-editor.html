@@ -1,0 +1,101 @@
+<div class="modal-header">
+  <h5 class="modal-title">
+    {{
+      (isEditMode()
+        ? 'components.modals.trackers-editor.title-edit'
+        : 'components.modals.trackers-editor.title'
+      ) | translate
+    }}
+  </h5>
+  <button
+    type="button"
+    class="btn-close"
+    [attr.aria-label]="'general.button.close' | translate"
+    [disabled]="saving()"
+    (click)="activeModal.dismiss()"
+  ></button>
+</div>
+<div class="modal-body">
+  <form (submit)="$event.preventDefault(); save()">
+    <div class="form-floating">
+      @if (isEditMode()) {
+        <input
+          type="text"
+          inputmode="url"
+          autocapitalize="off"
+          spellcheck="false"
+          class="form-control"
+          id="tracker"
+          placeholder="https://"
+          aria-describedby="tracker-error"
+          [class.is-invalid]="errorLine()"
+          [formControl]="control"
+          autofocus
+        />
+        <label for="tracker">{{ 'components.modals.trackers-editor.address' | translate }}</label>
+      } @else {
+        <textarea
+          class="form-control"
+          id="tracker"
+          style="height: 160px"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="https://"
+          aria-describedby="tracker-error"
+          [class.is-invalid]="errorLine()"
+          [formControl]="control"
+          autofocus
+        ></textarea>
+        <label for="tracker">{{ 'components.modals.trackers-editor.addresses' | translate }}</label>
+      }
+      <div class="invalid-feedback" id="tracker-error" role="alert" data-testid="tracker-error">
+        @if (errorLine(); as line) {
+          {{
+            (isEditMode()
+              ? 'components.modals.trackers-editor.error.invalid'
+              : 'components.modals.trackers-editor.error.line'
+            ) | translate: { line }
+          }}
+        }
+      </div>
+    </div>
+    @if (!isEditMode()) {
+      <div class="form-text" data-testid="tracker-hint">
+        {{ 'components.modals.trackers-editor.tiers' | translate }}
+        @if (fresh().length || skipped()) {
+          {{
+            'components.modals.trackers-editor.counts'
+              | translate: { fresh: fresh().length, skipped: skipped() }
+          }}
+        }
+      </div>
+    }
+  </form>
+</div>
+<div class="modal-footer">
+  <button
+    type="button"
+    class="btn btn-sm btn-outline-secondary btn-split"
+    [disabled]="saving()"
+    (click)="activeModal.dismiss()"
+  >
+    <bb-btn-content
+      [icon]="icons.faXmark"
+      [text]="'general.button.cancel' | translate"
+      position="end"
+    ></bb-btn-content>
+  </button>
+  <button
+    type="button"
+    class="btn btn-primary btn-sm btn-split"
+    data-testid="tracker-save"
+    [disabled]="!canSave()"
+    (click)="save()"
+  >
+    <bb-btn-content
+      [icon]="isEditMode() ? icons.faFloppyDisk : icons.faPlus"
+      [text]="(isEditMode() ? 'general.button.save' : 'general.button.add') | translate"
+      position="end"
+    ></bb-btn-content>
+  </button>
+</div>

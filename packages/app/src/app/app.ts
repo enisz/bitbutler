@@ -102,7 +102,7 @@ export class App {
 
     const hash = first.draft.torrent?.infoHashV1?.toLowerCase();
     if (hash && this.torrentStoreService.torrentsMap().has(hash)) {
-      this.duplicateNotice.show(hash, first.draft.torrent?.name ?? '');
+      this.duplicateNotice.show(hash, first.draft.torrent?.name ?? '', first.draft.torrent);
       void this.duplicateNotice.deleteSourceIfEnabled(first.draft.originalPath);
       this.openFilesService.consumeCurrentDraft();
       return;
