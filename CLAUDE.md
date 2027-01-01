@@ -115,7 +115,7 @@ Lazy-loaded routes: `login`, `pages/:view` and `pages/settings/:pane`. The views
 
 ### Logo
 
-The logo carries the major version of the app, except below 32 pixels and in the tray (`bitbutler-small.png`). `components/bb-logo/version-number.ts` holds the outlines of the digits and their place; `BbLogo` and `scripts/logo.mjs` both use it, and Node runs it without compiling, so it must not import anything. The script draws every image file from `readme/logo-light.svg`. The release workflow runs it after raising the version and commits the result, so the files follow the released version. The drawing itself is in `bb-logo.html` and in the two README files: change it in all three.
+The drawing is in `components/bb-logo/logo-drawing.ts` and the outlines of the digits with their place on the tray in `version-number.ts`. `BbLogo` and `scripts/logo.mjs` both use them, and Node runs them without compiling, so they must not import anything. `logoShape()` chooses by size: the whole butler with the major version of the app from 48 pixels, only the head from 32, and a hat and a mustache below that and in the tray (`bitbutler-small.png`). The script draws every image file and the two README files; the release workflow runs it after raising the version and commits the result, so the files follow the released version.
 
 ### Theming & i18n
 

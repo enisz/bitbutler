@@ -12,12 +12,19 @@ const MockNotification = vi.hoisted(() => {
   return Ctor;
 });
 
+const mockImage = vi.hoisted(() => ({
+  isEmpty: vi.fn(() => false),
+  resize: vi.fn(() => 'resized'),
+}));
+
 vi.mock('electron', () => ({
   app: {
     isPackaged: false,
     getAppPath: () => '/fake/app',
   },
   Notification: MockNotification,
+  nativeImage: { createFromPath: () => mockImage },
+  screen: { getPrimaryDisplay: () => ({ scaleFactor: 1.25 }) },
 }));
 
 describe('notify', () => {
@@ -34,6 +41,32 @@ describe('notify', () => {
     mockIsSupported.mockReturnValue(false);
     const { notify } = await import('./notification.js');
     expect(notify('Test', 'body')).toBeNull();
+  });
+
+  describe('the icon', () => {
+    const platform = process.platform;
+    const iconOn = async (name: string) => {
+      Object.defineProperty(process, 'platform', { value: name });
+      const { notify } = await import('./notification.js');
+      notify('Hello');
+      return MockNotification.mock.calls.at(-1)?.[0].icon;
+    };
+    afterEach(() => Object.defineProperty(process, 'platform', { value: platform }));
+
+    it('has the size that Windows shows', async () => {
+      expect(await iconOn('win32')).toBe('resized');
+      expect(mockImage.resize).toHaveBeenCalledWith({ width: 75, quality: 'best' });
+    });
+
+    it('is the file when it cannot be read', async () => {
+      mockImage.isEmpty.mockReturnValueOnce(true);
+      expect(await iconOn('win32')).toMatch(/bitbutler\.png$/);
+    });
+
+    it('is the file elsewhere', async () => {
+      expect(await iconOn('linux')).toMatch(/bitbutler\.png$/);
+      expect(mockImage.resize).not.toHaveBeenCalled();
+    });
   });
 
   it('creates Notification with correct title', async () => {

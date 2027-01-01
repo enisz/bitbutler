@@ -78,7 +78,7 @@ test('the Windows icon has every size, and no number on the smallest ones', () =
   );
   assert.deepEqual(
     two.filter(({ data }, i) => !data.equals(three[i].data)).map(({ size }) => size),
-    [32, 48, 64, 128, 256],
+    [48, 64, 128, 256],
   );
 });
 

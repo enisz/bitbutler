@@ -6,13 +6,15 @@
 export const NUMBER_FILL = '#cf3f1d';
 export const NUMBER_OUTLINE = '#f8ecd7';
 /** In a smaller logo the number would be only a red spot. */
-export const SMALLEST_WITH_NUMBER = 32;
+export const SMALLEST_WITH_NUMBER = 48;
 
 /** In the units of the logo, which is 512 wide. */
-export const PLATE_CENTER = 401;
-const PLATE_TOP = 297;
-/** Wider numbers are made smaller, so that they do not reach the face. */
-export const WIDEST_NUMBER = 140;
+export const PLATE_CENTER = 155;
+const PLATE_TOP = 415;
+export const SHADOW_TOP = 412;
+const SCALE = 0.72;
+/** Wider numbers are made smaller, so that they stay on the plate. */
+export const WIDEST_NUMBER = 120;
 
 export interface VersionNumber {
   d: string;
@@ -38,7 +40,7 @@ export function versionNumber(major: number): VersionNumber {
   const last = placed[placed.length - 1];
   const left = placed[0].left;
   const right = last.at + last.right;
-  const scale = Math.min(1, WIDEST_NUMBER / (right - left));
+  const scale = Math.min(SCALE, WIDEST_NUMBER / (right - left));
   const bottom = Math.max(...digits.map((digit) => digit.bottom));
 
   const x = (value: number) => round(PLATE_CENTER + (value - (left + right) / 2) * scale);
@@ -56,7 +58,7 @@ export function versionNumber(major: number): VersionNumber {
   return {
     d,
     strokeWidth: round(16 * scale),
-    shadow: round(Math.min(66, ((right - left) * scale) / 2 + 8)),
+    shadow: round(Math.min(60, ((right - left) * scale) / 2 + 8)),
   };
 }
 
