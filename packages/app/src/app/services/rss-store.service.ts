@@ -24,6 +24,8 @@ const MINUTE_MS = 60_000;
 const BACKGROUND_MINUTES = 5;
 const LOOK_AGAIN_MS = 2000;
 const MAX_LOOKS = 15;
+/** The server needs a few seconds to add what a watch has found; what it cannot add stays unread. */
+const MAX_LOOKS_FOR_DOWNLOADS = 5;
 
 const ALL: RssScope = { kind: 'all' };
 
@@ -68,6 +70,8 @@ export class RssStoreService {
   /** Counts what was changed here, so that an answer from before a change is not shown. */
   private changes = 0;
   private looks = 0;
+  private awaited = '';
+  private looksForDownloads = 0;
   private lookTimer: ReturnType<typeof setTimeout> | null = null;
 
   public readonly unreadByFeed = computed(() => {
@@ -406,7 +410,23 @@ export class RssStoreService {
   // The server downloads the feeds after it has answered.
   private lookAgainWhileLoading(): void {
     if (!this.refreshing()) this.looks = 0;
-    else if (this.looks++ < MAX_LOOKS) this.lookAgain();
+    else if (this.looks++ < MAX_LOOKS) return this.lookAgain();
+    this.lookAgainForDownloads();
+  }
+
+  // Whatever the server downloads by itself becomes read. Until then the watch may already know its
+  // episode, so it does not tell which of the unread ones are still to come.
+  private lookAgainForDownloads(): void {
+    const options = this._options();
+    if (!options?.processing || !options.autoDownload) return;
+    const watchOf = this.watchOf();
+    const awaited = this._articles()
+      .filter((article) => !article.isRead && watchOf.has(article.key))
+      .map((article) => article.key)
+      .join();
+    if (awaited !== this.awaited) this.looksForDownloads = 0;
+    this.awaited = awaited;
+    if (awaited && this.looksForDownloads++ < MAX_LOOKS_FOR_DOWNLOADS) this.lookAgain();
   }
 
   private lookAgain(): void {
@@ -422,6 +442,8 @@ export class RssStoreService {
   private reset(): void {
     this.stopLooking();
     this.looks = 0;
+    this.awaited = '';
+    this.looksForDownloads = 0;
     this._feeds.set([]);
     this._articles.set([]);
     this._watches.set([]);

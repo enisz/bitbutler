@@ -185,6 +185,9 @@ describe('rss', () => {
     ['2x5;', 'Show S02E15', false],
     ['2x5;', 'Show S02E051', false],
     ['2x5;', 'Show S12E05', false],
+    // A mistake of the server: it downloads these too.
+    ['2x5;', 'Show S22E05', true],
+    ['2x5;', 'Show S25E05', true],
     ['2x1;8-10;', 'Show S02E09', true],
     ['2x1;8-10;', 'Show S03E09', false],
     ['2x1;8-10;', 'Show S02E11', false],
@@ -237,6 +240,9 @@ describe('rss', () => {
     const history = { onceOnly: true, episodes: ['2x5'], pauseDays: 0, lastMatch: null };
     expect(skipReason(article('Show S02E05'), history)).toBe('episode');
     expect(skipReason(article('Show S02E05 REPACK'), history)).toBeNull();
+    const repacked = { ...history, episodes: ['2x5', '2x5-REPACK'] };
+    expect(skipReason(article('Show S02E05 Repack'), repacked)).toBe('episode');
+    expect(skipReason(article('Show S02E05 PROPER'), repacked)).toBeNull();
     expect(skipReason(article('Show S02E05'), { ...history, onceOnly: false })).toBeNull();
     expect(skipReason(article('Show S02E06'), history)).toBeNull();
     expect(skipReason(article('Show S02E06', { isRead: true }), history)).toBe('read');
@@ -248,6 +254,24 @@ describe('rss', () => {
   it('reads a pattern that ignores the case in the way of the server', () => {
     expect(parseRegex('(?i)show')?.test('SHOW')).toBe(true);
     expect(parseRegex('(')).toBeNull();
+    for (const pattern of ['\\p{Cyrillic}', '\\Qa.b\\E', '[[:alpha:]]']) {
+      expect(parseRegex(pattern)).toBeNull();
+    }
+    expect(parseRegex('a\\\\path')?.test('a\\path')).toBe(true);
+  });
+
+  // What qBittorrent 5.1.4 answered for these.
+  it.each([
+    ['[group', '[Group] Show', false],
+    ['x[', 'x[1]', false],
+    ['[group]', 'xyz u', true],
+    ['a[^b]', 'ab', false],
+    ['a[^b]', 'ac', true],
+    ['a[!b]', 'ac', true],
+    ['a[]x]', 'a]', true],
+    ['1080p]', '[1080p]', true],
+  ])('reads the brackets in "%s" for "%s" as the server does', (words, title, fits) => {
+    expect(wordMatcher(words)(title)).toBe(fits);
   });
 
   it.each([
