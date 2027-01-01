@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { faBell, faGear, faPowerOff } from '@fortawesome/free-solid-svg-icons';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { BbSectionCard } from '../../components/bb-section-card/bb-section-card';
 import { BackService } from '../../services/back.service';
 import { PlatformService } from '../../services/platform.service';
 import { FakeResizeObserver } from '../../test-utils/fake-resize-observer';
@@ -19,6 +21,26 @@ class TestPane {
   constructor() {
     created++;
   }
+}
+
+@Component({
+  selector: 'app-search-pane',
+  template: `<app-bb-section-card title="Incoming">
+    <div class="bb-option">
+      <span class="bb-option__label">Listening port</span>
+      <span class="bb-option__sub">Open it on the router</span>
+    </div>
+    @for (number of numbers; track number) {
+      <div class="bb-option">
+        <span class="bb-option__label">Slot {{ number }}</span>
+      </div>
+    }
+  </app-bb-section-card>`,
+  imports: [BbSectionCard],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class SearchPane {
+  readonly numbers = [1, 2, 3, 4, 5, 6, 7];
 }
 
 const pane = (id: string, extra: object = {}) => ({
@@ -111,7 +133,7 @@ describe('SettingsShell', () => {
     TestBed.configureTestingModule({
       imports: [SettingsShell],
       providers: [
-        provideRouter([]),
+        provideRouter([{ path: '**', children: [] }]),
         {
           provide: PlatformService,
           useValue: { isPhone, isTouch: signal(false), can: (c: string) => !missing.has(c) },
@@ -315,6 +337,180 @@ describe('SettingsShell', () => {
 
     expect(query('footer')).toBeNull();
     expect(query('.bb-settings__save')).toBeNull();
+  });
+
+  describe('search', () => {
+    const searchConfig: SettingsPageConfig = {
+      ...config,
+      groups: [
+        {
+          labelKey: 'test.group.search',
+          entries: [
+            pane('first'),
+            pane('ports', { loadComponent: () => Promise.resolve(SearchPane) }),
+            pane('rows', {
+              fillHeight: 'always',
+              loadComponent: () => Promise.resolve(SearchPane),
+            }),
+            pane('late', {
+              requiresPreferences: true,
+              loadComponent: () => Promise.resolve(SearchPane),
+            }),
+          ],
+        },
+        config.groups[1],
+      ],
+    };
+    const field = () => query<HTMLInputElement>('[data-testid="settings-search"]')!;
+    const hits = () => queryAll('.bb-settings__hit').map((hit) => hit.textContent!.trim());
+    const type = async (text: string) => {
+      field().value = text;
+      field().dispatchEvent(new Event('input'));
+      await settle();
+    };
+    const press = async (key: string, on: EventTarget = document.activeElement!, init = {}) => {
+      const event = new KeyboardEvent('keydown', {
+        key,
+        bubbles: true,
+        cancelable: true,
+        ...init,
+      });
+      on.dispatchEvent(event);
+      await settle();
+      return event;
+    };
+
+    beforeEach(async () => {
+      await create({ config: searchConfig, activePaneId: 'first', preferencesStatus: 'loading' });
+      await resize(1200);
+      document.body.append(root());
+    });
+    afterEach(() => root().remove());
+
+    it('keeps the panes with a match and lists their settings', async () => {
+      await type('PÖRT');
+      // Lists are not searched, and a pane without its preferences has nothing to read yet.
+      expect(navLabels()).toEqual(['test.pane.ports']);
+      expect(hits()).toEqual(['Listening port']);
+      expect(query('.bb-settings__hit mark')!.textContent).toBe('port');
+    });
+
+    it('finds panes and actions by their name', async () => {
+      await type('rows');
+      expect(navLabels()).toEqual(['test.pane.rows']);
+      await type('quit');
+      expect(navLabels()).toEqual(['test.action.quit']);
+    });
+
+    it('dims what matches only by its explanation', async () => {
+      await type('router');
+      expect(query('.bb-settings__hit')!.classList).toContain('bb-settings__hit--weak');
+    });
+
+    it('reads the panes that appear while searching', async () => {
+      await type('port');
+      fixture.componentRef.setInput('preferencesStatus', 'ready');
+      await settle();
+      expect(navLabels()).toEqual(['test.pane.ports', 'test.pane.late']);
+    });
+
+    it('lists five settings of a pane, and the rest on request', async () => {
+      await type('slot');
+      expect(hits()).toHaveLength(6);
+      query('[data-testid="settings-more-hits"]')!.click();
+      await settle();
+      expect(hits()).toHaveLength(7);
+      expect(query('[data-testid="settings-more-hits"]')).toBeNull();
+    });
+
+    it('tells when nothing matches', async () => {
+      await type('xyz');
+      expect(navLabels()).toEqual([]);
+      expect(query('[data-testid="settings-no-hit"]')).not.toBeNull();
+    });
+
+    it('marks the chosen setting once its pane is open', async () => {
+      await type('port');
+      const setting = query('[data-pane="ports"] .bb-option')!;
+      const scrolled = vi.fn();
+      setting.scrollIntoView = scrolled;
+      query('.bb-settings__hit')!.click();
+      await settle();
+      expect(scrolled).not.toHaveBeenCalled();
+
+      fixture.componentRef.setInput('activePaneId', 'ports');
+      await settle();
+      expect(scrolled).toHaveBeenCalledOnce();
+      expect(setting.classList).toContain('bb-setting-found');
+      setting.dispatchEvent(new Event('animationend'));
+      expect(setting.classList).not.toContain('bb-setting-found');
+      expect(field().value).toBe('port');
+    });
+
+    it('Ctrl+K goes to the field, unless a window is open', async () => {
+      const open = vi.spyOn(TestBed.inject(NgbModal), 'hasOpenModals').mockReturnValue(true);
+      await press('k', window, { ctrlKey: true });
+      expect(document.activeElement).not.toBe(field());
+      open.mockReturnValue(false);
+      const event = await press('k', window, { ctrlKey: true });
+      expect(event.defaultPrevented).toBe(true);
+      expect(document.activeElement).toBe(field());
+    });
+
+    it('Ctrl+K on a narrow window goes back to the menu first', async () => {
+      await resize(600);
+      const closed = vi.fn();
+      fixture.componentInstance.closePane.subscribe(closed);
+      await press('k', window, { ctrlKey: true });
+      expect(closed).toHaveBeenCalledOnce();
+      expect(document.activeElement).not.toBe(field());
+
+      fixture.componentRef.setInput('activePaneId', null);
+      await settle();
+      expect(document.activeElement).toBe(field());
+    });
+
+    it('the arrows walk through the menu and Escape clears the search', async () => {
+      await type('port');
+      field().focus();
+      await press('ArrowDown');
+      await press('ArrowDown');
+      expect(document.activeElement).toBe(query('.bb-settings__hit'));
+      await press('ArrowUp');
+      await press('ArrowUp');
+      expect(document.activeElement).toBe(field());
+      await press('ArrowDown');
+      await press('Escape');
+      expect(document.activeElement).toBe(field());
+      expect(field().value).toBe('');
+      expect(hits()).toEqual([]);
+    });
+
+    it('Enter opens the first hit but runs no action', async () => {
+      const action = vi.fn();
+      fixture.componentInstance.action.subscribe(action);
+      await type('quit');
+      await press('Enter', field());
+      expect(action).not.toHaveBeenCalled();
+
+      await type('port');
+      const clicked = vi.fn();
+      query('.bb-settings__hit')!.addEventListener('click', clicked);
+      await press('Enter', field());
+      expect(clicked).toHaveBeenCalledOnce();
+    });
+
+    it('back clears the search before it leaves the page', async () => {
+      const back = vi.fn();
+      fixture.componentInstance.back.subscribe(back);
+      await type('port');
+      TestBed.inject(BackService).back();
+      await settle();
+      expect(field().value).toBe('');
+      expect(back).not.toHaveBeenCalled();
+      TestBed.inject(BackService).back();
+      expect(back).toHaveBeenCalledOnce();
+    });
   });
 
   describe('without a signed-in server', () => {

@@ -184,7 +184,7 @@
 </div>
 
 <ng-template #newVersion>
-  <div class="bb-updates__releases">
+  <div class="bb-updates__releases" data-search-skip>
     @for (release of shownReleases(); track release.id) {
       <div class="bb-updates__release" data-testid="updates-release">
         <div class="bb-updates__release-head">

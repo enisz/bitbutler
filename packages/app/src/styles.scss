@@ -2069,6 +2069,61 @@ body {
   }
 }
 
+// The words of the settings search on the open pane (SettingsShell).
+::highlight(bb-settings-search) {
+  color: var(--bb-accent);
+  text-decoration: underline 2px color-mix(in srgb, var(--bb-accent) 60%, transparent);
+}
+
+[data-bs-theme='light'] ::highlight(bb-settings-search) {
+  color: var(--bs-body-color);
+  background-color: color-mix(in srgb, var(--bb-accent) 65%, transparent);
+  text-decoration: none;
+}
+
+// The setting that the search jumped to.
+.bb-setting-found {
+  outline: 2px solid transparent;
+  outline-offset: 6px;
+  border-radius: 4px;
+  animation: bb-setting-found 2.2s ease-out;
+}
+
+app-bb-section-card.bb-setting-found {
+  outline-offset: 0;
+  border-radius: 14px;
+}
+
+@keyframes bb-setting-found {
+  0%,
+  55% {
+    outline-color: var(--bb-accent);
+  }
+}
+
+// The shortcut of a field, shown in it while it is empty. A touch screen has no keys.
+.bb-key-hint {
+  flex: none;
+  padding: 4px 6px;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--bb-control-placeholder);
+  font-family: inherit;
+  font-size: 0.64rem;
+  font-weight: 600;
+  line-height: 1;
+  pointer-events: none;
+
+  :focus-within > & {
+    display: none;
+  }
+
+  @media (pointer: coarse) {
+    display: none;
+  }
+}
+
 // A cell of the torrent list that shows the search; it is cut off like the grid's own cells.
 .bb-highlight-cell {
   display: block;

@@ -12,13 +12,52 @@
       <h1 class="bb-settings__title">{{ config().titleKey | translate }}</h1>
     </div>
 
-    <nav #nav class="bb-settings__nav" (scroll)="onNavScroll($event)">
-      @for (group of groups(); track group.labelKey) {
+    <div class="bb-settings__search" role="search" (keydown)="onMenuKeyDown($event)">
+      <div class="bb-settings__search-box">
+        <fa-icon [icon]="icons.faMagnifyingGlass" aria-hidden="true"></fa-icon>
+        <input
+          #searchInput
+          type="text"
+          autocomplete="off"
+          spellcheck="false"
+          enterkeyhint="search"
+          data-testid="settings-search"
+          [placeholder]="'pages.settings.search.placeholder' | translate"
+          [attr.aria-label]="'pages.settings.search.label' | translate"
+          [value]="query()"
+          (input)="query.set(searchInput.value)"
+          (keydown.enter)="openFirst()"
+        />
+        @if (query()) {
+          <button
+            type="button"
+            class="bb-settings__search-clear"
+            data-testid="settings-search-clear"
+            [attr.aria-label]="'pages.main.shell.clear-search' | translate"
+            (click)="clearSearch()"
+          >
+            <fa-icon [icon]="icons.faXmark"></fa-icon>
+          </button>
+        } @else {
+          <kbd class="bb-key-hint" aria-hidden="true">Ctrl K</kbd>
+        }
+      </div>
+    </div>
+
+    <nav
+      #nav
+      class="bb-settings__nav"
+      (scroll)="onNavScroll($event)"
+      (keydown)="onMenuKeyDown($event)"
+    >
+      @for (menuGroup of menu(); track menuGroup.group.labelKey) {
+        @let group = menuGroup.group;
         <div class="bb-settings__group">
           <div class="bb-settings__group-label">
             {{ group.labelKey | translate: group.labelParams?.() ?? {} }}
           </div>
-          @for (entry of group.entries; track entry.id) {
+          @for (item of menuGroup.items; track item.entry.id) {
+            @let entry = item.entry;
             @if (entry.kind === 'pane') {
               <a
                 class="bb-settings__nav-item"
@@ -26,8 +65,38 @@
                 [routerLink]="[config().basePath, entry.id]"
               >
                 <fa-icon [icon]="entry.icon" [fixedWidth]="true"></fa-icon>
-                <span class="bb-settings__nav-label">{{ entry.labelKey | translate }}</span>
+                <span class="bb-settings__nav-label"
+                  ><ng-container
+                    [ngTemplateOutlet]="marked"
+                    [ngTemplateOutletContext]="{ $implicit: item.label }"
+                /></span>
               </a>
+              @if (item.hits.length > 0) {
+                <div class="bb-settings__hits">
+                  @for (hit of item.hits; track hit.setting.element) {
+                    <a
+                      class="bb-settings__hit"
+                      data-testid="settings-hit"
+                      [class.bb-settings__hit--weak]="!hit.byName"
+                      [routerLink]="[config().basePath, entry.id]"
+                      (click)="openHit(entry.id, hit)"
+                      ><ng-container
+                        [ngTemplateOutlet]="marked"
+                        [ngTemplateOutletContext]="{ $implicit: hit.name }"
+                    /></a>
+                  }
+                  @if (item.more > 0) {
+                    <button
+                      type="button"
+                      class="bb-settings__hit bb-settings__hit--weak"
+                      data-testid="settings-more-hits"
+                      (click)="showAllHits(entry.id)"
+                    >
+                      {{ 'pages.settings.search.more' | translate: { count: item.more } }}
+                    </button>
+                  }
+                </div>
+              }
             } @else {
               <button
                 type="button"
@@ -36,11 +105,20 @@
                 (click)="action.emit(entry.command)"
               >
                 <fa-icon [icon]="entry.icon" [fixedWidth]="true"></fa-icon>
-                <span class="bb-settings__nav-label">{{ entry.labelKey | translate }}</span>
+                <span class="bb-settings__nav-label"
+                  ><ng-container
+                    [ngTemplateOutlet]="marked"
+                    [ngTemplateOutletContext]="{ $implicit: item.label }"
+                /></span>
               </button>
             }
           }
         </div>
+      } @empty {
+        <p class="bb-settings__no-hit" role="status" data-testid="settings-no-hit">
+          <strong>{{ 'pages.settings.search.none' | translate }}</strong>
+          {{ 'pages.settings.search.none-sub' | translate }}
+        </p>
       }
     </nav>
   </aside>
@@ -74,7 +152,11 @@
 
         @if (loadedComponents().size > 0) {
           @for (pane of panes(); track pane.id) {
-            <div class="bb-settings__pane" [class.d-none]="pane.id !== activePane()?.id">
+            <div
+              class="bb-settings__pane"
+              [attr.data-pane]="pane.id"
+              [class.d-none]="pane.id !== activePane()?.id"
+            >
               @if (!pane.requiresPreferences || preferencesStatus() === 'ready') {
                 <ng-container *ngComponentOutlet="loadedComponents().get(pane.id) ?? null" />
               } @else if (preferencesStatus() === 'loading') {
@@ -100,3 +182,13 @@
     </div>
   </section>
 </div>
+
+<ng-template #marked let-parts>
+  @for (part of parts; track $index) {
+    @if (part.match) {
+      <mark class="bb-settings__mark">{{ part.text }}</mark>
+    } @else {
+      <ng-container>{{ part.text }}</ng-container>
+    }
+  }
+</ng-template>

@@ -2404,6 +2404,13 @@
           }
         }
       },
+      "search": {
+        "placeholder": "Keresés",
+        "label": "Keresés a beállításokban",
+        "more": "még {{count}} találat",
+        "none": "Nincs találat",
+        "none-sub": "Próbáld rövidebb vagy más szóval."
+      },
       "nav": {
         "back": "Vissza",
         "group": {
