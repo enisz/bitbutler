@@ -771,6 +771,8 @@
         },
         "info": {
           "loading": "Kapcsolat adatainak betöltése...",
+          "loading-list": "Torrentek betöltése...",
+          "list-failed": "A szerver nem küldte el a torrentek listáját. Zárd be az ablakot, és próbáld újra.",
           "full-export": "Teljes export",
           "legacy-export": "Örökölt export",
           "full-help": "A .torrent fájlok is bekerülnek, így importálás után minden visszaállítható.",
@@ -779,10 +781,12 @@
         "scope": {
           "all": "Összes",
           "filtered": "Szűrt",
+          "saved": "Mentett szűrő",
           "selected": "Kijelölt",
           "sub": {
             "all": "A szerver összes torrentje",
             "filtered": "A szűrőknek megfelelő torrentek",
+            "saved": "Egy általad mentett szűrő torrentjei",
             "selected": "A listában kijelölt torrentek"
           },
           "only-used-categories": "Csak a használt kategóriák",

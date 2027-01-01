@@ -4,6 +4,8 @@ import { Router } from '@angular/router';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { ExportService } from '../../services/export.service';
 import { FilterService } from '../../services/filter.service';
+import { QbService } from '../../services/qb.service';
+import { SavedFiltersService } from '../../services/saved-filters.service';
 import { SelectionStoreService } from '../../services/selection-store.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
@@ -18,6 +20,9 @@ describe('ExportTorrents', () => {
     refresh: ReturnType<typeof vi.fn>;
   };
 
+  const maindata = vi.fn();
+  const applyMaindata = vi.fn();
+  const savedFilters = signal<{ id: string; name: string; hashes: string[] }[]>([]);
   const router = { url: '/pages/torrent-list' };
 
   function createFixture(): void {
@@ -27,6 +32,9 @@ describe('ExportTorrents', () => {
 
   beforeEach(async () => {
     router.url = '/pages/torrent-list';
+    maindata.mockReset().mockResolvedValue({ full_update: true });
+    applyMaindata.mockReset();
+    savedFilters.set([]);
     serverStoreMock = {
       currentServer: signal(null),
       refresh: vi.fn().mockResolvedValue(undefined),
@@ -50,12 +58,21 @@ describe('ExportTorrents', () => {
         {
           provide: TorrentStoreService,
           useValue: {
+            applyMaindata,
             torrents: signal([]),
             categoriesMap: signal(new Map()),
             tagsSet: signal(new Set()),
           },
         },
         { provide: ServerStoreService, useValue: serverStoreMock },
+        { provide: QbService, useValue: { sync: { maindata } } },
+        {
+          provide: SavedFiltersService,
+          useValue: {
+            filters: savedFilters,
+            torrents: ({ hashes }: { hashes: string[] }) => hashes.map((hash) => ({ hash })),
+          },
+        },
         { provide: Router, useValue: router },
       ],
     }).compileComponents();
@@ -196,6 +213,13 @@ describe('ExportTorrents', () => {
       fixture.detectChanges();
     });
 
+    it('neither refreshes the list nor offers saved filters over the torrent list', () => {
+      savedFilters.set([{ id: 'f1', name: 'Films', hashes: ['b'] }]);
+      fixture.detectChanges();
+      expect(maindata).not.toHaveBeenCalled();
+      expect(component.filters()).toEqual([]);
+    });
+
     it('has no save location fields and no popover in the form', () => {
       expect(el().querySelector('#destDir')).toBeNull();
       expect(el().querySelector('#filename')).toBeNull();
@@ -281,6 +305,70 @@ describe('ExportTorrents', () => {
       expect(start).toHaveBeenCalledWith(
         expect.objectContaining({ scope: 'all', hashes: ['a', 'b'] }),
       );
+    });
+
+    const exportButton = () =>
+      fixture.nativeElement.querySelector('[data-testid="export-start"]') as HTMLButtonElement;
+    const open = async () => {
+      serverStoreMock.currentServer.set({ id: 's1', name: 'Box' });
+      createFixture();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+
+    it('asks the server for the current list before it can export', async () => {
+      let answer!: (data: unknown) => void;
+      maindata.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+      await open();
+      expect(maindata).toHaveBeenCalledWith('s1', 0, { suppressErrors: true });
+      expect(exportButton().disabled).toBe(true);
+
+      answer({ full_update: true });
+      await vi.waitFor(() => expect(applyMaindata).toHaveBeenCalledWith({ full_update: true }));
+      fixture.detectChanges();
+      expect(exportButton().disabled).toBe(false);
+    });
+
+    it('does not export an old list when the server does not answer', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      maindata.mockRejectedValue(new Error('offline'));
+      await open();
+      expect(
+        fixture.nativeElement.querySelector('[data-testid="export-list-failed"]'),
+      ).not.toBeNull();
+      expect(exportButton().disabled).toBe(true);
+    });
+
+    it('exports the torrents of a saved filter, the first until another is chosen', async () => {
+      savedFilters.set([
+        { id: 'f1', name: 'Films', hashes: ['b'] },
+        { id: 'f2', name: 'None', hashes: [] },
+      ]);
+      await open();
+      const select = () =>
+        fixture.nativeElement.querySelector('[data-testid="export-saved-filter"]');
+      expect(select()).toBeNull();
+      expect(exportButton().textContent).toContain('(2)');
+
+      component.exportForm.patchValue({ scope: 'saved' });
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(select().textContent).toContain('Films (1)');
+
+      vi.spyOn(window.bitbutler.export, 'pickSavePath').mockResolvedValue({
+        destDir: '/d',
+        filename: 'f',
+      });
+      const start = vi.spyOn(window.bitbutler.export, 'start').mockImplementation(() => undefined);
+      await component.startExport();
+      expect(start).toHaveBeenCalledWith(
+        expect.objectContaining({ scope: 'filtered', hashes: ['b'] }),
+      );
+
+      component['chooseFilter']('f2');
+      fixture.detectChanges();
+      expect(exportButton().disabled).toBe(true);
     });
   });
 
