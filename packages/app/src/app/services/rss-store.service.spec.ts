@@ -156,6 +156,27 @@ describe('RssStoreService', () => {
     expect(store.unreadCount()).toBe(0);
   });
 
+  it('looks again until the server has added what the watches have found', async () => {
+    await store.setOption('autoDownload', true);
+    rss.items.mockClear();
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(store.unreadByWatch().get('Debian')).toBe(1);
+    items = { A: { uid: '1', url: 'u1', articles: [article('1', 'debian amd64', true)] } };
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(store.unreadByWatch().get('Debian')).toBe(0);
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(rss.items).toHaveBeenCalledTimes(3);
+  });
+
+  it('gives up on an article that the server cannot add', async () => {
+    await store.setOption('autoDownload', true);
+    await vi.advanceTimersByTimeAsync(30_000);
+    rss.items.mockClear();
+    await store.load();
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(rss.items).toHaveBeenCalledOnce();
+  });
+
   it('refreshes every feed even if one fails, and looks again until they are loaded', async () => {
     rss.refreshItem.mockRejectedValueOnce(new Error('x'));
     (items['A'] as { isLoading?: boolean }).isLoading = true;

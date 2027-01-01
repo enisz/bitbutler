@@ -165,17 +165,27 @@ export function applyWatch(rule: QbRssRule | null, fields: RssWatchFields): QbRs
 
 /** One word as qBittorrent reads it: anywhere in the title, with `*`, `?` and `[abc]`. */
 function wildcard(word: string): RegExp {
-  const pattern = word.replace(/\[(!?)([^\]]+)\]|[\\^$.*+?()[\]{}|]/g, (match, not, set) => {
-    if (set !== undefined) return `[${not ? '^' : ''}${set.replace(/[\\[^]/g, '\\$&')}]`;
-    if (match === '*') return '.*';
-    if (match === '?') return '.';
-    return `\\${match}`;
-  });
+  const pattern = word.replace(
+    /\[(!?)(\]?)([^\]]*)(\]?)|[\\^$.*+?()\]{}|]/g,
+    (match, not, bracket, set, end) => {
+      // Without its end a set is a wrong pattern for the server too, which then fits nothing.
+      if (set !== undefined) {
+        return `[${not && '^'}${bracket && '\\]'}${set.replace(/[\\[]/g, '\\$&')}${end}`;
+      }
+      if (match === '*') return '.*';
+      if (match === '?') return '.';
+      return `\\${match}`;
+    },
+  );
   return toRegExp(pattern);
 }
 
+// JavaScript takes these for plain letters instead of refusing them.
+const SERVER_ONLY = /\\[pPQAzZhHRXKG]|\[\[:/;
+
 /** Null for a pattern that is wrong, or that only the server understands. */
 export function parseRegex(pattern: string): RegExp | null {
+  if (SERVER_ONLY.test(pattern.replaceAll('\\\\', ''))) return null;
   try {
     // The server ignores the case anyway, and JavaScript does not know this way to say it.
     return new RegExp(pattern.replace(/^\(\?i\)/, ''), 'i');
@@ -235,7 +245,10 @@ export function toEpisodeFilter({ season, episodes }: EpisodeFields): string | n
   return valid ? `${Number(number)}x${parts.join(';') || WHOLE_SEASON};` : null;
 }
 
-/** Whether a title is one of the episodes, as qBittorrent decides it. */
+/**
+ * Whether a title is one of the episodes, as qBittorrent decides it. Its ` -_` is a range that has
+ * the digits in it, so the second season fits S22 too.
+ */
 function episodeMatcher(filter: string): (title: string) => boolean {
   if (!filter) return () => true;
   const fields = /^(\d{1,4})x(.*;)$/.exec(filter);
@@ -249,7 +262,7 @@ function episodeMatcher(filter: string): (title: string) => boolean {
   const single = parts
     .filter((part) => !part.includes('-'))
     .map((part) =>
-      toRegExp(`\\b(?:s0?${fields[1]}[ \\-_.]?e0?${part}|${fields[1]}x0?${part})(?:\\D|\\b)`),
+      toRegExp(`\\b(?:s0?${fields[1]}[ -_.]?e0?${part}|${fields[1]}x0?${part})(?:\\D|\\b)`),
     );
   const ranges = parts
     .filter((part) => part.includes('-'))
@@ -259,7 +272,7 @@ function episodeMatcher(filter: string): (title: string) => boolean {
   return (title) => {
     if (single.some((pattern) => pattern.test(title))) return true;
     const found =
-      /\bs0?(\d{1,4})[ \-_.]?e(0?\d{1,4})(?:\D|\b)/i.exec(title) ??
+      /\bs0?(\d{1,4})[ -_.]?e(0?\d{1,4})(?:\D|\b)/i.exec(title) ??
       /\b(\d{1,4})x(0?\d{1,4})(?:\D|\b)/i.exec(title);
     if (!found) return false;
     const [theirs, episode] = [Number(found[1]), Number(found[2])];
@@ -301,9 +314,13 @@ export function skipReason(
   }
   if (!onceOnly) return null;
   const episode = episodeOf(article.title);
-  // Whether a repack of the same episode is wanted is a setting of the server.
-  const again = /repack|proper/i.test(article.title);
-  return episode && !again && episodes.includes(episode) ? 'episode' : null;
+  if (!episode || !episodes.includes(episode)) return null;
+  // Whether a repack of the same episode is wanted is a setting of the server. It takes one.
+  const again = ['REPACK', 'PROPER']
+    .filter((kind) => article.title.toUpperCase().includes(kind))
+    .map((kind) => `-${kind}`)
+    .join('');
+  return again && !episodes.includes(episode + again) ? null : 'episode';
 }
 
 type WatchConditions = Pick<
