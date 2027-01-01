@@ -6,6 +6,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { BbSectionCard } from '../../../components/bb-section-card/bb-section-card';
 import { BbRadio } from '../../../components/form-controls/bb-radio-group/bb-radio';
 import { BbRadioGroup } from '../../../components/form-controls/bb-radio-group/bb-radio-group';
+import { BbDigits } from '../../../directives/bb-digits';
 import { BbOptionText } from '../../../directives/bb-option-text';
 import { RatioLimitPipe } from '../../../pipes/ratio-limit-pipe';
 import { TimeLimitPipe } from '../../../pipes/time-limit-pipe';
@@ -13,16 +14,21 @@ import { createPreferencesAutoSave } from '../preferences-auto-save';
 import { QbSettingsStateService } from '../qb-settings-state.service';
 import { QbSettingsTabComponent } from '../qb-settings.interface';
 
-// qBittorrent uses -1 for "unlimited"; anything lower, or an empty field, is not sent.
+// A field that is empty or below 0 is not sent.
 const numberOptions = {
   nonNullable: true as const,
   updateOn: 'blur' as const,
-  validators: [Validators.required, Validators.min(-1)],
+  validators: [Validators.required, Validators.min(0)],
 };
+
+// qBittorrent gives -1 for a limit that is off; these are what one starts from, as on its own page.
+const DEFAULT_RATIO = 1;
+const DEFAULT_MINUTES = 1440;
 
 @Component({
   selector: 'app-qb-settings-seeding-ratios',
   imports: [
+    BbDigits,
     BbRadio,
     BbRadioGroup,
     BbOptionText,
@@ -93,12 +99,12 @@ export class SeedingRatios implements QbSettingsTabComponent, OnInit {
   }
 
   private updateRatioState(enabled: boolean): void {
-    this.setEnabled(this.form.controls.max_ratio, enabled);
+    this.setLimit(this.form.controls.max_ratio, enabled, DEFAULT_RATIO);
     this.updateActionState();
   }
 
   private updateSeedingTimeState(enabled: boolean): void {
-    this.setEnabled(this.form.controls.max_seeding_time, enabled);
+    this.setLimit(this.form.controls.max_seeding_time, enabled, DEFAULT_MINUTES);
     this.updateActionState();
   }
 
@@ -110,6 +116,11 @@ export class SeedingRatios implements QbSettingsTabComponent, OnInit {
       this.form.controls.max_ratio_act,
       max_ratio_enabled || max_seeding_time_enabled,
     );
+  }
+
+  private setLimit(control: FormControl<number>, enabled: boolean, initial: number): void {
+    if (enabled && control.value < 0) control.setValue(initial, { emitEvent: false });
+    this.setEnabled(control, enabled);
   }
 
   private setEnabled(control: FormControl, enabled: boolean): void {

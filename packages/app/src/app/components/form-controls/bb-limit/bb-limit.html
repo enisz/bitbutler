@@ -1,0 +1,27 @@
+@if (custom()) {
+  <input
+    #field
+    type="number"
+    class="form-control"
+    step="1"
+    bbDigits
+    [min]="min()"
+    [value]="number()"
+    [disabled]="disabled()"
+    [class.is-invalid]="invalid()"
+    [attr.aria-labelledby]="labelledBy()"
+    (input)="invalid.set(!isValid(field.value))"
+    (keydown.enter)="field.blur()"
+    (blur)="onBlur(field)"
+  />
+}
+<app-bb-radio-group
+  appearance="segmented"
+  [disabled]="disabled()"
+  [value]="custom()"
+  [attr.aria-labelledby]="labelledBy()"
+  (valueChange)="setCustom($event === true)"
+>
+  <app-bb-radio [value]="false" [label]="'general.limit.no-limit' | translate" />
+  <app-bb-radio [value]="true" [label]="'general.limit.custom' | translate" />
+</app-bb-radio-group>

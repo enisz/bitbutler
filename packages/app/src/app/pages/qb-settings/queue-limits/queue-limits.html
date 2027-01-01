@@ -11,54 +11,48 @@
             [label]="'pages.qb-settings.tab.queue-limits.field.queueing-enabled' | translate"
           />
         </div>
-        <div class="bb-option">
+        <div class="bb-option bb-option--stack-narrow">
           <div class="bb-option__text" bbOptionText>
-            <span class="bb-option__label">
+            <span class="bb-option__label" id="max-active-downloads-label">
               {{ 'pages.qb-settings.tab.queue-limits.field.max-active-downloads' | translate }}
             </span>
           </div>
-          <div class="bb-option__control bb-option__control--end">
-            <input
-              type="number"
-              class="form-control"
+          <div class="bb-option__control">
+            <app-bb-limit
               formControlName="max_active_downloads"
-              (keydown.enter)="$any($event.target).blur()"
-              [class.is-invalid]="form.controls.max_active_downloads.invalid"
-              min="-1"
+              labelledBy="max-active-downloads-label"
+              [min]="0"
+              [suggested]="3"
             />
           </div>
         </div>
-        <div class="bb-option">
+        <div class="bb-option bb-option--stack-narrow">
           <div class="bb-option__text" bbOptionText>
-            <span class="bb-option__label">
+            <span class="bb-option__label" id="max-active-uploads-label">
               {{ 'pages.qb-settings.tab.queue-limits.field.max-active-uploads' | translate }}
             </span>
           </div>
-          <div class="bb-option__control bb-option__control--end">
-            <input
-              type="number"
-              class="form-control"
+          <div class="bb-option__control">
+            <app-bb-limit
               formControlName="max_active_uploads"
-              (keydown.enter)="$any($event.target).blur()"
-              [class.is-invalid]="form.controls.max_active_uploads.invalid"
-              min="-1"
+              labelledBy="max-active-uploads-label"
+              [min]="0"
+              [suggested]="3"
             />
           </div>
         </div>
-        <div class="bb-option">
+        <div class="bb-option bb-option--stack-narrow">
           <div class="bb-option__text" bbOptionText>
-            <span class="bb-option__label">
+            <span class="bb-option__label" id="max-active-torrents-label">
               {{ 'pages.qb-settings.tab.queue-limits.field.max-active-torrents' | translate }}
             </span>
           </div>
-          <div class="bb-option__control bb-option__control--end">
-            <input
-              type="number"
-              class="form-control"
+          <div class="bb-option__control">
+            <app-bb-limit
               formControlName="max_active_torrents"
-              (keydown.enter)="$any($event.target).blur()"
-              [class.is-invalid]="form.controls.max_active_torrents.invalid"
-              min="-1"
+              labelledBy="max-active-torrents-label"
+              [min]="0"
+              [suggested]="5"
             />
           </div>
         </div>

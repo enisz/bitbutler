@@ -1,0 +1,49 @@
+.bb-banned__add {
+  display: flex;
+  gap: 8px;
+  padding: 4px 0 10px;
+
+  .form-control {
+    min-width: 0;
+  }
+
+  .btn {
+    flex: none;
+  }
+}
+
+.bb-banned__list {
+  max-height: 320px;
+  margin: 8px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.bb-banned__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  border-bottom: 1px solid color-mix(in srgb, var(--bs-border-color) 60%, transparent);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.bb-banned__ip {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.bb-banned__lift {
+  flex: none;
+  color: var(--bb-control-placeholder);
+
+  &:hover {
+    color: var(--bs-body-color);
+  }
+}

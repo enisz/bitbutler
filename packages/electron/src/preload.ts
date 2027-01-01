@@ -112,6 +112,7 @@ const QB_BRIDGE_METHODS: { [G in keyof BitButlerQbAPI]: { [M in keyof BitButlerQ
       setDownloadLimit: true,
       uploadLimit: true,
       setUploadLimit: true,
+      connectionStatus: true,
       speedLimitsMode: true,
       toggleSpeedLimitsMode: true,
     },

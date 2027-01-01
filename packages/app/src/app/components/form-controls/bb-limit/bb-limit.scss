@@ -1,0 +1,31 @@
+:host {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 100%;
+}
+
+.form-control {
+  flex: none;
+  width: 110px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+app-bb-radio-group {
+  flex: none;
+  width: 230px;
+}
+
+// Under its label on a phone: the choice first, with the number after it.
+@media (max-width: 575.98px) {
+  :host {
+    flex-direction: row-reverse;
+  }
+
+  app-bb-radio-group {
+    flex: 1;
+    width: auto;
+  }
+}

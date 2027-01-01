@@ -4,6 +4,7 @@ import {
   faBell,
   faBoxArchive,
   faCircleInfo,
+  faCircleNodes,
   faDatabase,
   faFileLines,
   faFilter,
@@ -15,6 +16,7 @@ import {
   faListOl,
   faPalette,
   faPercent,
+  faPlug,
   faPowerOff,
   faRightFromBracket,
   faRightLeft,
@@ -133,6 +135,16 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
           },
           {
             kind: 'pane',
+            id: 'connection',
+            labelKey: 'pages.qb-settings.tab.connection.title',
+            descriptionKey: 'pages.qb-settings.tab.connection.description',
+            icon: faPlug,
+            requiresPreferences: true,
+            loadComponent: () =>
+              import('../qb-settings/connection/connection').then((m) => m.Connection),
+          },
+          {
+            kind: 'pane',
             id: 'bandwidth',
             labelKey: 'pages.qb-settings.tab.bandwidth.title',
             descriptionKey: 'pages.qb-settings.tab.bandwidth.description',
@@ -169,6 +181,16 @@ export function buildSettingsPageConfig(serverName: () => string): SettingsPageC
             requiresPreferences: true,
             loadComponent: () =>
               import('../qb-settings/seeding-ratios/seeding-ratios').then((m) => m.SeedingRatios),
+          },
+          {
+            kind: 'pane',
+            id: 'bittorrent',
+            labelKey: 'pages.qb-settings.tab.bittorrent.title',
+            descriptionKey: 'pages.qb-settings.tab.bittorrent.description',
+            icon: faCircleNodes,
+            requiresPreferences: true,
+            loadComponent: () =>
+              import('../qb-settings/bittorrent/bittorrent').then((m) => m.Bittorrent),
           },
           {
             kind: 'pane',

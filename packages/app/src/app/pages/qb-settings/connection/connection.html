@@ -1,0 +1,345 @@
+<form [formGroup]="form">
+  <div class="bb-cards">
+    <app-bb-section-card [title]="'pages.qb-settings.tab.connection.label.incoming' | translate">
+      @if (status(); as status) {
+        <div class="bb-connection__status" data-testid="connection-status">
+          <span
+            class="bb-connection__dot"
+            [class]="'bb-connection__dot--' + status"
+            aria-hidden="true"
+          ></span>
+          <span>
+            <strong>{{ 'pages.qb-settings.tab.connection.status.' + status | translate }}</strong>
+            <span class="bb-option__sub">{{
+              'pages.qb-settings.tab.connection.status.' + status + '-sub' | translate
+            }}</span>
+          </span>
+        </div>
+      }
+      <div class="bb-options">
+        <div class="bb-option bb-option--stack-narrow">
+          <div class="bb-option__text" bbOptionText>
+            <label class="bb-option__label" for="listen-port">{{
+              'pages.qb-settings.tab.connection.field.listen-port' | translate
+            }}</label>
+            <span class="bb-option__sub">{{
+              (value().listen_port === 0
+                ? 'pages.qb-settings.tab.connection.hint.listen-port-zero'
+                : 'pages.qb-settings.tab.connection.hint.listen-port'
+              ) | translate
+            }}</span>
+          </div>
+          <div class="bb-option__control bb-option__control--end gap-2">
+            <input
+              type="number"
+              class="form-control"
+              id="listen-port"
+              formControlName="listen_port"
+              [class.is-invalid]="
+                form.controls.listen_port.touched && form.controls.listen_port.invalid
+              "
+              (keydown.enter)="$any($event.target).blur()"
+              bbDigits
+              min="0"
+              max="65535"
+            />
+            <button
+              type="button"
+              class="btn btn-outline-primary btn-split"
+              data-testid="random-port"
+              (click)="pickRandomPort()"
+            >
+              <bb-btn-content
+                [icon]="icons.faDice"
+                [text]="'pages.qb-settings.tab.connection.button.random-port' | translate"
+                position="end"
+              ></bb-btn-content>
+            </button>
+          </div>
+        </div>
+
+        <app-bb-switch
+          inputId="upnp"
+          formControlName="upnp"
+          [label]="'pages.qb-settings.tab.connection.field.upnp' | translate"
+          [sub]="'pages.qb-settings.tab.connection.hint.upnp' | translate"
+        />
+
+        @if (has('bittorrent_protocol')) {
+          <div class="bb-option bb-option--stack-narrow">
+            <div class="bb-option__text" bbOptionText>
+              <label class="bb-option__label" for="bittorrent-protocol">{{
+                'pages.qb-settings.tab.connection.field.bittorrent-protocol' | translate
+              }}</label>
+            </div>
+            <div class="bb-option__control">
+              <ng-select
+                labelForId="bittorrent-protocol"
+                [items]="protocols"
+                [clearable]="false"
+                [searchable]="false"
+                formControlName="bittorrent_protocol"
+              >
+                <ng-template ng-label-tmp let-item="item">{{
+                  'pages.qb-settings.tab.connection.protocol.' + item | translate
+                }}</ng-template>
+                <ng-template ng-option-tmp let-item="item">{{
+                  'pages.qb-settings.tab.connection.protocol.' + item | translate
+                }}</ng-template>
+              </ng-select>
+            </div>
+          </div>
+        }
+      </div>
+    </app-bb-section-card>
+
+    <app-bb-section-card [title]="'pages.qb-settings.tab.connection.label.limits' | translate">
+      <div class="bb-options">
+        <div class="bb-option bb-option--stack-narrow">
+          <div class="bb-option__text" bbOptionText>
+            <span class="bb-option__label" id="max-connec-label">
+              {{ 'pages.qb-settings.tab.connection.field.max-connec' | translate }}
+            </span>
+            <span class="bb-option__sub">{{
+              'pages.qb-settings.tab.connection.hint.max-connec' | translate
+            }}</span>
+          </div>
+          <div class="bb-option__control">
+            <app-bb-limit
+              formControlName="max_connec"
+              labelledBy="max-connec-label"
+              [suggested]="500"
+            />
+          </div>
+        </div>
+        <div class="bb-option bb-option--stack-narrow">
+          <div class="bb-option__text" bbOptionText>
+            <span class="bb-option__label" id="max-connec-per-torrent-label">
+              {{ 'pages.qb-settings.tab.connection.field.max-connec-per-torrent' | translate }}
+            </span>
+          </div>
+          <div class="bb-option__control">
+            <app-bb-limit
+              formControlName="max_connec_per_torrent"
+              labelledBy="max-connec-per-torrent-label"
+              [suggested]="100"
+            />
+          </div>
+        </div>
+        <div class="bb-option bb-option--stack-narrow">
+          <div class="bb-option__text" bbOptionText>
+            <span class="bb-option__label" id="max-uploads-label">
+              {{ 'pages.qb-settings.tab.connection.field.max-uploads' | translate }}
+            </span>
+            <span class="bb-option__sub">{{
+              'pages.qb-settings.tab.connection.hint.max-uploads' | translate
+            }}</span>
+          </div>
+          <div class="bb-option__control">
+            <app-bb-limit
+              formControlName="max_uploads"
+              labelledBy="max-uploads-label"
+              [suggested]="20"
+            />
+          </div>
+        </div>
+        <div class="bb-option bb-option--stack-narrow">
+          <div class="bb-option__text" bbOptionText>
+            <span class="bb-option__label" id="max-uploads-per-torrent-label">
+              {{ 'pages.qb-settings.tab.connection.field.max-uploads-per-torrent' | translate }}
+            </span>
+          </div>
+          <div class="bb-option__control">
+            <app-bb-limit
+              formControlName="max_uploads_per_torrent"
+              labelledBy="max-uploads-per-torrent-label"
+              [suggested]="4"
+            />
+          </div>
+        </div>
+      </div>
+    </app-bb-section-card>
+
+    @if (hasProxy()) {
+      <app-bb-section-card [title]="'pages.qb-settings.tab.connection.label.proxy' | translate">
+        <div class="bb-options">
+          <div class="bb-option bb-option--stack-narrow">
+            <div class="bb-option__text" bbOptionText>
+              <label class="bb-option__label" for="proxy-type">{{
+                'pages.qb-settings.tab.connection.field.proxy-type' | translate
+              }}</label>
+              <span class="bb-option__sub">{{
+                'pages.qb-settings.tab.connection.hint.proxy-type' | translate
+              }}</span>
+            </div>
+            <div class="bb-option__control">
+              <ng-select
+                labelForId="proxy-type"
+                [items]="proxyTypes"
+                [clearable]="false"
+                [searchable]="false"
+                formControlName="proxy_type"
+              >
+                <ng-template ng-label-tmp let-item="item">{{
+                  item === 'None'
+                    ? ('pages.qb-settings.tab.connection.proxy-none' | translate)
+                    : item
+                }}</ng-template>
+                <ng-template ng-option-tmp let-item="item">{{
+                  item === 'None'
+                    ? ('pages.qb-settings.tab.connection.proxy-none' | translate)
+                    : item
+                }}</ng-template>
+              </ng-select>
+            </div>
+          </div>
+
+          @if (value().proxy_type !== 'None') {
+            <div class="bb-option bb-option--stack-narrow">
+              <div class="bb-option__text" bbOptionText>
+                <label class="bb-option__label" for="proxy-ip">{{
+                  'pages.qb-settings.tab.connection.field.proxy-ip' | translate
+                }}</label>
+              </div>
+              <div class="bb-option__control">
+                <input
+                  type="text"
+                  class="form-control"
+                  id="proxy-ip"
+                  formControlName="proxy_ip"
+                  [class.is-invalid]="
+                    form.controls.proxy_ip.touched && form.controls.proxy_ip.invalid
+                  "
+                  (keydown.enter)="$any($event.target).blur()"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </div>
+            </div>
+
+            <div class="bb-option">
+              <div class="bb-option__text" bbOptionText>
+                <label class="bb-option__label" for="proxy-port">{{
+                  'pages.qb-settings.tab.connection.field.proxy-port' | translate
+                }}</label>
+              </div>
+              <div class="bb-option__control bb-option__control--end gap-2">
+                <input
+                  type="number"
+                  class="form-control"
+                  id="proxy-port"
+                  formControlName="proxy_port"
+                  [class.is-invalid]="
+                    form.controls.proxy_port.touched && form.controls.proxy_port.invalid
+                  "
+                  (keydown.enter)="$any($event.target).blur()"
+                  bbDigits
+                  min="1"
+                  max="65535"
+                />
+              </div>
+            </div>
+
+            @if (proxyIncomplete()) {
+              <div class="bb-option__note" data-testid="proxy-incomplete">
+                {{ 'pages.qb-settings.tab.connection.hint.proxy-incomplete' | translate }}
+              </div>
+            }
+            @if (value().proxy_type !== 'SOCKS4') {
+              <app-bb-switch
+                inputId="proxy-auth-enabled"
+                formControlName="proxy_auth_enabled"
+                [label]="'pages.qb-settings.tab.connection.field.proxy-auth-enabled' | translate"
+              />
+
+              @if (value().proxy_auth_enabled) {
+                <div class="bb-option bb-option--stack-narrow">
+                  <div class="bb-option__text" bbOptionText>
+                    <label class="bb-option__label" for="proxy-username">{{
+                      'pages.qb-settings.tab.connection.field.proxy-username' | translate
+                    }}</label>
+                  </div>
+                  <div class="bb-option__control">
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="proxy-username"
+                      formControlName="proxy_username"
+                      [class.is-invalid]="
+                        form.controls.proxy_username.touched && form.controls.proxy_username.invalid
+                      "
+                      (keydown.enter)="$any($event.target).blur()"
+                      autocomplete="off"
+                      spellcheck="false"
+                    />
+                  </div>
+                </div>
+
+                <div class="bb-option bb-option--stack-narrow">
+                  <div class="bb-option__text" bbOptionText>
+                    <label class="bb-option__label" for="proxy-password">{{
+                      'pages.qb-settings.tab.connection.field.proxy-password' | translate
+                    }}</label>
+                    <span class="bb-option__sub">{{
+                      'pages.qb-settings.tab.connection.hint.proxy-password' | translate
+                    }}</span>
+                  </div>
+                  <div class="bb-option__control">
+                    <input
+                      type="password"
+                      class="form-control"
+                      id="proxy-password"
+                      formControlName="proxy_password"
+                      [class.is-invalid]="
+                        form.controls.proxy_password.touched && form.controls.proxy_password.invalid
+                      "
+                      (keydown.enter)="$any($event.target).blur()"
+                      autocomplete="new-password"
+                    />
+                  </div>
+                </div>
+              }
+              <app-bb-switch
+                inputId="proxy-hostname-lookup"
+                formControlName="proxy_hostname_lookup"
+                [label]="'pages.qb-settings.tab.connection.field.proxy-hostname-lookup' | translate"
+                [sub]="'pages.qb-settings.tab.connection.hint.proxy-hostname-lookup' | translate"
+              />
+            }
+            <h4 class="bb-connection__group">
+              {{ 'pages.qb-settings.tab.connection.label.proxy-use' | translate }}
+            </h4>
+            <app-bb-switch
+              inputId="proxy-bittorrent"
+              formControlName="proxy_bittorrent"
+              [label]="'pages.qb-settings.tab.connection.field.proxy-bittorrent' | translate"
+            />
+
+            @if (value().proxy_bittorrent) {
+              <app-bb-switch
+                inputId="proxy-peer-connections"
+                formControlName="proxy_peer_connections"
+                [label]="
+                  'pages.qb-settings.tab.connection.field.proxy-peer-connections' | translate
+                "
+                [sub]="'pages.qb-settings.tab.connection.hint.proxy-peer-connections' | translate"
+              />
+            }
+            <app-bb-switch
+              inputId="proxy-rss"
+              formControlName="proxy_rss"
+              [label]="'pages.qb-settings.tab.connection.field.proxy-rss' | translate"
+            />
+
+            <app-bb-switch
+              inputId="proxy-misc"
+              formControlName="proxy_misc"
+              [label]="'pages.qb-settings.tab.connection.field.proxy-misc' | translate"
+              [sub]="'pages.qb-settings.tab.connection.hint.proxy-misc' | translate"
+            />
+          }
+        </div>
+      </app-bb-section-card>
+    }
+  </div>
+</form>
