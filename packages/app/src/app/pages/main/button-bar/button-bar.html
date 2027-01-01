@@ -113,6 +113,10 @@
         formControlName="search"
       />
 
+      @if (!searchForm.get('search')?.value) {
+        <kbd class="bb-key-hint bb-search__key" aria-hidden="true">Ctrl K</kbd>
+      }
+
       <button
         type="button"
         class="input-group-text bb-search__addon bb-search__clear"

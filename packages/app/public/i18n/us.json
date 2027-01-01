@@ -2404,6 +2404,13 @@
           }
         }
       },
+      "search": {
+        "placeholder": "Search",
+        "label": "Search the settings",
+        "more": "{{count}} more",
+        "none": "No match",
+        "none-sub": "Try a shorter or another word."
+      },
       "nav": {
         "back": "Back",
         "group": {
