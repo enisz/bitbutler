@@ -99,6 +99,16 @@ describe('Bandwidth', () => {
     expect(component.hasScheduler()).toBe(false);
   });
 
+  it('sends the hour and the minute together, which qBittorrent ignores alone', async () => {
+    component.form.controls.schedule_from_min.setValue(45);
+    await new Promise((resolve) => setTimeout(resolve));
+
+    expect(TestBed.inject(QbService).app.setPreferences).toHaveBeenCalledExactlyOnceWith(
+      expect.anything(),
+      { schedule_from_hour: 8, schedule_from_min: 45 },
+    );
+  });
+
   it('should disable scheduler sub-fields when scheduler_enabled is false', () => {
     component.form.controls.scheduler_enabled.setValue(false);
     expect(component.form.controls.schedule_from_hour.disabled).toBe(true);

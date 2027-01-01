@@ -162,6 +162,8 @@ export interface BitButlerQbAPI {
     setDownloadLimit(serverId: string, limit: number): R<void>;
     uploadLimit(serverId: string): R<number>;
     setUploadLimit(serverId: string, limit: number): R<void>;
+    /** `connected`, `firewalled` (no incoming connection so far) or `disconnected`. */
+    connectionStatus(serverId: string): R<string>;
     speedLimitsMode(serverId: string): R<boolean>;
     toggleSpeedLimitsMode(serverId: string): R<void>;
   };
@@ -258,6 +260,7 @@ const QB_METHOD_MAP: Record<QbMethodName, true> = {
   'transfer.setDownloadLimit': true,
   'transfer.uploadLimit': true,
   'transfer.setUploadLimit': true,
+  'transfer.connectionStatus': true,
   'transfer.speedLimitsMode': true,
   'transfer.toggleSpeedLimitsMode': true,
   'rss.items': true,

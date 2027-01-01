@@ -14,7 +14,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { isNarrow, observeWidth } from '../../../utils/observe-width';
 import { BbRadio } from './bb-radio';
 
-export type BbRadioGroupAppearance = 'list' | 'cards' | 'tiles';
+export type BbRadioGroupAppearance = 'list' | 'cards' | 'tiles' | 'segmented';
 
 export type BbRadioGroupNarrow = 'auto' | 'segmented' | 'list';
 
@@ -33,6 +33,7 @@ let nextId = 0;
  *   to one per row
  * - `tiles`: fixed-size square tiles without a radio circle, an icon (`[bbRadioIcon]` content
  *   of each radio) above the label, wrapping as needed (language, theme family and mode)
+ * - `segmented`: one row of equal segments in a single frame, for a few short labels
  *
  * In a narrow container cards become a segmented control (3 options or fewer) or a compact list;
  * `narrow` overrides which.
@@ -75,6 +76,7 @@ export class BbRadioGroup<T = unknown> implements ControlValueAccessor {
   private readonly isNarrow = isNarrow(observeWidth(inject(ElementRef)), NARROW_BELOW);
 
   public readonly narrowMode = computed<'none' | 'segmented' | 'list'>(() => {
+    if (this.appearance() === 'segmented') return 'segmented';
     if (this.appearance() !== 'cards' || !this.isNarrow()) return 'none';
     const narrow = this.narrow();
     if (narrow !== 'auto') return narrow;

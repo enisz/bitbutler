@@ -20,6 +20,14 @@ export async function setUploadLimit(serverId: string, limit: number): Promise<v
   await post(serverId, 'setUploadLimit', { limit: String(limit) });
 }
 
+export async function connectionStatus(serverId: string): Promise<string> {
+  const info = await qbCall<{ connection_status: string }>(serverId, {
+    method: 'GET',
+    path: '/api/v2/transfer/info',
+  });
+  return info.connection_status;
+}
+
 // qBittorrent answers 0 or 1.
 export async function speedLimitsMode(serverId: string): Promise<boolean> {
   const raw = await qbCall<number>(serverId, {

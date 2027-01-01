@@ -1,0 +1,44 @@
+input[type='number'].form-control {
+  max-width: 160px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.btn {
+  flex: none;
+}
+
+.bb-connection__status {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 4px 0 12px;
+
+  strong {
+    font-weight: 600;
+  }
+}
+
+.bb-connection__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--bs-warning);
+
+  &--connected {
+    background: var(--bs-success);
+  }
+
+  &--disconnected {
+    background: var(--bs-danger);
+  }
+}
+
+.bb-connection__group {
+  margin: 0;
+  padding: 20px 0 4px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}

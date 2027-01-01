@@ -92,6 +92,8 @@ describe('SeedingRatios', () => {
 
     expect(qbMock.app.setPreferences).toHaveBeenCalledExactlyOnceWith('server-1', {
       max_ratio_enabled: !enabled,
+      // qBittorrent would take a missing value for 0.
+      max_ratio: 2,
     });
   });
 
@@ -111,20 +113,46 @@ describe('SeedingRatios', () => {
     expect(toastMock.danger).toHaveBeenCalled();
   });
 
-  it('accepts the stored -1 (unlimited) in a rendered field', () => {
-    const state = TestBed.inject(QbSettingsStateService) as unknown as {
-      preferences: { set(value: object): void; (): object };
-    };
-    state.preferences.set({
-      ...state.preferences(),
+  it('sends the switch along with a changed value, which qBittorrent ignores alone', async () => {
+    component.form.controls.max_ratio.setValue(3);
+    await flush();
+
+    expect(qbMock.app.setPreferences).toHaveBeenCalledExactlyOnceWith('server-1', {
       max_ratio_enabled: true,
+      max_ratio: 3,
+    });
+  });
+
+  it('starts from a usable value when a limit that was off is switched on', async () => {
+    stateServiceMock.preferences.set({
+      ...MOCK_PREFS,
+      max_ratio_enabled: false,
       max_ratio: -1,
-      max_seeding_time_enabled: true,
+      max_seeding_time_enabled: false,
       max_seeding_time: -1,
     });
-    const rendered = TestBed.createComponent(SeedingRatios);
-    rendered.detectChanges();
+    component = TestBed.createComponent(SeedingRatios).componentInstance;
+    component.ngOnInit();
 
-    expect(rendered.componentInstance.form.valid).toBe(true);
+    component.form.controls.max_ratio_enabled.setValue(true);
+    await flush();
+    expect(qbMock.app.setPreferences).toHaveBeenLastCalledWith('server-1', {
+      max_ratio_enabled: true,
+      max_ratio: 1,
+    });
+
+    component.form.controls.max_seeding_time_enabled.setValue(true);
+    await flush();
+    expect(qbMock.app.setPreferences).toHaveBeenLastCalledWith('server-1', {
+      max_seeding_time_enabled: true,
+      max_seeding_time: 1440,
+    });
+  });
+
+  it('never sends a negative limit', async () => {
+    component.form.controls.max_ratio.setValue(-1);
+    await flush();
+
+    expect(qbMock.app.setPreferences).not.toHaveBeenCalled();
   });
 });

@@ -18,7 +18,7 @@ const numberOptions = {
   selector: 'app-qb-settings-rss',
   imports: [BbOptionText, BbSectionCard, BbSwitch, ReactiveFormsModule, TranslatePipe],
   templateUrl: './rss.html',
-  styleUrl: '../queue-limits/queue-limits.scss',
+  styleUrl: './rss.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class QbRss implements QbSettingsTabComponent, OnInit {

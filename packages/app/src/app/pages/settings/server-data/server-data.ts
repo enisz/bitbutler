@@ -10,8 +10,6 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import {
   faCircleInfo,
@@ -20,7 +18,6 @@ import {
   faTriangleExclamation,
 } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { filter, map, startWith } from 'rxjs';
 import { BbSectionCard } from '../../../components/bb-section-card/bb-section-card';
 import { BbSwitch } from '../../../components/form-controls/bb-switch/bb-switch';
 import { FilesizePipe } from '../../../pipes/filesize-pipe';
@@ -32,9 +29,9 @@ import { ServerDataSyncService } from '../../../services/server-data-sync.servic
 import { ServerStoreService } from '../../../services/server-store.service';
 import { ToastService } from '../../../services/toast.service';
 import { TorrentNotesService } from '../../../services/torrent-notes.service';
+import { injectPaneOnScreen } from '../pane-on-screen';
 import { SettingsTabComponent } from '../settings.interface';
 
-const PANE_URL = /\/settings\/server-data(?:[?#]|$)/;
 const TEXT = 'pages.settings.tab.server-data';
 /** Room for about two hundred long notes. */
 const LOW_SPACE = 64 * 1024;
@@ -57,7 +54,6 @@ interface UsageRow {
 })
 export class ServerData implements SettingsTabComponent {
   private readonly injector = inject(Injector);
-  private readonly router = inject(Router);
   private readonly sync = inject(ServerDataSyncService);
   private readonly notes = inject(TorrentNotesService);
   private readonly filters = inject(SavedFiltersService);
@@ -108,14 +104,7 @@ export class ServerData implements SettingsTabComponent {
   protected readonly low = computed(() => (this.usage()?.free ?? Infinity) < LOW_SPACE);
 
   // Every settings pane stays mounted: the server is asked again whenever this one is opened.
-  private readonly onScreen = toSignal(
-    this.router.events.pipe(
-      filter((event) => event instanceof NavigationEnd),
-      startWith(null),
-      map(() => PANE_URL.test(this.router.url)),
-    ),
-    { initialValue: false },
-  );
+  private readonly onScreen = injectPaneOnScreen('server-data');
   private readonly _opened = effect(() => {
     if (this.onScreen()) untracked(() => void this.sync.reload());
   });

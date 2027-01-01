@@ -406,6 +406,9 @@ export class QbService {
     setUploadLimit: (serverId: string, limit: number): Promise<void> =>
       this.call(serverId, () => this.qb.transfer.setUploadLimit(serverId, limit)),
 
+    connectionStatus: (serverId: string): Promise<string> =>
+      this.call(serverId, () => this.qb.transfer.connectionStatus(serverId)),
+
     speedLimitsMode: (serverId: string): Promise<boolean> =>
       this.call(serverId, () => this.qb.transfer.speedLimitsMode(serverId)),
 

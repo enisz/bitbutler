@@ -2,8 +2,8 @@ import { QB_METHODS } from '@bitbutler/shared';
 import { describe, expect, it } from 'vitest';
 
 describe('QB_METHODS', () => {
-  it('lists all 81 bridge methods', () => {
-    expect(QB_METHODS).toHaveLength(81);
+  it('lists all 82 bridge methods', () => {
+    expect(QB_METHODS).toHaveLength(82);
   });
 
   it('uses stop/start rather than pause/resume', () => {

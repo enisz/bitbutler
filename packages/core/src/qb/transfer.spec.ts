@@ -53,6 +53,15 @@ describe('transfer domain', () => {
     expect(await transfer.uploadLimit('s')).toBe(2048);
   });
 
+  it('reads the connection status from the transfer info', async () => {
+    mockQbCall.mockResolvedValue({ connection_status: 'firewalled', dht_nodes: 3 });
+    expect(await transfer.connectionStatus('s')).toBe('firewalled');
+    expect(mockQbCall).toHaveBeenCalledWith('s', {
+      method: 'GET',
+      path: '/api/v2/transfer/info',
+    });
+  });
+
   it.each([
     [1, true],
     [0, false],

@@ -95,23 +95,6 @@ describe('QueueLimits', () => {
     );
   });
 
-  it('number fields save on blur', () => {
-    for (const name of ['max_active_downloads', 'max_active_uploads', 'max_active_torrents']) {
-      expect(component.form.get(name)!.updateOn).toBe('blur');
-    }
-  });
-
-  it.each([null, -2])('never sends %s as a queue limit', async (value) => {
-    component.form.controls.queueing_enabled.setValue(true);
-    await flush();
-    qbMock.app.setPreferences.mockClear();
-
-    component.form.controls.max_active_downloads.setValue(value as number);
-    await flush();
-
-    expect(qbMock.app.setPreferences).not.toHaveBeenCalled();
-  });
-
   it('a failed request reverts the field and shows the error toast', async () => {
     const before = component.form.controls.queueing_enabled.value;
     qbMock.app.setPreferences.mockRejectedValueOnce(new Error('nope'));
@@ -123,12 +106,18 @@ describe('QueueLimits', () => {
     expect(toastMock.danger).toHaveBeenCalled();
   });
 
-  it('accepts the stored -1 (unlimited) and keeps saving', async () => {
-    stateServiceMock.preferences.set({ ...MOCK_PREFS, max_active_uploads: -1 });
+  it('offers a limit of 0, which qBittorrent takes as it is', () => {
+    stateServiceMock.preferences.set({
+      ...MOCK_PREFS,
+      max_active_downloads: 0,
+      max_active_uploads: -1,
+    });
     fixture = TestBed.createComponent(QueueLimits);
-    component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.form.controls.max_active_uploads.valid).toBe(true);
+    const fields = [...fixture.nativeElement.querySelectorAll('app-bb-limit')].map(
+      (limit) => limit.querySelector('input[type=number]')?.value,
+    );
+    expect(fields).toEqual(['0', undefined, '20']);
   });
 });

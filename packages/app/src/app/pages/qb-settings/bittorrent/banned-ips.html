@@ -1,0 +1,59 @@
+<app-bb-section-card [title]="'pages.qb-settings.tab.bittorrent.banned.title' | translate">
+  <div class="bb-banned__add">
+    <input
+      #field
+      type="text"
+      class="form-control"
+      autocomplete="off"
+      spellcheck="false"
+      [placeholder]="'pages.qb-settings.tab.bittorrent.banned.address' | translate"
+      [attr.aria-label]="'pages.qb-settings.tab.bittorrent.banned.address' | translate"
+      [class.is-invalid]="invalid()"
+      (input)="invalid.set(false)"
+      (keydown.enter)="$event.preventDefault(); ban(field)"
+    />
+    <button
+      type="button"
+      class="btn btn-outline-primary btn-split"
+      data-testid="ban-ip"
+      [disabled]="saving()"
+      (click)="ban(field)"
+    >
+      <bb-btn-content
+        [icon]="icons.faBan"
+        [text]="'pages.qb-settings.tab.bittorrent.banned.ban' | translate"
+        position="end"
+      ></bb-btn-content>
+    </button>
+  </div>
+  @if (addresses().length) {
+    <div class="bb-option__sub">
+      {{
+        'pages.qb-settings.tab.bittorrent.banned.count' | translate: { count: addresses().length }
+      }}
+    </div>
+    <ul class="bb-banned__list">
+      @for (ip of addresses(); track ip) {
+        <li class="bb-banned__row">
+          <span class="bb-banned__ip">{{ ip }}</span>
+          <button
+            type="button"
+            class="btn btn-sm bb-banned__lift"
+            data-testid="lift-ban"
+            [disabled]="saving()"
+            [attr.aria-label]="'pages.qb-settings.tab.bittorrent.banned.lift' | translate: { ip }"
+            [bbTooltip]="'pages.qb-settings.tab.bittorrent.banned.lift' | translate: { ip }"
+            placement="left"
+            (click)="lift(ip)"
+          >
+            <fa-icon [icon]="icons.faXmark" aria-hidden="true"></fa-icon>
+          </button>
+        </li>
+      }
+    </ul>
+  } @else {
+    <div class="bb-option__sub">
+      {{ 'pages.qb-settings.tab.bittorrent.banned.empty' | translate }}
+    </div>
+  }
+</app-bb-section-card>
