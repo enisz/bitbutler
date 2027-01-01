@@ -1,0 +1,66 @@
+<div class="modal-header">
+  <h5 class="modal-title">{{ 'components.modals.peers-editor.title' | translate }}</h5>
+  <button
+    type="button"
+    class="btn-close"
+    [attr.aria-label]="'general.button.close' | translate"
+    [disabled]="saving()"
+    (click)="activeModal.dismiss()"
+  ></button>
+</div>
+<div class="modal-body">
+  <form (submit)="$event.preventDefault(); save()">
+    <div class="form-floating">
+      <textarea
+        class="form-control"
+        id="peers"
+        style="height: 160px"
+        autocapitalize="off"
+        spellcheck="false"
+        placeholder="192.0.2.1:6881"
+        aria-describedby="peers-error peers-hint"
+        [class.is-invalid]="errorLine() || banned().length"
+        [formControl]="control"
+        autofocus
+      ></textarea>
+      <label for="peers">{{ 'components.modals.peers-editor.addresses' | translate }}</label>
+      <div class="invalid-feedback" id="peers-error" role="alert" data-testid="peers-error">
+        @if (errorLine(); as line) {
+          {{ 'components.modals.peers-editor.error' | translate: { line } }}
+        } @else if (banned().length) {
+          {{ 'components.modals.peers-editor.banned' | translate: { peers: banned().join(', ') } }}
+        }
+      </div>
+    </div>
+    <div class="form-text" id="peers-hint">
+      {{ 'components.modals.peers-editor.hint' | translate }}
+    </div>
+  </form>
+</div>
+<div class="modal-footer">
+  <button
+    type="button"
+    class="btn btn-sm btn-outline-secondary btn-split"
+    [disabled]="saving()"
+    (click)="activeModal.dismiss()"
+  >
+    <bb-btn-content
+      [icon]="icons.faXmark"
+      [text]="'general.button.cancel' | translate"
+      position="end"
+    ></bb-btn-content>
+  </button>
+  <button
+    type="button"
+    class="btn btn-primary btn-sm btn-split"
+    data-testid="peers-save"
+    [disabled]="!canSave()"
+    (click)="save()"
+  >
+    <bb-btn-content
+      [icon]="icons.faPlus"
+      [text]="'general.button.add' | translate"
+      position="end"
+    ></bb-btn-content>
+  </button>
+</div>

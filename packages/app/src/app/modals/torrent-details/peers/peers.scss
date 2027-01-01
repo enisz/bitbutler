@@ -1,0 +1,22 @@
+.bb-peers__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.bb-list-heading {
+  flex: 1;
+  margin: 4px 2px;
+  font-size: 0.65625rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bb-control-placeholder);
+}
+
+.bb-peers__hint {
+  margin: 0 2px 10px;
+  font-size: 0.8125rem;
+  color: var(--bb-control-placeholder);
+}

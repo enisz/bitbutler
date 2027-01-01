@@ -558,7 +558,13 @@
             }
           },
           "list": {
-            "progress": "The peer has"
+            "progress": "The peer has",
+            "peers": "Peers ({{ count }})"
+          },
+          "add-blocked": {
+            "private": "Peers cannot be added to a private torrent.",
+            "checking": "Peers cannot be added while the torrent is being checked.",
+            "queued": "Peers cannot be added while the torrent is queued."
           }
         },
         "trackers": {
@@ -1150,6 +1156,21 @@
           "read": "Read, will not be downloaded",
           "episode": "This episode is there already",
           "pause": "Left out because of the pause"
+        }
+      },
+      "peers-editor": {
+        "title": "Add Peers",
+        "addresses": "Addresses, one per line",
+        "hint": "An IP address with a port, an IPv6 one in brackets: [2001:db8::1]:6881",
+        "error": "Line {{ line }} is not an IP address with a port.",
+        "banned": "Banned on the server: {{ peers }}. Take it out, or lift the ban in the settings, on the BitTorrent page.",
+        "toast": {
+          "added-title": "Peers Added",
+          "added": "They appear in the list once they are connected.",
+          "some-title": "Some Peers Not Added",
+          "some": "Added: {{ added }}, refused by the server: {{ failed }}.",
+          "failed-title": "Failed to Add Peers",
+          "refused": "The server refused all of them."
         }
       }
     },
@@ -2846,6 +2867,16 @@
     },
     "tracker-merge": {
       "failed-title": "Failed to Update Trackers"
+    },
+    "peer-ban": {
+      "ban": "Ban",
+      "confirm": {
+        "title": "Ban Peer",
+        "message": "Are you sure you want to ban {{ ip }}?",
+        "scope-title": "Applies to the Whole Server",
+        "scope": "The ban is for every torrent, not only this one. It can be lifted in the settings, on the BitTorrent page."
+      },
+      "failed-title": "Failed to Ban Peer"
     }
   },
   "utils": {},

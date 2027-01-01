@@ -558,7 +558,13 @@
             }
           },
           "list": {
-            "progress": "A peernél megvan"
+            "progress": "A peernél megvan",
+            "peers": "Peerek ({{ count }})"
+          },
+          "add-blocked": {
+            "private": "Privát torrenthez nem lehet peert hozzáadni.",
+            "checking": "Ellenőrzés közben nem lehet peert hozzáadni.",
+            "queued": "Sorban álló torrenthez nem lehet peert hozzáadni."
           }
         },
         "trackers": {
@@ -1150,6 +1156,21 @@
           "read": "Olvasott, ezt nem tölti le",
           "episode": "Ez a rész már megvan",
           "pause": "A szünet miatt kimarad"
+        }
+      },
+      "peers-editor": {
+        "title": "Peerek hozzáadása",
+        "addresses": "Címek, soronként egy",
+        "hint": "IP-cím porttal, az IPv6 szögletes zárójelben: [2001:db8::1]:6881",
+        "error": "A(z) {{ line }}. sor nem IP-cím porttal.",
+        "banned": "Tiltva van a szerveren: {{ peers }}. Vedd ki innen, vagy oldd fel a tiltást a beállításokban, a BitTorrent lapon.",
+        "toast": {
+          "added-title": "Peerek hozzáadva",
+          "added": "A listában akkor jelennek meg, ha létrejött a kapcsolat.",
+          "some-title": "Néhány peer nem lett hozzáadva",
+          "some": "Hozzáadva: {{ added }}, a szerver elutasította: {{ failed }}.",
+          "failed-title": "A peerek hozzáadása sikertelen",
+          "refused": "A szerver mindegyiket elutasította."
         }
       }
     },
@@ -2846,6 +2867,16 @@
     },
     "tracker-merge": {
       "failed-title": "A trackerek frissítése sikertelen"
+    },
+    "peer-ban": {
+      "ban": "Tiltás",
+      "confirm": {
+        "title": "Peer tiltása",
+        "message": "Biztosan letiltod ezt: {{ ip }}?",
+        "scope-title": "Az egész szerverre érvényes",
+        "scope": "A tiltás minden torrentre vonatkozik, nem csak erre. Feloldani a beállításokban, a BitTorrent lapon lehet."
+      },
+      "failed-title": "A peer tiltása sikertelen"
     }
   },
   "utils": {},

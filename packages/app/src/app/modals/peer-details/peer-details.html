@@ -107,7 +107,20 @@
   }
 </div>
 
-<div class="modal-footer">
+<div class="modal-footer bb-peer__footer">
+  @if ($safeNavigationMigration(shown()?.ip); as ip) {
+    <button
+      type="button"
+      class="btn btn-sm btn-outline-danger btn-split"
+      data-testid="peer-ban"
+      (click)="ban(ip)"
+    >
+      <bb-btn-content
+        [icon]="icons.faBan"
+        [text]="'services.peer-ban.ban' | translate"
+      ></bb-btn-content>
+    </button>
+  }
   <button
     type="button"
     class="btn btn-sm btn-outline-secondary btn-split"

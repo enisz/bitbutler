@@ -195,3 +195,10 @@
   font-weight: 500;
   overflow-wrap: anywhere;
 }
+
+// Three buttons of the same width would break the longest text into two lines.
+.bb-peer__footer > .btn {
+  flex: 1 1 auto;
+  width: auto;
+  white-space: nowrap;
+}

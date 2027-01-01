@@ -203,9 +203,16 @@ export interface QbTorrentProperties {
   total_size: number;
   up_speed_avg: number;
   up_speed: number;
-  isPrivate: boolean;
+  /** Also sent by newer servers, which prefer `private`. */
+  is_private?: boolean;
   infohash_v1: string;
   infohash_v2: string;
+}
+
+/** How many of the peers the server took, not how many it could connect to. */
+export interface QbAddPeersResult {
+  added: number;
+  failed: number;
 }
 
 export enum QbTrackerStatus {

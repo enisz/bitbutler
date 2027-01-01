@@ -42,6 +42,7 @@ const mocks = vi.hoisted(() => {
       'setDownloadPath',
     ]),
     trackers: fns(['addTrackers', 'editTracker', 'removeTrackers']),
+    peers: fns(['addPeers', 'banPeers']),
     webSeeds: fns(['webseeds', 'addWebSeeds', 'editWebSeed', 'removeWebSeeds']),
     labels: fns([
       'tags',
@@ -89,6 +90,7 @@ vi.mock('./poller.js', () => mocks.poller);
 vi.mock('./torrents.js', () => mocks.torrents);
 vi.mock('./torrent-details.js', () => mocks.details);
 vi.mock('./trackers.js', () => mocks.trackers);
+vi.mock('./peers.js', () => mocks.peers);
 vi.mock('./web-seeds.js', () => mocks.webSeeds);
 vi.mock('./labels.js', () => mocks.labels);
 vi.mock('./transfer.js', () => mocks.transfer);
@@ -221,6 +223,7 @@ describe('dispatchQbCall', () => {
     'torrents.addTrackers': ['trackers', 'addTrackers'],
     'torrents.editTracker': ['trackers', 'editTracker'],
     'torrents.removeTrackers': ['trackers', 'removeTrackers'],
+    'torrents.addPeers': ['peers', 'addPeers'],
     'torrents.webseeds': ['webSeeds', 'webseeds'],
     'torrents.addWebSeeds': ['webSeeds', 'addWebSeeds'],
     'torrents.editWebSeed': ['webSeeds', 'editWebSeed'],
@@ -276,6 +279,7 @@ describe('dispatchQbCall', () => {
     'transfer.connectionStatus': ['transfer', 'connectionStatus'],
     'transfer.speedLimitsMode': ['transfer', 'speedLimitsMode'],
     'transfer.toggleSpeedLimitsMode': ['transfer', 'toggleSpeedLimitsMode'],
+    'transfer.banPeers': ['peers', 'banPeers'],
     'rss.items': ['rss', 'items'],
     'rss.addFeed': ['rss', 'addFeed'],
     'rss.removeItem': ['rss', 'removeItem'],

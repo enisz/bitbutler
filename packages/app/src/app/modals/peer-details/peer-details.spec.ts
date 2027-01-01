@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { QbTorrentPeer } from '../../models/torrent.model';
 import { GridContextMenuService } from '../../pages/main/grid/context-menu/grid-context-menu.service';
+import { PeerBanService } from '../../services/peer-ban.service';
 import { PeerDetails } from './peer-details';
 
 const peer = (patch: Partial<QbTorrentPeer> = {}): QbTorrentPeer => ({
@@ -29,6 +30,8 @@ describe('PeerDetails', () => {
   let fixture: ComponentFixture<PeerDetails>;
   const peers = signal<QbTorrentPeer[]>([]);
   const copyToClipboard = vi.fn();
+  const close = vi.fn();
+  const ban = vi.fn();
 
   const get = (id: string) =>
     fixture.nativeElement.querySelector(`[data-testid="${id}"]`) as HTMLElement | null;
@@ -44,12 +47,29 @@ describe('PeerDetails', () => {
 
   beforeEach(() => {
     copyToClipboard.mockReset();
+    close.mockReset();
+    ban.mockReset();
     TestBed.configureTestingModule({
       providers: [
-        { provide: NgbActiveModal, useValue: { close: vi.fn(), dismiss: vi.fn() } },
+        { provide: NgbActiveModal, useValue: { close, dismiss: vi.fn() } },
+        { provide: PeerBanService, useValue: { ban } },
         { provide: GridContextMenuService, useValue: { copyToClipboard } },
       ],
     });
+  });
+
+  it('closes once the peer is banned', async () => {
+    show(peer());
+    ban.mockResolvedValue(false);
+    get('peer-ban')!.click();
+    await fixture.whenStable();
+    expect(ban).toHaveBeenCalledWith('10.0.0.1');
+    expect(close).not.toHaveBeenCalled();
+
+    ban.mockResolvedValue(true);
+    get('peer-ban')!.click();
+    await fixture.whenStable();
+    expect(close).toHaveBeenCalled();
   });
 
   it('shows everything that is known about the peer', () => {

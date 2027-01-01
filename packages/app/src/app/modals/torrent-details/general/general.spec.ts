@@ -107,7 +107,7 @@ const makeProperties = (overrides: Partial<QbTorrentProperties> = {}): QbTorrent
   total_size: 0,
   up_speed_avg: 0,
   up_speed: 0,
-  isPrivate: false,
+  is_private: false,
   infohash_v1: '',
   infohash_v2: '',
   ...overrides,
