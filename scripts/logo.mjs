@@ -5,9 +5,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  DISC_FILL,
+  MARK,
+  RING_RADIUS,
+  logoShape,
+} from '../packages/app/src/app/components/bb-logo/logo-drawing.ts';
+import {
   NUMBER_FILL,
   NUMBER_OUTLINE,
   PLATE_CENTER,
+  SHADOW_TOP,
   SMALLEST_WITH_NUMBER,
   majorOf,
   versionNumber,
@@ -17,9 +24,14 @@ const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = 'packages/app/public';
 const ANDROID = 'packages/mobile/android/app/src/main/res';
 
+const ACCENT = '#c7a57a';
+const README = { 'readme/logo-dark.svg': '#e3bd87', 'readme/logo-light.svg': ACCENT };
+
 /** The width of the drawing in its own units, and of the circle in it. */
 const LOGO = 512;
-const CIRCLE = 506;
+const CIRCLE = 2 * RING_RADIUS;
+/** Small, because the system shrinks it without smoothing it much. */
+const TRAY = 64;
 const ICO_SIZES = [16, 24, 32, 48, 64, 128, 256];
 const ANDROID_SIZES = { mdpi: 108, hdpi: 162, xhdpi: 216, xxhdpi: 324, xxxhdpi: 432 };
 /** Android cuts the edges of an icon off: the circle takes up the middle 66 of the 108 units. */
@@ -35,18 +47,20 @@ export function drawLogos({ version, root = REPO }) {
   const read = (file) => fs.readFileSync(path.join(root, file));
   const write = (file, data) => fs.writeFileSync(path.join(root, file), data);
 
-  for (const file of ['readme/logo-dark.svg', 'readme/logo-light.svg']) {
-    write(file, withNumber(read(file).toString(), major));
-  }
+  for (const [file, accent] of Object.entries(README))
+    write(file, drawing(logoShape(LOGO), accent, major));
 
-  const plain = withoutNumber(read('readme/logo-light.svg').toString());
-  const numbered = withNumber(plain, major);
+  const numbered = drawing(logoShape(LOGO), ACCENT, major);
 
   write(`${PUBLIC}/bitbutler.png`, render(numbered, 512).asPng());
-  write(`${PUBLIC}/bitbutler-small.png`, render(plain, 512).asPng());
+  write(`${PUBLIC}/bitbutler-small.png`, render(drawing(MARK, ACCENT), TRAY).asPng());
   write(
     `${PUBLIC}/bitbutler.ico`,
-    ico(ICO_SIZES.map((size) => render(size < SMALLEST_WITH_NUMBER ? plain : numbered, size))),
+    ico(
+      ICO_SIZES.map((size) =>
+        render(size < SMALLEST_WITH_NUMBER ? drawing(logoShape(size), ACCENT) : numbered, size),
+      ),
+    ),
   );
   for (const [density, size] of Object.entries(ANDROID_SIZES)) {
     write(
@@ -58,14 +72,27 @@ export function drawLogos({ version, root = REPO }) {
   write(sidebar, drawSidebar(read(sidebar), numbered));
 }
 
-function withoutNumber(svg) {
-  return svg.replace(/ *<g id="bb-logo-version">[\s\S]*?<\/g>\r?\n/, '');
+/** The same as the template of `BbLogo`. */
+function drawing({ discRadius, clip, transform, layers }, accent, major = null) {
+  const paths = layers
+    .map(({ fill, d }) => `      <path fill-rule="evenodd" fill="${fill ?? accent}" d="${d}" />\n`)
+    .join('');
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${LOGO}" height="${LOGO}" viewBox="0 0 ${LOGO} ${LOGO}">
+  <circle cx="256" cy="256" r="${RING_RADIUS}" fill="${accent}" />
+  <circle cx="256" cy="256" r="${discRadius}" fill="${DISC_FILL}" />
+${clip ? `  <defs><clipPath id="clip"><path d="${clip}" /></clipPath></defs>\n` : ''}  <g${clip ? ' clip-path="url(#clip)"' : ''}>
+    <g${transform ? ` transform="${transform}"` : ''}>
+${paths}    </g>
+  </g>
+${major === null ? '' : number(major)}</svg>
+`;
 }
 
-function withNumber(svg, major) {
+function number(major) {
   const { d, strokeWidth, shadow } = versionNumber(major);
-  const number = `  <g id="bb-logo-version">
-    <ellipse cx="${PLATE_CENTER}" cy="294" rx="${shadow}" ry="13" fill="#000" opacity="0.22" />
+  return `  <g id="bb-logo-version">
+    <ellipse cx="${PLATE_CENTER}" cy="${SHADOW_TOP}" rx="${shadow}" ry="9" fill="#000" opacity="0.22" />
     <path
       d="${d}"
       fill="${NUMBER_FILL}"
@@ -76,7 +103,6 @@ function withNumber(svg, major) {
     />
   </g>
 `;
-  return withoutNumber(svg).replace(/<\/svg>\s*$/, (end) => number + end);
 }
 
 /** With room around it: the circle takes up this part of the width. */

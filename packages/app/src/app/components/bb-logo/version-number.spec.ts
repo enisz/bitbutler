@@ -19,7 +19,7 @@ describe('majorOf', () => {
 
 describe('versionNumber', () => {
   it('keeps the full size for one digit', () => {
-    expect(versionNumber(3).strokeWidth).toBe(16);
+    expect(versionNumber(3).strokeWidth).toBe(11.5);
     expect(versionNumber(10).strokeWidth).toBeLessThan(16);
   });
 

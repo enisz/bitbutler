@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import pkg from '../../../../package.json';
 import { FAMILY_ACCENT_COLORS, ThemeFamily } from '../../services/theme.service';
+import { DISC_FILL, RING_RADIUS, logoShape } from './logo-drawing';
 import {
   NUMBER_FILL,
   NUMBER_OUTLINE,
   PLATE_CENTER,
+  SHADOW_TOP,
   SMALLEST_WITH_NUMBER,
   majorOf,
   versionNumber,
@@ -22,8 +24,8 @@ let nextId = 0;
 })
 export class BbLogo {
   /**
-   * The round clip is found by id, so each logo needs its own: with a shared one every logo uses the
-   * first in the page, and when that one is hidden the clip fails and the square base shows.
+   * The clip is found by id, so each logo needs its own: with a shared one every logo uses the
+   * first in the page, and when that one is hidden the clip fails.
    */
   protected readonly clipId = `bb-logo-ring-${nextId++}`;
   readonly size = input<number>(190);
@@ -37,6 +39,10 @@ export class BbLogo {
     const major = this.major();
     return major === null || this.size() < SMALLEST_WITH_NUMBER ? null : versionNumber(major);
   });
+  protected readonly shape = computed(() => logoShape(this.size()));
+  protected readonly ringRadius = RING_RADIUS;
+  protected readonly discFill = DISC_FILL;
+  protected readonly shadowTop = SHADOW_TOP;
   protected readonly plateCenter = PLATE_CENTER;
   protected readonly numberFill = NUMBER_FILL;
   protected readonly numberOutline = NUMBER_OUTLINE;

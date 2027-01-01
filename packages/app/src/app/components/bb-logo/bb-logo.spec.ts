@@ -22,10 +22,31 @@ describe('BbLogo', () => {
     expect(component).toBeTruthy();
   });
 
-  // The round clip is found by id: a shared id points every logo at the first one in the page, and
-  // when that one is hidden the clip fails and the square, accent-coloured base shows.
-  it('gives each logo its own clip id', () => {
+  it('shows only the head when it is small', () => {
+    const figure = () => fixture.nativeElement.querySelector('g g').getAttribute('transform');
+    expect(figure()).toBeNull();
+    fixture.componentRef.setInput('size', 40);
+    fixture.detectChanges();
+    expect(figure()).not.toBeNull();
+  });
+
+  it('shows only the hat and the mustache when it is very small', () => {
+    const layers = () => fixture.nativeElement.querySelectorAll('g path').length;
+    fixture.componentRef.setInput('size', 32);
+    fixture.detectChanges();
+    expect(layers()).toBe(5);
+    fixture.componentRef.setInput('size', 31);
+    fixture.detectChanges();
+    expect(layers()).toBe(2);
+  });
+
+  // The clip is found by id: a shared id points every logo at the first one in the page, and when
+  // that one is hidden the clip fails.
+  it('gives each small logo its own clip id', () => {
+    fixture.componentRef.setInput('size', 40);
+    fixture.detectChanges();
     const other = TestBed.createComponent(BbLogo);
+    other.componentRef.setInput('size', 40);
     other.detectChanges();
 
     const clipOf = (el: HTMLElement) => ({
@@ -78,9 +99,9 @@ describe('BbLogo', () => {
     });
 
     it('is left out where it could not be read', () => {
-      show(40, 3);
+      show(48, 3);
       expect(number()).not.toBeNull();
-      show(20, 3);
+      show(47, 3);
       expect(number()).toBeNull();
     });
 
