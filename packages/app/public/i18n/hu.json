@@ -1163,6 +1163,7 @@
         "addresses": "Címek, soronként egy",
         "hint": "IP-cím porttal, az IPv6 szögletes zárójelben: [2001:db8::1]:6881",
         "error": "A(z) {{ line }}. sor nem IP-cím porttal.",
+        "banned": "Tiltva van a szerveren: {{ peers }}. Vedd ki innen, vagy oldd fel a tiltást a beállításokban, a BitTorrent lapon.",
         "toast": {
           "added-title": "Peerek hozzáadva",
           "added": "A listában akkor jelennek meg, ha létrejött a kapcsolat.",
@@ -2437,6 +2438,66 @@
         "load-failed": "A qBittorrent beállításait nem sikerült betölteni."
       },
       "tab": {
+        "connection": {
+          "title": "Kapcsolat",
+          "description": "Hogyan érjék el más peerek a szervert, és hány kapcsolatot tartson fenn.",
+          "label": {
+            "incoming": "Bejövő kapcsolatok",
+            "limits": "Kapcsolatok száma",
+            "proxy": "Proxy",
+            "proxy-use": "Mi menjen a proxyn át?"
+          },
+          "status": {
+            "connected": "Kívülről elérhető",
+            "connected-sub": "Más peerek is tudnak kapcsolódni a szerverhez.",
+            "firewalled": "Kívülről még nem érték el",
+            "firewalled-sub": "Erre a portra eddig egy peer sem kapcsolódott. Ha ez így is marad, nyisd meg a portot a routeren vagy a VPN-nél.",
+            "disconnected": "Nincs kapcsolat",
+            "disconnected-sub": "A szerver nem tudja használni ezt a portot, vagy nincs hálózata."
+          },
+          "field": {
+            "listen-port": "Port",
+            "upnp": "Port automatikus megnyitása a routeren",
+            "bittorrent-protocol": "Protokoll",
+            "max-connec": "Kapcsolatok összesen",
+            "max-connec-per-torrent": "Kapcsolatok torrentenként",
+            "max-uploads": "Feltöltési helyek összesen",
+            "max-uploads-per-torrent": "Feltöltési helyek torrentenként",
+            "proxy-type": "Típus",
+            "proxy-ip": "Cím",
+            "proxy-port": "Port",
+            "proxy-auth-enabled": "Bejelentkezés szükséges",
+            "proxy-username": "Felhasználónév",
+            "proxy-password": "Jelszó",
+            "proxy-hostname-lookup": "Gépnevek feloldása a proxyn át",
+            "proxy-bittorrent": "Torrentek",
+            "proxy-peer-connections": "Peerek közötti forgalom",
+            "proxy-rss": "RSS-csatornák",
+            "proxy-misc": "Minden más"
+          },
+          "hint": {
+            "listen-port": "Ha átállítod, a routeren vagy a VPN-nél is az új portot kell megnyitni.",
+            "listen-port-zero": "A 0 azt jelenti, hogy a szerver minden indításkor más portot választ.",
+            "upnp": "UPnP vagy NAT-PMP segítségével, ha a router támogatja.",
+            "max-connec": "Ennyi peerhez kapcsolódhat egyszerre a szerver.",
+            "max-uploads": "Ennyi peernek tölthet fel egyszerre.",
+            "proxy-type": "A szerver forgalmára vonatkozik, nem a BitButler kapcsolatára.",
+            "proxy-incomplete": "A proxy akkor mentődik, ha a címe is ki van töltve.",
+            "proxy-password": "A qBittorrent titkosítás nélkül tárolja.",
+            "proxy-hostname-lookup": "Így a DNS-kérések is a proxyn mennek.",
+            "proxy-peer-connections": "Ha ki van kapcsolva, csak a trackerekkel beszél a proxyn át.",
+            "proxy-misc": "Például a torrent fájlok letöltése linkről."
+          },
+          "protocol": {
+            "0": "TCP és μTP",
+            "1": "Csak TCP",
+            "2": "Csak μTP"
+          },
+          "proxy-none": "Nincs",
+          "button": {
+            "random-port": "Véletlen"
+          }
+        },
         "bandwidth": {
           "title": "Sávszélesség",
           "description": "Itt állíthatod be a le- és feltöltési sebességkorlátokat, a teknős módhoz tartozó alternatív korlátokat és az időalapú sebességütemezőt.",
@@ -2552,6 +2613,51 @@
             "no-limit": "Terjesztés folytatása",
             "ratio-custom": "Leállítás ennél az aránynál",
             "time-custom": "Leállítás ennyi idő után"
+          }
+        },
+        "bittorrent": {
+          "title": "BitTorrent",
+          "description": "Peerek keresése, titkosítás, és hogy kit ne engedjen be a szerver.",
+          "label": {
+            "discovery": "Peerek keresése",
+            "privacy": "Adatvédelem",
+            "ip-filter": "IP-szűrő"
+          },
+          "field": {
+            "dht": "DHT",
+            "pex": "PeX",
+            "lsd": "Helyi keresés (LSD)",
+            "encryption": "Titkosítás",
+            "anonymous-mode": "Anonim mód",
+            "ip-filter-enabled": "IP-szűrő használata",
+            "ip-filter-path": "Szűrőfájl a szerveren",
+            "ip-filter-trackers": "Trackerekre is vonatkozzon"
+          },
+          "hint": {
+            "discovery": "Privát torrenteknél ezek nem működnek, ott csak a tracker ad peereket.",
+            "dht": "Peerek keresése tracker nélkül, a teljes hálózaton.",
+            "pex": "A már kapcsolódó peerek is ajánlanak újakat.",
+            "lsd": "Peerek keresése a szerver helyi hálózatán.",
+            "anonymous-mode": "Elrejti a kliens nevét és verzióját. Egyes privát trackerek emiatt elutasítanak.",
+            "ip-filter-enabled": "Egy fájlban felsorolt címek kizárása.",
+            "ip-filter-path": "Egy .dat, .p2p vagy .p2b fájl teljes útvonala.",
+            "ip-filter-incomplete": "A szűrő akkor mentődik, ha a fájl is ki van töltve."
+          },
+          "encryption": {
+            "0": "Engedélyezett",
+            "1": "Kötelező",
+            "2": "Kikapcsolva",
+            "0-sub": "Titkosít, ha a másik fél is tud",
+            "1-sub": "Csak titkosított kapcsolat, kevesebb peer",
+            "2-sub": "Soha nem titkosít"
+          },
+          "banned": {
+            "title": "Tiltott címek",
+            "address": "IP-cím",
+            "ban": "Tiltás",
+            "count": "{{count}} tiltott cím",
+            "lift": "{{ip}} tiltásának feloldása",
+            "empty": "Nincs tiltott cím."
           }
         },
         "rss": {
@@ -2768,7 +2874,7 @@
         "title": "Peer tiltása",
         "message": "Biztosan letiltod ezt: {{ ip }}?",
         "scope-title": "Az egész szerverre érvényes",
-        "scope": "A tiltás minden torrentre vonatkozik, nem csak erre. Feloldani a qBittorrent webes felületén lehet, a kézzel tiltott IP-címek között."
+        "scope": "A tiltás minden torrentre vonatkozik, nem csak erre. Feloldani a beállításokban, a BitTorrent lapon lehet."
       },
       "failed-title": "A peer tiltása sikertelen"
     }

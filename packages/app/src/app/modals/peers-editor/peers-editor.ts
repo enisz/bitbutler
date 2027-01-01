@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { faPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
@@ -11,9 +19,14 @@ import { QbService } from '../../services/qb.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { ToastService } from '../../services/toast.service';
 import { escapeHtml } from '../../utils/escape-html';
+import { normalizeIp } from '../../utils/ip-address';
 import { isPeerAddress } from '../../utils/peer-address';
 
 const TOAST = 'components.modals.peers-editor.toast';
+
+/** The IP address of `1.2.3.4:6881` or `[2001:db8::1]:6881`, as the server writes it. */
+const ipOf = (peer: string): string | null =>
+  normalizeIp(peer.slice(0, peer.lastIndexOf(':')).replace(/^\[|\]$/g, ''));
 
 /** Adds peers to a torrent, one per line. */
 @Component({
@@ -49,6 +62,11 @@ export class PeersEditor implements ClosableModal {
     () => this.lines().findIndex((line) => line && !isPeerAddress(line)) + 1,
   );
   protected readonly errorLine = computed(() => (this.tried() ? this.wrongLine() : 0));
+  /** The banned addresses among them, until the text is changed. */
+  protected readonly banned = linkedSignal<string, string[]>({
+    source: this.value,
+    computation: () => [],
+  });
   protected readonly canSave = computed(() => !this.saving() && this.peers().length > 0);
 
   public hasUnsavedChanges(): boolean {
@@ -67,6 +85,16 @@ export class PeersEditor implements ClosableModal {
 
     this.saving.set(true);
     try {
+      // The server takes a banned peer without a word, but never connects to it.
+      const { banned_IPs } = await this.qbService.app.preferences(serverId, {
+        suppressErrors: true,
+      });
+      const bans = new Set((banned_IPs ?? '').split('\n'));
+      const banned = this.peers().filter((peer) => bans.has(ipOf(peer) ?? ''));
+      if (banned.length > 0) {
+        this.banned.set(banned);
+        return;
+      }
       const { added, failed } = await this.qbService.torrents.addPeers(
         serverId,
         this.hash(),

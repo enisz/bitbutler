@@ -189,7 +189,9 @@ describe('SettingsPage', () => {
     expect([...serverBoundPaneIds(buildSettingsPageConfig(() => ''))].sort()).toEqual(
       [
         'bandwidth',
+        'bittorrent',
         'categories',
+        'connection',
         'path-mappings',
         'polling',
         'queue-limits',

@@ -13,6 +13,7 @@ describe('PeersEditor', () => {
   const modal = { close: vi.fn(), dismiss: vi.fn() };
   const toast = { danger: vi.fn(), success: vi.fn(), warning: vi.fn() };
   const addPeers = vi.fn();
+  const preferences = vi.fn();
 
   const q = (id: string) =>
     fixture.nativeElement.querySelector(`[data-testid="${id}"]`) as HTMLButtonElement;
@@ -27,12 +28,13 @@ describe('PeersEditor', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     addPeers.mockResolvedValue({ added: 2, failed: 0 });
+    preferences.mockResolvedValue({ banned_IPs: '' });
     TestBed.configureTestingModule({
       imports: [PeersEditor],
       providers: [
         { provide: NgbActiveModal, useValue: modal },
         { provide: ToastService, useValue: toast },
-        { provide: QbService, useValue: { torrents: { addPeers } } },
+        { provide: QbService, useValue: { app: { preferences }, torrents: { addPeers } } },
         { provide: ServerStoreService, useValue: { currentServerId: signal('srv') } },
       ],
     });
@@ -58,6 +60,21 @@ describe('PeersEditor', () => {
     await save('1.2.3.4:1\n1.2.3.4');
     expect(q('peers-error').textContent).toContain('peers-editor.error');
     expect(addPeers).not.toHaveBeenCalled();
+  });
+
+  it('names the banned ones and adds nothing until they are taken out', async () => {
+    preferences.mockResolvedValue({ banned_IPs: '1.2.3.4\n2001:db8::1' });
+    await save('1.2.3.4:1\n1.2.3.5:1\n[2001:DB8:0::1]:2');
+    expect(fixture.componentInstance['banned']()).toEqual(['1.2.3.4:1', '[2001:DB8:0::1]:2']);
+    expect(q('peers-error').textContent).toContain('peers-editor.banned');
+    expect(addPeers).not.toHaveBeenCalled();
+    expect(modal.close).not.toHaveBeenCalled();
+
+    fixture.componentInstance.control.setValue('1.2.3.5:1');
+    fixture.detectChanges();
+    expect(q('peers-error').textContent?.trim()).toBe('');
+    await save('1.2.3.5:1');
+    expect(addPeers).toHaveBeenCalledOnce();
   });
 
   it('warns when the server refused some of them', async () => {

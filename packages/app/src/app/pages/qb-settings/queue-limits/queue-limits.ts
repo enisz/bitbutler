@@ -8,25 +8,20 @@ import {
   inject,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BbSectionCard } from '../../../components/bb-section-card/bb-section-card';
+import { BbLimit } from '../../../components/form-controls/bb-limit/bb-limit';
 import { BbSwitch } from '../../../components/form-controls/bb-switch/bb-switch';
 import { BbOptionText } from '../../../directives/bb-option-text';
 import { createPreferencesAutoSave } from '../preferences-auto-save';
 import { QbSettingsStateService } from '../qb-settings-state.service';
 import { QbSettingsTabComponent } from '../qb-settings.interface';
 
-// qBittorrent uses -1 for "unlimited"; anything lower, or an empty field, is not sent.
-const numberOptions = {
-  nonNullable: true as const,
-  updateOn: 'blur' as const,
-  validators: [Validators.required, Validators.min(-1)],
-};
-
 @Component({
   selector: 'app-qb-settings-queue-limits',
   imports: [
+    BbLimit,
     BbSwitch,
     BbOptionText,
     BbSectionCard,
@@ -35,7 +30,6 @@ const numberOptions = {
     TranslatePipe,
   ],
   templateUrl: './queue-limits.html',
-  styleUrl: './queue-limits.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class QueueLimits implements QbSettingsTabComponent, OnInit {
@@ -48,9 +42,9 @@ export class QueueLimits implements QbSettingsTabComponent, OnInit {
 
   public form = new FormGroup({
     queueing_enabled: new FormControl<boolean>(false, { nonNullable: true }),
-    max_active_downloads: new FormControl<number>(5, numberOptions),
-    max_active_uploads: new FormControl<number>(5, numberOptions),
-    max_active_torrents: new FormControl<number>(10, numberOptions),
+    max_active_downloads: new FormControl<number>(5, { nonNullable: true }),
+    max_active_uploads: new FormControl<number>(5, { nonNullable: true }),
+    max_active_torrents: new FormControl<number>(10, { nonNullable: true }),
     add_to_top_of_queue: new FormControl<boolean>(false, { nonNullable: true }),
   });
 

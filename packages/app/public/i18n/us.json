@@ -1163,6 +1163,7 @@
         "addresses": "Addresses, one per line",
         "hint": "An IP address with a port, an IPv6 one in brackets: [2001:db8::1]:6881",
         "error": "Line {{ line }} is not an IP address with a port.",
+        "banned": "Banned on the server: {{ peers }}. Take it out, or lift the ban in the settings, on the BitTorrent page.",
         "toast": {
           "added-title": "Peers Added",
           "added": "They appear in the list once they are connected.",
@@ -2437,6 +2438,66 @@
         "load-failed": "The qBittorrent preferences could not be loaded."
       },
       "tab": {
+        "connection": {
+          "title": "Connection",
+          "description": "How other peers reach the server, and how many connections it keeps.",
+          "label": {
+            "incoming": "Incoming Connections",
+            "limits": "Number of Connections",
+            "proxy": "Proxy",
+            "proxy-use": "What goes through the proxy?"
+          },
+          "status": {
+            "connected": "Reachable from outside",
+            "connected-sub": "Other peers can connect to the server.",
+            "firewalled": "Not reached from outside yet",
+            "firewalled-sub": "No peer has connected to this port so far. If it stays like this, open the port on the router or at the VPN.",
+            "disconnected": "No connection",
+            "disconnected-sub": "The server cannot use this port, or it has no network."
+          },
+          "field": {
+            "listen-port": "Port",
+            "upnp": "Open the port on the router automatically",
+            "bittorrent-protocol": "Protocol",
+            "max-connec": "Connections in total",
+            "max-connec-per-torrent": "Connections per torrent",
+            "max-uploads": "Upload slots in total",
+            "max-uploads-per-torrent": "Upload slots per torrent",
+            "proxy-type": "Type",
+            "proxy-ip": "Address",
+            "proxy-port": "Port",
+            "proxy-auth-enabled": "Login required",
+            "proxy-username": "Username",
+            "proxy-password": "Password",
+            "proxy-hostname-lookup": "Look up host names through the proxy",
+            "proxy-bittorrent": "Torrents",
+            "proxy-peer-connections": "Traffic between peers",
+            "proxy-rss": "RSS feeds",
+            "proxy-misc": "Everything else"
+          },
+          "hint": {
+            "listen-port": "After changing it, open the new port on the router or at the VPN too.",
+            "listen-port-zero": "0 means a different port every time the server starts.",
+            "upnp": "With UPnP or NAT-PMP, if the router supports it.",
+            "max-connec": "How many peers the server connects to at once.",
+            "max-uploads": "How many peers it uploads to at once.",
+            "proxy-type": "For the traffic of the server, not for the connection of BitButler.",
+            "proxy-incomplete": "The proxy is saved once its address is filled in.",
+            "proxy-password": "qBittorrent stores it unencrypted.",
+            "proxy-hostname-lookup": "This way DNS queries use the proxy too.",
+            "proxy-peer-connections": "When off, only the trackers are contacted through the proxy.",
+            "proxy-misc": "For example downloading torrent files from links."
+          },
+          "protocol": {
+            "0": "TCP and μTP",
+            "1": "TCP only",
+            "2": "μTP only"
+          },
+          "proxy-none": "None",
+          "button": {
+            "random-port": "Random"
+          }
+        },
         "bandwidth": {
           "title": "Bandwidth",
           "description": "Configure download and upload speed limits, alternative rate limits for Turtle Mode, and a time-based speed scheduler.",
@@ -2552,6 +2613,51 @@
             "no-limit": "Keep seeding",
             "ratio-custom": "Stop at this ratio",
             "time-custom": "Stop after this long"
+          }
+        },
+        "bittorrent": {
+          "title": "BitTorrent",
+          "description": "Finding peers, encryption, and who the server never lets in.",
+          "label": {
+            "discovery": "Finding Peers",
+            "privacy": "Privacy",
+            "ip-filter": "IP Filter"
+          },
+          "field": {
+            "dht": "DHT",
+            "pex": "PeX",
+            "lsd": "Local peer discovery (LSD)",
+            "encryption": "Encryption",
+            "anonymous-mode": "Anonymous mode",
+            "ip-filter-enabled": "Use an IP filter",
+            "ip-filter-path": "Filter file on the server",
+            "ip-filter-trackers": "Apply it to trackers too"
+          },
+          "hint": {
+            "discovery": "Private torrents do not use these, only the tracker gives them peers.",
+            "dht": "Finds peers without a tracker, on the whole network.",
+            "pex": "Connected peers suggest others.",
+            "lsd": "Finds peers on the local network of the server.",
+            "anonymous-mode": "Hides the name and version of the client. Some private trackers refuse that.",
+            "ip-filter-enabled": "Keeps out the addresses listed in a file.",
+            "ip-filter-path": "The full path of a .dat, .p2p or .p2b file.",
+            "ip-filter-incomplete": "The filter is saved once its file is filled in."
+          },
+          "encryption": {
+            "0": "Allowed",
+            "1": "Required",
+            "2": "Off",
+            "0-sub": "Encrypts when the other side can",
+            "1-sub": "Encrypted connections only, fewer peers",
+            "2-sub": "Never encrypts"
+          },
+          "banned": {
+            "title": "Banned Addresses",
+            "address": "IP address",
+            "ban": "Ban",
+            "count": "Banned addresses: {{count}}",
+            "lift": "Lift the ban of {{ip}}",
+            "empty": "No address is banned."
           }
         },
         "rss": {
@@ -2768,7 +2874,7 @@
         "title": "Ban Peer",
         "message": "Are you sure you want to ban {{ ip }}?",
         "scope-title": "Applies to the Whole Server",
-        "scope": "The ban is for every torrent, not only this one. It can be lifted in the web interface of qBittorrent, among the manually banned IP addresses."
+        "scope": "The ban is for every torrent, not only this one. It can be lifted in the settings, on the BitTorrent page."
       },
       "failed-title": "Failed to Ban Peer"
     }

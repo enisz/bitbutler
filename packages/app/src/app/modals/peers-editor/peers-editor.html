@@ -19,7 +19,7 @@
         spellcheck="false"
         placeholder="192.0.2.1:6881"
         aria-describedby="peers-error peers-hint"
-        [class.is-invalid]="errorLine()"
+        [class.is-invalid]="errorLine() || banned().length"
         [formControl]="control"
         autofocus
       ></textarea>
@@ -27,6 +27,8 @@
       <div class="invalid-feedback" id="peers-error" role="alert" data-testid="peers-error">
         @if (errorLine(); as line) {
           {{ 'components.modals.peers-editor.error' | translate: { line } }}
+        } @else if (banned().length) {
+          {{ 'components.modals.peers-editor.banned' | translate: { peers: banned().join(', ') } }}
         }
       </div>
     </div>

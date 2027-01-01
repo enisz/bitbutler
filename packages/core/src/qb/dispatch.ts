@@ -111,6 +111,7 @@ export const qbHandlers: QbHandlers = {
   'transfer.setDownloadLimit': transfer.setDownloadLimit,
   'transfer.uploadLimit': transfer.uploadLimit,
   'transfer.setUploadLimit': transfer.setUploadLimit,
+  'transfer.connectionStatus': transfer.connectionStatus,
   'transfer.speedLimitsMode': transfer.speedLimitsMode,
   'transfer.toggleSpeedLimitsMode': transfer.toggleSpeedLimitsMode,
   'transfer.banPeers': peers.banPeers,

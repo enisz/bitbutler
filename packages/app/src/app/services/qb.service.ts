@@ -93,8 +93,8 @@ export class QbService {
   }
 
   readonly app = {
-    preferences: (serverId: string): Promise<QbAppPreferences> =>
-      this.call(serverId, () => this.qb.app.preferences(serverId)),
+    preferences: (serverId: string, options?: CallOptions): Promise<QbAppPreferences> =>
+      this.call(serverId, () => this.qb.app.preferences(serverId), options),
 
     setPreferences: (serverId: string, prefs: QbSetAppPreferences): Promise<void> =>
       this.call(serverId, () => this.qb.app.setPreferences(serverId, prefs)),
@@ -414,6 +414,9 @@ export class QbService {
 
     setUploadLimit: (serverId: string, limit: number): Promise<void> =>
       this.call(serverId, () => this.qb.transfer.setUploadLimit(serverId, limit)),
+
+    connectionStatus: (serverId: string): Promise<string> =>
+      this.call(serverId, () => this.qb.transfer.connectionStatus(serverId)),
 
     speedLimitsMode: (serverId: string): Promise<boolean> =>
       this.call(serverId, () => this.qb.transfer.speedLimitsMode(serverId)),
