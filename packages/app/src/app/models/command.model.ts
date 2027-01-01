@@ -41,7 +41,7 @@ export type UiCommand =
   | { type: 'UI_MANAGE_CATEGORIES' }
   | { type: 'UI_MANAGE_SERVERS' }
   | { type: 'UI_SERVER_SWITCH'; id: string }
-  | { type: 'UI_EXPORT_TORRENTS' }
+  | { type: 'UI_EXPORT_TORRENTS'; savedFilterId?: string }
   | { type: 'UI_IMPORT_TORRENTS'; bbePath?: string }
   | { type: 'UI_EXPORT_CONFIGURATION' }
   | { type: 'UI_IMPORT_CONFIGURATION'; bbcPath: string; serversOnly?: boolean }

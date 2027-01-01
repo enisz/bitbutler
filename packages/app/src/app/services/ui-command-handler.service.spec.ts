@@ -725,6 +725,11 @@ describe('UiCommandHandlerService', () => {
     expect(mockModalService.open).not.toHaveBeenCalled();
   });
 
+  it('opens the export with the saved filter it was asked for', async () => {
+    commands$.next({ type: 'UI_EXPORT_TORRENTS', savedFilterId: 'f1' });
+    await vi.waitFor(() => expect(setInputSpy).toHaveBeenCalledWith('savedFilterId', 'f1'));
+  });
+
   it('should open ServerEditor modal for UI_SERVER_EDITOR_OPEN', async () => {
     commands$.next({ type: 'UI_SERVER_EDITOR_OPEN' });
     await flushPromises();

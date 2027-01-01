@@ -508,6 +508,9 @@ export class UiCommandHandlerService {
             scrollable: true,
             centered: false,
           });
+          if (command.savedFilterId) {
+            setModalInput(exportRef, 'savedFilterId', command.savedFilterId);
+          }
           exportRef.result.catch(() => {});
           break;
         }

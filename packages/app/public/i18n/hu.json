@@ -1303,6 +1303,7 @@
       "menu": {
         "update": "Frissítés a mostani szűrőkre",
         "rename": "Átnevezés...",
+        "export": "Torrentek exportálása...",
         "manage": "Szűrők kezelése"
       },
       "delete": {

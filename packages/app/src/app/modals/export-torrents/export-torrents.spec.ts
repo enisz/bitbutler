@@ -317,6 +317,21 @@ describe('ExportTorrents', () => {
       fixture.detectChanges();
     };
 
+    it('starts with the saved filter it was opened for', () => {
+      savedFilters.set([
+        { id: 'f1', name: 'Films', hashes: ['a'] },
+        { id: 'f2', name: 'Shows', hashes: ['b'] },
+      ]);
+      createFixture();
+      fixture.componentRef.setInput('savedFilterId', 'f2');
+      fixture.detectChanges();
+      expect(component.scope()).toBe('saved');
+      expect(component.exportedTorrents().map(({ hash }) => hash)).toEqual(['b']);
+
+      component['chooseFilter']('f1');
+      expect(component.exportedTorrents().map(({ hash }) => hash)).toEqual(['a']);
+    });
+
     it('asks the server for the current list before it can export', async () => {
       let answer!: (data: unknown) => void;
       maindata.mockReturnValue(new Promise((resolve) => (answer = resolve)));

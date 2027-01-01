@@ -6,6 +6,8 @@ import {
   OnInit,
   computed,
   inject,
+  input,
+  linkedSignal,
   runInInjectionContext,
   signal,
 } from '@angular/core';
@@ -91,6 +93,9 @@ export class ExportTorrents implements OnInit {
   private readonly qbService = inject(QbService);
   private readonly injector = inject(Injector);
 
+  /** The saved filter to start with, instead of the whole server. */
+  readonly savedFilterId = input<string>();
+
   /**
    * The filtered and selected scopes only make sense over the torrent list, where the filters and
    * the selection can be seen. Elsewhere (settings) it is the whole server or a saved filter.
@@ -143,7 +148,7 @@ export class ExportTorrents implements OnInit {
           torrents: this.savedFilters.torrents(filter),
         })),
   );
-  private readonly chosenFilterId = signal<string | null>(null);
+  private readonly chosenFilterId = linkedSignal(() => this.savedFilterId());
   /** The chosen one, or the first until one is chosen. */
   readonly savedFilter = computed(
     () => this.filters().find(({ id }) => id === this.chosenFilterId()) ?? this.filters().at(0),
@@ -227,7 +232,9 @@ export class ExportTorrents implements OnInit {
     }
 
     this.exportForm = new FormGroup({
-      scope: new FormControl<FormScope>('all', { nonNullable: true }),
+      scope: new FormControl<FormScope>(this.savedFilterId() ? 'saved' : 'all', {
+        nonNullable: true,
+      }),
       onlyUsedCategories: new FormControl(false, { nonNullable: true }),
       onlyUsedTags: new FormControl(false, { nonNullable: true }),
     });

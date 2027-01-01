@@ -1303,6 +1303,7 @@
       "menu": {
         "update": "Update to the current filters",
         "rename": "Rename...",
+        "export": "Export torrents...",
         "manage": "Manage filters"
       },
       "delete": {
