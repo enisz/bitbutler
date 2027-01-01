@@ -268,20 +268,30 @@
 // edits on a double click or a long press, so they read as pressable.
 .bb-row--pressable,
 .bb-cell--pressable {
-  // The hover background reaches a little past the text, which stays aligned with the others.
-  margin-inline: -8px;
-  padding-inline: 8px;
   cursor: pointer;
-  border-radius: 6px;
-  transition: background-color 120ms ease;
+  isolation: isolate;
 
-  &:hover {
+  // The hover background reaches a little past the row, which stays aligned with the others.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 -8px;
+    z-index: -1;
+    border-radius: 6px;
+    transition: background-color 120ms ease;
+  }
+
+  &:hover::before {
     background-color: var(--bb-hover-list-item-bg);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--bb-control-focus-border);
-    outline-offset: -2px;
+    outline: none;
+
+    &::before {
+      outline: 2px solid var(--bb-control-focus-border);
+      outline-offset: -2px;
+    }
   }
 }
 
