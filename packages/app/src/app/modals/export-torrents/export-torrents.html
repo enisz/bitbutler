@@ -101,6 +101,61 @@
                 [disabled]="!hasSelection()"
               />
             </app-bb-radio-group>
+          } @else if (listState() === 'loading') {
+            <div class="d-flex align-items-center gap-2 text-body-secondary small">
+              <app-bb-spinner></app-bb-spinner>
+              <span>{{ 'components.modals.export-torrents.info.loading-list' | translate }}</span>
+            </div>
+          } @else if (listState() === 'failed') {
+            <div class="text-danger small" role="alert" data-testid="export-list-failed">
+              {{ 'components.modals.export-torrents.info.list-failed' | translate }}
+            </div>
+          } @else if (savedFilter(); as chosen) {
+            <app-bb-radio-group
+              appearance="cards"
+              formControlName="scope"
+              [attr.aria-label]="'components.modals.export-torrents.label.what' | translate"
+            >
+              <app-bb-radio
+                value="all"
+                [label]="
+                  ('components.modals.export-torrents.scope.all' | translate) +
+                  ' (' +
+                  allCount() +
+                  ')'
+                "
+                [sub]="'components.modals.export-torrents.scope.sub.all' | translate"
+              />
+              <app-bb-radio
+                value="saved"
+                [label]="'components.modals.export-torrents.scope.saved' | translate"
+                [sub]="'components.modals.export-torrents.scope.sub.saved' | translate"
+              />
+            </app-bb-radio-group>
+            @if (scope() === 'saved') {
+              <ng-select
+                class="bb-export-filter"
+                data-testid="export-saved-filter"
+                bindValue="id"
+                bindLabel="name"
+                [items]="filters()"
+                [clearable]="false"
+                [searchable]="false"
+                [ngModel]="chosen.id"
+                [ngModelOptions]="{ standalone: true }"
+                [inputAttrs]="{
+                  'aria-label': 'components.modals.export-torrents.scope.saved' | translate,
+                }"
+                (ngModelChange)="chooseFilter($event)"
+              >
+                <ng-template ng-label-tmp let-item="item">
+                  {{ item.name }} ({{ item.torrents.length }})
+                </ng-template>
+                <ng-template ng-option-tmp let-item="item">
+                  {{ item.name }} ({{ item.torrents.length }})
+                </ng-template>
+              </ng-select>
+            }
           } @else {
             <div class="bb-export-all" data-testid="export-all">
               {{
@@ -255,7 +310,7 @@
         type="button"
         class="btn btn-sm btn-primary btn-split"
         data-testid="export-start"
-        [disabled]="exportedTorrents().length === 0"
+        [disabled]="listState() !== 'ready' || exportedTorrents().length === 0"
         (click)="startExport()"
       >
         <bb-btn-content

@@ -183,8 +183,8 @@ export class QbService {
   };
 
   readonly sync = {
-    maindata: (serverId: string, rid: number): Promise<Maindata> =>
-      this.call(serverId, () => this.qb.sync.maindata(serverId, rid)),
+    maindata: (serverId: string, rid: number, options?: CallOptions): Promise<Maindata> =>
+      this.call(serverId, () => this.qb.sync.maindata(serverId, rid), options),
 
     torrentPeers: (serverId: string, hash: string, rid?: number): Promise<QbTorrentPeersResponse> =>
       this.call(serverId, () => this.qb.sync.torrentPeers(serverId, hash, rid)),

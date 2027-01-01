@@ -771,6 +771,8 @@
         },
         "info": {
           "loading": "Loading connection details...",
+          "loading-list": "Loading the torrents...",
+          "list-failed": "The server did not send the list of torrents. Close this window and try again.",
           "full-export": "Full export",
           "legacy-export": "Legacy export",
           "full-help": "The .torrent files are included, so everything can be restored after importing.",
@@ -779,10 +781,12 @@
         "scope": {
           "all": "All",
           "filtered": "Filtered",
+          "saved": "Saved filter",
           "selected": "Selected",
           "sub": {
             "all": "Every torrent on the server",
             "filtered": "Torrents matching the grid filters",
+            "saved": "The torrents of a filter that you saved",
             "selected": "Torrents selected in the grid"
           },
           "only-used-categories": "Only the categories in use",
@@ -1299,6 +1303,7 @@
       "menu": {
         "update": "Update to the current filters",
         "rename": "Rename...",
+        "export": "Export torrents...",
         "manage": "Manage filters"
       },
       "delete": {

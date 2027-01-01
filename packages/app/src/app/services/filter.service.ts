@@ -154,14 +154,10 @@ export class FilterService {
     return all.filter((t) => matchesExternalFilters(t, params));
   });
 
-  /** The number of torrents these filters would show. */
-  public count(params: GridExternalFilterParams): number {
+  /** The torrents these filters would show. */
+  public matching(params: GridExternalFilterParams): Torrent[] {
     const resolved = this.resolve(params);
-    let count = 0;
-    for (const torrent of this.torrentStore.torrentsArray()) {
-      if (matchesExternalFilters(torrent, resolved)) count++;
-    }
-    return count;
+    return this.torrentStore.torrentsArray().filter((t) => matchesExternalFilters(t, resolved));
   }
 
   /** Adds what the filters mean right now. */

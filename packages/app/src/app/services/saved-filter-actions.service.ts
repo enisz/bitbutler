@@ -4,6 +4,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { SavedFilter } from '../models/saved-filter.model';
 import { escapeHtml } from '../utils/escape-html';
 import { setModalInput } from '../utils/modal-input';
+import { CommandBusService } from './command-bus.service';
 import { ConfirmService } from './confirm.service';
 import { ModalLauncherService } from './modal-launcher.service';
 import { SavedFiltersService } from './saved-filters.service';
@@ -16,6 +17,7 @@ export class SavedFilterActionsService {
   private readonly savedFilters = inject(SavedFiltersService);
   private readonly serverStore = inject(ServerStoreService);
   private readonly modalLauncher = inject(ModalLauncherService);
+  private readonly commandBus = inject(CommandBusService);
   private readonly confirmService = inject(ConfirmService);
   private readonly toastService = inject(ToastService);
   private readonly translateService = inject(TranslateService);
@@ -56,6 +58,11 @@ export class SavedFilterActionsService {
 
   public move(filter: SavedFilter, to: number): Promise<void> {
     return this.run(this.savedFilters.move(filter.id, to), 'save-failed');
+  }
+
+  /** Opens the export with the torrents of this filter chosen. */
+  public exportTorrents(filter: SavedFilter): void {
+    this.commandBus.emit({ type: 'UI_EXPORT_TORRENTS', savedFilterId: filter.id });
   }
 
   private async openEditor(filter: SavedFilter | null): Promise<void> {

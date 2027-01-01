@@ -5,6 +5,7 @@ import {
   faArrowDown,
   faArrowUp,
   faEllipsis,
+  faFileExport,
   faPenToSquare,
   faTrashCan,
   faXmark,
@@ -53,7 +54,8 @@ export class SavedFiltersManager {
   private readonly contextMenuService = inject(ContextMenuService);
   private readonly translateService = inject(TranslateService);
   private readonly languageChanged = toSignal(this.translateService.onLangChange);
-  protected readonly isTouch = inject(PlatformService).isTouch;
+  private readonly platform = inject(PlatformService);
+  protected readonly isTouch = this.platform.isTouch;
   protected readonly icons = { faEllipsis, faTrashCan };
   protected readonly usageKey = usageKey;
 
@@ -143,6 +145,17 @@ export class SavedFiltersManager {
           icon: faPenToSquare,
           action: () => this.rename(row),
         },
+        ...(this.platform.can('torrentArchive')
+          ? [
+              {
+                kind: 'item' as const,
+                id: 'export',
+                label: 'components.saved-filter.menu.export',
+                icon: faFileExport,
+                action: () => this.actions.exportTorrents(row.filter),
+              },
+            ]
+          : []),
         {
           kind: 'item',
           id: 'up',

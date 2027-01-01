@@ -2,7 +2,7 @@ import { Injectable, computed, inject } from '@angular/core';
 import type { QbClientData } from '@bitbutler/shared';
 import { SavedFilter, SavedFilterContent, SavedFilters } from '../models/saved-filter.model';
 import { LIST_GROUPS } from '../models/torrent-list-grid.model';
-import { TorrentState } from '../models/torrent.model';
+import { Torrent, TorrentState } from '../models/torrent.model';
 import { FilterService, GridExternalFilterParams, hasExternalFilter } from './filter.service';
 import { ServerDataService } from './server-data.service';
 import { STATUS_GROUPS, SidebarFiltersService, StatusKey } from './sidebar-filters.service';
@@ -66,9 +66,17 @@ export class SavedFiltersService extends ServerDataService<readonly SavedFilter[
   public readonly counts = computed<ReadonlyMap<string, number>>(
     () =>
       new Map(
-        this.filters().map(({ id, content }) => [id, this.filterService.count(toParams(content))]),
+        this.filters().map(({ id, content }) => [
+          id,
+          this.filterService.matching(toParams(content)).length,
+        ]),
       ),
   );
+
+  /** The torrents that the filter would show now. */
+  public torrents({ content }: SavedFilter): Torrent[] {
+    return this.filterService.matching(toParams(content));
+  }
 
   public nameTaken(name: string, exceptId?: string): boolean {
     const wanted = name.trim().toLowerCase();

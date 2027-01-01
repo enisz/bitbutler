@@ -4,6 +4,7 @@ import { By } from '@angular/platform-browser';
 import { SavedFilter } from '../../../models/saved-filter.model';
 import type { ContextMenuEntry } from '../../../pages/main/grid/context-menu/context-menu.types';
 import { ContextMenuService } from '../../../services/context-menu.service';
+import { PlatformService } from '../../../services/platform.service';
 import { SavedFilterActionsService } from '../../../services/saved-filter-actions.service';
 import { SavedFiltersService } from '../../../services/saved-filters.service';
 import { ManagerList } from '../manager-list/manager-list';
@@ -30,7 +31,7 @@ const filter = (id: string, name: string): SavedFilter => ({
 describe('SavedFiltersManager', () => {
   let fixture: ComponentFixture<SavedFiltersManager>;
   const filters = signal<SavedFilter[]>([]);
-  const actions = { rename: vi.fn(), move: vi.fn(), remove: vi.fn() };
+  const actions = { rename: vi.fn(), move: vi.fn(), remove: vi.fn(), exportTorrents: vi.fn() };
   const [a, b, c] = [filter('a', 'One'), filter('b', 'Two'), filter('c', 'Three')];
   const text = () => fixture.nativeElement.textContent as string;
 
@@ -83,6 +84,17 @@ describe('SavedFiltersManager', () => {
     expect(actions.move).toHaveBeenLastCalledWith(b, 2);
     expect(entry(0, 'up').disabled).toBe(true);
     expect(entry(2, 'down').disabled).toBe(true);
+  });
+
+  it('exports the torrents of one filter, where the platform can', () => {
+    const can = vi.spyOn(TestBed.inject(PlatformService), 'can').mockReturnValue(true);
+    (entry(1, 'export').action as () => void)();
+    expect(actions.exportTorrents).toHaveBeenCalledWith(b);
+    const ids = (rows = fixture.componentInstance.rows()) =>
+      fixture.componentInstance.menuEntries(rows).map((e) => (e.kind === 'item' ? e.id : ''));
+    expect(ids()).not.toContain('export');
+    can.mockReturnValue(false);
+    expect(entry(1, 'export')).toBeUndefined();
   });
 
   it('renames one and deletes the selected ones', () => {

@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { SavedFilter } from '../models/saved-filter.model';
+import { CommandBusService } from './command-bus.service';
 import { ConfirmService } from './confirm.service';
 import { ModalLauncherService } from './modal-launcher.service';
 import { SavedFilterActionsService } from './saved-filter-actions.service';
@@ -51,6 +52,12 @@ describe('SavedFilterActionsService', () => {
   it('asks nothing about nothing', async () => {
     await service.remove([]);
     expect(confirm).not.toHaveBeenCalled();
+  });
+
+  it('opens the export with the filter chosen', () => {
+    const emit = vi.spyOn(TestBed.inject(CommandBusService), 'emit');
+    service.exportTorrents(filter);
+    expect(emit).toHaveBeenCalledWith({ type: 'UI_EXPORT_TORRENTS', savedFilterId: 'a' });
   });
 
   it('opens the editor empty to save, with the filter to rename', async () => {

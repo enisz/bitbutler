@@ -6,11 +6,13 @@ import {
   OnInit,
   computed,
   inject,
+  input,
+  linkedSignal,
   runInInjectionContext,
   signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
   BbeServerInfo,
@@ -28,6 +30,11 @@ import {
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import {
+  NgLabelTemplateDirective,
+  NgOptionTemplateDirective,
+  NgSelectComponent,
+} from '@ng-select/ng-select';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BbBtnContent } from '../../components/bb-btn-content/bb-btn-content';
 import { BbProgress } from '../../components/bb-progress/bb-progress';
@@ -40,9 +47,14 @@ import { AutofocusDirective } from '../../directives/autofocus';
 import { FilesizePipe } from '../../pipes/filesize-pipe';
 import { ExportService } from '../../services/export.service';
 import { FilterService } from '../../services/filter.service';
+import { QbService } from '../../services/qb.service';
+import { SavedFiltersService } from '../../services/saved-filters.service';
 import { SelectionStoreService } from '../../services/selection-store.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
+
+/** `saved`: a saved filter, offered where the filters of the list cannot be seen. */
+type FormScope = ExportScope | 'saved';
 
 @Component({
   selector: 'app-export-torrents',
@@ -51,6 +63,7 @@ import { TorrentStoreService } from '../../services/torrent-store.service';
     BbRadio,
     BbRadioGroup,
     BbSectionCard,
+    FormsModule,
     ReactiveFormsModule,
     TranslatePipe,
     DecimalPipe,
@@ -61,6 +74,9 @@ import { TorrentStoreService } from '../../services/torrent-store.service';
     BbSpinner,
     BbBtnContent,
     AutofocusDirective,
+    NgLabelTemplateDirective,
+    NgOptionTemplateDirective,
+    NgSelectComponent,
   ],
   templateUrl: './export-torrents.html',
   styleUrl: './export-torrents.scss',
@@ -73,11 +89,16 @@ export class ExportTorrents implements OnInit {
   private readonly selectionStore = inject(SelectionStoreService);
   private readonly torrentStore = inject(TorrentStoreService);
   private readonly serverStore = inject(ServerStoreService);
+  private readonly savedFilters = inject(SavedFiltersService);
+  private readonly qbService = inject(QbService);
   private readonly injector = inject(Injector);
+
+  /** The saved filter to start with, instead of the whole server. */
+  readonly savedFilterId = input<string>();
 
   /**
    * The filtered and selected scopes only make sense over the torrent list, where the filters and
-   * the selection can be seen. Elsewhere (settings) the whole server is exported.
+   * the selection can be seen. Elsewhere (settings) it is the whole server or a saved filter.
    */
   readonly onTorrentList = inject(Router).url.startsWith('/pages/torrent-list');
 
@@ -94,7 +115,13 @@ export class ExportTorrents implements OnInit {
 
   exportForm!: FormGroup;
 
-  private scopeValue!: ReturnType<typeof toSignal<ExportScope>>;
+  private scopeValue!: ReturnType<typeof toSignal<FormScope>>;
+
+  /**
+   * Nothing refreshes the torrents outside the main page, so there they are asked for first: an
+   * archive must not leave out what was added since.
+   */
+  readonly listState = signal<'ready' | 'loading' | 'failed'>('ready');
 
   readonly serverInfo = signal<BbeServerInfo | null>(null);
   readonly serverInfoLoading = signal(true);
@@ -112,8 +139,30 @@ export class ExportTorrents implements OnInit {
   readonly hasSelection = computed(() => this.selectedCount() > 0);
   readonly hasFiltered = computed(() => this.filteredCount() > 0);
 
+  readonly filters = computed(() =>
+    this.onTorrentList
+      ? []
+      : this.savedFilters.filters().map((filter) => ({
+          id: filter.id,
+          name: filter.name,
+          torrents: this.savedFilters.torrents(filter),
+        })),
+  );
+  private readonly chosenFilterId = linkedSignal(() => this.savedFilterId());
+  /** The chosen one, or the first until one is chosen. */
+  readonly savedFilter = computed(
+    () => this.filters().find(({ id }) => id === this.chosenFilterId()) ?? this.filters().at(0),
+  );
+  readonly scope = computed<FormScope>(() => {
+    const scope = this.scopeValue?.() ?? 'all';
+    if (this.onTorrentList) return scope;
+    return scope === 'saved' && this.savedFilter() ? 'saved' : 'all';
+  });
+
   readonly exportedTorrents = computed(() => {
-    switch (this.onTorrentList ? this.scopeValue?.() : 'all') {
+    switch (this.scope()) {
+      case 'saved':
+        return this.savedFilter()?.torrents ?? [];
       case 'selected':
         return this.selectionStore.selected();
       case 'filtered':
@@ -145,6 +194,7 @@ export class ExportTorrents implements OnInit {
 
   ngOnInit(): void {
     const currentServer = this.serverStore.currentServer();
+    if (!this.onTorrentList && currentServer) void this.refreshTorrents(currentServer.id);
 
     if (
       currentServer &&
@@ -182,15 +232,34 @@ export class ExportTorrents implements OnInit {
     }
 
     this.exportForm = new FormGroup({
-      scope: new FormControl<ExportScope>('all', { nonNullable: true }),
+      scope: new FormControl<FormScope>(this.savedFilterId() ? 'saved' : 'all', {
+        nonNullable: true,
+      }),
       onlyUsedCategories: new FormControl(false, { nonNullable: true }),
       onlyUsedTags: new FormControl(false, { nonNullable: true }),
     });
 
     const scopeControl = this.exportForm.get('scope')!;
     this.scopeValue = runInInjectionContext(this.injector, () =>
-      toSignal(scopeControl.valueChanges, { initialValue: scopeControl.value as ExportScope }),
+      toSignal(scopeControl.valueChanges, { initialValue: scopeControl.value as FormScope }),
     );
+  }
+
+  private async refreshTorrents(serverId: string): Promise<void> {
+    this.listState.set('loading');
+    try {
+      const data = await this.qbService.sync.maindata(serverId, 0, { suppressErrors: true });
+      if (this.serverStore.currentServer()?.id !== serverId) return;
+      this.torrentStore.applyMaindata(data);
+      this.listState.set('ready');
+    } catch (error) {
+      console.error(ExportTorrents.name, 'refreshTorrents', error);
+      this.listState.set('failed');
+    }
+  }
+
+  protected chooseFilter(id: string): void {
+    this.chosenFilterId.set(id);
   }
 
   /** The archive's suggested name: the server's name and today's date. */
@@ -218,7 +287,8 @@ export class ExportTorrents implements OnInit {
 
   private export(target: { destDir: string; filename: string }): void {
     const { onlyUsedCategories, onlyUsedTags } = this.exportForm.getRawValue();
-    const scope: ExportScope = this.onTorrentList ? this.exportForm.getRawValue().scope : 'all';
+    const chosen = this.scope();
+    const scope: ExportScope = chosen === 'saved' ? 'filtered' : chosen;
     const hashes = this.exportedTorrents().map((t) => t.hash);
     const categoryScope: ExportCategoryScope = onlyUsedCategories ? 'assigned' : 'all';
     const tagScope: ExportTagScope = onlyUsedTags ? 'assigned' : 'all';
