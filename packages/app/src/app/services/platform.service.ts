@@ -16,6 +16,8 @@ export type Capability =
 /** The shortest side decides (Android's `sw600dp`), so rotating a device never flips the layout. */
 const PHONE_QUERY = '(max-width: 599.98px), (max-height: 599.98px)';
 const TOUCH_QUERY = '(pointer: coarse)';
+/** The same limit as in `styles/_toolbar-button.scss`. */
+const COMPACT_TOOLBAR_QUERY = '(max-width: 1920px)';
 
 function resolvePlatform(value: unknown): AppPlatform {
   return value === 'desktop' || value === 'mobile' ? value : environment.appPlatform;
@@ -43,6 +45,8 @@ export class PlatformService {
   readonly capabilities = capabilitiesFor(this.platform);
 
   readonly isTouch = this.watch(TOUCH_QUERY);
+  /** Whether the toolbar buttons show only their icon. */
+  readonly compactToolbar = this.watch(COMPACT_TOOLBAR_QUERY);
   private readonly isSmallScreen = this.watch(PHONE_QUERY);
 
   readonly formFactor = computed<FormFactor>(() => {

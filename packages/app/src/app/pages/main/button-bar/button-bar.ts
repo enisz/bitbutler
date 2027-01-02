@@ -69,7 +69,8 @@ export class ButtonBar implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly modalService = inject(NgbModal);
 
-  private readonly addEntries = addTorrentEntries(inject(PlatformService).can('localFileSystem'));
+  private readonly platform = inject(PlatformService);
+  private readonly addEntries = addTorrentEntries(this.platform.can('localFileSystem'));
   protected readonly fitToViewport = fitToViewport;
 
   private shiftKey = false;
@@ -77,7 +78,7 @@ export class ButtonBar implements OnInit {
   @ViewChild('searchInput', { read: ElementRef })
   private searchInputRef?: ElementRef<HTMLInputElement>;
 
-  public compact = false;
+  protected readonly compact = this.platform.compactToolbar;
   public icons = { faSearch, faXmark };
   public readonly selected = this.selectionStore.selected;
   public readonly hasSelection = computed(() => this.selected().length > 0);
@@ -227,14 +228,7 @@ export class ButtonBar implements OnInit {
     }
   }
 
-  @HostListener('window:resize')
-  onResize(): void {
-    this.updateCompact();
-  }
-
   public ngOnInit(): void {
-    this.updateCompact();
-
     this.searchForm
       .get('search')
       ?.valueChanges.pipe(
@@ -302,10 +296,6 @@ export class ButtonBar implements OnInit {
   public clearSearchField(): void {
     this.searchForm.get('search')?.patchValue('', { emitEvent: true });
     this.filterService.clearSearch();
-  }
-
-  private updateCompact(): void {
-    this.compact = window.matchMedia('(max-width: 1920px)').matches;
   }
 
   private focusSearch(): void {
