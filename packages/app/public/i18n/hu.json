@@ -1767,8 +1767,6 @@
           "no-limit": "nincs korlát",
           "total-help": "A szerver számlálója. A trackerek mérlege csak a szerveren most meglévő torrenteket adja össze, ezért a kettő eltérhet.",
           "alternative": "Alternatív korlátok",
-          "pause": "Frissítés szüneteltetése",
-          "resume": "Frissítés folytatása",
           "active": "Aktív",
           "active-sub": "torrent összesen",
           "downloading": "Letöltés alatt",

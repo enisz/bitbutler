@@ -1767,8 +1767,6 @@
           "no-limit": "no limit",
           "total-help": "The counter of the server. The tracker balance adds up only the torrents that are on the server now, so the two can differ.",
           "alternative": "Alternative limits",
-          "pause": "Pause refreshing",
-          "resume": "Resume refreshing",
           "active": "Active",
           "active-sub": "torrents in total",
           "downloading": "Downloading",

@@ -30,18 +30,6 @@
           <span class="bb-ctl-switch"></span>
         </span>
       </label>
-      @let pauseLabel = 'pages.main.overview.now.' + (paused() ? 'resume' : 'pause') | translate;
-      <button
-        type="button"
-        class="bb-now__btn"
-        data-testid="now-pause"
-        [attr.aria-label]="pauseLabel"
-        [bbTooltip]="pauseLabel"
-        container="body"
-        (click)="togglePolling()"
-      >
-        <fa-icon [icon]="paused() ? icons.faPlay : icons.faPause"></fa-icon>
-      </button>
       @if (isPhone()) {
         <button
           type="button"

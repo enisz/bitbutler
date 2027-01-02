@@ -16,7 +16,6 @@ describe('NowCard', () => {
   let fixture: ComponentFixture<NowCard>;
   let restoreResizeObserver: () => void;
   const emit = vi.fn();
-  const toggleUserPause = vi.fn();
   const preferences = vi.fn();
   const linkState = signal<'connected' | 'reconnecting'>('connected');
   const userPaused = signal(false);
@@ -37,7 +36,7 @@ describe('NowCard', () => {
 
   beforeEach(async () => {
     restoreResizeObserver = FakeResizeObserver.install();
-    for (const mock of [emit, toggleUserPause, preferences]) mock.mockReset();
+    for (const mock of [emit, preferences]) mock.mockReset();
     preferences.mockResolvedValue({ max_ratio_enabled: true, max_ratio: 2 });
     linkState.set('connected');
     userPaused.set(false);
@@ -50,7 +49,7 @@ describe('NowCard', () => {
         { provide: CommandBusService, useValue: { emit } },
         { provide: NgbModal, useValue: { activeInstances: modals } },
         { provide: PlatformService, useValue: { isPhone } },
-        { provide: QbPollingService, useValue: { linkState, userPaused, toggleUserPause } },
+        { provide: QbPollingService, useValue: { linkState, userPaused } },
         { provide: QbService, useValue: { app: { preferences } } },
         { provide: ServerStoreService, useValue: { currentServerId: serverId } },
       ],
@@ -137,8 +136,6 @@ describe('NowCard', () => {
     fixture.detectChanges();
     expect(id('now-age')).toBeNull();
 
-    id('now-pause').click();
-    expect(toggleUserPause).toHaveBeenCalled();
     userPaused.set(true);
     fixture.detectChanges();
     expect(id('now-age')).not.toBeNull();

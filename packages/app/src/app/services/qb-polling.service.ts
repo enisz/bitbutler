@@ -51,7 +51,7 @@ export class QbPollingService {
     distinctUntilChanged(),
   );
 
-  /** The pause button: it is on several views, and the pause outlives each of them. */
+  /** The pause button is only below the list, but the pause outlives the switch to another view. */
   private readonly userPauseToken = signal<symbol | null>(null);
   public readonly userPaused = computed(() => this.userPauseToken() !== null);
 

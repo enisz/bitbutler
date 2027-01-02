@@ -81,8 +81,6 @@ export class NowCard {
     faChevronRight,
     faDownload,
     faEllipsis,
-    faPause,
-    faPlay,
     faRotate,
     faUpload,
     turtleIcon,
@@ -178,7 +176,7 @@ export class NowCard {
   });
 
   private readonly now = signal(Date.now());
-  /** How old the numbers are, while nothing new comes. */
+  /** How old the numbers are, while nothing new comes. The pause button is below the list. */
   protected readonly age = computed(() => {
     const last = this.samples().at(-1);
     return last && (this.reconnecting() || this.paused()) ? ago(this.now() - last.at) : null;
@@ -230,10 +228,6 @@ export class NowCard {
 
   protected toggleAlternative(): void {
     this.commandBus.emit({ type: 'TRANSFER_LIMIT_ALTERNATIVE_TOGGLE' });
-  }
-
-  protected togglePolling(): void {
-    this.polling.toggleUserPause();
   }
 
   private async loadPreferences(): Promise<void> {
