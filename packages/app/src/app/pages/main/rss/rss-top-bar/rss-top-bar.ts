@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faBars, faCheckDouble, faGear, faRotate } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { CommandBusService } from '../../../../services/command-bus.service';
 import { PlatformService } from '../../../../services/platform.service';
+import { QbPollingService } from '../../../../services/qb-polling.service';
 import { RssStoreService } from '../../../../services/rss-store.service';
 import { HeaderButton } from '../../header-button/header-button';
 
@@ -18,6 +19,8 @@ import { HeaderButton } from '../../header-button/header-button';
 export class RssTopBar {
   private readonly commandBus = inject(CommandBusService);
   protected readonly store = inject(RssStoreService);
+  private readonly polling = inject(QbPollingService);
+  protected readonly reconnecting = computed(() => this.polling.linkState() === 'reconnecting');
   protected readonly isPhone = inject(PlatformService).isPhone;
 
   /** Whether the sidebar is a drawer that needs a button here. */

@@ -30,6 +30,7 @@ describe('TransferLimit', () => {
       transfer: {
         uploadLimit: vi.fn().mockResolvedValue(0),
         downloadLimit: vi.fn().mockResolvedValue(0),
+        speedLimitsMode: vi.fn().mockResolvedValue(false),
         setUploadLimit: vi.fn().mockResolvedValue(undefined),
         setDownloadLimit: vi.fn().mockResolvedValue(undefined),
       },
@@ -68,6 +69,18 @@ describe('TransferLimit', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it.each([
+    [false, 'components.modals.transfer-limit.global'],
+    [true, 'components.modals.transfer-limit.global-alternative'],
+  ])('tells which global limits it edits (alternative: %s)', async (mode, text) => {
+    mockQbService.transfer.speedLimitsMode.mockResolvedValue(mode);
+    const f = TestBed.createComponent(TransferLimit);
+    f.componentRef.setInput('target', 'global');
+    await f.whenStable();
+    f.detectChanges();
+    expect(f.nativeElement.querySelector('.bb-hash-clamp').textContent.trim()).toBe(text);
   });
 
   describe('torrent target - zero limits', () => {

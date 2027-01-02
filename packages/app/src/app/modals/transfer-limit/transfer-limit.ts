@@ -64,6 +64,7 @@ export class TransferLimit implements OnInit, GuardableModal {
 
   public loading = signal(false);
   public saving = signal(false);
+  protected readonly alternative = signal(false);
 
   public readonly selected = computed(() => this.hashes().length);
 
@@ -86,10 +87,14 @@ export class TransferLimit implements OnInit, GuardableModal {
 
     if (this.target() === 'global') {
       this.loading.set(true);
-      [uploadBytes, downloadBytes] = await Promise.all([
+      // With the alternative limits on, the server reads and writes those.
+      let alternative: boolean;
+      [uploadBytes, downloadBytes, alternative] = await Promise.all([
         this.qbService.transfer.uploadLimit(serverId),
         this.qbService.transfer.downloadLimit(serverId),
+        this.qbService.transfer.speedLimitsMode(serverId),
       ]);
+      this.alternative.set(alternative);
       this.loading.set(false);
     } else if (this.hashes().length > 0) {
       const torrent = this.torrentStoreService.torrentsMap().get(this.hashes()[0]);

@@ -245,7 +245,8 @@
         "loading": "Loading Transfer Limits...",
         "toast": {
           "set-failed-title": "Failed to Set Transfer Limits"
-        }
+        },
+        "global-alternative": "Global Transfer Limit - alternative limits"
       },
       "rename-torrent": {
         "title": "Rename Torrent",
@@ -1760,6 +1761,33 @@
         "attention": {
           "title": "Needs attention"
         },
+        "now": {
+          "title": "Now",
+          "limit": "limit: {{value}}",
+          "no-limit": "no limit",
+          "total-help": "The counter of the server. The tracker balance adds up only the torrents that are on the server now, so the two can differ.",
+          "alternative": "Alternative limits",
+          "active": "Active",
+          "active-sub": "torrents in total",
+          "downloading": "Downloading",
+          "queued": "{{count}} queued",
+          "remaining": "Remaining",
+          "eta": "about {{time}}",
+          "free": "Free space",
+          "free-sub": "in the default folder",
+          "shares": {
+            "title": "Global share limits",
+            "ratio": "ratio:",
+            "seeding": "seeding:",
+            "inactive": "inactivity:",
+            "none": "none"
+          },
+          "graph": {
+            "title": "Last 5 minutes, {{unit}}",
+            "peak": "Peak:",
+            "label": "Speeds over the last 5 minutes. Highest download: {{down}}, highest upload: {{up}}"
+          }
+        },
         "failed": {
           "title": "{{count}} failed torrent(s)",
           "sub": "{{missing}} with missing files, {{errors}} with an error",
@@ -1832,7 +1860,7 @@
         "feeds": "Feeds",
         "watches": "Watches",
         "interval": "Refreshes every {{minutes}} min",
-        "refresh": "Refresh feeds now",
+        "refresh": "Refresh",
         "read-all": "Mark all as read",
         "rename": "Rename",
         "search": "Search in the titles",
@@ -2739,7 +2767,9 @@
     "transfer-limit-command-handler": {
       "info": {
         "alternative-limit-on": "Alternative speed limits are now active.",
-        "alternative-limit-off": "Alternative speed limits are no longer active."
+        "alternative-limit-on-title": "Alternative Limits On",
+        "alternative-limit-off": "Alternative speed limits are no longer active.",
+        "alternative-limit-off-title": "Alternative Limits Off"
       }
     },
     "server-command-handler": {
@@ -3001,6 +3031,12 @@
       "notification": "Notification",
       "save-setting-failed-title": "Failed to Save Setting",
       "copied-to-clipboard": "Copied to Clipboard"
+    },
+    "ago": {
+      "now": "now",
+      "seconds": "{{seconds}} s ago",
+      "minutes": "{{minutes}} min ago",
+      "both": "{{minutes}} min {{seconds}} s ago"
     }
   },
   "language": {

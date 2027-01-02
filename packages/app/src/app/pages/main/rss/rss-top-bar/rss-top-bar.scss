@@ -3,3 +3,17 @@
   font-size: 0.8125rem;
   white-space: nowrap;
 }
+
+.bb-rss-reconnecting {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--bb-control-placeholder);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  fa-icon {
+    margin-right: 4px;
+    color: var(--bs-warning);
+  }
+}

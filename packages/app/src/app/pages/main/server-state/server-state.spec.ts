@@ -21,9 +21,7 @@ describe('ServerState', () => {
   let onPoll$: Subject<void>;
   let isPaused$: BehaviorSubject<boolean>;
   let linkState: ReturnType<typeof signal<'connected' | 'reconnecting'>>;
-  let mockPauseToken: symbol;
-  let mockPause: ReturnType<typeof vi.fn>;
-  let mockResume: ReturnType<typeof vi.fn>;
+  let toggleUserPause: ReturnType<typeof vi.fn>;
 
   function setState(value: any): void {
     fixture.componentRef.setInput('state', value);
@@ -39,9 +37,7 @@ describe('ServerState', () => {
     onPoll$ = new Subject<void>();
     isPaused$ = new BehaviorSubject<boolean>(false);
     linkState = signal<'connected' | 'reconnecting'>('connected');
-    mockPauseToken = Symbol('test-pause-token');
-    mockPause = vi.fn().mockReturnValue(mockPauseToken);
-    mockResume = vi.fn();
+    toggleUserPause = vi.fn();
 
     await TestBed.configureTestingModule({
       imports: [ServerState],
@@ -61,8 +57,7 @@ describe('ServerState', () => {
             getPollingInterval: () => 2000,
             isPaused$: isPaused$.asObservable(),
             linkState,
-            pause: mockPause,
-            resume: mockResume,
+            toggleUserPause,
           },
         },
         { provide: CommandBusService, useValue: { emit: commandBusEmit } },
@@ -390,25 +385,8 @@ describe('ServerState', () => {
     });
   });
 
-  describe('togglePolling', () => {
-    it('should call pollingService.pause() when not paused', () => {
-      component.togglePolling();
-      expect(mockPause).toHaveBeenCalledOnce();
-    });
-
-    it('should call pollingService.resume() with the stored token when paused', () => {
-      component.togglePolling(); // pause — stores token
-      isPaused$.next(true);
-      fixture.detectChanges();
-      component.togglePolling(); // resume
-      expect(mockResume).toHaveBeenCalledWith(mockPauseToken);
-    });
-
-    it('should not call resume() if there is no stored token', () => {
-      isPaused$.next(true); // force paused state without calling pause()
-      fixture.detectChanges();
-      component.togglePolling();
-      expect(mockResume).not.toHaveBeenCalled();
-    });
+  it('pauses with the pause that the views share', () => {
+    component.togglePolling();
+    expect(toggleUserPause).toHaveBeenCalledOnce();
   });
 });
