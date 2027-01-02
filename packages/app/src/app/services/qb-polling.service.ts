@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import type { QbPollConfig, QbPollEvent } from '@bitbutler/shared';
 import { TranslateService } from '@ngx-translate/core';
@@ -51,6 +51,10 @@ export class QbPollingService {
     distinctUntilChanged(),
   );
 
+  /** The pause button: it is on several views, and the pause outlives each of them. */
+  private readonly userPauseToken = signal<symbol | null>(null);
+  public readonly userPaused = computed(() => this.userPauseToken() !== null);
+
   // The last serverId polling was started for. A restart for the SAME server (e.g. coming back
   // from the settings pages) resumes from the main process's last sync cursor instead of paying
   // for a full reload - qBittorrent's sync API is self-healing (a stale rid just yields a fresh
@@ -72,10 +76,21 @@ export class QbPollingService {
     this._pauseTokens$.next(next);
   }
 
+  public toggleUserPause(): void {
+    const token = this.userPauseToken();
+    if (token) this.resume(token);
+    this.userPauseToken.set(token ? null : this.pause());
+  }
+
+  private clearPauses(): void {
+    this._pauseTokens$.next(new Set());
+    this.userPauseToken.set(null);
+  }
+
   public stopPolling(): void {
     this.stopPolling$.next();
     this._isInitialLoading$.next(false);
-    this._pauseTokens$.next(new Set());
+    this.clearPauses();
     this.lastPolledServerId = null;
     this._linkState.set('connected');
   }
@@ -88,7 +103,7 @@ export class QbPollingService {
     this.lastPolledServerId = serverId;
 
     this.stopPolling$.next();
-    this._pauseTokens$.next(new Set());
+    this.clearPauses();
     this._linkState.set('connected');
     if (isFreshStart) this.torrentStore.clear();
     this._isInitialLoading$.next(true);

@@ -10,7 +10,12 @@
   </button>
 }
 <h1 class="bb-overview-bar__title">{{ 'pages.main.rss.title' | translate }}</h1>
-@if (!isPhone() && store.feeds().length > 0 && store.options()?.processing) {
+@if (reconnecting()) {
+  <span class="bb-rss-reconnecting" data-testid="rss-reconnecting">
+    <fa-icon [icon]="icons.faRotate" animation="spin"></fa-icon>
+    {{ 'pages.main.server-state.status.reconnecting' | translate }}
+  </span>
+} @else if (!isPhone() && store.feeds().length > 0 && store.options()?.processing) {
   <span class="bb-rss-interval" data-testid="rss-interval">{{
     'pages.main.rss.interval' | translate: { minutes: store.options()?.interval }
   }}</span>

@@ -1,0 +1,181 @@
+<app-bb-section-card [title]="'pages.main.overview.now.title' | translate">
+  @if (age(); as age) {
+    <span bbCardTitleExtra class="bb-now__age" data-testid="now-age">{{
+      age.key | translate: age.params
+    }}</span>
+  }
+  <div bbCardAction class="bb-now__actions">
+    @if (reconnecting()) {
+      <span class="bb-now__reconnecting" data-testid="now-reconnecting">
+        <fa-icon [icon]="icons.faRotate" animation="spin"></fa-icon>
+        {{ 'pages.main.server-state.status.reconnecting' | translate }}
+      </span>
+    } @else {
+      <label class="bb-now__turtle" [bbTooltip]="'pages.main.transfer.alternative' | translate">
+        <fa-icon [icon]="icons.turtleIcon"></fa-icon>
+        <span class="bb-now__turtle-label">{{
+          'pages.main.overview.now.alternative' | translate
+        }}</span>
+        <span class="bb-ctl">
+          <input
+            type="checkbox"
+            role="switch"
+            class="bb-ctl-input"
+            #turtle
+            data-testid="now-turtle"
+            [attr.aria-label]="'pages.main.transfer.alternative' | translate"
+            [checked]="alternative()"
+            (change)="toggleAlternative()"
+          />
+          <span class="bb-ctl-switch"></span>
+        </span>
+      </label>
+      @let pauseLabel = 'pages.main.overview.now.' + (paused() ? 'resume' : 'pause') | translate;
+      <button
+        type="button"
+        class="bb-now__btn"
+        data-testid="now-pause"
+        [attr.aria-label]="pauseLabel"
+        [bbTooltip]="pauseLabel"
+        container="body"
+        (click)="togglePolling()"
+      >
+        <fa-icon [icon]="paused() ? icons.faPlay : icons.faPause"></fa-icon>
+      </button>
+      @if (isPhone()) {
+        <button
+          type="button"
+          class="bb-now__btn"
+          data-testid="now-menu"
+          [attr.aria-label]="'pages.main.shell.menu' | translate"
+          (click)="menuOpen.set(true)"
+        >
+          <fa-icon [icon]="icons.faEllipsis"></fa-icon>
+        </button>
+      }
+    }
+  </div>
+
+  <div class="bb-now" [class.bb-now--stale]="reconnecting()">
+    <div class="bb-now__top">
+      @for (item of speeds(); track item.id) {
+        <div class="bb-now__speed" [attr.data-testid]="'now-' + item.id">
+          <span [class]="'bb-now__label bb-now__label--' + item.id">
+            <fa-icon [icon]="item.icon"></fa-icon> {{ item.label | translate }}
+          </span>
+          <span class="bb-now__value">
+            {{ item.speed.value }} <small>{{ item.speed.unit }}</small>
+          </span>
+          <button
+            type="button"
+            class="bb-now__limit"
+            [attr.data-testid]="'now-limit-' + item.id"
+            (click)="setSpeedLimits()"
+          >
+            {{
+              item.limit
+                ? ('pages.main.overview.now.limit' | translate: { value: item.limit })
+                : ('pages.main.overview.now.no-limit' | translate)
+            }}
+          </button>
+          <span class="bb-now__traffic">
+            {{ 'pages.main.server-state.session' | translate: { value: item.session } }}
+          </span>
+          <span
+            class="bb-now__traffic"
+            [bbTooltip]="'pages.main.overview.now.total-help' | translate"
+            container="body"
+          >
+            {{ 'pages.main.server-state.all-time' | translate: { value: item.total } }}
+          </span>
+        </div>
+      }
+      <app-speed-graph
+        class="bb-now__graph"
+        [samples]="samples()"
+        [downLimit]="downLimit()"
+        [upLimit]="upLimit()"
+      ></app-speed-graph>
+    </div>
+
+    <div class="bb-now__tiles">
+      <button
+        type="button"
+        class="bb-now__tile"
+        data-testid="now-active"
+        (click)="picked.emit({ status: 'active' })"
+      >
+        <span class="bb-now__tile-label">
+          {{ 'pages.main.overview.now.active' | translate }}
+          <fa-icon [icon]="icons.faChevronRight"></fa-icon>
+        </span>
+        <span class="bb-now__tile-value">
+          {{ counts().active }} <small>/ {{ total() }}</small>
+        </span>
+        <small>{{ 'pages.main.overview.now.active-sub' | translate }}</small>
+      </button>
+      <button
+        type="button"
+        class="bb-now__tile"
+        data-testid="now-downloading"
+        (click)="picked.emit({ status: 'downloading' })"
+      >
+        <span class="bb-now__tile-label">
+          {{ 'pages.main.overview.now.downloading' | translate }}
+          <fa-icon [icon]="icons.faChevronRight"></fa-icon>
+        </span>
+        <span class="bb-now__tile-value">{{ counts().downloading }}</span>
+        <small>{{
+          'pages.main.overview.now.queued' | translate: { count: counts().queued }
+        }}</small>
+      </button>
+      <div class="bb-now__tile" data-testid="now-remaining">
+        <span class="bb-now__tile-label">{{
+          'pages.main.overview.now.remaining' | translate
+        }}</span>
+        <span class="bb-now__tile-value">{{ remaining() }}</span>
+        @if (eta(); as ms) {
+          <small data-testid="now-eta">{{
+            'pages.main.overview.now.eta' | translate: { time: (ms | humanizeDuration: 'long' : 2) }
+          }}</small>
+        }
+      </div>
+      <div class="bb-now__tile" data-testid="now-free">
+        <span class="bb-now__tile-label">{{ 'pages.main.overview.now.free' | translate }}</span>
+        <span class="bb-now__tile-value">{{ free() }}</span>
+        <small>{{ 'pages.main.overview.now.free-sub' | translate }}</small>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="bb-now__shares"
+      data-testid="now-shares"
+      (click)="setShareLimits()"
+    >
+      <b>{{ 'pages.main.overview.now.shares.title' | translate }}</b>
+      @if (shareLimits(); as limits) {
+        @let none = 'pages.main.overview.now.shares.none' | translate;
+        <span>
+          {{ 'pages.main.overview.now.shares.ratio' | translate }}
+          <b>{{ limits.ratio ?? none }}</b>
+        </span>
+        @for (time of limits.times; track time.id) {
+          <span>
+            {{ 'pages.main.overview.now.shares.' + time.id | translate }}
+            <b>{{ time.ms === null ? none : (time.ms | humanizeDuration: 'long' : 2) || '0' }}</b>
+          </span>
+        }
+      }
+      <fa-icon [icon]="icons.faChevronRight"></fa-icon>
+    </button>
+  </div>
+</app-bb-section-card>
+
+@if (isPhone()) {
+  <app-bb-menu-sheet
+    [(open)]="menuOpen"
+    [title]="'pages.main.overview.now.title' | translate"
+    [entries]="menuEntries"
+  />
+}

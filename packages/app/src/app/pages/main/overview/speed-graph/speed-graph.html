@@ -1,0 +1,85 @@
+<div class="bb-graph__head">
+  <span>{{ 'pages.main.overview.now.graph.title' | translate: { unit: scale().unit } }}</span>
+  <span data-testid="graph-peaks">
+    {{ 'pages.main.overview.now.graph.peak' | translate }}
+    <b class="bb-graph__down">↓ {{ peakText().down }}</b>
+    <b class="bb-graph__up">↑ {{ peakText().up }}</b>
+  </span>
+</div>
+<div class="bb-graph__body">
+  <div class="bb-graph__ticks" aria-hidden="true">
+    @for (tick of ticks(); track tick.label) {
+      <span [style.top.%]="tick.y">{{ tick.label }}</span>
+    }
+  </div>
+  <div
+    class="bb-graph__plot"
+    data-testid="graph-plot"
+    (pointerdown)="point($event)"
+    (pointermove)="point($event)"
+    (pointerup)="release($event)"
+    (pointerleave)="leave()"
+    (pointercancel)="leave()"
+  >
+    <svg
+      role="img"
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      [attr.aria-label]="'pages.main.overview.now.graph.label' | translate: peakText()"
+    >
+      @for (tick of ticks(); track tick.label) {
+        <line class="bb-graph__grid" x1="0" x2="100" [attr.y1]="tick.y" [attr.y2]="tick.y" />
+      }
+      @for (item of lines(); track item.direction) {
+        <path [class]="'bb-graph__area bb-graph__' + item.direction" [attr.d]="item.area" />
+        <path [class]="'bb-graph__line bb-graph__' + item.direction" [attr.d]="item.line" />
+      }
+      @for (limit of limits(); track limit.direction) {
+        <line
+          [class]="'bb-graph__limit bb-graph__' + limit.direction"
+          x1="0"
+          x2="100"
+          [attr.y1]="limit.y"
+          [attr.y2]="limit.y"
+        />
+      }
+    </svg>
+    @for (limit of limits(); track limit.direction) {
+      <span
+        [class]="'bb-graph__limit-label bb-graph__' + limit.direction"
+        [attr.data-testid]="'graph-limit-' + limit.direction"
+        [style.top.%]="limit.y"
+        >{{ 'pages.main.overview.now.limit' | translate: { value: limit.text } }}</span
+      >
+    }
+    @if (readout(); as at) {
+      <span class="bb-graph__cursor" data-testid="graph-cursor" [style.left.%]="at.x"></span>
+      @if (at.values; as values) {
+        <span
+          class="bb-graph__dot bb-graph__down"
+          [style.left.%]="at.x"
+          [style.top.%]="values.downY"
+        ></span>
+        <span
+          class="bb-graph__dot bb-graph__up"
+          [style.left.%]="at.x"
+          [style.top.%]="values.upY"
+        ></span>
+        <div
+          class="bb-graph__readout"
+          [class.bb-graph__readout--left]="at.x > 50"
+          data-testid="graph-readout"
+          [style.left.%]="at.x"
+        >
+          <span>{{ values.ago }}</span>
+          <b class="bb-graph__down">↓ {{ values.down }}</b>
+          <b class="bb-graph__up">↑ {{ values.up }}</b>
+        </div>
+      }
+    }
+  </div>
+</div>
+<div class="bb-graph__foot" aria-hidden="true">
+  <span>{{ 'general.ago.minutes' | translate: { minutes: 5 } }}</span>
+  <span>{{ 'general.ago.now' | translate }}</span>
+</div>

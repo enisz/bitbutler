@@ -34,6 +34,7 @@ import {
   totalSpace,
   trackerBalance,
 } from '../../../utils/torrent-stats';
+import { NowCard } from './now-card/now-card';
 
 const MAX_ROWS = 6;
 const IDLE_ROWS = 5;
@@ -57,6 +58,7 @@ interface Alert {
     BbTooltip,
     FilesizePipe,
     FontAwesomeModule,
+    NowCard,
     TimeagoPipe,
     TranslatePipe,
   ],

@@ -330,6 +330,22 @@ describe('QbPollingService', () => {
       expect(await firstValueFrom(service.isPaused$)).toBe(false);
     });
 
+    it('has one pause for the button of every view, next to the other pauses', async () => {
+      const other = service.pause();
+      service.toggleUserPause();
+      expect(service.userPaused()).toBe(true);
+      service.resume(other);
+      expect(await firstValueFrom(service.isPaused$)).toBe(true);
+
+      service.toggleUserPause();
+      expect(service.userPaused()).toBe(false);
+      expect(await firstValueFrom(service.isPaused$)).toBe(false);
+
+      service.toggleUserPause();
+      service.stopPolling();
+      expect(service.userPaused()).toBe(false);
+    });
+
     it('clears every pause token on stopPolling()', async () => {
       service.pause();
       service.stopPolling();

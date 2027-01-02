@@ -12,7 +12,12 @@
       placement="bottom"
     >
       @if (target() === 'global') {
-        {{ 'components.modals.transfer-limit.global' | translate }}
+        {{
+          (alternative()
+            ? 'components.modals.transfer-limit.global-alternative'
+            : 'components.modals.transfer-limit.global'
+          ) | translate
+        }}
       } @else if (selected() === 1) {
         {{ selectionName() }}
       } @else {

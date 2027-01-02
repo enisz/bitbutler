@@ -39,6 +39,7 @@ import { ServerStateStoreService } from '../../services/server-state-store.servi
 import { ServerStoreService } from '../../services/server-store.service';
 import { SidebarFiltersService } from '../../services/sidebar-filters.service';
 import { SidebarSettingsService } from '../../services/sidebar-settings.service';
+import { SpeedHistoryService } from '../../services/speed-history.service';
 import { ThemeService } from '../../services/theme.service';
 import { TorrentListStateService } from '../../services/torrent-list-state.service';
 import { TorrentNotesService } from '../../services/torrent-notes.service';
@@ -185,6 +186,7 @@ export class Main implements OnDestroy {
   readonly theme = this.themeService.effectiveMode;
   private readonly serverStateStore = inject(ServerStateStoreService);
   readonly serverState = this.serverStateStore.state;
+  private readonly speedHistory = inject(SpeedHistoryService);
   readonly connectionStatus = computed(() => this.serverState()?.connection_status || 'offline');
   // The dot reports the link to the server first; qBittorrent's own network status only counts
   // while the link is up.
@@ -197,6 +199,7 @@ export class Main implements OnDestroy {
     this.pollSub?.unsubscribe();
     this.pollSub = null;
     this.serverStateStore.useServer(serverId);
+    this.speedHistory.useServer(serverId);
 
     if (!serverId) return;
 
@@ -208,6 +211,10 @@ export class Main implements OnDestroy {
         this.torrentStore.applyMaindata(data);
         if (data.full_update) this.pruneNotes(serverId, data);
         this.serverStateStore.merge(data.server_state);
+        this.speedHistory.add(
+          untracked(this.serverState),
+          this.qbPollingService.getPollingInterval(),
+        );
       }),
     );
 
