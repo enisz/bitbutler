@@ -246,9 +246,15 @@ function opener(send, errors, url) {
 
     const click = async (selector, { text, count = 1, button = 'left' } = {}) => {
       const point = await find(selector, text);
-      for (let clickCount = 1; clickCount <= count; clickCount++)
-        for (const type of ['mousePressed', 'mouseReleased'])
-          await send('Input.dispatchMouseEvent', { type, ...point, button, clickCount });
+      if (phone) {
+        // As a finger does it: the app tells touch and mouse apart.
+        await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+        await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      } else {
+        for (let clickCount = 1; clickCount <= count; clickCount++)
+          for (const type of ['mousePressed', 'mouseReleased'])
+            await send('Input.dispatchMouseEvent', { type, ...point, button, clickCount });
+      }
       await sleep(800);
     };
 
