@@ -1,7 +1,9 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTimeago } from 'ngx-timeago';
 import { Torrent } from '../../../models/torrent.model';
 import { CommandBusService } from '../../../services/command-bus.service';
+import { QbPollingService } from '../../../services/qb-polling.service';
 import { ServerStateStoreService } from '../../../services/server-state-store.service';
 import { SidebarFiltersService } from '../../../services/sidebar-filters.service';
 import { TorrentStoreService } from '../../../services/torrent-store.service';
@@ -52,6 +54,10 @@ describe('Overview', () => {
         provideTimeago(),
         { provide: CommandBusService, useValue: { emit } },
         { provide: SidebarFiltersService, useValue: { showOnly } },
+        {
+          provide: QbPollingService,
+          useValue: { linkState: signal('connected'), userPaused: signal(false) },
+        },
       ],
     });
     fixture = TestBed.createComponent(Overview);
@@ -65,6 +71,7 @@ describe('Overview', () => {
     load({});
     expect(id('overview-loading')).toBeNull();
     expect(id('overview-empty')).not.toBeNull();
+    expect(q('app-now-card')).not.toBeNull();
   });
 
   it('with nothing wrong the first card has nothing to open', () => {

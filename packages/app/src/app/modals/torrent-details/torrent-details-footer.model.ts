@@ -15,6 +15,7 @@ import {
   faShare,
   faTags,
   faTrashCan,
+  faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import { BbAction, BbActionGroup } from '../../components/bb-action-bar/bb-action-bar.model';
 import { TorrentDetailsActionsService } from './torrent-details-actions.service';
@@ -144,7 +145,11 @@ const deleteAction = (onDelete: () => void): BbAction => ({
 });
 
 /** Tablet and desktop footer: one button with a menu per group, then Delete. */
-export function toDesktopActions(groups: DetailsFooterGroup[], onDelete: () => void): BbAction[] {
+export function toDesktopActions(
+  groups: DetailsFooterGroup[],
+  onDelete: () => void,
+  onClose: () => void,
+): BbAction[] {
   return [
     ...groups.map((group) => ({
       id: group.id,
@@ -153,6 +158,13 @@ export function toDesktopActions(groups: DetailsFooterGroup[], onDelete: () => v
       groups: [toSection(group)],
     })),
     deleteAction(onDelete),
+    {
+      id: 'close',
+      labelKey: 'general.button.close',
+      icon: faXmark,
+      separated: true,
+      run: onClose,
+    },
   ];
 }
 

@@ -88,7 +88,7 @@ export class DuplicateTorrentNoticeService {
     }
 
     this.toastService.showText(message, {
-      type: 'warning',
+      type: 'info',
       title: this.translateService.instant('services.duplicate-torrent.title'),
       actions,
     });

@@ -153,7 +153,7 @@
   overflow: hidden;
 }
 
-.bb-error-banner__toggle {
+.bb-error-banner__head {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -165,7 +165,10 @@
   font: inherit;
   color: var(--bs-danger-text-emphasis);
   text-align: left;
-  cursor: pointer;
+
+  &--toggle {
+    cursor: pointer;
+  }
 }
 
 .bb-error-banner__icon {
@@ -196,6 +199,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+
+  &--wrap {
+    white-space: normal;
+  }
 }
 
 .bb-error-banner__chevron {

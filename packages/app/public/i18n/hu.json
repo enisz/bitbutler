@@ -245,7 +245,8 @@
         "loading": "Átviteli korlátok betöltése...",
         "toast": {
           "set-failed-title": "Nem sikerült beállítani az átviteli korlátokat"
-        }
+        },
+        "global-alternative": "Globális átviteli korlát - alternatív korlátok"
       },
       "rename-torrent": {
         "title": "Torrent átnevezése",
@@ -403,6 +404,10 @@
           "info-hash-v2": "Info Hash v2",
           "comment": "Megjegyzés",
           "error": "Hiba",
+          "error-reason": {
+            "not-found": "A hiba oka nem található a szerver naplójában.",
+            "failed": "A szerver naplóját nem sikerült betölteni."
+          },
           "set-download-path": "Letöltési útvonal beállítása",
           "sequential-download": "Szekvenciális letöltés",
           "first-last-piece-prio": "Első/utolsó szelet prioritása",
@@ -1756,6 +1761,33 @@
         "attention": {
           "title": "Figyelmet igényel"
         },
+        "now": {
+          "title": "Most",
+          "limit": "korlát: {{value}}",
+          "no-limit": "nincs korlát",
+          "total-help": "A szerver számlálója. A trackerek mérlege csak a szerveren most meglévő torrenteket adja össze, ezért a kettő eltérhet.",
+          "alternative": "Alternatív korlátok",
+          "active": "Aktív",
+          "active-sub": "torrent összesen",
+          "downloading": "Letöltés alatt",
+          "queued": "{{count}} várakozik",
+          "remaining": "Hátravan",
+          "eta": "kb. {{time}}",
+          "free": "Szabad hely",
+          "free-sub": "az alapértelmezett mappában",
+          "shares": {
+            "title": "Globális megosztási korlátok",
+            "ratio": "arány:",
+            "seeding": "seedelés:",
+            "inactive": "inaktivitás:",
+            "none": "nincs"
+          },
+          "graph": {
+            "title": "Utolsó 5 perc, {{unit}}",
+            "peak": "Csúcs:",
+            "label": "Sebességek az utolsó 5 percben. Legnagyobb letöltés: {{down}}, legnagyobb feltöltés: {{up}}"
+          }
+        },
         "failed": {
           "title": "{{count}} hibás torrent",
           "sub": "{{missing}} hiányzó fájlokkal, {{errors}} hibával",
@@ -1828,7 +1860,7 @@
         "feeds": "Csatornák",
         "watches": "Figyelések",
         "interval": "{{minutes}} percenként frissül",
-        "refresh": "Csatornák frissítése most",
+        "refresh": "Frissítés",
         "read-all": "Mind olvasott",
         "rename": "Átnevezés",
         "search": "Keresés a címekben",
@@ -2735,7 +2767,9 @@
     "transfer-limit-command-handler": {
       "info": {
         "alternative-limit-on": "Az alternatív sebességkorlátok most aktívak.",
-        "alternative-limit-off": "Az alternatív sebességkorlátok már nem aktívak."
+        "alternative-limit-on-title": "Alternatív korlátok bekapcsolva",
+        "alternative-limit-off": "Az alternatív sebességkorlátok már nem aktívak.",
+        "alternative-limit-off-title": "Alternatív korlátok kikapcsolva"
       }
     },
     "server-command-handler": {
@@ -2996,6 +3030,12 @@
       "notification": "Értesítés",
       "save-setting-failed-title": "Nem sikerült menteni a beállítást",
       "copied-to-clipboard": "Vágólapra másolva"
+    },
+    "ago": {
+      "now": "most",
+      "seconds": "{{seconds}} másodperce",
+      "minutes": "{{minutes}} perce",
+      "both": "{{minutes}} perc {{seconds}} másodperce"
     }
   },
   "language": {

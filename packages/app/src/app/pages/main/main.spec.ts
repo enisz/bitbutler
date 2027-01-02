@@ -14,6 +14,7 @@ import { RssStoreService } from '../../services/rss-store.service';
 import { SelectionStoreService } from '../../services/selection-store.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { SidebarFiltersService } from '../../services/sidebar-filters.service';
+import { SpeedHistoryService } from '../../services/speed-history.service';
 import { ThemeService } from '../../services/theme.service';
 import { ToastService } from '../../services/toast.service';
 import { TorrentListStateService } from '../../services/torrent-list-state.service';
@@ -60,6 +61,7 @@ describe('Main', () => {
   let qbPollingMock: {
     startMaindataPolling: ReturnType<typeof vi.fn>;
     linkState: ReturnType<typeof signal<'connected' | 'reconnecting'>>;
+    getPollingInterval: () => number;
   };
 
   let listState: {
@@ -138,6 +140,7 @@ describe('Main', () => {
     qbPollingMock = {
       startMaindataPolling: vi.fn().mockReturnValue(new Subject()),
       linkState: signal<'connected' | 'reconnecting'>('connected'),
+      getPollingInterval: () => 2000,
     };
   });
 
@@ -192,6 +195,33 @@ describe('Main', () => {
       expect(q('app-view-nav')).not.toBeNull();
       expect(loadFilters).toHaveBeenCalledTimes(1);
       expect(qbPollingMock.startMaindataPolling).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([false, true])('has the bottom bar only with the list (phone: %s)', async (phone) => {
+      platform.isPhone.set(phone);
+      await createComponent();
+      expect(q('footer').children).toHaveLength(1);
+      for (const view of ['overview', 'rss']) {
+        await goTo(view);
+        expect(q('footer').children).toHaveLength(0);
+      }
+    });
+
+    it('collects the speeds in every view', async () => {
+      const poll$ = new Subject<unknown>();
+      qbPollingMock.startMaindataPolling.mockReturnValue(poll$);
+      serverStoreMock.currentServerId.set('a');
+      await createComponent();
+      poll$.next({ server_state: { dl_info_speed: 5 } });
+      await goTo('rss');
+      vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 2000);
+      poll$.next({});
+      vi.restoreAllMocks();
+      expect(
+        TestBed.inject(SpeedHistoryService)
+          .samples()
+          .map((s) => s.down),
+      ).toEqual([5, 5]);
     });
 
     it('drops the selection, which the menu commands would act on', async () => {

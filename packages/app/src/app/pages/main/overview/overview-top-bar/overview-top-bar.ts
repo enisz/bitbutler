@@ -3,10 +3,11 @@ import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faBars, faGear } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { CommandBusService } from '../../../../services/command-bus.service';
+import { HeaderButton } from '../../header-button/header-button';
 
 @Component({
   selector: 'app-overview-top-bar',
-  imports: [FontAwesomeModule, TranslatePipe],
+  imports: [FontAwesomeModule, HeaderButton, TranslatePipe],
   templateUrl: './overview-top-bar.html',
   styleUrl: './overview-top-bar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -3,6 +3,9 @@
     {{ 'pages.main.cards.loading' | translate }}
   </div>
 } @else if (empty()) {
+  <div class="bb-overview">
+    <app-now-card class="bb-overview__full" (picked)="show($event)"></app-now-card>
+  </div>
   <div class="bb-overview-message" data-testid="overview-empty">
     {{ 'pages.main.cards.empty' | translate }}
   </div>
@@ -37,6 +40,8 @@
         }
       </div>
     </app-bb-section-card>
+
+    <app-now-card class="bb-overview__full" (picked)="show($event)"></app-now-card>
 
     <app-bb-section-card
       class="bb-overview__wide"

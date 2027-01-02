@@ -268,6 +268,40 @@ describe('App', () => {
       expect(openFilesService.pendingDrafts().length).toBe(1);
     });
 
+    it('should check a torrent that joins the queue while the dialog is open with another one', () => {
+      const fixture = TestBed.createComponent(App);
+      const openFilesService = TestBed.inject(OpenFilesService);
+      const torrentStoreService = TestBed.inject(TorrentStoreService);
+      torrentStoreService.applyMaindata(
+        makeMaindata({ full_update: true, torrents: { abc123: { name: 'Movie' } as any } }),
+      );
+      const open = makePendingDraft({ originalPath: '/tmp/new.torrent', infoHashV1: 'NEW789' });
+      const other = makePendingDraft({ originalPath: '/tmp/other.torrent', infoHashV1: 'OTHER1' });
+      openFilesService.pendingDrafts.set([open]);
+      fixture.detectChanges();
+
+      openFilesService.pendingDrafts.set([
+        open,
+        makePendingDraft({ originalPath: '/tmp/movie.torrent', infoHashV1: 'ABC123' }),
+        other,
+      ]);
+      fixture.detectChanges();
+
+      expect(showNotice).toHaveBeenCalledTimes(1);
+      expect(showNotice).toHaveBeenCalledWith('abc123', 'Movie', expect.anything());
+      expect(cleanUp).toHaveBeenCalledWith('/tmp/movie.torrent');
+      expect(openFilesService.pendingDrafts()).toEqual([open, other]);
+
+      // Another client adds the one that waits.
+      torrentStoreService.applyMaindata(
+        makeMaindata({ torrents: { other1: { name: 'Other' } as any } }),
+      );
+      fixture.detectChanges();
+
+      expect(showNotice).toHaveBeenCalledTimes(2);
+      expect(openFilesService.pendingDrafts()).toEqual([open]);
+    });
+
     it('should not re-check a routed draft when the store catches up while it is still queued (mid-add poll race)', () => {
       const fixture = TestBed.createComponent(App);
       const openFilesService = TestBed.inject(OpenFilesService);

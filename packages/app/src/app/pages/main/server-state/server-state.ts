@@ -109,7 +109,6 @@ export class ServerState {
   public readonly statusKey = computed(
     () => `pages.main.server-state.status.${this.displayStatus()}`,
   );
-  private _pauseToken: symbol | null = null;
 
   public icons = {
     faDownload,
@@ -172,12 +171,7 @@ export class ServerState {
   }
 
   public togglePolling(): void {
-    if (this.isPaused()) {
-      if (this._pauseToken) this.pollingService.resume(this._pauseToken);
-      this._pauseToken = null;
-    } else {
-      this._pauseToken = this.pollingService.pause();
-    }
+    this.pollingService.toggleUserPause();
   }
 
   public toggleAlternativeSpeedLimit(): void {

@@ -7,29 +7,51 @@
   </div>
 } @else {
   <div class="bb-general">
-    @if (errorLog(); as entry) {
+    @if (errorLogStatus() !== 'none') {
       <div class="bb-error-banner">
-        <button type="button" class="bb-error-banner__toggle" (click)="toggleErrorLog()">
-          <span class="bb-error-banner__icon" aria-hidden="true">
-            <fa-icon [icon]="icons['faCircleExclamation']"></fa-icon>
-          </span>
-          <span class="bb-error-banner__text">
-            <span class="bb-error-banner__title">{{
-              'components.modals.torrent-details.general.error' | translate
-            }}</span>
-            <span class="bb-error-banner__message">{{
-              parseFileErrorReason(entry.message).short
-            }}</span>
-          </span>
-          <span
-            class="bb-error-banner__chevron"
-            [class.bb-error-banner__chevron--expanded]="errorLogExpanded()"
-          ></span>
-        </button>
+        @if (errorLog(); as entry) {
+          <button
+            type="button"
+            class="bb-error-banner__head bb-error-banner__head--toggle"
+            [attr.aria-expanded]="errorLogExpanded()"
+            (click)="toggleErrorLog()"
+          >
+            <span class="bb-error-banner__icon" aria-hidden="true">
+              <fa-icon [icon]="icons['faCircleExclamation']"></fa-icon>
+            </span>
+            <span class="bb-error-banner__text">
+              <span class="bb-error-banner__title">{{
+                'components.modals.torrent-details.general.error' | translate
+              }}</span>
+              <span class="bb-error-banner__message">{{
+                parseFileErrorReason(entry.message).short
+              }}</span>
+            </span>
+            <span
+              class="bb-error-banner__chevron"
+              [class.bb-error-banner__chevron--expanded]="errorLogExpanded()"
+            ></span>
+          </button>
 
-        <div [ngbCollapse]="!errorLogExpanded()">
-          <pre class="bb-error-banner__detail">{{ rawLogJson(entry) }}</pre>
-        </div>
+          <div [ngbCollapse]="!errorLogExpanded()">
+            <pre class="bb-error-banner__detail">{{ rawLogJson(entry) }}</pre>
+          </div>
+        } @else {
+          <div class="bb-error-banner__head">
+            <span class="bb-error-banner__icon" aria-hidden="true">
+              <fa-icon [icon]="icons['faCircleExclamation']"></fa-icon>
+            </span>
+            <span class="bb-error-banner__text">
+              <span class="bb-error-banner__title">{{
+                'components.modals.torrent-details.general.error' | translate
+              }}</span>
+              <span class="bb-error-banner__message bb-error-banner__message--wrap">{{
+                'components.modals.torrent-details.general.error-reason.' + errorLogStatus()
+                  | translate
+              }}</span>
+            </span>
+          </div>
+        }
       </div>
     }
 

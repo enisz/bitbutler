@@ -805,6 +805,32 @@ describe('AddTorrent', () => {
       expect(mockActiveModal.close).toHaveBeenCalledWith(true);
     });
 
+    it('should count the files that leave or join the queue while the dialog is open', () => {
+      const file = (name: string) => ({
+        draft: {
+          source: 'manual',
+          receivedAt: 1,
+          originalPath: `/tmp/${name}.torrent`,
+        } as TorrentDraft,
+        selected: { name: `${name}.torrent`, path: `/tmp/${name}.torrent` },
+      });
+      const [a, b, c] = ['a', 'b', 'c'].map(file);
+      const counterFor = (queue: (typeof a)[]) => {
+        mockOpenFilesService.pendingDrafts.set(queue);
+        fixture.detectChanges();
+        return `${component.currentDraftNumber()}/${component.initialQueueCount()}`;
+      };
+
+      expect(counterFor([a, b])).toBe('1/2');
+      // b turned out to be on the server already
+      expect(counterFor([a])).toBe('1/1');
+      expect(counterFor([a, b])).toBe('1/2');
+      // a was added, then c was opened
+      expect(counterFor([b])).toBe('2/2');
+      expect(counterFor([b, c])).toBe('2/3');
+      expect(mockActiveModal.close).not.toHaveBeenCalled();
+    });
+
     it('should not reset a dirty rename when the same pending draft is re-evaluated', () => {
       const draft: TorrentDraft = {
         source: 'manual',
