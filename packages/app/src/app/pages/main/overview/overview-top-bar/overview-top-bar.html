@@ -12,10 +12,9 @@
 <h1 class="bb-overview-bar__title">{{ 'pages.main.overview.title' | translate }}</h1>
 <button
   type="button"
-  class="bb-icon-btn"
+  app-header-button
   data-testid="overview-settings"
-  [attr.aria-label]="'pages.main.shell.settings' | translate"
+  [label]="'pages.main.shell.settings' | translate"
+  [icon]="icons.faGear"
   (click)="openSettings()"
->
-  <fa-icon [icon]="icons.faGear"></fa-icon>
-</button>
+></button>

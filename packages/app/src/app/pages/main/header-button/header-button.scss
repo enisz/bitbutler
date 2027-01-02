@@ -1,0 +1,13 @@
+:host {
+  flex: 0 0 auto;
+}
+
+// A finger needs more room than the toolbar of a desktop gives.
+:host(.bb-tool--phone) {
+  width: 40px;
+  height: 40px;
+
+  .bb-tool__icon fa-icon {
+    font-size: 1rem;
+  }
+}
