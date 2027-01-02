@@ -403,6 +403,10 @@
           "info-hash-v2": "Info Hash v2",
           "comment": "Comment",
           "error": "Error",
+          "error-reason": {
+            "not-found": "The reason was not found in the log of the server.",
+            "failed": "The log of the server could not be loaded."
+          },
           "set-download-path": "Set Download Path",
           "sequential-download": "Sequential Download",
           "first-last-piece-prio": "First/Last Piece Priority",

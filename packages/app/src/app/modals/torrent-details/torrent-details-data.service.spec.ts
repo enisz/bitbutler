@@ -778,6 +778,7 @@ describe('TorrentDetailsDataService', () => {
         critical: true,
       });
       expect(service.errorLog()?.id).toBe(5);
+      expect(service.errorLogStatus()).toBe('found');
     });
 
     it('does not refetch while the torrent stays in the error state with no match', async () => {
@@ -793,6 +794,33 @@ describe('TorrentDetailsDataService', () => {
       torrentsMap.set(new Map([['abc123', makeTorrent({ state: 'error', name: 'My Torrent' })]]));
       await vi.advanceTimersByTimeAsync(0);
       expect(qbLogMain).toHaveBeenCalledTimes(1);
+      expect(service.errorLogStatus()).toBe('not-found');
+    });
+
+    it('tells when the log could not be loaded', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      qbLogMain.mockRejectedValue(new Error('boom'));
+      service.init('abc123', {});
+      torrentsMap.set(new Map([['abc123', makeTorrent({ state: 'error', name: 'My Torrent' })]]));
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(service.errorLog()).toBeNull();
+      expect(service.errorLogStatus()).toBe('failed');
+    });
+
+    it('ignores a log that arrives after the torrent left the error state', async () => {
+      let answer!: (entries: QbLogEntry[]) => void;
+      qbLogMain.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+      service.init('abc123', {});
+      torrentsMap.set(new Map([['abc123', makeTorrent({ state: 'error', name: 'My Torrent' })]]));
+      await vi.advanceTimersByTimeAsync(0);
+      torrentsMap.set(new Map([['abc123', makeTorrent({ state: 'checkingDL' })]]));
+      await vi.advanceTimersByTimeAsync(0);
+      answer([makeLogEntry({ type: QbLogMessageType.Critical })]);
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(service.errorLog()).toBeNull();
+      expect(service.errorLogStatus()).toBe('none');
     });
 
     it('clears errorLog and refetches on the next error episode after leaving the error state', async () => {
@@ -805,6 +833,7 @@ describe('TorrentDetailsDataService', () => {
       torrentsMap.set(new Map([['abc123', makeTorrent({ state: 'downloading' })]]));
       await vi.advanceTimersByTimeAsync(0);
       expect(service.errorLog()).toBeNull();
+      expect(service.errorLogStatus()).toBe('none');
 
       qbLogMain.mockResolvedValue([makeLogEntry({ id: 2, type: QbLogMessageType.Critical })]);
       torrentsMap.set(new Map([['abc123', makeTorrent({ state: 'error', name: 'My Torrent' })]]));

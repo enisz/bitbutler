@@ -15,7 +15,6 @@ import {
 } from 'rxjs';
 import {
   QbLogEntry,
-  QbLogMessageType,
   QbTorrentProperties,
   QbTorrentTracker,
   QbWebSeed,
@@ -33,6 +32,7 @@ import { ServerSettingsService } from '../../services/server-settings.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
 import { PieceFile, toPieceFiles } from '../../utils/pieces';
+import { findTorrentErrorLog } from '../../utils/torrent-error-log';
 import { TorrentDetailTabId } from './torrent-details.interface';
 
 /** How long after a change a list is read again: the server applies the change after its answer. */
@@ -42,6 +42,9 @@ export interface MergedTorrent {
   data: Torrent;
   properties: QbTorrentProperties;
 }
+
+/** What came of looking for the reason of an error in the log; `none` until the log was read. */
+export type ErrorLogStatus = 'none' | 'found' | 'not-found' | 'failed';
 
 /** Arbitrary per-open context passed to the modal (e.g. to request a specific tab behavior). */
 export type TorrentDetailsContext = Record<string, unknown>;
@@ -83,6 +86,8 @@ export class TorrentDetailsDataService {
   public readonly localPath = signal<string | null>(null);
   public readonly singleFile = signal(false);
   public readonly errorLog = signal<QbLogEntry | null>(null);
+  public readonly errorLogStatus = signal<ErrorLogStatus>('none');
+  private errorLogRequest = 0;
   public readonly localTorrentData = signal<Torrent | null>(null);
   private readonly peerMap = new Map<string, QbTorrentPeer>();
 
@@ -164,17 +169,19 @@ export class TorrentDetailsDataService {
     effect(async () => {
       const entry = this.torrentStoreService.torrentsMap().get(this.hashSignal());
       const state = entry?.state;
-      const name = entry?.name;
       const serverId = this.serverStoreService.currentServerId();
 
       if (state !== 'error') {
         hasAttemptedErrorLogFetch = false;
+        this.errorLogRequest++;
         this.errorLog.set(null);
+        this.errorLogStatus.set('none');
         return;
       }
 
-      if (hasAttemptedErrorLogFetch || !serverId || !name) return;
+      if (hasAttemptedErrorLogFetch || !serverId || !entry?.name) return;
       hasAttemptedErrorLogFetch = true;
+      const request = ++this.errorLogRequest;
 
       try {
         const entries = await this.qbService.log.main(serverId, {
@@ -184,15 +191,12 @@ export class TorrentDetailsDataService {
           critical: true,
         });
 
-        const matches = entries.filter(
-          (e) =>
-            (e.type === QbLogMessageType.Warning || e.type === QbLogMessageType.Critical) &&
-            e.message.includes(name),
-        );
+        // The torrent left the error state while the log was loading.
+        if (request !== this.errorLogRequest) return;
 
-        if (matches.length > 0) {
-          this.errorLog.set(matches.reduce((a, b) => (b.id > a.id ? b : a)));
-        }
+        const found = findTorrentErrorLog(entries, entry);
+        this.errorLog.set(found);
+        this.errorLogStatus.set(found ? 'found' : 'not-found');
       } catch (error: unknown) {
         console.error(
           TorrentDetailsDataService.name,
@@ -200,6 +204,7 @@ export class TorrentDetailsDataService {
           'Failed to fetch log entries',
           error,
         );
+        if (request === this.errorLogRequest) this.errorLogStatus.set('failed');
       }
     });
   }

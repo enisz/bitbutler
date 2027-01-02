@@ -403,6 +403,10 @@
           "info-hash-v2": "Info Hash v2",
           "comment": "Megjegyzés",
           "error": "Hiba",
+          "error-reason": {
+            "not-found": "A hiba oka nem található a szerver naplójában.",
+            "failed": "A szerver naplóját nem sikerült betölteni."
+          },
           "set-download-path": "Letöltési útvonal beállítása",
           "sequential-download": "Szekvenciális letöltés",
           "first-last-piece-prio": "Első/utolsó szelet prioritása",
