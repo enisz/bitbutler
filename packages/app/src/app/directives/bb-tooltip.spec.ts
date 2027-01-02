@@ -26,6 +26,17 @@ class HostComponent {
 
 @Component({
   template: `
+    <button type="button" bbTooltip="tip">button</button>
+    <button type="button" bbTooltip="tip" overflowOnly>cut off</button>
+    <span bbTooltip="tip">text</span>
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [BbTooltip],
+})
+class TapHostComponent {}
+
+@Component({
+  template: `
     <span #target>target text</span>
     <span bbTooltip="tip" overflowOnly [overflowTarget]="target">host</span>
   `,
@@ -144,6 +155,62 @@ describe('BbTooltip', () => {
       setOverflow(target, 100, 200);
       debugElement.triggerEventHandler('mouseenter');
       expect(tooltip.disableTooltip).toBe(true);
+    });
+  });
+
+  describe('by touch', () => {
+    const setupTap = (index: number) => {
+      TestBed.configureTestingModule({ imports: [TapHostComponent] });
+      const fixture = TestBed.createComponent(TapHostComponent);
+      fixture.detectChanges();
+      const debugElement = fixture.debugElement.queryAll(By.directive(BbTooltip))[index];
+      const element = debugElement.nativeElement as HTMLElement;
+      const point = (pointerType: string) => {
+        const event = new MouseEvent('pointerenter');
+        Object.defineProperty(event, 'pointerType', { value: pointerType });
+        element.dispatchEvent(event);
+        element.dispatchEvent(new MouseEvent('mouseenter'));
+      };
+      return { element, point, tooltip: debugElement.injector.get(NgbTooltip) };
+    };
+
+    it('opens by a mouse, but not by tapping a button', () => {
+      const { point, tooltip } = setupTap(0);
+
+      point('touch');
+      expect(tooltip.isOpen()).toBe(false);
+
+      point('mouse');
+      expect(tooltip.isOpen()).toBe(true);
+    });
+
+    it('stays closed when a tapped button gets the focus back, until a key is pressed', () => {
+      const { element, point, tooltip } = setupTap(0);
+      point('touch');
+
+      element.dispatchEvent(new FocusEvent('focusin'));
+      expect(tooltip.isOpen()).toBe(false);
+
+      element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
+      element.dispatchEvent(new FocusEvent('focusin'));
+      expect(tooltip.isOpen()).toBe(true);
+    });
+
+    it('opens on a button whose text is cut off', () => {
+      const { element, point, tooltip } = setupTap(1);
+      setOverflow(element, 300, 200);
+
+      point('touch');
+
+      expect(tooltip.isOpen()).toBe(true);
+    });
+
+    it('opens on what is not a button', () => {
+      const { point, tooltip } = setupTap(2);
+
+      point('touch');
+
+      expect(tooltip.isOpen()).toBe(true);
     });
   });
 
