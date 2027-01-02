@@ -153,7 +153,6 @@ describe('General', () => {
       .fn()
       .mockReturnValue({ result: new Promise(() => undefined), componentInstance: {} });
     actions = {
-      forceRecheck: vi.fn(),
       toggleAutoTmm: vi.fn(),
       toggleSequentialDownload: vi.fn(),
       toggleForceStart: vi.fn(),
@@ -486,13 +485,6 @@ describe('General', () => {
         expect(row.querySelector('.bb-error-banner__chevron')).toBeNull();
       },
     );
-
-    it('starts a recheck from the error row', () => {
-      mockDataService.errorLogStatus.set('not-found');
-      fixture.detectChanges();
-      fixture.nativeElement.querySelector('[data-testid="error-recheck"]').click();
-      expect(actions['forceRecheck']).toHaveBeenCalledTimes(1);
-    });
   });
 
   it('has no help popovers in the labels', () => {

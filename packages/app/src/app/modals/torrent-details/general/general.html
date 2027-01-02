@@ -52,18 +52,6 @@
             </span>
           </div>
         }
-
-        <div class="bb-error-banner__actions">
-          <button
-            type="button"
-            class="btn btn-sm btn-outline-danger"
-            data-testid="error-recheck"
-            (click)="actionsService.forceRecheck()"
-          >
-            <fa-icon [icon]="icons['faRotate']" />
-            {{ 'components.modals.torrent-details.general.footer.force-recheck' | translate }}
-          </button>
-        </div>
       </div>
     }
 
