@@ -55,7 +55,18 @@
 
 <div class="bb-piece-map__info" role="status" data-testid="piece-info">
   @if (info(); as about) {
-    <b>{{ about.title }}</b> - {{ about.detail }}
+    <div class="bb-piece-map__line">
+      <b>{{ about.title }}</b>
+      @if (about.state) {
+        &ngsp;<span>- {{ about.state }}</span>
+      }
+    </div>
+    <div class="bb-piece-map__line">
+      <span class="bb-piece-map__detail">{{ about.detail }}</span>
+      @if (about.more) {
+        &ngsp;<span>{{ about.more }}</span>
+      }
+    </div>
   } @else {
     {{ text + (touch() ? 'hint-touch' : 'hint') | translate }}
   }
