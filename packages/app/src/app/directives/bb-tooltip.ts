@@ -20,6 +20,9 @@ export type BbTooltipVariant =
  * - `multiline` keeps the line breaks of the text and cuts it after some lines.
  * - `variant` colors the tooltip like the matching Bootstrap contextual color.
  * - `overflowOnly` shows the tooltip only while the host (or `overflowTarget`) is truncated.
+ *
+ * Tapping a button opens no tooltip: the button does something already, and the tooltip would stay on
+ * top of that. Elsewhere, and on a text that is cut off, a tap is the only way to read it.
  */
 @Directive({
   selector: '[bbTooltip]',
@@ -49,8 +52,15 @@ export class BbTooltip {
 
   private readonly tooltip = inject(NgbTooltip, { self: true });
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+  /** Until a mouse comes or a key is pressed: closing a dialog gives the focus back to the button. */
+  private touched = false;
 
   constructor() {
+    // `NgbTooltip` takes the function for its triggers when it is initialized, which is after this.
+    const open = this.tooltip.open.bind(this.tooltip);
+    this.tooltip.open = (context) => {
+      if (!this.isTapped()) open(context);
+    };
     effect(() => {
       this.tooltip.tooltipClass = [
         this.singleLine() ? 'bb-tooltip-single-line' : '',
@@ -74,11 +84,30 @@ export class BbTooltip {
     return this.tooltip.isOpen();
   }
 
+  @HostListener('pointerenter', ['$event'])
+  @HostListener('pointerdown', ['$event'])
+  protected onPointer(event: PointerEvent): void {
+    this.touched = event.pointerType === 'touch';
+  }
+
+  @HostListener('keydown')
+  protected onKeydown(): void {
+    this.touched = false;
+  }
+
   @HostListener('mouseenter')
   protected onMouseEnter(): void {
     if (!this.overflowOnly()) return;
 
     const element = this.overflowTarget() ?? this.elementRef.nativeElement;
     this.tooltip.disableTooltip = element.scrollWidth <= element.offsetWidth;
+  }
+
+  private isTapped(): boolean {
+    return (
+      this.touched &&
+      !this.overflowOnly() &&
+      this.elementRef.nativeElement instanceof HTMLButtonElement
+    );
   }
 }
