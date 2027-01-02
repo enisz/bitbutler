@@ -72,7 +72,7 @@ I built BitButler to fill that gap: to give qBittorrent-nox users a fast, native
 
 ![The overview of a server](readme/overview.png)
 
-- **Overview:** what needs attention, what takes the space, how your trackers are doing and what has been idle for a long time.
+- **Overview:** live speeds with a graph, what needs attention, what takes the space, how your trackers are doing and what has been idle for a long time.
 - **RSS:** read the feeds of qBittorrent, and set up watches that download what you are waiting for. BitButler shows what a watch matches before you turn it on.
 - **Notifications:** hear about it when a download has finished or something went wrong.
 
