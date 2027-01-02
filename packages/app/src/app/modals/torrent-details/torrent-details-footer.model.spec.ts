@@ -93,9 +93,14 @@ describe('buildDetailsFooterGroups', () => {
   });
 
   describe('toDesktopActions', () => {
-    it('gives one action per group plus a danger Delete', () => {
+    it('gives one action per group plus a danger Delete and a separated Close', () => {
       const onDelete = vi.fn();
-      const bar = toDesktopActions(buildDetailsFooterGroups(makeActions(), true), onDelete);
+      const onClose = vi.fn();
+      const bar = toDesktopActions(
+        buildDetailsFooterGroups(makeActions(), true),
+        onDelete,
+        onClose,
+      );
       expect(bar.map((a) => a.id)).toEqual([
         'control',
         'files',
@@ -103,19 +108,28 @@ describe('buildDetailsFooterGroups', () => {
         'transfer',
         'maintenance',
         'delete',
+        'close',
       ]);
       expect(bar[0].groups?.[0].actions.map((a) => a.id)).toEqual([
         'resume',
         'pause',
         'force-resume',
       ]);
-      expect(bar.at(-1)!.danger).toBe(true);
-      bar.at(-1)!.run!();
+      expect(bar.at(-2)!.danger).toBe(true);
+      bar.at(-2)!.run!();
       expect(onDelete).toHaveBeenCalled();
+      expect(onClose).not.toHaveBeenCalled();
+      expect(bar.at(-1)!.separated).toBe(true);
+      bar.at(-1)!.run!();
+      expect(onClose).toHaveBeenCalled();
     });
 
     it('keeps disabled flags and explains them', () => {
-      const bar = toDesktopActions(buildDetailsFooterGroups(makeActions(), false), vi.fn());
+      const bar = toDesktopActions(
+        buildDetailsFooterGroups(makeActions(), false),
+        vi.fn(),
+        vi.fn(),
+      );
       const openPath = bar[1].groups![0].actions[0];
       expect(openPath.disabled).toBe(true);
       expect(openPath.titleKey).toBe(

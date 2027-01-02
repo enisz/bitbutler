@@ -36,6 +36,7 @@
         type="button"
         class="bb-action bb-action-bar__item"
         [class.bb-action--danger]="action.danger"
+        [class.bb-action--separated]="action.separated"
         [disabled]="action.disabled"
         [attr.data-action-id]="action.id"
         (click)="onClick(action)"
