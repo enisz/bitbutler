@@ -9,6 +9,8 @@ export interface BbAction {
   /** Native tooltip, e.g. why the action is disabled. */
   titleKey?: string;
   danger?: boolean;
+  /** A line before it: it does something of another kind than the ones in front. */
+  separated?: boolean;
   run?: () => void;
   /** Opens a submenu instead of running. */
   groups?: BbActionGroup[];
