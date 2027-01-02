@@ -94,20 +94,32 @@ export class App {
       }
     }
 
-    const first = items[0];
-    if (!first) return;
+    if (items.length === 0) return;
     if (!this.torrentStoreService.isPrimed()) return;
 
-    const key = this.draftKey(first.draft);
-    if (this.routedDraftKeys.has(key)) return;
-
-    const hash = first.draft.torrent?.infoHashV1?.toLowerCase();
-    if (hash && this.torrentStoreService.torrentsMap().has(hash)) {
-      this.duplicateNotice.show(hash, first.draft.torrent?.name ?? '', first.draft.torrent);
-      void this.duplicateNotice.deleteSourceIfEnabled(first.draft.originalPath);
-      this.openFilesService.consumeCurrentDraft();
+    // Also the ones behind the first: the dialog can be open with another torrent for long.
+    const torrents = this.torrentStoreService.torrentsMap();
+    const duplicates = new Set<PendingAddTorrent>();
+    for (const item of items) {
+      const { torrent, originalPath } = item.draft;
+      const hash = torrent?.infoHashV1?.toLowerCase().trim();
+      if (!hash || !torrents.has(hash) || this.routedDraftKeys.has(this.draftKey(item.draft))) {
+        continue;
+      }
+      duplicates.add(item);
+      this.duplicateNotice.show(hash, torrent?.name ?? '', torrent);
+      void this.duplicateNotice.deleteSourceIfEnabled(originalPath);
+    }
+    if (duplicates.size > 0) {
+      // Runs this effect again with what is left.
+      this.openFilesService.pendingDrafts.update((prev) =>
+        prev.filter((item) => !duplicates.has(item)),
+      );
       return;
     }
+
+    const key = this.draftKey(items[0].draft);
+    if (this.routedDraftKeys.has(key)) return;
 
     this.routedDraftKeys.add(key);
     this.commandBusService.emit({ type: 'UI_ADD_TORRENT' });
