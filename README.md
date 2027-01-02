@@ -136,9 +136,9 @@ If you're a developer and want to play with the code or build a custom version:
 - **Node.js** 22.22.3+, 24.15.0+ or 26+ (the versions the Angular CLI supports). Version 24, set in `.nvmrc`, is recommended.
 - **npm**
 - _(Linux Only)_: `rpm` tools installed (`sudo apt-get install rpm`) to build the `.rpm` package.
-- _(Windows Only)_: a working native build toolchain for `better-sqlite3`, which compiles from source via `node-gyp` when no prebuilt binary matches your Node.js version. Without it, `npm ci`/`npm install` fails with an error like `missing any VC++ toolset`. Install:
+- _(Windows Only)_: the C++ build tools. The database module `better-sqlite3` comes compiled, but installing it still runs `node-gyp`, which stops without them with an error like `missing any VC++ toolset`. Install:
   - **Python** 3.x
-  - **Visual Studio Build Tools 2022**, with the **Desktop development with C++** workload selected (this pulls in the MSVC v143 build tools and the Windows 10/11 SDK - installing Build Tools alone is not enough)
+  - **Visual Studio Build Tools** 2022 or newer, with the **Desktop development with C++** workload selected (installing Build Tools alone is not enough)
 
   Verify the C++ toolset is present with:
 
@@ -146,24 +146,30 @@ If you're a developer and want to play with the code or build a custom version:
   & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
   ```
 
-  If this returns no output, open the Visual Studio Installer, choose **Build Tools 2022 → Modify**, and add the **Desktop development with C++** workload.
+  If this returns no output, open the Visual Studio Installer, choose **Modify** at the Build Tools, and add the **Desktop development with C++** workload.
 
 ### Setup
 
 ```bash
 # Clone the repo
 git clone https://github.com/enisz/bitbutler.git
+cd bitbutler
 
 # (Optional) Use the project's Node.js version via nvm
 nvm use
 
 # Install dependencies
-npm install
+npm ci
 
 # Run in development mode
 npm start
 
+# The same with the layout of a phone or a tablet, in a window on the desktop
+npm run start:phone
+npm run start:tablet
 ```
+
+Before you send a change, please read the [Contributing Guide](.github/CONTRIBUTING.md).
 
 ### Building the App
 
@@ -178,13 +184,12 @@ npm run dist:linux
 
 # Android (Builds the APK of BitButler Developer, needs Docker)
 npm run dist:android
-
 ```
 
 The Android build runs in a Docker container, so you need neither Java nor the Android SDK. The first run downloads what it needs, about 2 GB on the disk. "BitButler Developer" is a separate app beside the released one, and it does not update itself.
 
 ## Community & Support
 
-BitButler is an open-source project. If you have an idea for a feature or found something that isn't working quite right, feel free to open an issue or submit a pull request. I would love to hear how people use the "Butler."
+BitButler is an open-source project. If you have an idea for a feature or found something that isn't working quite right, feel free to open an issue or submit a pull request. The [Contributing Guide](.github/CONTRIBUTING.md) tells how. I would love to hear how people use the "Butler."
 
 _Built with ❤️ for the community._
