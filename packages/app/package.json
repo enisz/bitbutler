@@ -1,6 +1,6 @@
 {
   "name": "@bitbutler/app",
-  "version": "2.0.6",
+  "version": "3.0.0",
   "private": true,
   "scripts": {
     "serve": "ng serve",
@@ -14,7 +14,7 @@
     "@bitbutler/shared": "*"
   },
   "release": {
-    "commit": "c38ddb84bc49a31baf86928fc2868ba17ee6f2ca",
-    "date": "1793675070"
+    "commit": "a56602c9af161b7ac5afdcd5cd67c97266490343",
+    "date": "1798912626"
   }
 }
