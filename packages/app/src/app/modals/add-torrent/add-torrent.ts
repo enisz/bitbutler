@@ -120,7 +120,10 @@ export class AddTorrent implements OnInit {
   private savedFileState: FileTreeChange | null = null;
 
   private selectedTorrentFile = signal<SelectedTorrentInput | null>(null);
+  /** The files of this dialog: the ones that had their turn and the ones in the queue. */
   public initialQueueCount = signal(0);
+  private processedCount = 0;
+  private currentDraft: TorrentDraft | null = null;
   public isSubmitting = signal(false);
   private loadedDraftIdentifier = signal<string | null>(null);
 
@@ -231,15 +234,15 @@ export class AddTorrent implements OnInit {
       if (this.inputMode() !== 'file') return;
 
       const pending = this.pending();
-      if (pending.length > this.initialQueueCount()) {
-        this.initialQueueCount.set(pending.length);
-      }
-
       const first = pending[0];
+      if (this.currentDraft && first?.draft !== this.currentDraft) this.processedCount++;
+      this.currentDraft = first?.draft ?? null;
+
       if (!first) {
         if (this.initialQueueCount() > 0) this.activeModal.close(true);
         return;
       }
+      this.initialQueueCount.set(this.processedCount + pending.length);
       this.loadDraft(first, 'input');
     });
 
@@ -514,6 +517,8 @@ export class AddTorrent implements OnInit {
     if (!fileList || fileList.length === 0) return;
 
     this.initialQueueCount.set(0);
+    this.processedCount = 0;
+    this.currentDraft = null;
     this.loadedDraftIdentifier.set(null);
 
     const file = fileList[0];

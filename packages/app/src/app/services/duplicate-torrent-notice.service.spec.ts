@@ -49,10 +49,10 @@ describe('DuplicateTorrentNoticeService', () => {
 
   const options = () => showText.mock.calls[0][1];
 
-  it('shows a warning toast with the quoted torrent name', () => {
+  it('shows an info toast with the quoted torrent name', () => {
     service.show('abc', 'Movie');
     expect(showText).toHaveBeenCalledWith('"Movie"', expect.anything());
-    expect(options().type).toBe('warning');
+    expect(options().type).toBe('info');
     expect(options().title).toBe('services.duplicate-torrent.title');
   });
 
