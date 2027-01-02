@@ -9,12 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { FontAwesomeModule, IconDefinition } from '@fortawesome/angular-fontawesome';
-import {
-  faArrowDown,
-  faArrowUp,
-  faCircleExclamation,
-  faTableCells,
-} from '@fortawesome/free-solid-svg-icons';
+import { faArrowDown, faArrowUp, faCircleExclamation } from '@fortawesome/free-solid-svg-icons';
 import { NgbCollapse } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { TimeagoPipe } from 'ngx-timeago';
@@ -96,7 +91,6 @@ export class General implements TorrentDetailTabComponent {
     faCircleExclamation,
     faArrowDown,
     faArrowUp,
-    faTableCells,
   };
 
   public readonly torrent = this.dataService.torrent;
