@@ -43,6 +43,9 @@ export interface MergedTorrent {
   properties: QbTorrentProperties;
 }
 
+/** What came of looking for the reason of an error in the log; `none` until the log was read. */
+export type ErrorLogStatus = 'none' | 'found' | 'not-found' | 'failed';
+
 /** Arbitrary per-open context passed to the modal (e.g. to request a specific tab behavior). */
 export type TorrentDetailsContext = Record<string, unknown>;
 
@@ -83,6 +86,8 @@ export class TorrentDetailsDataService {
   public readonly localPath = signal<string | null>(null);
   public readonly singleFile = signal(false);
   public readonly errorLog = signal<QbLogEntry | null>(null);
+  public readonly errorLogStatus = signal<ErrorLogStatus>('none');
+  private errorLogRequest = 0;
   public readonly localTorrentData = signal<Torrent | null>(null);
   private readonly peerMap = new Map<string, QbTorrentPeer>();
 
@@ -169,12 +174,15 @@ export class TorrentDetailsDataService {
 
       if (state !== 'error') {
         hasAttemptedErrorLogFetch = false;
+        this.errorLogRequest++;
         this.errorLog.set(null);
+        this.errorLogStatus.set('none');
         return;
       }
 
       if (hasAttemptedErrorLogFetch || !serverId || !name) return;
       hasAttemptedErrorLogFetch = true;
+      const request = ++this.errorLogRequest;
 
       try {
         const entries = await this.qbService.log.main(serverId, {
@@ -183,6 +191,9 @@ export class TorrentDetailsDataService {
           warning: true,
           critical: true,
         });
+
+        // The torrent left the error state while the log was loading.
+        if (request !== this.errorLogRequest) return;
 
         const matches = entries.filter(
           (e) =>
@@ -193,6 +204,7 @@ export class TorrentDetailsDataService {
         if (matches.length > 0) {
           this.errorLog.set(matches.reduce((a, b) => (b.id > a.id ? b : a)));
         }
+        this.errorLogStatus.set(matches.length > 0 ? 'found' : 'not-found');
       } catch (error: unknown) {
         console.error(
           TorrentDetailsDataService.name,
@@ -200,6 +212,7 @@ export class TorrentDetailsDataService {
           'Failed to fetch log entries',
           error,
         );
+        if (request === this.errorLogRequest) this.errorLogStatus.set('failed');
       }
     });
   }

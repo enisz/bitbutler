@@ -15,7 +15,11 @@ import { ToastService } from '../../../services/toast.service';
 import { TorrentNotesService } from '../../../services/torrent-notes.service';
 import { PieceFile } from '../../../utils/pieces';
 import { TorrentDetailsActionsService } from '../torrent-details-actions.service';
-import { MergedTorrent, TorrentDetailsDataService } from '../torrent-details-data.service';
+import {
+  ErrorLogStatus,
+  MergedTorrent,
+  TorrentDetailsDataService,
+} from '../torrent-details-data.service';
 import { COPY_DELAY_MS, General } from './general';
 
 const makeTorrent = (overrides: Partial<Torrent> = {}): Torrent => ({
@@ -135,6 +139,7 @@ describe('General', () => {
     torrent: ReturnType<typeof signal<MergedTorrent | null>>;
     localPath: ReturnType<typeof signal<string | null>>;
     errorLog: ReturnType<typeof signal<QbLogEntry | null>>;
+    errorLogStatus: ReturnType<typeof signal<ErrorLogStatus>>;
     pieces: ReturnType<typeof signal<readonly number[]>>;
     pieceFiles: ReturnType<typeof signal<readonly PieceFile[]>>;
     fetchPieceFiles: ReturnType<typeof vi.fn>;
@@ -148,6 +153,7 @@ describe('General', () => {
       .fn()
       .mockReturnValue({ result: new Promise(() => undefined), componentInstance: {} });
     actions = {
+      forceRecheck: vi.fn(),
       toggleAutoTmm: vi.fn(),
       toggleSequentialDownload: vi.fn(),
       toggleForceStart: vi.fn(),
@@ -164,6 +170,7 @@ describe('General', () => {
       torrent: signal(null),
       localPath: signal(null),
       errorLog: signal(null),
+      errorLogStatus: signal<ErrorLogStatus>('none'),
       pieces: signal<readonly number[]>([]),
       pieceFiles: signal<readonly PieceFile[]>([]),
       fetchPieceFiles: vi.fn().mockResolvedValue(undefined),
@@ -435,12 +442,13 @@ describe('General', () => {
       fixture.detectChanges();
     });
 
-    it('does not render the error row when there is no errorLog', () => {
+    it('does not render the error row until the log was read', () => {
       expect(fixture.nativeElement.querySelector('.bb-error-banner')).toBeNull();
     });
 
     it('renders the error row with the short reason and reflects errorLogExpanded on the icon', () => {
       mockDataService.errorLog.set(makeLogEntry());
+      mockDataService.errorLogStatus.set('found');
       fixture.detectChanges();
 
       const row = fixture.nativeElement.querySelector('.bb-error-banner');
@@ -462,6 +470,28 @@ describe('General', () => {
 
       const detail = row.querySelector('.bb-error-banner__detail');
       expect(detail.textContent).toContain('Permission denied');
+    });
+
+    it.each(['not-found', 'failed'] as const)(
+      'says why there is no reason when the log is %s, with nothing to open',
+      (status) => {
+        mockDataService.errorLogStatus.set(status);
+        fixture.detectChanges();
+
+        const row = fixture.nativeElement.querySelector('.bb-error-banner');
+        expect(row.querySelector('.bb-error-banner__message').textContent).toContain(
+          `error-reason.${status}`,
+        );
+        expect(row.querySelector('.bb-error-banner__head--toggle')).toBeNull();
+        expect(row.querySelector('.bb-error-banner__chevron')).toBeNull();
+      },
+    );
+
+    it('starts a recheck from the error row', () => {
+      mockDataService.errorLogStatus.set('not-found');
+      fixture.detectChanges();
+      fixture.nativeElement.querySelector('[data-testid="error-recheck"]').click();
+      expect(actions['forceRecheck']).toHaveBeenCalledTimes(1);
     });
   });
 

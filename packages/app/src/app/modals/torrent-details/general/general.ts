@@ -13,6 +13,7 @@ import {
   faArrowDown,
   faArrowUp,
   faCircleExclamation,
+  faRotate,
   faTableCells,
 } from '@fortawesome/free-solid-svg-icons';
 import { NgbCollapse } from '@ng-bootstrap/ng-bootstrap';
@@ -96,12 +97,14 @@ export class General implements TorrentDetailTabComponent {
     faCircleExclamation,
     faArrowDown,
     faArrowUp,
+    faRotate,
     faTableCells,
   };
 
   public readonly torrent = this.dataService.torrent;
   public readonly localPath = this.dataService.localPath;
   public readonly errorLog = this.dataService.errorLog;
+  protected readonly errorLogStatus = this.dataService.errorLogStatus;
   protected readonly pieces = this.dataService.pieces;
   protected readonly pieceFiles = this.dataService.pieceFiles;
   protected readonly pieceSheetOpen = signal(false);
