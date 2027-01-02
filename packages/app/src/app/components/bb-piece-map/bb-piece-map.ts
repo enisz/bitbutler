@@ -159,19 +159,20 @@ export class BbPieceMap {
       const state = this.instant(NAMES[pieces[index]]).toLocaleLowerCase(this.locale);
       return {
         title: this.instant('piece', { number: this.format(index + 1) }),
-        detail: [
-          state,
-          first?.name,
-          others.length > 0 && this.instant('more-files', { count: this.format(others.length) }),
-        ]
-          .filter(Boolean)
-          .join(' - '),
+        state,
+        detail: first?.name ?? '',
+        more:
+          others.length > 0
+            ? this.instant('more-files', { count: this.format(others.length) })
+            : '',
       };
     }
     const file = this.file();
     if (!file) return null;
     return {
       title: file.name,
+      state: '',
+      more: '',
       detail: this.instant('file-pieces', {
         have: this.format(countPieces(pieces, Piece.Have, file)),
         count: this.format(file.last - file.first + 1),

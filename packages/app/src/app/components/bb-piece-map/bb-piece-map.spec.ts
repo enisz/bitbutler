@@ -91,9 +91,10 @@ describe('BbPieceMap', () => {
     await create(Array(100).fill(2), FILES);
     // Ten squares of 20 pixels in a row: piece 50 is the last of the first and the first of the second.
     pointer('pointermove', 185, 85);
-    const info = query('[data-testid="piece-info"]')!.textContent;
-    expect(info).toContain('piece{"number":"50"}');
-    expect(info).toContain('have - E01.mkv - more-files{"count":"1"}');
+    const lines = [...query('[data-testid="piece-info"]')!.children].map((line) =>
+      line.textContent!.trim().replace(/\s+/g, ' '),
+    );
+    expect(lines).toEqual(['piece{"number":"50"} - have', 'E01.mkv more-files{"count":"1"}']);
 
     pointer('pointerleave', 0, 0);
     expect(map['info']()).toBeNull();
@@ -116,6 +117,8 @@ describe('BbPieceMap', () => {
     expect(dimmed.match(/M/g)).toHaveLength(50);
     expect(map['info']()).toEqual({
       title: 'E02.mkv',
+      state: '',
+      more: '',
       detail: 'file-pieces{"have":"50","count":"50"}',
     });
   });

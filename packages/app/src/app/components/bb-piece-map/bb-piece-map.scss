@@ -1,6 +1,6 @@
 :host {
   // What is around the squares: the header, the legend, the line below them and the margins.
-  --bb-piece-map-height: calc(100dvh - 300px);
+  --bb-piece-map-height: calc(100dvh - 320px);
 
   display: flex;
   flex-direction: column;
@@ -8,7 +8,7 @@
 }
 
 :host(.bb-piece-map--phone) {
-  --bb-piece-map-height: calc(85dvh - 260px);
+  --bb-piece-map-height: calc(85dvh - 280px);
 }
 
 .bb-piece-map__bar {
@@ -128,12 +128,33 @@
 }
 
 .bb-piece-map__info {
-  min-height: 1.5em;
-  overflow-wrap: anywhere;
+  // Always two lines: the window is centered, so with another height the squares would move away
+  // from under the mouse.
+  height: 3em;
+  overflow: hidden;
   color: var(--bb-control-placeholder);
   font-size: 0.8125rem;
+  line-height: 1.5;
 
   b {
     color: var(--bs-body-color);
+  }
+}
+
+.bb-piece-map__line {
+  display: flex;
+  gap: 0.35em;
+  white-space: nowrap;
+
+  // The name of a file, which can be long. What is after it stays visible.
+  b,
+  .bb-piece-map__detail {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  span:not(.bb-piece-map__detail) {
+    flex: none;
   }
 }
