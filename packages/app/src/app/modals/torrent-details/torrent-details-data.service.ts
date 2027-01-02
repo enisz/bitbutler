@@ -15,7 +15,6 @@ import {
 } from 'rxjs';
 import {
   QbLogEntry,
-  QbLogMessageType,
   QbTorrentProperties,
   QbTorrentTracker,
   QbWebSeed,
@@ -33,6 +32,7 @@ import { ServerSettingsService } from '../../services/server-settings.service';
 import { ServerStoreService } from '../../services/server-store.service';
 import { TorrentStoreService } from '../../services/torrent-store.service';
 import { PieceFile, toPieceFiles } from '../../utils/pieces';
+import { findTorrentErrorLog } from '../../utils/torrent-error-log';
 import { TorrentDetailTabId } from './torrent-details.interface';
 
 /** How long after a change a list is read again: the server applies the change after its answer. */
@@ -169,7 +169,6 @@ export class TorrentDetailsDataService {
     effect(async () => {
       const entry = this.torrentStoreService.torrentsMap().get(this.hashSignal());
       const state = entry?.state;
-      const name = entry?.name;
       const serverId = this.serverStoreService.currentServerId();
 
       if (state !== 'error') {
@@ -180,7 +179,7 @@ export class TorrentDetailsDataService {
         return;
       }
 
-      if (hasAttemptedErrorLogFetch || !serverId || !name) return;
+      if (hasAttemptedErrorLogFetch || !serverId || !entry?.name) return;
       hasAttemptedErrorLogFetch = true;
       const request = ++this.errorLogRequest;
 
@@ -195,16 +194,9 @@ export class TorrentDetailsDataService {
         // The torrent left the error state while the log was loading.
         if (request !== this.errorLogRequest) return;
 
-        const matches = entries.filter(
-          (e) =>
-            (e.type === QbLogMessageType.Warning || e.type === QbLogMessageType.Critical) &&
-            e.message.includes(name),
-        );
-
-        if (matches.length > 0) {
-          this.errorLog.set(matches.reduce((a, b) => (b.id > a.id ? b : a)));
-        }
-        this.errorLogStatus.set(matches.length > 0 ? 'found' : 'not-found');
+        const found = findTorrentErrorLog(entries, entry);
+        this.errorLog.set(found);
+        this.errorLogStatus.set(found ? 'found' : 'not-found');
       } catch (error: unknown) {
         console.error(
           TorrentDetailsDataService.name,
